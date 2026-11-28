@@ -17,7 +17,8 @@ const settle = async (ms: number) => {
     vi.advanceTimersByTime(ms);
   });
 };
-const click = (id: string) => fireEvent.click(screen.getByTestId(id));
+// A hand may hold two charts of a kind, each with its own play button: either will do.
+const click = (id: string) => fireEvent.click(screen.getAllByTestId(id)[0]!);
 
 /** Performs an action the way a player would: buttons, then the highlighted board spot. */
 function perform(g: IsleGame, a: Action, rng: Rng) {

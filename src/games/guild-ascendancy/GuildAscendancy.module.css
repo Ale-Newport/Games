@@ -1,0 +1,380 @@
+.table {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: var(--space-2);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.prompt {
+  margin: 0;
+  font-weight: 700;
+}
+
+.round {
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-align: right;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.panel h3 {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.small {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 8px;
+  border: 2px solid var(--ink);
+  border-left-width: 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: var(--text-xs);
+}
+
+.card strong {
+  font-size: var(--text-sm);
+}
+
+.card small {
+  color: var(--text-muted);
+}
+
+.card em {
+  font-style: normal;
+  font-weight: 700;
+}
+
+.card[data-hint='true'] {
+  box-shadow: 0 0 0 2px #ffd23f;
+}
+
+.card button {
+  margin-top: auto;
+}
+
+.empty {
+  min-height: 60px;
+  border: 2px dashed var(--ink);
+  border-radius: 6px;
+  opacity: 0.4;
+}
+
+.players {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.player {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 2px;
+  padding: 4px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.player[data-current='true'] {
+  border-color: var(--pc);
+  box-shadow: 0 0 0 1px var(--pc);
+}
+
+.player small {
+  grid-column: 2 / 4;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--pc);
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+}
+
+.log li {
+  color: var(--text-muted);
+}
+
+.log li:first-child {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.record {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+
+.record div {
+  padding: 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.record dt {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.record dd {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
+}
+
+.inline {
+  margin-left: 8px;
+  padding: 2px 8px;
+  min-height: 0;
+  font-size: var(--text-xs);
+}
+
+.player .inline {
+  justify-self: end;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.scoreTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+}
+
+.scoreTable th,
+.scoreTable td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--ink);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.scoreTable tbody th {
+  text-align: left;
+}
+
+.scoreTable tr[data-win='true'] {
+  background: color-mix(in srgb, #ffd23f 20%, transparent);
+}
+
+.scoreTable .swatch {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cardTop b {
+  color: var(--text-muted);
+}
+
+.card[data-guild='merchants'] {
+  border-left-color: #e0c25a;
+}
+.card[data-guild='scholars'] {
+  border-left-color: #3f8fdf;
+}
+.card[data-guild='wardens'] {
+  border-left-color: #e94f37;
+}
+.card[data-guild='mystics'] {
+  border-left-color: #a46fd6;
+}
+.card[data-reserve='true'] {
+  border-style: dashed;
+}
+.card[data-chosen='true'] {
+  outline: 3px solid var(--accent);
+  outline-offset: -1px;
+}
+.card[data-hint='true'] {
+  box-shadow: 0 0 0 2px #ffd23f;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.column > em {
+  font-style: normal;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+
+.space {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: var(--text-xs);
+}
+
+.column[data-icon='guild'] .space {
+  border-top: 5px solid #4fa86b;
+}
+.column[data-icon='city'] .space {
+  border-top: 5px solid #e0c25a;
+}
+.column[data-icon='deep'] .space {
+  border-top: 5px solid #a46fd6;
+}
+
+.space small {
+  color: var(--text-muted);
+}
+
+.space[data-taken='true'] {
+  background: color-mix(in srgb, var(--pc) 28%, var(--surface-2));
+}
+
+.space[data-target='true'] {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.space .actions button,
+.card button {
+  padding: 2px 8px;
+  min-height: 0;
+  font-size: var(--text-xs);
+  white-space: normal;
+}
+
+.bar {
+  grid-column: 2 / 4;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--pc);
+}
+
+.actions button[data-hint='true'] {
+  box-shadow: 0 0 0 2px #ffd23f;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .round {
+    text-align: left;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

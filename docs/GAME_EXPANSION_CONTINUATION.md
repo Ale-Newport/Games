@@ -7,8 +7,8 @@ Read `docs/GAME_EXPANSION_PLAN.md` first, then this file.
 1. **Completed**: #231 Graph Forecast (`graph-forecast`). Commit: `feat(games): complete #231
 Graph Forecast`.
 2. **Tests passing**: see `docs/GAME_EXPANSION_TESTS.md` (baseline + #231 + full verify).
-3. **Current unfinished game**: none in progress. #231–#262 are COMPLETE; next is **#263 Guild Ascendancy**.
-4. **Remaining**: #263–#264 (2 games), all TODO in `src/data/roadmap.ts` and unregistered.
+3. **Current unfinished game**: none in progress. #231–#263 are COMPLETE; next is **#264 Stellar Expanse**.
+4. **Remaining**: #264 (1 game), all TODO in `src/data/roadmap.ts` and unregistered.
 5. **Known defects**: none open for #231. Build prints an `INEFFECTIVE_DYNAMIC_IMPORT` notice for
    `wdi.json` (the AI adapter imports it statically, the game dynamically); the data still ships in
    its own lazy chunk and never in the main bundle (checked).
@@ -20,10 +20,9 @@ Graph Forecast`.
 
 ## Next steps
 
-1. #263 Guild Ascendancy (Dune: Imperium-style): an original deck-building and worker-placement
-   game — play a card to send an agent to a board space of its icon, reveal the rest for
-   persuasion and strength, buy cards, fight over a conflict each round, influence factions;
-   rules engine with exhaustive tests and a real AI.
+1. #264 Stellar Expanse (Eclipse-style): an original space empire game — explore hex sectors,
+   influence them with discs, research technologies, upgrade ship blueprints, fight dice battles,
+   and score; rules engine with exhaustive tests and a real AI.
 2. Continue in catalog order through #264.
 3. Board games (#247–#264) each need a dedicated rules engine with exhaustive rule tests, a real AI
    (MCTS / heuristic search in a Web Worker where needed), original themes and art. Expect several

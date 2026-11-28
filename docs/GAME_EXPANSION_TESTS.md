@@ -844,3 +844,34 @@ Defects found and fixed:
 
 `E2E_PORT=4391 npm run verify`: lint and typecheck clean; 614 test files, 5,235 unit tests passed;
 build passed; 928 Playwright tests passed (22.3 min).
+
+## #263 Guild Ascendancy
+
+| Suite                                      | Result                                                                 |
+| ------------------------------------------ | ---------------------------------------------------------------------- |
+| `tests/engine.test.ts` (incl. AI contract) | 22 passed                                                              |
+| `tests/ui.test.tsx` (jsdom)                | 2 passed (three rounds through the table; hidden hands, agent, reveal) |
+| `tests/e2e/games/guild-ascendancy.spec.ts` | 4 passed (2 tests × desktop/mobile)                                    |
+| Self-play, seats rotating                  | Chancellor 12 of 12 vs envoy (2 players); 7 of 9 as one of three       |
+
+Manual play (dev server, Spanish; desktop, then 375 px):
+
+- Hints played my house to the end against a chancellor: lost 10 to 11 in round 7.
+- On a phone there was no sideways overflow; I picked a Scout card and sent its agent to the
+  Amber Flats.
+
+Defects found and fixed:
+
+- the second of two identical cards could not be picked (only the first one counted as a legal
+  play); identical cards now stand for each other;
+- the Spanish rewards read "1 monedas"; amounts are now written as "monedas: 1".
+
+A first full gate after #263 failed one old test: the #247 Hex Isles table test played a whole
+game and, holding two charts of the same kind, found two play buttons with the same test id (the
+computer seats choose with an unseeded generator, so this happens only in some games). The test now presses the
+first matching button.
+
+## Full gate after #263
+
+`E2E_PORT=4391 npm run verify` (second run): lint and typecheck clean; 616 test files, 5,259 unit
+tests passed; build passed; 932 Playwright tests passed (22.5 min).

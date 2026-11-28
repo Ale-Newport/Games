@@ -45,7 +45,7 @@ playable in production (unregistered games are not shown in the library).
 | 260 | Rise of Cultures (Clash of Cultures) | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 261 | Rail Routes (Ticket to Ride-style)   | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 262 | Reef Dominion (Root-style)           | done     | done   | done    | done     | done | done  | done       | COMPLETE |
-| 263 | Guild Ascendancy (Dune: Imperium)    | —        | —      | —       | —        | —    | —     | —          | TODO     |
+| 263 | Guild Ascendancy (Dune: Imperium)    | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 264 | Stellar Expanse (Eclipse-style)      | —        | —      | —       | —        | —    | —     | —          | TODO     |
 
 ## Log
@@ -201,3 +201,9 @@ playable in production (unregistered games are not shown in the library).
   sympathy, revolts and acts at night with its officers. Two-dice battles, rule, outrage, first to
   30 points. The admiral AI plays its best actions to the end of the round on random deals of the
   hidden cards (6 of 9 as one of three factions; 8 of 8 with two).
+
+- 2026-11-28 — **#263 Guild Ascendancy COMPLETE**: a deck-building and agent-placement game for
+  1–4 players in an invented city of four guilds: cards send agents to twelve spaces by icon,
+  revealing buys cards and adds swords, a conflict every round fought with troops, influence marks
+  and alliances, first to 10 points. The chancellor AI plays its best moves to the end of the round
+  on random deals of the hidden cards (12 of 12 against an envoy with 2 players; 7 of 9 as one of three).
