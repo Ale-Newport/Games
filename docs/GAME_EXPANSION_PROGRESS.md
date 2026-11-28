@@ -46,7 +46,7 @@ playable in production (unregistered games are not shown in the library).
 | 261 | Rail Routes (Ticket to Ride-style)   | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 262 | Reef Dominion (Root-style)           | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 263 | Guild Ascendancy (Dune: Imperium)    | done     | done   | done    | done     | done | done  | done       | COMPLETE |
-| 264 | Stellar Expanse (Eclipse-style)      | —        | —      | —       | —        | —    | —     | —          | TODO     |
+| 264 | Stellar Expanse (Eclipse-style)      | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 
 ## Log
 
@@ -207,3 +207,10 @@ playable in production (unregistered games are not shown in the library).
   revealing buys cards and adds swords, a conflict every round fought with troops, influence marks
   and alliances, first to 10 points. The chancellor AI plays its best moves to the end of the round
   on random deals of the hidden cards (12 of 12 against an envoy with 2 players; 7 of 9 as one of three).
+
+- 2026-11-28 — **#264 Stellar Expanse COMPLETE**: a space-empire game for 1–4 players on an
+  invented galaxy of 19 sectors: exploring face-down tiles, influence discs with upkeep, ten
+  technologies, ship blueprints with nine parts, dice battles against rivals, ancients and the
+  core's guardian. The emperor AI plays its best actions to the end of the round on random tile
+  draws and dice (5 of 10, no edge against a governor with 2 players; 8 of 15 as one of three). **The expansion
+  (#231–#264) is complete.**

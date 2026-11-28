@@ -267,6 +267,7 @@ import { manifest as riseOfCultures } from './rise-of-cultures/manifest';
 import { manifest as railRoutes } from './rail-routes/manifest';
 import { manifest as reefDominion } from './reef-dominion/manifest';
 import { manifest as guildAscendancy } from './guild-ascendancy/manifest';
+import { manifest as stellarExpanse } from './stellar-expanse/manifest';
 
 export const GAMES: readonly GameRegistration[] = [
   { manifest: ticTacToe, load: () => import('./tic-tac-toe/index') },
@@ -532,6 +533,7 @@ export const GAMES: readonly GameRegistration[] = [
   { manifest: railRoutes, load: () => import('./rail-routes/index') },
   { manifest: reefDominion, load: () => import('./reef-dominion/index') },
   { manifest: guildAscendancy, load: () => import('./guild-ascendancy/index') },
+  { manifest: stellarExpanse, load: () => import('./stellar-expanse/index') },
 ];
 
 export const MANIFESTS: readonly GameManifest[] = GAMES.map((g) => g.manifest);

@@ -875,3 +875,34 @@ first matching button.
 
 `E2E_PORT=4391 npm run verify` (second run): lint and typecheck clean; 616 test files, 5,259 unit
 tests passed; build passed; 932 Playwright tests passed (22.5 min).
+
+## #264 Stellar Expanse
+
+| Suite                                      | Result                                                                      |
+| ------------------------------------------ | --------------------------------------------------------------------------- |
+| `tests/engine.test.ts` (incl. AI contract) | 22 passed                                                                   |
+| `tests/ui.test.tsx` (jsdom)                | 2 passed (three rounds through the table; explore, research, refit, resume) |
+| `tests/e2e/games/stellar-expanse.spec.ts`  | 4 passed (2 tests × desktop/mobile)                                         |
+| Self-play, seats rotating                  | Emperor 5 of 10, no edge vs governor (2 players); 8 of 15 as one of three   |
+
+Manual play (dev server, Spanish; desktop, then 375 px):
+
+- Hints played my empire to the end against an emperor: won 21 to 16 (ten sectors, five
+  technologies); two achievements were unlocked.
+- On a phone the galaxy scrolls sideways and the page does not; I tapped a highlighted sector and
+  explored it.
+
+Defects found and fixed:
+
+- the computer players read the real next tile when judging exploration (and in one game always
+  found it guarded, so never explored); they now shuffle the face-down tiles before looking;
+- following the hints in a first game ended 5 to 25: the hints kept refitting blueprints, each
+  action raising upkeep until sectors were given up. Upkeep now counts against every action in the
+  AI's judgement;
+- the first governors never built warships or fought; fleets and reachable guarded sectors are now
+  valued.
+
+## Full gate after #264
+
+`E2E_PORT=4391 npm run verify`: lint and typecheck clean; 618 test files, 5,283 unit tests passed;
+build passed; 936 Playwright tests passed (22.0 min).

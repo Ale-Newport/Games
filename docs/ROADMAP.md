@@ -2,7 +2,7 @@
 
 <!-- GENERATED FILE: edit src/data/roadmap.ts and run `npm run roadmap`. -->
 
-**Complete:** 263 / 264 · **In progress:** 0 · **Testing:** 0 · **Blocked:** 0 · **To do:** 1
+**Complete:** 264 / 264 · **In progress:** 0 · **Testing:** 0 · **Blocked:** 0 · **To do:** 0
 
 Status values: `TODO`, `IN_PROGRESS`, `TESTING`, `COMPLETE`, `BLOCKED`. Part columns: ✔ done, ◐ partial, — not started.
 A game is COMPLETE only when it meets [the definition of done](game-standards.md).
@@ -314,4 +314,4 @@ A game is COMPLETE only when it meets [the definition of done](game-standards.md
 | 261 | Rail Routes (Ticket to Ride-style) | `rail-routes` | COMPLETE | ✔ | ✔ | ✔ | ✔ | ✔ | 2026-11-28 |  |
 | 262 | Reef Dominion (Root-style) | `reef-dominion` | COMPLETE | ✔ | ✔ | ✔ | ✔ | ✔ | 2026-11-28 |  |
 | 263 | Guild Ascendancy (Dune: Imperium-style) | `guild-ascendancy` | COMPLETE | ✔ | ✔ | ✔ | ✔ | ✔ | 2026-11-28 |  |
-| 264 | Stellar Expanse (Eclipse-style) | `stellar-expanse` | TODO | — | — | — | — | — |  |  |
+| 264 | Stellar Expanse (Eclipse-style) | `stellar-expanse` | COMPLETE | ✔ | ✔ | ✔ | ✔ | ✔ | 2026-11-28 |  |
