@@ -44,7 +44,7 @@ playable in production (unregistered games are not shown in the library).
 | 259 | Wonder Draft (7 Wonders-style)       | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 260 | Rise of Cultures (Clash of Cultures) | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 261 | Rail Routes (Ticket to Ride-style)   | done     | done   | done    | done     | done | done  | done       | COMPLETE |
-| 262 | Reef Dominion (Root-style)           | —        | —      | —       | —        | —    | —     | —          | TODO     |
+| 262 | Reef Dominion (Root-style)           | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 263 | Guild Ascendancy (Dune: Imperium)    | —        | —      | —       | —        | —    | —     | —          | TODO     |
 | 264 | Stellar Expanse (Eclipse-style)      | —        | —      | —       | —        | —    | —     | —          | TODO     |
 
@@ -194,3 +194,10 @@ playable in production (unregistered games are not shown in the library).
   tickets, the last round and the longest-line bonus. The conductor AI plays its options to the
   end of the game on random deals of what it cannot see (10 of 12 against a planner with 2 players;
   4 of 9 (average 68 against 43) as one of three).
+
+- 2026-11-28 — **#262 Reef Dominion COMPLETE**: an asymmetric war game for 2–3 factions on twelve
+  invented reefs: the Shoal builds farms, forges and nurseries with kelp; the Tide Court carries
+  out a growing decree or falls into turmoil and scores roosts; the Drift Alliance spreads
+  sympathy, revolts and acts at night with its officers. Two-dice battles, rule, outrage, first to
+  30 points. The admiral AI plays its best actions to the end of the round on random deals of the
+  hidden cards (6 of 9 as one of three factions; 8 of 8 with two).

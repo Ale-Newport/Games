@@ -265,6 +265,7 @@ import { manifest as agesOfNations } from './ages-of-nations/manifest';
 import { manifest as wonderDraft } from './wonder-draft/manifest';
 import { manifest as riseOfCultures } from './rise-of-cultures/manifest';
 import { manifest as railRoutes } from './rail-routes/manifest';
+import { manifest as reefDominion } from './reef-dominion/manifest';
 
 export const GAMES: readonly GameRegistration[] = [
   { manifest: ticTacToe, load: () => import('./tic-tac-toe/index') },
@@ -528,6 +529,7 @@ export const GAMES: readonly GameRegistration[] = [
   { manifest: wonderDraft, load: () => import('./wonder-draft/index') },
   { manifest: riseOfCultures, load: () => import('./rise-of-cultures/index') },
   { manifest: railRoutes, load: () => import('./rail-routes/index') },
+  { manifest: reefDominion, load: () => import('./reef-dominion/index') },
 ];
 
 export const MANIFESTS: readonly GameManifest[] = GAMES.map((g) => g.manifest);

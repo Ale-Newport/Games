@@ -291,6 +291,8 @@ export const AI_BUNDLES: Record<string, () => Promise<AnyBundle>> = {
   'wonder-draft': () => import('../../games/wonder-draft/ai-adapter').then((m) => m.bundle),
   'rise-of-cultures': () => import('../../games/rise-of-cultures/ai-adapter').then((m) => m.bundle),
   'rail-routes': () => import('../../games/rail-routes/ai-adapter').then((m) => m.bundle),
+  'reef-dominion': () => import('../../games/reef-dominion/ai-adapter').then((m) => m.bundle),
+  'guild-ascendancy': () => import('../../games/guild-ascendancy/ai-adapter').then((m) => m.bundle),
 };
 
 export async function loadAiBundle(gameId: string): Promise<AnyBundle> {

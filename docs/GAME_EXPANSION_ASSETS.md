@@ -51,5 +51,6 @@ map layout or faction design of a commercial game is used; board games get origi
 | #259 | Ring of cities, cards, wonder boards, preview, sounds | `src/games/wonder-draft/`                      | Generated in code (ring and cards from `world.ts`), generated SVG, synthesized sounds                         |
 | #260 | Hex land, cities, units, preview, sounds              | `src/games/rise-of-cultures/`                  | Generated in code (land and place names from `world.ts`), generated SVG, synthesized sounds                   |
 | #261 | Map of Vellmark, cards, preview, sounds               | `src/games/rail-routes/`                       | Generated in code (map from `world.ts`), generated SVG, synthesized sounds                                    |
+| #262 | Reefs, pieces, preview, sounds                        | `src/games/reef-dominion/`                     | Generated in code (reefs from `world.ts`), generated SVG, synthesized sounds                                  |
 
 Third-party data: see `docs/GAME_EXPANSION_DATA.md`.

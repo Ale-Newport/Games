@@ -815,3 +815,32 @@ Defects found and fixed:
 
 `E2E_PORT=4391 npm run verify`: lint and typecheck clean; 612 test files, 5,211 unit tests passed;
 build passed; 924 Playwright tests passed (22.1 min).
+
+## #262 Reef Dominion
+
+| Suite                                      | Result                                                                 |
+| ------------------------------------------ | ---------------------------------------------------------------------- |
+| `tests/engine.test.ts` (incl. AI contract) | 22 passed                                                              |
+| `tests/ui.test.tsx` (jsdom)                | 2 passed (two rounds as the Shoal; hidden hands, decree, hint, resume) |
+| `tests/e2e/games/reef-dominion.spec.ts`    | 4 passed (2 tests × desktop/mobile)                                    |
+| Self-play, seats rotating                  | Admiral 6 of 9 as one of three factions; 8 of 8 with two               |
+
+Manual play (dev server, Spanish; desktop, then 375 px):
+
+- As the Shoal against admirals I followed the hints to the end: won 30 to 29 (Alliance) and 20
+  (Court) in round 16; two achievements were unlocked.
+- On a phone the map scrolls sideways and the page does not; I tapped Middlewater and built a
+  kelp farm from its actions.
+
+Defects found and fixed:
+
+- the Alliance trained 46 officers in that game (46 night operations a turn); officers are now
+  capped at 5;
+- long action buttons ran off the panel; they wrap now;
+- every card of a suit gave its own identical button; cards of a suit are now one choice;
+- the Spanish log read "indignó a Kelpgarden"; it now says the reef was outraged.
+
+## Full gate after #262
+
+`E2E_PORT=4391 npm run verify`: lint and typecheck clean; 614 test files, 5,235 unit tests passed;
+build passed; 928 Playwright tests passed (22.3 min).
