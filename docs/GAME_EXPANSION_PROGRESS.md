@@ -41,7 +41,7 @@ playable in production (unregistered games are not shown in the library).
 | 256 | Iron Fields (Scythe-style)           | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 257 | Trade League (Concordia-style)       | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 258 | Ages of Nations (Through the Ages)   | done     | done   | done    | done     | done | done  | done       | COMPLETE |
-| 259 | Wonder Draft (7 Wonders-style)       | —        | —      | —       | —        | —    | —     | —          | TODO     |
+| 259 | Wonder Draft (7 Wonders-style)       | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 260 | Rise of Cultures (Clash of Cultures) | —        | —      | —       | —        | —    | —     | —          | TODO     |
 | 261 | Rail Routes (Ticket to Ride-style)   | —        | —      | —       | —        | —    | —     | —          | TODO     |
 | 262 | Reef Dominion (Root-style)           | —        | —      | —       | —        | —    | —     | —          | TODO     |
@@ -173,3 +173,10 @@ playable in production (unregistered games are not shown in the library).
   levels, food, happiness, strength, 18 events and culture as the score. The sovereign AI looks
   two rounds ahead with determinized playouts (15 of 20 against a chieftain with 2 players; 7 of 15 as
   one of three).
+
+- 2026-11-28 — **#259 Wonder Draft COMPLETE**: a card-drafting game for 3–5 cities over three
+  ages: hidden simultaneous picks from hands of seven, building with own production or by buying
+  from neighbours at the cheapest price, seven invented wonder boards, chains, wars with both
+  neighbours, science sets and nine guilds (64 cards + 9 guilds). The master AI compares its best
+  choices on shared random deals of the unseen cards (13 of 15 as one of three cities; 10 of 26 as one of
+  four).

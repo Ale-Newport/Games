@@ -720,3 +720,33 @@ Defects found and fixed:
 
 `E2E_PORT=4391 npm run verify`: lint and typecheck clean; 606 test files, 5,132 unit tests passed;
 build passed; 912 Playwright tests passed (21.5 min).
+
+## #259 Wonder Draft
+
+| Suite                                      | Result                                                               |
+| ------------------------------------------ | -------------------------------------------------------------------- |
+| `tests/engine.test.ts` (incl. AI contract) | 25 passed                                                            |
+| `tests/ui.test.tsx` (jsdom)                | 2 passed (age I through the table; hidden hands, hint, view, resume) |
+| `tests/e2e/games/wonder-draft.spec.ts`     | 4 passed (2 tests × desktop/mobile)                                  |
+| Self-play, seats rotating                  | Master 13 of 15 as one of three cities; 10 of 26 as one of four      |
+
+Manual play (dev server, Spanish; desktop, then 375 px):
+
+- I built the Bathhouse with my own stone; the next hand arrived and the cities' points updated.
+- Hints played my city to the end against masters: lost 40 to 50 (wonder complete, 7 guild
+  points); the final table split every city's points by category.
+- On a phone there was no sideways overflow; I tapped Build on the Bathhouse and the last pick
+  listed all three cities' builds.
+
+Defects found and fixed:
+
+- the observation leaked the cards others sold or tucked (through the log); they are now face
+  down for everyone but their owner;
+- two of my own tests assumed neighbours could sell more than they make; the apprentice never
+  built science until symbols held were valued;
+- the city panel read "City of City 1"; it now reads "Built by …".
+
+## Full gate after #259
+
+`E2E_PORT=4391 npm run verify`: lint and typecheck clean; 608 test files, 5,159 unit tests passed;
+build passed; 916 Playwright tests passed (24.2 min).

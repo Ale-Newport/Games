@@ -7,8 +7,8 @@ Read `docs/GAME_EXPANSION_PLAN.md` first, then this file.
 1. **Completed**: #231 Graph Forecast (`graph-forecast`). Commit: `feat(games): complete #231
 Graph Forecast`.
 2. **Tests passing**: see `docs/GAME_EXPANSION_TESTS.md` (baseline + #231 + full verify).
-3. **Current unfinished game**: none in progress. #231–#258 are COMPLETE; next is **#259 Wonder Draft**.
-4. **Remaining**: #259–#264 (6 games), all TODO in `src/data/roadmap.ts` and unregistered.
+3. **Current unfinished game**: none in progress. #231–#259 are COMPLETE; next is **#260 Rise of Cultures**.
+4. **Remaining**: #260–#264 (5 games), all TODO in `src/data/roadmap.ts` and unregistered.
 5. **Known defects**: none open for #231. Build prints an `INEFFECTIVE_DYNAMIC_IMPORT` notice for
    `wdi.json` (the AI adapter imports it statically, the game dynamically); the data still ships in
    its own lazy chunk and never in the main bundle (checked).
@@ -20,10 +20,9 @@ Graph Forecast`.
 
 ## Next steps
 
-1. #259 Wonder Draft (7 Wonders-style): an original card-drafting game — three ages of
-   simultaneous drafting (pick one, pass the rest), resources and trade with neighbours, a
-   wonder board with stages, military conflicts between neighbours at the end of each age,
-   science sets and several scoring categories; rules engine with exhaustive tests and a real AI.
+1. #260 Rise of Cultures (Clash of Cultures-style): an original civilization game on a map —
+   cities that grow, settlers and armies, advances in a tech tree, culture and happiness,
+   events, combat and objectives; rules engine with exhaustive tests and a real AI.
 2. Continue in catalog order through #264.
 3. Board games (#247–#264) each need a dedicated rules engine with exhaustive rule tests, a real AI
    (MCTS / heuristic search in a Web Worker where needed), original themes and art. Expect several

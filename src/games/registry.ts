@@ -262,6 +262,7 @@ import { manifest as farmstead } from './farmstead/manifest';
 import { manifest as ironFields } from './iron-fields/manifest';
 import { manifest as tradeLeague } from './trade-league/manifest';
 import { manifest as agesOfNations } from './ages-of-nations/manifest';
+import { manifest as wonderDraft } from './wonder-draft/manifest';
 
 export const GAMES: readonly GameRegistration[] = [
   { manifest: ticTacToe, load: () => import('./tic-tac-toe/index') },
@@ -522,6 +523,7 @@ export const GAMES: readonly GameRegistration[] = [
   { manifest: ironFields, load: () => import('./iron-fields/index') },
   { manifest: tradeLeague, load: () => import('./trade-league/index') },
   { manifest: agesOfNations, load: () => import('./ages-of-nations/index') },
+  { manifest: wonderDraft, load: () => import('./wonder-draft/index') },
 ];
 
 export const MANIFESTS: readonly GameManifest[] = GAMES.map((g) => g.manifest);
