@@ -43,7 +43,7 @@ playable in production (unregistered games are not shown in the library).
 | 258 | Ages of Nations (Through the Ages)   | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 259 | Wonder Draft (7 Wonders-style)       | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 260 | Rise of Cultures (Clash of Cultures) | done     | done   | done    | done     | done | done  | done       | COMPLETE |
-| 261 | Rail Routes (Ticket to Ride-style)   | —        | —      | —       | —        | —    | —     | —          | TODO     |
+| 261 | Rail Routes (Ticket to Ride-style)   | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 262 | Reef Dominion (Root-style)           | —        | —      | —       | —        | —    | —     | —          | TODO     |
 | 263 | Guild Ascendancy (Dune: Imperium)    | —        | —      | —       | —        | —    | —     | —          | TODO     |
 | 264 | Stellar Expanse (Eclipse-style)      | —        | —      | —       | —        | —    | —     | —          | TODO     |
@@ -187,3 +187,10 @@ playable in production (unregistered games are not shown in the library).
   battles that can take cities, fifteen advances, four wonders and public objectives. The
   statesman AI plays its best actions to the end of the next round (10 of 12 against a chief with 2
   players; 8 of 9 as one of three).
+
+- 2026-11-28 — **#261 Rail Routes COMPLETE**: a route-building card game for 1–4 players on the
+  invented land of Vellmark (26 cities, 67 routes, 30 tickets valued by their shortest line): a
+  face-up market and deck, claiming routes with colour sets and wilds, doubled routes, secret
+  tickets, the last round and the longest-line bonus. The conductor AI plays its options to the
+  end of the game on random deals of what it cannot see (10 of 12 against a planner with 2 players;
+  4 of 9 (average 68 against 43) as one of three).

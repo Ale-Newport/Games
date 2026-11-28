@@ -787,3 +787,31 @@ Defects found and fixed:
 build passed; 920 Playwright tests passed (21.7 min). Two earlier runs stopped at the build: files
 of the next game, saved half-written into `src/` while the gate ran, did not typecheck. The next
 game was moved out of `src/` for the third run.
+
+## #261 Rail Routes
+
+| Suite                                      | Result                                                                                    |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `tests/engine.test.ts` (incl. AI contract) | 25 passed                                                                                 |
+| `tests/ui.test.tsx` (jsdom)                | 2 passed (twelve turns through the table; hidden hands, tickets, resume)                  |
+| `tests/e2e/games/rail-routes.spec.ts`      | 4 passed (2 tests × desktop/mobile)                                                       |
+| Self-play, seats rotating                  | Conductor 10 of 12 vs planner (2 players); 4 of 9 (average 68 against 43) as one of three |
+
+Manual play (dev server, Spanish; desktop, then 375 px):
+
+- I kept two of three tickets by checkbox; my ticket cities were ringed on the map.
+- Hints played my seat to the end against a conductor: won 84 to 69 (all tickets made, the
+  longest line); the final table split the points and three achievements were unlocked.
+- On a phone there was no sideways overflow; I tapped a face-up card and selected a route on the
+  map.
+
+Defects found and fixed:
+
+- the first conductor drew tickets too often and missed most of them;
+- "Wild" was cut off on the face-up cards on phones (smaller text there now);
+- the Spanish log read "una carta rojo"; it now names the colour after a colon.
+
+## Full gate after #261
+
+`E2E_PORT=4391 npm run verify`: lint and typecheck clean; 612 test files, 5,211 unit tests passed;
+build passed; 924 Playwright tests passed (22.1 min).
