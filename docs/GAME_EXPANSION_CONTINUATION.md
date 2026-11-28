@@ -7,8 +7,8 @@ Read `docs/GAME_EXPANSION_PLAN.md` first, then this file.
 1. **Completed**: #231 Graph Forecast (`graph-forecast`). Commit: `feat(games): complete #231
 Graph Forecast`.
 2. **Tests passing**: see `docs/GAME_EXPANSION_TESTS.md` (baseline + #231 + full verify).
-3. **Current unfinished game**: none in progress. #231–#257 are COMPLETE; next is **#258 Ages of Nations**.
-4. **Remaining**: #258–#264 (7 games), all TODO in `src/data/roadmap.ts` and unregistered.
+3. **Current unfinished game**: none in progress. #231–#258 are COMPLETE; next is **#259 Wonder Draft**.
+4. **Remaining**: #259–#264 (6 games), all TODO in `src/data/roadmap.ts` and unregistered.
 5. **Known defects**: none open for #231. Build prints an `INEFFECTIVE_DYNAMIC_IMPORT` notice for
    `wdi.json` (the AI adapter imports it statically, the game dynamically); the data still ships in
    its own lazy chunk and never in the main bundle (checked).
@@ -20,10 +20,10 @@ Graph Forecast`.
 
 ## Next steps
 
-1. #258 Ages of Nations (Through the Ages-style): an original civilization card engine — a card
-   row with rising costs, civil and military actions, workers on farms, mines, labs and
-   temples, food and happiness, leaders, wonders, military strength and culture scoring across
-   ages; rules engine with exhaustive tests and a real AI.
+1. #259 Wonder Draft (7 Wonders-style): an original card-drafting game — three ages of
+   simultaneous drafting (pick one, pass the rest), resources and trade with neighbours, a
+   wonder board with stages, military conflicts between neighbours at the end of each age,
+   science sets and several scoring categories; rules engine with exhaustive tests and a real AI.
 2. Continue in catalog order through #264.
 3. Board games (#247–#264) each need a dedicated rules engine with exhaustive rule tests, a real AI
    (MCTS / heuristic search in a Web Worker where needed), original themes and art. Expect several

@@ -261,6 +261,7 @@ import { manifest as planetShapers } from './planet-shapers/manifest';
 import { manifest as farmstead } from './farmstead/manifest';
 import { manifest as ironFields } from './iron-fields/manifest';
 import { manifest as tradeLeague } from './trade-league/manifest';
+import { manifest as agesOfNations } from './ages-of-nations/manifest';
 
 export const GAMES: readonly GameRegistration[] = [
   { manifest: ticTacToe, load: () => import('./tic-tac-toe/index') },
@@ -520,6 +521,7 @@ export const GAMES: readonly GameRegistration[] = [
   { manifest: farmstead, load: () => import('./farmstead/index') },
   { manifest: ironFields, load: () => import('./iron-fields/index') },
   { manifest: tradeLeague, load: () => import('./trade-league/index') },
+  { manifest: agesOfNations, load: () => import('./ages-of-nations/index') },
 ];
 
 export const MANIFESTS: readonly GameManifest[] = GAMES.map((g) => g.manifest);

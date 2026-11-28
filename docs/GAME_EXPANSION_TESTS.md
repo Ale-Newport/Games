@@ -688,3 +688,35 @@ Defects found and fixed:
 
 `E2E_PORT=4391 npm run verify` — lint, typecheck, 604 unit test files / 5,103 tests, build, 908
 Playwright tests (desktop + mobile): all passed.
+
+## #258 Ages of Nations
+
+| Suite                                      | Result                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------- |
+| `tests/engine.test.ts` (incl. AI contract) | 27 passed                                                                 |
+| `tests/ui.test.tsx` (jsdom)                | 2 passed (four rounds through the table; build, take, view, hint, resume) |
+| `tests/e2e/games/ages-of-nations.spec.ts`  | 4 passed (2 tests × desktop/mobile)                                       |
+| Self-play, seats rotating                  | Sovereign 15 of 20 vs chieftain (2 players); 7 of 15 as one of three      |
+
+Manual play (dev server, Spanish; desktop, then 375 px):
+
+- I built a farm by clicking its level-1 button, took Old Scrolls from the row and ended the turn
+  with E; the computer took two cards, built a mine and ended its turn, and the Pilgrims event
+  struck both nations (a tie).
+- Hints played my seat to the end against a sovereign: fifteen rounds, won 82 to 26; the end
+  panel, the record (1 played, 1 won, best 82) and the track with all fifteen events showed.
+- On a phone there was no sideways overflow; I tapped a barracks build (a military action) and
+  ended the turn, and the computer played.
+
+Defects found and fixed:
+
+- on phones the end-turn button sat below the row, the board and every panel; the actions panel
+  now comes first and sticks under the site header;
+- build buttons overflowed the narrow building cards on phones; they now wrap;
+- "happiness 1/0" was unclear (now "happiness 1 (needs 0)"); the events-left line showed after the
+  end and read badly with one event; "Maravillas: ninguno" had the wrong gender.
+
+## Full gate after #258
+
+`E2E_PORT=4391 npm run verify`: lint and typecheck clean; 606 test files, 5,132 unit tests passed;
+build passed; 912 Playwright tests passed (21.5 min).

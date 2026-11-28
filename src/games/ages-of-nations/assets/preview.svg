@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2a4a"/><stop offset="1" stop-color="#4a3b6b"/></linearGradient></defs>
+<rect width="320" height="200" fill="url(#sky)"/>
+<path d="M0 150 Q60 120 120 140 T240 130 T320 140 V200 H0Z" fill="#3c5a3a"/>
+<path d="M0 170 Q80 150 160 165 T320 160 V200 H0Z" fill="#2c4430"/>
+<polygon points="40,118 80,100 120,118" fill="#e0c25a" stroke="#1b1b1b" stroke-width="2"/>
+<rect x="44" y="118" width="72" height="6" fill="#f4ecd6" stroke="#1b1b1b" stroke-width="2"/>
+<rect x="48" y="124" width="6" height="26" fill="#f4ecd6" stroke="#1b1b1b" stroke-width="1.5"/>
+<rect x="62" y="124" width="6" height="26" fill="#f4ecd6" stroke="#1b1b1b" stroke-width="1.5"/>
+<rect x="76" y="124" width="6" height="26" fill="#f4ecd6" stroke="#1b1b1b" stroke-width="1.5"/>
+<rect x="90" y="124" width="6" height="26" fill="#f4ecd6" stroke="#1b1b1b" stroke-width="1.5"/>
+<rect x="104" y="124" width="6" height="26" fill="#f4ecd6" stroke="#1b1b1b" stroke-width="1.5"/>
+<rect x="40" y="150" width="80" height="6" fill="#f4ecd6" stroke="#1b1b1b" stroke-width="2"/>
+<polygon points="200,60 214,60 222,150 192,150" fill="#c9a6ff" stroke="#1b1b1b" stroke-width="2"/>
+<circle cx="207" cy="52" r="9" fill="#ffd23f" stroke="#1b1b1b" stroke-width="2"/>
+<line x1="195" y1="80" x2="219" y2="80" stroke="#1b1b1b" stroke-width="1.5"/>
+<line x1="195" y1="100" x2="219" y2="100" stroke="#1b1b1b" stroke-width="1.5"/>
+<line x1="195" y1="120" x2="219" y2="120" stroke="#1b1b1b" stroke-width="1.5"/>
+<path d="M240 156 V136 A26 22 0 0 1 292 136 V156 Z" fill="#e0703a" stroke="#1b1b1b" stroke-width="2"/>
+<path d="M256 156 V142 A10 10 0 0 1 276 142 V156 Z" fill="#1b1b1b"/>
+<line x1="140" y1="172" x2="150" y2="150" stroke="#e8c547" stroke-width="3"/>
+<line x1="150" y1="172" x2="160" y2="150" stroke="#e8c547" stroke-width="3"/>
+<line x1="160" y1="172" x2="170" y2="150" stroke="#e8c547" stroke-width="3"/>
+<line x1="170" y1="172" x2="180" y2="150" stroke="#e8c547" stroke-width="3"/>
+<circle cx="30" cy="30" r="1.6" fill="#ffffff" opacity="0.8"/>
+<circle cx="90" cy="20" r="1.6" fill="#ffffff" opacity="0.8"/>
+<circle cx="150" cy="40" r="1.6" fill="#ffffff" opacity="0.8"/>
+<circle cx="260" cy="25" r="1.6" fill="#ffffff" opacity="0.8"/>
+<circle cx="300" cy="60" r="1.6" fill="#ffffff" opacity="0.8"/>
+<circle cx="120" cy="70" r="1.6" fill="#ffffff" opacity="0.8"/>
+<rect x="18" y="176" width="24" height="18" rx="4" fill="#ffd23f" stroke="#1b1b1b" stroke-width="2"/>
+<text x="30" y="190" font-family="Georgia, serif" font-size="13" font-weight="700" text-anchor="middle" fill="#1b1b1b">I</text>
+<rect x="48" y="176" width="30" height="18" rx="4" fill="#ffd23f" stroke="#1b1b1b" stroke-width="2"/>
+<text x="63" y="190" font-family="Georgia, serif" font-size="13" font-weight="700" text-anchor="middle" fill="#1b1b1b">II</text>
+<rect x="84" y="176" width="36" height="18" rx="4" fill="#ffd23f" stroke="#1b1b1b" stroke-width="2"/>
+<text x="102" y="190" font-family="Georgia, serif" font-size="13" font-weight="700" text-anchor="middle" fill="#1b1b1b">III</text>
+</svg>

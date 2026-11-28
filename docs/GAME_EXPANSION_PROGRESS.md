@@ -40,7 +40,7 @@ playable in production (unregistered games are not shown in the library).
 | 255 | Farmstead (Agricola-style)           | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 256 | Iron Fields (Scythe-style)           | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 257 | Trade League (Concordia-style)       | done     | done   | done    | done     | done | done  | done       | COMPLETE |
-| 258 | Ages of Nations (Through the Ages)   | —        | —      | —       | —        | —    | —     | —          | TODO     |
+| 258 | Ages of Nations (Through the Ages)   | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 259 | Wonder Draft (7 Wonders-style)       | —        | —      | —       | —        | —    | —     | —          | TODO     |
 | 260 | Rise of Cultures (Clash of Cultures) | —        | —      | —       | —        | —    | —     | —          | TODO     |
 | 261 | Rail Routes (Ticket to Ride-style)   | —        | —      | —       | —        | —    | —     | —          | TODO     |
@@ -166,3 +166,10 @@ playable in production (unregistered games are not shown in the library).
   a hand of role cards, colonists, houses, provinces producing, trade, a market of 25 cards and
   end scoring by each card's patron. The magnate AI looks ahead with determinized playouts
   (15/16 against a clerk with 2 players; 3/9 (an even share; no real edge) as one of three).
+
+- 2026-11-28 — **#258 Ages of Nations COMPLETE**: a civilization card game for 1–4 players over
+  fifteen rounds in three ages: a sliding card row with rising costs (technologies, governments,
+  wonders, leaders, boons), civil and military actions, workers in six kinds of building at three
+  levels, food, happiness, strength, 18 events and culture as the score. The sovereign AI looks
+  two rounds ahead with determinized playouts (15 of 20 against a chieftain with 2 players; 7 of 15 as
+  one of three).
