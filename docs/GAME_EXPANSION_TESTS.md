@@ -656,3 +656,35 @@ application kept the machine at a load average of 80–160. The first was `rough
 answer lies on its scale”, a 2,000-question loop; it now has a 60 s limit, with its checks
 unchanged. The second was `renju` “no agent ever plays a forbidden point”, which passes alone in
 3 s.
+
+## #257 Trade League
+
+| Suite                                      | Result                                                                                |
+| ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `tests/engine.test.ts` (incl. AI contract) | 25 passed                                                                             |
+| `tests/ui.test.tsx` (jsdom)                | 2 passed (ten turns through the table; the builder, resume)                           |
+| `tests/e2e/games/trade-league.spec.ts`     | 4 passed (2 tests × desktop/mobile)                                                   |
+| Self-play, seats rotating                  | Magnate 15/16 vs clerk (2 players); 3/9 (an even share; no real edge) as one of three |
+
+Manual play (dev server, Spanish; desktop 1280 px, then 375 px):
+
+- I played the builder and clicked the capital, which selected the land colonist and highlighted
+  its four road neighbours.
+- I moved it to Fenwick, moved the sea colonist to Calder, and built a house in Calder (1 grain,
+  1 coin).
+- Hints played the seat to the end: a game of 40 turns, won 93 to 86.
+- On a phone the map scrolls sideways.
+
+Defects found and fixed:
+
+- a clerk traded the same good back and forth forever, freezing a game; each good is now sold or
+  bought in one merchant action;
+- an old save without the new field froze the table; saves are now validated for it;
+- clicks between a city's dot and its name fell through to the land drawing (found by the e2e
+  test), so each city now has a full hit area and the background ignores clicks;
+- the market was moved after the hand, so phones reach the controls sooner.
+
+## Full gate after #257
+
+`E2E_PORT=4391 npm run verify` — lint, typecheck, 604 unit test files / 5,103 tests, build, 908
+Playwright tests (desktop + mobile): all passed.

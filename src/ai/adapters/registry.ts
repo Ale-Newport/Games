@@ -286,6 +286,7 @@ export const AI_BUNDLES: Record<string, () => Promise<AnyBundle>> = {
   'planet-shapers': () => import('../../games/planet-shapers/ai-adapter').then((m) => m.bundle),
   farmstead: () => import('../../games/farmstead/ai-adapter').then((m) => m.bundle),
   'iron-fields': () => import('../../games/iron-fields/ai-adapter').then((m) => m.bundle),
+  'trade-league': () => import('../../games/trade-league/ai-adapter').then((m) => m.bundle),
 };
 
 export async function loadAiBundle(gameId: string): Promise<AnyBundle> {

@@ -39,7 +39,7 @@ playable in production (unregistered games are not shown in the library).
 | 254 | Planet Shapers (Terraforming Mars)   | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 255 | Farmstead (Agricola-style)           | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 256 | Iron Fields (Scythe-style)           | done     | done   | done    | done     | done | done  | done       | COMPLETE |
-| 257 | Trade League (Concordia-style)       | —        | —      | —       | —        | —    | —     | —          | TODO     |
+| 257 | Trade League (Concordia-style)       | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 258 | Ages of Nations (Through the Ages)   | —        | —      | —       | —        | —    | —     | —          | TODO     |
 | 259 | Wonder Draft (7 Wonders-style)       | —        | —      | —       | —        | —    | —     | —          | TODO     |
 | 260 | Rise of Cultures (Clash of Cultures) | —        | —      | —       | —        | —    | —     | —          | TODO     |
@@ -160,3 +160,9 @@ playable in production (unregistered games are not shown in the library).
   workers, mechs with abilities, structures, recruits, encounters, the Foundry, fights with secret
   power bids, stars and a popularity-tiered final count). The marshal AI plays its best sections
   out to the end of the game and wins 13/16 against a recruit.
+
+- 2026-11-28 — **#257 Trade League COMPLETE**: a card-driven trading game for 1–4 players on the
+  invented land of Vallmont (a capital, 21 cities in 7 provinces, roads and sea lanes, five goods):
+  a hand of role cards, colonists, houses, provinces producing, trade, a market of 25 cards and
+  end scoring by each card's patron. The magnate AI looks ahead with determinized playouts
+  (15/16 against a clerk with 2 players; 3/9 (an even share; no real edge) as one of three).
