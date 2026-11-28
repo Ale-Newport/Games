@@ -2,7 +2,7 @@
 
 <!-- GENERATED FILE: edit src/data/roadmap.ts and run `npm run roadmap`. -->
 
-**Complete:** 259 / 264 · **In progress:** 0 · **Testing:** 0 · **Blocked:** 0 · **To do:** 5
+**Complete:** 260 / 264 · **In progress:** 0 · **Testing:** 0 · **Blocked:** 0 · **To do:** 4
 
 Status values: `TODO`, `IN_PROGRESS`, `TESTING`, `COMPLETE`, `BLOCKED`. Part columns: ✔ done, ◐ partial, — not started.
 A game is COMPLETE only when it meets [the definition of done](game-standards.md).
@@ -310,7 +310,7 @@ A game is COMPLETE only when it meets [the definition of done](game-standards.md
 | 257 | Trade League (Concordia-style) | `trade-league` | COMPLETE | ✔ | ✔ | ✔ | ✔ | ✔ | 2026-11-28 |  |
 | 258 | Ages of Nations (Through the Ages-style) | `ages-of-nations` | COMPLETE | ✔ | ✔ | ✔ | ✔ | ✔ | 2026-11-28 |  |
 | 259 | Wonder Draft (7 Wonders-style) | `wonder-draft` | COMPLETE | ✔ | ✔ | ✔ | ✔ | ✔ | 2026-11-28 |  |
-| 260 | Rise of Cultures (Clash of Cultures-style) | `rise-of-cultures` | TODO | — | — | — | — | — |  |  |
+| 260 | Rise of Cultures (Clash of Cultures-style) | `rise-of-cultures` | COMPLETE | ✔ | ✔ | ✔ | ✔ | ✔ | 2026-11-28 |  |
 | 261 | Rail Routes (Ticket to Ride-style) | `rail-routes` | TODO | — | — | — | — | — |  |  |
 | 262 | Reef Dominion (Root-style) | `reef-dominion` | TODO | — | — | — | — | — |  |  |
 | 263 | Guild Ascendancy (Dune: Imperium-style) | `guild-ascendancy` | TODO | — | — | — | — | — |  |  |

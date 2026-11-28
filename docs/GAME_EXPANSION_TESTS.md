@@ -750,3 +750,40 @@ Defects found and fixed:
 
 `E2E_PORT=4391 npm run verify`: lint and typecheck clean; 608 test files, 5,159 unit tests passed;
 build passed; 916 Playwright tests passed (24.2 min).
+
+## #260 Rise of Cultures
+
+| Suite                                      | Result                                                                  |
+| ------------------------------------------ | ----------------------------------------------------------------------- |
+| `tests/engine.test.ts` (incl. AI contract) | 25 passed                                                               |
+| `tests/ui.test.tsx` (jsdom)                | 2 passed (three rounds through the table; collect, learn, move, resume) |
+| `tests/e2e/games/rise-of-cultures.spec.ts` | 4 passed (2 tests × desktop/mobile)                                     |
+| Self-play, seats rotating                  | Statesman 10 of 12 vs chief (2 players); 8 of 9 as one of three         |
+
+Manual play (dev server, Spanish; desktop, then 375 px):
+
+- I clicked my city: four collect buttons showed what each focus would bring, plus recruit and
+  celebrate.
+- Hints played my people to the end against a statesman: ten rounds, won 17 to 15 (two cities,
+  twelve advances, an objective); the final table split the points by category and two
+  achievements were unlocked.
+- On a phone the map scrolls sideways inside its frame; I tapped my city and collected.
+
+Defects found and fixed:
+
+- on phones the page overflowed sideways (the map's frame did not stretch in the one-column
+  layout);
+- a React lint error about refs read during render, from building the buttons' click handlers in
+  a render-time helper;
+- clicking a stack during a move could step another stack onto it; the move panel now lists your
+  stacks to pick from;
+- two collect buttons could read the same ("2 food"); each now names its focus;
+- the first chief hoarded resources and ended turns early, and size-1 cities collected only one
+  space.
+
+## Full gate after #260
+
+`E2E_PORT=4391 npm run verify`: lint and typecheck clean; 610 test files, 5,186 unit tests passed;
+build passed; 920 Playwright tests passed (21.7 min). Two earlier runs stopped at the build: files
+of the next game, saved half-written into `src/` while the gate ran, did not typecheck. The next
+game was moved out of `src/` for the third run.

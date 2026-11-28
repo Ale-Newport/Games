@@ -42,7 +42,7 @@ playable in production (unregistered games are not shown in the library).
 | 257 | Trade League (Concordia-style)       | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 258 | Ages of Nations (Through the Ages)   | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 259 | Wonder Draft (7 Wonders-style)       | done     | done   | done    | done     | done | done  | done       | COMPLETE |
-| 260 | Rise of Cultures (Clash of Cultures) | —        | —      | —       | —        | —    | —     | —          | TODO     |
+| 260 | Rise of Cultures (Clash of Cultures) | done     | done   | done    | done     | done | done  | done       | COMPLETE |
 | 261 | Rail Routes (Ticket to Ride-style)   | —        | —      | —       | —        | —    | —     | —          | TODO     |
 | 262 | Reef Dominion (Root-style)           | —        | —      | —       | —        | —    | —     | —          | TODO     |
 | 263 | Guild Ascendancy (Dune: Imperium)    | —        | —      | —       | —        | —    | —     | —          | TODO     |
@@ -180,3 +180,10 @@ playable in production (unregistered games are not shown in the library).
   neighbours, science sets and nine guilds (64 cards + 9 guilds). The master AI compares its best
   choices on shared random deals of the unseen cards (13 of 15 as one of three cities; 10 of 26 as one of
   four).
+
+- 2026-11-28 — **#260 Rise of Cultures COMPLETE**: a civilization game for 1–4 players on an
+  invented hex land of 61 named spaces over ten rounds: three actions a turn (advances, founding
+  cities, collecting, buildings, wonders, recruiting, moving, celebrating), city moods, dice
+  battles that can take cities, fifteen advances, four wonders and public objectives. The
+  statesman AI plays its best actions to the end of the next round (10 of 12 against a chief with 2
+  players; 8 of 9 as one of three).
