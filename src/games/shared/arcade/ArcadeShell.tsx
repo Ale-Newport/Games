@@ -124,7 +124,7 @@ export function ArcadeShell<S, A extends string>({
   const heldRef = useRef(new Set<Control>());
   // Presses since the last step, so a tap shorter than one step still counts.
   const tappedRef = useRef(new Set<Control>());
-  const pointerRef = useRef<PointerAt | null>(null);
+  const pointerRef = useRef<(PointerAt & { pointerId: number }) | null>(null);
   // Where the last touch landed, kept until a step reads it (a quick tap still counts).
   const pointerTapRef = useRef<PointerAt | null>(null);
   // Where a mouse hovers (games that steer by hovering).
@@ -327,6 +327,13 @@ export function ArcadeShell<S, A extends string>({
     };
   };
 
+  const cancelAim = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (pointerRef.current?.pointerId !== e.pointerId) return;
+    pointerRef.current = null;
+    pointerTapRef.current = null;
+    hoverRef.current = null;
+  };
+
   if (mode === 'menu') {
     return (
       <div className={shared.menu} data-testid={id('menu')}>
@@ -426,25 +433,34 @@ export function ArcadeShell<S, A extends string>({
           role="img"
           data-testid={id('canvas')}
           onPointerDown={(e) => {
-            if (paused || ended || !def.pointer || mode !== 'play') return;
+            if (paused || ended || !def.pointer || mode !== 'play' || pointerRef.current) return;
             e.currentTarget.setPointerCapture?.(e.pointerId);
-            pointerRef.current = { ...toLogical(e), down: true, mouse: e.pointerType === 'mouse' };
+            hoverRef.current = null;
+            pointerRef.current = {
+              pointerId: e.pointerId,
+              ...toLogical(e),
+              down: true,
+              mouse: e.pointerType === 'mouse',
+            };
             pointerTapRef.current = pointerRef.current;
           }}
           onPointerMove={(e) => {
-            if (pointerRef.current) pointerRef.current = { ...pointerRef.current, ...toLogical(e) };
+            if (pointerRef.current) {
+              if (pointerRef.current.pointerId !== e.pointerId) return;
+              pointerRef.current = { ...pointerRef.current, ...toLogical(e) };
+            }
             if (def.hover && e.pointerType === 'mouse' && mode === 'play')
               hoverRef.current = { ...toLogical(e), mouse: true };
           }}
           onPointerLeave={() => {
             hoverRef.current = null;
           }}
-          onPointerUp={() => {
-            pointerRef.current = null;
+          onPointerUp={(e) => {
+            // A quick tap still counts on the next step, even after implicit capture loss.
+            if (pointerRef.current?.pointerId === e.pointerId) pointerRef.current = null;
           }}
-          onPointerCancel={() => {
-            pointerRef.current = null;
-          }}
+          onPointerCancel={cancelAim}
+          onLostPointerCapture={cancelAim}
         />
         {(paused || ended) && (
           <div className={styles.overlay} data-testid={id('overlay')}>
