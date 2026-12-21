@@ -7,6 +7,7 @@
  */
 import { Bot, CalendarDays, PartyPopper, Play, RotateCcw, Shuffle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Modal } from '../../../components/Modal';
 import { ShareResult } from '../../../components/ShareResult';
 import { gameLink } from '../../../app/router';
 import { Rng, randomSeed } from '../../../core/game-engine/random';
@@ -55,13 +56,14 @@ interface Saved {
   history?: string[];
   run: SurveyState | null;
   names: string[];
+  partyNames?: string[];
   /** Daily scores by YYYYMMDD key, per language. */
   daily: Record<string, number>;
   lastDaily: SurveyState | null;
 }
 
 type Phase = 'pass' | 'preview' | 'answer' | 'reveal';
-type Mode = 'menu' | 'play' | 'watch' | 'friend';
+type Mode = 'menu' | 'play' | 'watch' | 'practice';
 
 export const todayKey = (d = new Date()) =>
   d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
@@ -89,6 +91,8 @@ const isSaved = (d: unknown): d is Saved => {
     (s.lastDaily === null || isValidSurveyState(s.lastDaily)) &&
     (s.history === undefined ||
       (Array.isArray(s.history) && s.history.every((id) => typeof id === 'string'))) &&
+    (s.partyNames === undefined ||
+      (Array.isArray(s.partyNames) && s.partyNames.every((name) => typeof name === 'string'))) &&
     Array.isArray(s.names) &&
     typeof s.daily === 'object' &&
     s.daily !== null
@@ -115,6 +119,8 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
   const [mode, setMode] = useState<Mode>(services.launchParams.mode === 'watch' ? 'watch' : 'menu');
   const [lang, setLang] = useState<Lang>(locale === 'es' ? 'es' : 'en');
   const [players, setPlayers] = useState(2);
+  const [loaded, setLoaded] = useState(false);
+  const [pending, setPending] = useState<RunKind | null>(null);
   const [saved, setSaved] = useState<Saved>({ run: null, names: [], daily: {}, lastDaily: null });
   const [run, setRunState] = useState<SurveyState | null>(null);
   const [phase, setPhaseState] = useState<Phase>('preview');
@@ -153,7 +159,9 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
   useEffect(() => {
     let cancelled = false;
     void slot.load().then((d) => {
-      if (!cancelled && d) setSaved(d);
+      if (cancelled) return;
+      if (d) setSaved(d);
+      setLoaded(true);
     });
     return () => {
       cancelled = true;
@@ -172,6 +180,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
 
   const persist = (patch: Partial<Saved>) => {
     const next = { ...savedRef.current, ...patch };
+    savedRef.current = next;
     setSaved(next);
     void slot.save(next);
   };
@@ -196,7 +205,11 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
     setLang(s.lang);
     if (s.players > 1) setPlayers(s.players);
     beginTurn(s, m);
-    if (m === 'play') persist({ run: s });
+    if (m === 'play') {
+      const prior = savedRef.current;
+      const partyNames = s === prior.run && prior.partyNames ? prior.partyNames : names(s.players);
+      persist({ run: s, partyNames: s.kind === 'party' ? partyNames : [] });
+    }
   };
 
   const fresh = (kind: RunKind, m: Mode = 'play') =>
@@ -206,9 +219,9 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
         lang,
         kind,
         seed: fixedSeed ?? randomSeed() >>> 0,
-        expanded: fixedSeed === null || m === 'friend',
+        expanded: fixedSeed === null || m === 'practice',
         history:
-          m === 'friend'
+          m === 'practice'
             ? runRef.current?.prompts
             : fixedSeed !== null || m === 'watch'
               ? []
@@ -259,8 +272,8 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
     setReveal({ prompt: prev.prompt, player: prev.player, answer, match });
     setPhase('reveal');
     setFeedback(null);
-    if (mode === 'play') persist({ run: next.status === 'done' ? null : next });
     if (next.status === 'done') finishRun(next);
+    else if (mode === 'play') persist({ run: next });
   };
 
   const submit = (text: string) => {
@@ -377,14 +390,71 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
 
   // ---------------------------------------------------------------- menu
   if (mode === 'menu' || !run) {
+    if (!loaded) return null;
     const stats = services.getStats();
     const today = todayKey();
     const invited = decodeRun(services.launchParams.set, polarity);
     const doneToday = saved.daily[dailyKey(today, lang)];
     const streak = dailyStreak(saved.daily, today);
     const resumable = saved.run && saved.run.status === 'playing' ? saved.run : null;
+    const requestRun = (kind: RunKind) => {
+      if (!resumable) fresh(kind);
+      else if (
+        kind === 'daily' &&
+        resumable.day === today &&
+        resumable.kind === 'daily' &&
+        resumable.lang === lang
+      )
+        start(resumable, 'play');
+      else setPending(kind);
+    };
     return (
       <div className={shared.menu} data-testid="sv-menu">
+        {pending && resumable && (
+          <Modal
+            open
+            onClose={() => setPending(null)}
+            title={t('menu.keep')}
+            closeLabel={t('menu.cancel')}
+          >
+            <p>
+              {t('menu.resumeHint', { n: resumable.prompt + 1 })} · {t('lang.' + resumable.lang)}
+            </p>
+            <p>{t('menu.practiceHint')}</p>
+            <div className={shared.menuActions}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                data-testid="sv-practice"
+                onClick={() => {
+                  setPending(null);
+                  fresh(pending, 'practice');
+                }}
+              >
+                {t('menu.practice')}
+              </button>
+              <button
+                type="button"
+                className="btn"
+                data-testid="sv-replace"
+                onClick={() => {
+                  setPending(null);
+                  fresh(pending);
+                }}
+              >
+                {t('menu.replace')}
+              </button>
+              <button
+                type="button"
+                className="btn"
+                data-testid="sv-cancel"
+                onClick={() => setPending(null)}
+              >
+                {t('menu.cancel')}
+              </button>
+            </div>
+          </Modal>
+        )}
         <div className={shared.menuCard}>
           <h2 className={shared.menuTitle}>{tp('title')}</h2>
           <p className="muted">{tp('subtitle')}</p>
@@ -393,7 +463,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
               type="button"
               className="btn btn-primary"
               data-testid="sv-invite"
-              onClick={() => start(invited, 'friend')}
+              onClick={() => start(invited, 'practice')}
             >
               {locale === 'es' ? 'Jugar al reto compartido' : 'Play shared set'} ·{' '}
               {invited.lang.toUpperCase()} · {invited.players}P
@@ -446,7 +516,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => fresh('daily')}
+                onClick={() => requestRun('daily')}
                 data-testid="sv-daily"
               >
                 <CalendarDays size={16} /> {tp('daily')}
@@ -459,7 +529,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
             <button
               type="button"
               className={doneToday === undefined ? 'btn' : 'btn btn-primary'}
-              onClick={() => fresh('unlimited')}
+              onClick={() => requestRun('unlimited')}
               data-testid="sv-unlimited"
             >
               <Shuffle size={16} /> {t('menu.unlimited')}
@@ -494,7 +564,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
               <button
                 type="button"
                 className="btn"
-                onClick={() => fresh('party')}
+                onClick={() => requestRun('party')}
                 data-testid="sv-party"
               >
                 <PartyPopper size={16} /> {t('menu.party')}
@@ -511,7 +581,13 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
                   onChange={(e) => {
                     const list = names(MAX_PLAYERS);
                     list[i] = e.target.value;
-                    persist({ names: list });
+                    // Preserve names for parties saved before the roster snapshot was added.
+                    persist({
+                      names: list,
+                      ...(resumable?.kind === 'party' && !saved.partyNames
+                        ? { partyNames: names(resumable.players) }
+                        : {}),
+                    });
                   }}
                 />
               ))}
@@ -524,7 +600,12 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
 
   // ---------------------------------------------------------------- play
   const s = run;
-  const playerNames = s.players > 1 ? names(s.players) : [services.profileName || ''];
+  const playerNames =
+    s.players > 1
+      ? mode === 'play' && saved.partyNames?.length === s.players
+        ? saved.partyNames
+        : names(s.players)
+      : [services.profileName || ''];
   const done = s.status === 'done' && !reveal;
   const activePlayer = reveal ? reveal.player : s.player;
   const score = playerScore(s, activePlayer);

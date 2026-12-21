@@ -128,3 +128,74 @@ it('finishes and rematches an invitation without displacing a live save', async 
   fireEvent.click(screen.getByTestId('sv-resume'));
   expect(screen.getByTestId('sv-question').textContent).toBe(original);
 });
+
+it('resumes today at the next question and keeps the original party roster on reload', async () => {
+  vi.useFakeTimers();
+  const setup = createTestServices();
+  const view = render(<Game services={setup.services} />);
+  await settle(0);
+  const click = (id: string) => fireEvent.click(screen.getByTestId('sv-' + id));
+  click('daily');
+  await settle(28500);
+  click('next');
+  const second = screen.getByTestId('sv-question').textContent;
+  click('menu-btn');
+  click('daily');
+  expect(screen.getByTestId('sv-question').textContent).toBe(second);
+  view.unmount();
+
+  const party = createTestServices();
+  const table = render(<Game services={party.services} />);
+  await settle(0);
+  const rename = (name: string) =>
+    fireEvent.change(screen.getAllByRole('textbox')[0]!, { target: { value: name } });
+  rename('Ada');
+  click('party');
+  click('menu-btn');
+  rename('Luis');
+  table.unmount();
+  const restored = createTestServices({}, party.getSaved());
+  render(<Game services={restored.services} />);
+  await settle(0);
+  click('resume');
+  expect(screen.getByTestId('sv-pass').textContent).toContain('Ada');
+  click('menu-btn');
+  expect(screen.getAllByRole('textbox')[0]).toHaveProperty('value', 'Luis');
+});
+
+it('protects the original run on cancel and practice until replacement is explicit', async () => {
+  vi.useFakeTimers();
+  const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
+    value(this: HTMLDialogElement) {
+      this.open = true;
+    },
+  });
+  try {
+    const { services, calls, getSaved } = createTestServices();
+    render(<Game services={services} />);
+    await settle(0);
+    const click = (id: string) => fireEvent.click(screen.getByTestId('sv-' + id));
+    click('unlimited');
+    const before = getSaved();
+    click('menu-btn');
+    click('party');
+    click('cancel');
+    expect(getSaved()).toEqual(before);
+    click('party');
+    click('practice');
+    expect(screen.getByTestId('sv-pass')).toBeTruthy();
+    click('ready');
+    await settle(28500);
+    click('menu-btn');
+    expect(getSaved()).toEqual(before);
+    expect(calls.results).toHaveLength(0);
+    click('party');
+    click('replace');
+    expect(getSaved()).toMatchObject({ run: { kind: 'party', players: 2 } });
+  } finally {
+    if (original) Object.defineProperty(HTMLDialogElement.prototype, 'showModal', original);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+  }
+});
