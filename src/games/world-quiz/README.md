@@ -7,7 +7,7 @@ name, and name capitals and flags against the clock. Built on the shared quiz mo
 
 | File                                       | Role                                                    |
 | ------------------------------------------ | ------------------------------------------------------- |
-| `quizzes.ts`                               | The 21 quizzes, generated from the world data           |
+| `quizzes.ts`                               | The 30 quizzes, generated from the world data           |
 | `../shared/world/`                         | Natural Earth shapes, names, aliases, facts, `WorldMap` |
 | `Game.tsx`, `ai-adapter.ts`, `manifest.ts` | Achievements, AI bundle, metadata                       |
 

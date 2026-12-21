@@ -4,6 +4,8 @@ import {
   clickCountry,
   currentItem,
   foundCount,
+  featuredQuiz,
+  normalize,
   newAttempt,
   total,
   typeAnswer,
@@ -15,8 +17,8 @@ import { QUIZZES, SOVEREIGN } from '../quizzes';
 const quiz = (id: string) => QUIZZES.find((q) => q.id === id)!;
 
 describe('World Quiz bank', () => {
-  it('has 21 quizzes over 196 sovereign countries', () => {
-    expect(QUIZZES).toHaveLength(21);
+  it('has 30 quizzes over 196 sovereign countries', () => {
+    expect(QUIZZES).toHaveLength(30);
     expect(SOVEREIGN).toHaveLength(196);
     expect(total(quiz('countries-world'))).toBe(196);
     expect(total(quiz('flags-world'))).toBe(196);
@@ -74,4 +76,75 @@ describeAdapterContract(env, {
   playouts: 2,
   maxSteps: 400,
   illegalActions: () => ['a:-1', 'a:9999', 'pass' as never],
+});
+
+it('covers every flag in regional play and accepts both languages for all new slides', () => {
+  expect(featuredQuiz(QUIZZES, 20260101).id).toBe('capitals-eu');
+  expect(featuredQuiz(QUIZZES, 20261231).id).toBe('click-eu');
+  expect(new Set(QUIZZES.map((q) => q.id)).size).toBe(QUIZZES.length);
+  const flags = QUIZZES.filter((q) => q.id.startsWith('flags-') && q.id !== 'flags-world').flatMap(
+    (q) => q.items.map((it) => it.iso2),
+  );
+  expect(flags.length).toBe(196);
+  expect(new Set(flags).size).toBe(196);
+  const extras = QUIZZES.filter((q) => q.featuredFrom);
+  expect(extras).toHaveLength(9);
+  for (const q of extras) {
+    expect(q.items.length).toBeGreaterThan(5);
+    for (const lang of ['en', 'es'] as const) {
+      let s = newAttempt(q, lang, 32);
+      const hints = new Set<string>();
+      for (let i = 0; i < q.items.length; i++) {
+        const it = q.items[currentItem(q, s)!]!;
+        if (q.id.startsWith('from-capital-')) {
+          const clue = normalize(it.hint![lang]);
+          expect(clue).not.toContain(normalize(it.display[lang]));
+          expect(hints.has(clue), clue).toBe(false);
+          hints.add(clue);
+        }
+        s = typeAnswer(q, s, it.display[lang]).state;
+      }
+      expect(s.status, q.id).toBe('won');
+    }
+  }
+  expect(extras.map((q) => [q.id, q.items.length])).toMatchInlineSnapshot(`
+    [
+      [
+        "flags-af",
+        54,
+      ],
+      [
+        "flags-as",
+        48,
+      ],
+      [
+        "flags-oc",
+        13,
+      ],
+      [
+        "from-capital-eu",
+        41,
+      ],
+      [
+        "from-capital-as",
+        46,
+      ],
+      [
+        "from-capital-af",
+        52,
+      ],
+      [
+        "from-capital-na",
+        19,
+      ],
+      [
+        "from-capital-sa",
+        11,
+      ],
+      [
+        "from-capital-oc",
+        13,
+      ],
+    ]
+  `);
 });

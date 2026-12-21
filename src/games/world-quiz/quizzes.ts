@@ -4,7 +4,7 @@
  * biggest countries by population and area.
  */
 import type { LocalizedText } from '../../core/i18n';
-import { item, keysOf, type Quiz, type QuizItem } from '../shared/quiz/engine';
+import { item, keysOf, normalize, type Quiz, type QuizItem } from '../shared/quiz/engine';
 import type { Continent } from '../shared/world/meta';
 import { NAMES } from '../shared/world/names';
 import { COUNTRIES, type Country } from '../shared/world/world';
@@ -178,6 +178,31 @@ function ranked(
 
 const ALL: Continent[] = ['eu', 'as', 'af', 'na', 'sa', 'oc'];
 
+function reverseCapitals(region: Continent): Quiz {
+  const name = CONTINENT_NAMES[region];
+  // No clue should contain its answer in either language, including accepted aliases.
+  const items = of([region]).flatMap((c) => {
+    const answer = countryItem(c, { hint: c.capital });
+    const names = [...answer.keys.en, ...answer.keys.es];
+    const clues = [normalize(c.capital.en), normalize(c.capital.es)];
+    return clues.some((h) => !h || names.some((n) => n.length >= 3 && h.includes(n)))
+      ? []
+      : [answer];
+  });
+  return {
+    id: 'from-capital-' + region,
+    category: 'capitals',
+    format: 'slideshow',
+    shuffle: true,
+    title: L('From capital to country · ' + name.en, 'De capital a país · ' + name.es),
+    description: L(
+      'Name the country that has each capital. Skip a city to return to it later.',
+      'Escribe el país de cada capital. Puedes saltar una ciudad y volver a ella después.',
+    ),
+    items,
+    seconds: items.length * 7,
+  };
+}
 export const QUIZZES: Quiz[] = [
   mapType('countries-world', ALL, L('Countries of the world', 'Países del mundo'), 15 * 60),
   ...(['eu', 'as', 'af', 'na', 'sa', 'oc'] as Continent[]).map((c) =>
@@ -239,4 +264,11 @@ export const QUIZZES: Quiz[] = [
     L('Largest countries by area', 'Países más grandes por superficie'),
     4 * 60,
   ),
+
+  ...[
+    flags('flags-af', ['af'], L('Flags of Africa', 'Banderas de África'), 360),
+    flags('flags-as', ['as'], L('Flags of Asia', 'Banderas de Asia'), 330),
+    flags('flags-oc', ['oc'], L('Flags of Oceania', 'Banderas de Oceanía'), 120),
+    ...ALL.map(reverseCapitals),
+  ].map((q) => ({ ...q, featuredFrom: 20270101 })),
 ];

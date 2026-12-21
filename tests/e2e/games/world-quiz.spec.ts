@@ -25,3 +25,16 @@ test('World Quiz: click the named country', async ({ page }) => {
   await expect(page.getByTestId('qz-map')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByTestId('qz-prompt')).toContainText(/Click|Haz clic/);
 });
+
+test('Spanish capital clues keep the order of the shared challenge', async ({ page }) => {
+  await freshStart(page, '/game/world-quiz?challenge=from-capital-sa&language=es&order=34', 'es');
+  await page.getByTestId('qz-challenge').click();
+  const prompt = page.getByTestId('qz-prompt');
+  const first = await prompt.innerText();
+  await page.getByTestId('qz-skip').click();
+  await expect(prompt).not.toHaveText(first);
+  await expectNoHorizontalOverflow(page);
+  await page.reload();
+  await page.getByTestId('qz-challenge').click();
+  await expect(prompt).toHaveText(first);
+});
