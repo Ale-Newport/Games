@@ -212,6 +212,7 @@
 }
 
 .source {
+  overflow-wrap: anywhere;
   font-size: var(--text-xs);
   color: var(--text-muted);
 }
@@ -486,4 +487,8 @@
   .options {
     grid-template-columns: 1fr;
   }
+}
+
+.source a {
+  color: inherit;
 }

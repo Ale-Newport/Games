@@ -11,6 +11,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { creator, plain } from './commons-credit';
 
 const root = join(import.meta.dirname, '..');
 const game = join(root, 'src', 'games', 'aerial-eye');
@@ -23,19 +24,11 @@ const UA = { 'User-Agent': 'arcade-games-data-builder/1.0 (offline dataset build
 type Row = (string | number | number[])[];
 const places = JSON.parse(readFileSync(join(game, 'places.json'), 'utf8')) as Row[];
 
-const strip = (html = '') =>
-  html
-    .replace(/<[^>]+>/g, '')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#039;/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
-
 interface Info {
   thumb: string;
   page: string;
   artist: string;
+  attribution: string;
   license: string;
   licenseUrl: string;
 }
@@ -76,8 +69,9 @@ for (let i = 0; i < places.length; i += 40) {
     infos.set(title, {
       thumb: ii.thumburl,
       page: ii.descriptionurl,
-      artist: strip(m.Artist?.value) || 'Unknown author',
-      license: strip(m.LicenseShortName?.value),
+      artist: creator(m.Artist?.value),
+      attribution: plain(m.Attribution?.value),
+      license: plain(m.LicenseShortName?.value),
       licenseUrl: m.LicenseUrl?.value ?? '',
     });
   }
@@ -86,7 +80,14 @@ for (let i = 0; i < places.length; i += 40) {
 
 const credits: Record<
   string,
-  { file: string; page: string; artist: string; license: string; licenseUrl: string }
+  {
+    file: string;
+    page: string;
+    artist: string;
+    attribution?: string;
+    license: string;
+    licenseUrl: string;
+  }
 > = {};
 const kept: Row[] = [];
 for (const p of places) {
@@ -117,9 +118,11 @@ for (const p of places) {
   credits[qid] = {
     file,
     page: info.page,
-    artist: info.artist.slice(0, 120),
+    artist: info.artist,
     license: info.license,
     licenseUrl: info.licenseUrl,
+    attribution:
+      info.attribution && info.attribution !== info.artist ? info.attribution : undefined,
   };
   kept.push(p.slice(0, 10));
 }

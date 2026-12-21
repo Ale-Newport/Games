@@ -50,14 +50,12 @@ import {
   type Session,
   type Topic,
 } from './engine';
+import { PhotoCredit, type Credit } from '../shared/daily/PhotoCredit';
 import { STRINGS } from './i18n';
 import styles from './PriceCheck.module.css';
 import { SOUNDS } from './sounds';
 
-type Credits = Record<
-  string,
-  { file: string; page: string; artist: string; license: string; licenseUrl: string }
->;
+type Credits = Record<string, Credit>;
 interface Tally {
   rounds: number;
   sum: number;
@@ -543,23 +541,7 @@ export function PriceGame({ services }: GameProps) {
               {credit && (
                 <>
                   {' · '}
-                  <a href={credit.page} target="_blank" rel="noreferrer" data-testid="pc-credit">
-                    {t('reveal.photo', { artist: credit.artist, license: credit.license })}
-                  </a>
-                  {credit.licenseUrl && (
-                    <>
-                      {' '}
-                      ·{' '}
-                      <a
-                        href={credit.licenseUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        data-testid="pc-license"
-                      >
-                        {locale === 'es' ? 'Licencia' : 'License'}
-                      </a>
-                    </>
-                  )}
+                  <PhotoCredit credit={credit} es={locale === 'es'} prefix="pc" t={t} />
                 </>
               )}
             </p>

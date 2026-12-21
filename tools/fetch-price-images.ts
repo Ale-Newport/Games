@@ -9,6 +9,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { creator, plain } from './commons-credit';
 
 const root = join(import.meta.dirname, '..');
 const game = join(root, 'src', 'games', 'price-check');
@@ -22,19 +23,11 @@ const items = (JSON.parse(readFileSync(join(game, 'items.json'), 'utf8')) as { i
   .items;
 const wanted = items.filter((i) => i[9]).map((i) => ({ id: i[0]!, file: i[9]! }));
 
-const strip = (html = '') =>
-  html
-    .replace(/<[^>]+>/g, '')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#039;/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
-
 interface Info {
   thumb: string;
   page: string;
   artist: string;
+  attribution: string;
   license: string;
   licenseUrl: string;
 }
@@ -75,8 +68,9 @@ for (let i = 0; i < wanted.length; i += 40) {
     infos.set(title.replace(/^File:/, ''), {
       thumb: ii.thumburl,
       page: ii.descriptionurl,
-      artist: strip(m.Artist?.value) || 'Unknown author',
-      license: strip(m.LicenseShortName?.value) || 'see file page',
+      artist: creator(m.Artist?.value),
+      attribution: plain(m.Attribution?.value),
+      license: plain(m.LicenseShortName?.value) || 'see file page',
       licenseUrl: m.LicenseUrl?.value ?? '',
     });
   }
@@ -85,7 +79,14 @@ for (let i = 0; i < wanted.length; i += 40) {
 
 const credits: Record<
   string,
-  { file: string; page: string; artist: string; license: string; licenseUrl: string }
+  {
+    file: string;
+    page: string;
+    artist: string;
+    attribution?: string;
+    license: string;
+    licenseUrl: string;
+  }
 > = {};
 let saved = 0;
 for (const w of wanted) {
@@ -113,9 +114,11 @@ for (const w of wanted) {
   credits[w.id] = {
     file: w.file,
     page: info.page,
-    artist: info.artist.slice(0, 120),
+    artist: info.artist,
     license: info.license,
     licenseUrl: info.licenseUrl,
+    attribution:
+      info.attribution && info.attribution !== info.artist ? info.attribution : undefined,
   };
   saved++;
 }

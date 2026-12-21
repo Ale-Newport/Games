@@ -4,7 +4,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Frankfurt_Airport_ESA22312599.jpeg",
   "artist": "European Space Agency",
   "license": "Attribution",
-  "licenseUrl": ""
+  "licenseUrl": "",
+  "attribution": "Contains modified Copernicus Sentinel data 2020"
  },
  "Q193439": {
   "file": "Dubai International Airport1.jpg",
@@ -67,7 +68,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Narita_International_Airport_Aerial_photograph_2022.jpg",
   "artist": "国土地理院",
   "license": "Attribution",
-  "licenseUrl": ""
+  "licenseUrl": "",
+  "attribution": "Copyright © National Land Image Information (Color Aerial Photographs), Ministry of Land, Infrastructure, Transport and Tourism"
  },
  "Q821275": {
   "file": "Indira Gandhi International Airport - October 2018.jpg",
@@ -193,7 +195,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Chubu_Central_Airport_aerial_view.jpg",
   "artist": "Behbeh",
   "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "attribution": "BehBeh at Japanese Wikipedia"
  },
  "Q502670": {
   "file": "ChennaiAirport.jpg",
@@ -221,7 +224,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Bristol_airport_overview.jpg",
   "artist": "Tom Collins",
   "license": "CC BY-SA 3.0",
-  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "attribution": "Tomccoll at the English Wikipedia"
  },
  "Q201785": {
   "file": "Vista aérea Aeropuerto Internacional Eldorado Bogotá (SKBO-BOG) (8204598528).jpg",
@@ -235,14 +239,16 @@
   "page": "https://commons.wikimedia.org/wiki/File:Gostomel-airport.jpg",
   "artist": "Original uploader was Oleksiynaumov at en.wikipedia",
   "license": "CC BY 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "attribution": "Oleksiynaumov at en.wikipedia"
  },
  "Q381677": {
   "file": "JM Havana.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:JM_Havana.jpg",
   "artist": "Vgenecr at Dutch Wikipedia",
   "license": "CC BY-SA 3.0",
-  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "attribution": "Vgenecr"
  },
  "Q694434": {
   "file": "6020 Innsbruck, Flughafen Innsbruck 05 2023-09-11.jpg",
@@ -599,7 +605,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Earth_from_Space-_Tirana,_Albania_ESA507074.jpg",
   "artist": "European Space Agency",
   "license": "Attribution",
-  "licenseUrl": ""
+  "licenseUrl": "",
+  "attribution": "Contains modified Copernicus Sentinel data 2025"
  },
  "Q1899": {
   "file": "Aerial view of Kiev.jpg",
@@ -774,7 +781,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Hamburgfromair3.jpg",
   "artist": "Daveblack at English Wikipedia",
   "license": "CC BY-SA 3.0",
-  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "attribution": "Daveblack"
  },
  "Q1770": {
   "file": "Tallinn aerial 2022.jpg",
@@ -788,7 +796,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:040_Belgrade,_Serbia.jpg",
   "artist": "Marek Ślusarczyk (Tupungato) Photo gallery",
   "license": "CC BY 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "attribution": "Marek Slusarczyk"
  },
  "Q994": {
   "file": "Aerial view of Tbilisi. Gldani and Didi Tba.jpg",
@@ -933,7 +942,7 @@
  "Q190048": {
   "file": "Tassili n’Ajjer National Park NASA Landsat 7 (2000).jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Tassili_n%E2%80%99Ajjer_National_Park_NASA_Landsat_7_(2000).jpg",
-  "artist": "NASA Landsat 7 image by Michael Taylor, Landsat Science Project Office. Caption by Michon Scott based on image interpret",
+  "artist": "NASA Landsat 7 image by Michael Taylor, Landsat Science Project Office. Caption by Michon Scott based on image interpretation by Michael Taylor.",
   "license": "Public domain",
   "licenseUrl": ""
  },
@@ -1019,7 +1028,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Hovg%C3%A5rden_-_KMB_-_16000700013965.jpg",
   "artist": "Jan Norrman",
   "license": "CC BY 2.5",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.5"
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+  "attribution": "Jan Norrman / Riksantikvarieämbetet"
  },
  "Q1419157": {
   "file": "Sümela Manastır.jpg",
@@ -1073,7 +1083,7 @@
  "Q193431": {
   "file": "Paris, ortophotograph Parc des Princes.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Paris,_ortophotograph_Parc_des_Princes.jpg",
-  "artist": "Original photograph by Christian Quest for the French National Geographic Institute; source IGN 2018; cropped by Blackca",
+  "artist": "Original photograph by Christian Quest for the French National Geographic Institute; source IGN 2018; cropped by Blackcat",
   "license": "Licence Ouverte",
   "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence"
  },
@@ -1082,21 +1092,24 @@
   "page": "https://commons.wikimedia.org/wiki/File:RUS-2016-Aerial-SPB-Krestovsky_Stadium_01.jpg",
   "artist": "Godot13",
   "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "attribution": "Andrew Shiva / Wikipedia"
  },
  "Q1190634": {
   "file": "Otkrytie Arena (2014-08-21) 04.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Otkrytie_Arena_(2014-08-21)_04.jpg",
   "artist": "mos.ru",
   "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "attribution": "Mos.ru"
  },
  "Q320454": {
   "file": "Mexico city Estadio Azteca estadio banorte fifa world cup 2026 4.JPG",
   "page": "https://commons.wikimedia.org/wiki/File:Mexico_city_Estadio_Azteca_estadio_banorte_fifa_world_cup_2026_4.JPG",
   "artist": "Arne Müseler",
   "license": "CC BY-SA 3.0 de",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "attribution": "Arne Müseler / www.arne-mueseler.com"
  },
  "Q150961": {
   "file": "AufSchalke-Arena 2016.jpg",
@@ -1124,7 +1137,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:National_Stadium_Warsaw_aerial_view_2.jpg",
   "artist": "Arne Müseler",
   "license": "CC BY-SA 3.0 de",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "attribution": "Arne Müseler / www.arne-mueseler.com"
  },
  "Q19520501": {
   "file": "Aerial view of SoFi Stadium (July 2022).jpg",
@@ -1166,14 +1180,16 @@
   "page": "https://commons.wikimedia.org/wiki/File:Arena_Pernambuco_Recife.jpg",
   "artist": "Arne Müseler",
   "license": "CC BY-SA 3.0 de",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "attribution": "Arne Müseler / www.arne-mueseler.com"
  },
  "Q152633": {
   "file": "Hanover stadium.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Hanover_stadium.jpg",
   "artist": "Arne Müseler",
   "license": "CC BY-SA 3.0 de",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "attribution": "Arne Müseler / www.arne-mueseler.com"
  },
  "Q116601": {
   "file": "Stadion Yokahoma - Yokohama - Japonia (030902).jpg",
@@ -1201,7 +1217,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:New_national_stadium_tokyo_1.jpg",
   "artist": "Arne Müseler",
   "license": "CC BY-SA 3.0 de",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "attribution": "Arne Müseler / www.arne-mueseler.com"
  },
  "Q499855": {
   "file": "Vista aérea del Estadio Alberto J. Armando \"La Bombonera\" 02.jpg",
@@ -1215,7 +1232,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Sapporo_Dome_Aerial_2020.png",
   "artist": "国土地理院",
   "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "attribution": "国土地理院 (GSI)"
  },
  "Q312411": {
   "file": "Eden Park aerial from N.jpg",
@@ -1243,7 +1261,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:RUS-2016-Aerial-SPB-Petrovsky_Stadium.jpg",
   "artist": "Godot13",
   "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "attribution": "Andrew Shiva / Wikipedia"
  },
  "Q917998": {
   "file": "Marvel Stadium from an aerial perspective. Feb 2019.jpg",
@@ -1257,7 +1276,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Tokyo-dome_air.jpg",
   "artist": "Unknown author",
   "license": "Attribution",
-  "licenseUrl": ""
+  "licenseUrl": "",
+  "attribution": "Copyright © National Land Image Information (Color Aerial Photographs), Ministry of Land, Infrastructure, Transport and Tourism"
  },
  "Q767558": {
   "file": "Estadio 68.jpg",
@@ -1285,7 +1305,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_aerial_view_2016_(cropped).jpg",
   "artist": "SAC Matthew 'Gerry' Gerrard RAF/© MoD Crown Copyright 2016",
   "license": "OGL v1.0",
-  "licenseUrl": "http://NationalArchives.gov.uk/doc/open-government-licence/version/1/"
+  "licenseUrl": "http://NationalArchives.gov.uk/doc/open-government-licence/version/1/",
+  "attribution": "Photo:SAC Matthew 'Gerry' Gerrard RAF/© MoD Crown Copyright 2016"
  },
  "Q4152": {
   "file": "Aerial image of Neuschwanstein Castle (view from the northwest).jpg",
@@ -1306,14 +1327,16 @@
   "page": "https://commons.wikimedia.org/wiki/File:RUS-2016-Aerial-SPB-Winter_Palace_(crop).jpg",
   "artist": "Godot13",
   "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "attribution": "Andrew Shiva / Wikipedia"
  },
  "Q188754": {
   "file": "Himeji Castle Aerial photograph 2010.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Himeji_Castle_Aerial_photograph_2010.jpg",
   "artist": "(Institute of Land Geography) 国土地理院",
   "license": "Attribution",
-  "licenseUrl": ""
+  "licenseUrl": "",
+  "attribution": "Copyright © National Land Image Information (Color Aerial Photographs), Ministry of Land, Infrastructure, Transport and Tourism"
  },
  "Q131330": {
   "file": "Wien - Schlossanlage Schönbrunn.JPG",
@@ -1390,7 +1413,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:RUS-2016-Aerial-SPB-Peter_and_Paul_Fortress_02.jpg",
   "artist": "Godot13",
   "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "attribution": "Andrew Shiva / Wikipedia"
  },
  "Q131631": {
   "file": "Aerial image of Schloss Nymphenburg.jpg",
@@ -1404,7 +1428,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Osaka_Castle_Aerial_photograph_2017.jpg",
   "artist": "国土地理院 (Institute of Land and Geography)",
   "license": "Attribution",
-  "licenseUrl": ""
+  "licenseUrl": "",
+  "attribution": "Copyright © National Land Image Information (Color Aerial Photographs), Ministry of Land, Infrastructure, Transport and Tourism"
  },
  "Q266698": {
   "file": "Karlštejn 5.jpg",
@@ -1432,7 +1457,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:RUS-2016-Aerial-SPB-Peterhof_Palace_02.jpg",
   "artist": "Godot13",
   "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "attribution": "Andrew Shiva / Wikipedia"
  },
  "Q372647": {
   "file": "Château de Chillon vue aérienne.jpg",
@@ -1474,7 +1500,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Tokyo_Imperial_Palace_Aerial_photograph_2019.jpg",
   "artist": "Institute of Land & Geographic (国土地理院)",
   "license": "Attribution",
-  "licenseUrl": ""
+  "licenseUrl": "",
+  "attribution": "Copyright © National Land Image Information (Color Aerial Photographs), Ministry of Land, Infrastructure, Transport and Tourism"
  },
  "Q750444": {
   "file": "Kungliga slottet helikopter 2.JPG",
@@ -1530,7 +1557,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Nagoya_Castle_Aerial_photograph_2020.jpg",
   "artist": "国土地理院",
   "license": "Attribution",
-  "licenseUrl": ""
+  "licenseUrl": "",
+  "attribution": "Copyright © National Land Image Information (Color Aerial Photographs), Ministry of Land, Infrastructure, Transport and Tourism"
  },
  "Q679292": {
   "file": "Aerial image of Hohensalzburg Fortress (view from the southwest).jpg",
@@ -1558,7 +1586,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Vesuvius_from_plane.jpg",
   "artist": "Pastorius",
   "license": "CC BY 2.5",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.5"
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+  "attribution": "I, Pastorius"
  },
  "Q16990": {
   "file": "Etna eruption seen from the International Space Station.jpg",
@@ -1572,7 +1601,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Anak_Krakatoa_from_space_with_infrared_2020-04-17.jpg",
   "artist": "contains modified Copernicus Sentinel data (2020), processed by ESA",
   "license": "CC BY-SA 3.0 igo",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/igo/deed.en"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/igo/deed.en",
+  "attribution": "contains modified Copernicus Sentinel data (2020), processed by ESA, CC BY-SA 3.0 IGO"
  },
  "Q40758": {
   "file": "Mount Damavand, Iran (38971881154).jpg",
@@ -1612,7 +1642,7 @@
  "Q194057": {
   "file": "Rainier Aerial West Close Washington Mar23 R16 07149.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Rainier_Aerial_West_Close_Washington_Mar23_R16_07149.jpg",
-  "artist": "This Photo was taken by Timothy A. Gonsalves. Feel free to use my photos, but please mention me as the author. I would m",
+  "artist": "Timothy A. Gonsalves",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
  },
@@ -1642,7 +1672,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:An_aerial_view_of_the_towering_volcanic_peak_of_Mt._Nyiragongo.jpg",
   "artist": "MONUSCO / Neil Wetmore",
   "license": "CC BY-SA 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "attribution": "MONUSCO/Neil Wetmore"
  },
  "Q329266": {
   "file": "Crater Lake, Oregon by Planet Labs.jpg",
@@ -1656,7 +1687,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:20140516%E9%98%BF%E8%98%87%E5%B1%B1%E5%BA%83%E5%9F%9F.jpg",
   "artist": "Sonata / Sonata at ja.wikipedia",
   "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "attribution": "Sonata at Japanese Wikipedia"
  },
  "Q859376": {
   "file": "Volcán de Fuego, Guatemala by Planet Labs.jpg",
@@ -1670,7 +1702,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Mount_Unzen_20021120-1.jpg",
   "artist": "Japan Coast Guard",
   "license": "Attribution",
-  "licenseUrl": ""
+  "licenseUrl": "",
+  "attribution": "Official website of Hydrographic and Oceanographic Department, Japan Coast Guard (JHOD)"
  },
  "Q1754806": {
   "file": "Mount Ontake (8463344007).jpg",
@@ -1712,7 +1745,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Japan,_Tochigi,_Nikko_-_volcano_Nantai_top_2016.jpg",
   "artist": "Ministry of Land, Infrastructure, Transport and Tourism of Japan",
   "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "attribution": "国土交通省関東地方整備局 (MLIT Japan, Kantō regional bureau)"
  },
  "Q352675": {
   "file": "Mt.Adatarayama.JPG",
@@ -1964,7 +1998,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Rhodes_sentinel2_(cropped).jpg",
   "artist": "European Union, Sentinel-2 Imagery",
   "license": "Attribution",
-  "licenseUrl": ""
+  "licenseUrl": "",
+  "attribution": "Contains modified Copernicus Sentinel data 2023"
  },
  "Q4648": {
   "file": "BaliLandsat001.jpg",
@@ -2139,7 +2174,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Kangaroo_Island,_Australia.jpg",
   "artist": "European Union , Copernicus Sentinel-2 imagery",
   "license": "Attribution",
-  "licenseUrl": ""
+  "licenseUrl": "",
+  "attribution": "Contains modified Copernicus Sentinel data 2020"
  },
  "Q285468": {
   "file": "Battle-Ship Island Nagasaki Japan.jpg",
@@ -2160,7 +2196,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:%C3%8Ele_de_la_R%C3%A9volution_d%27Octobre_vue_par_le_satellite_Sentinel_2.jpg",
   "artist": "European Space Agency / CNES",
   "license": "Attribution",
-  "licenseUrl": ""
+  "licenseUrl": "",
+  "attribution": "Contains modified Copernicus Sentinel data 2020"
  },
  "Q226221": {
   "file": "Lido from air.jpg",
@@ -2174,7 +2211,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Santo_antao_sentinel-2.jpg",
   "artist": "European Union, Sentinel-2 Imagery",
   "license": "Attribution",
-  "licenseUrl": ""
+  "licenseUrl": "",
+  "attribution": "Contains modified Copernicus Sentinel data 2023"
  },
  "Q649957": {
   "file": "Aerial image of Alicudi (view from the south).jpg",
@@ -2188,7 +2226,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Luftaufnahmen_Nordseekueste_2012-05-by-RaBoe-104.jpg",
   "artist": "© Ra Boe / Wikipedia",
   "license": "CC BY-SA 3.0 de",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "attribution": "Ra Boe / Wikipedia"
  },
  "Q114935": {
   "file": "Kermadec - Landsat OLI 70.png",
@@ -2202,7 +2241,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Lake_Titicaca_ESA22522896.jpeg",
   "artist": "European Space Agency",
   "license": "Attribution",
-  "licenseUrl": ""
+  "licenseUrl": "",
+  "attribution": "Contains modified Copernicus Sentinel data 2020"
  },
  "Q5532": {
   "file": "Malawi lake on airplane.JPG",
@@ -2356,14 +2396,16 @@
   "page": "https://commons.wikimedia.org/wiki/File:Ganges_Delta_ESA22274217.jpeg",
   "artist": "European Space Agency",
   "license": "Attribution",
-  "licenseUrl": ""
+  "licenseUrl": "",
+  "attribution": "Contains modified Copernicus Sentinel data 2020"
  },
  "Q643": {
   "file": "Castelmassa and Sermide, Lombardy, Italy.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Castelmassa_and_Sermide,_Lombardy,_Italy.jpg",
   "artist": "Marek Ślusarczyk (Tupungato) Photo gallery",
   "license": "CC BY 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "attribution": "Marek Slusarczyk"
  },
  "Q552": {
   "file": "Ujscie Warty do Odry dron (1).jpg",
@@ -2454,7 +2496,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:NiigataCityOpenData_kuusatsu002.jpg",
   "artist": "新潟市（Niigata City）",
   "license": "CC BY 2.1 jp",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.1/jp/deed.en"
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.1/jp/deed.en",
+  "attribution": "新潟市"
  },
  "Q78898": {
   "file": "Onega River Delta Russia - Planet Labs satellite image.jpg",
@@ -2510,7 +2553,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Trzebiatow_Old_Town_bird%27s-eye_view_2007-10b.jpg",
   "artist": "Urząd Miejski w Trzebiatowie, Referat Promocji UM",
   "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "attribution": "Urząd Miejski w Trzebiatowie"
  },
  "Q1047568": {
   "file": "Porkhov asv2018-07 img06.jpg",
@@ -2531,7 +2575,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:038_Titel,_Knicanin,_Tisa,_Danube_-_Serbia.jpg",
   "artist": "Marek Ślusarczyk (Tupungato) Photo gallery",
   "license": "CC BY 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "attribution": "Marek Slusarczyk"
  },
  "Q1363972": {
   "file": "Meandros Del Río Atrato.jpg",

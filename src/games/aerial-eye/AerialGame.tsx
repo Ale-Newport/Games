@@ -46,16 +46,10 @@ import {
   type PlaceRow,
   type Session,
 } from './engine';
+import { PhotoCredit, type Credit } from '../shared/daily/PhotoCredit';
 import { STRINGS } from './i18n';
 import { SOUNDS } from './sounds';
 
-interface Credit {
-  file: string;
-  page: string;
-  artist: string;
-  license: string;
-  licenseUrl: string;
-}
 interface Tally {
   rounds: number;
   found: number;
@@ -465,15 +459,9 @@ export function AerialGame({ services }: GameProps) {
               answer={{ lat: p.lat, lon: p.lon, label: '★' }}
             />
             {credit && (
-              <a
-                className={styles.source}
-                href={credit.page}
-                target="_blank"
-                rel="noreferrer"
-                data-testid="ae-credit"
-              >
-                {t('reveal.photo', { artist: credit.artist, license: credit.license })}
-              </a>
+              <div className={styles.source}>
+                <PhotoCredit credit={credit} es={lang === 'es'} prefix="ae" t={t} />
+              </div>
             )}
             <a
               className={styles.source}

@@ -186,7 +186,8 @@
     "page": "https://commons.wikimedia.org/wiki/File:HIM_byMaurizio_Cattelan_in_Warsaw_Ghetto_2013.JPG",
     "artist": "image taken by User:Mathiasrex Maciej Szczepańczyk",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "attribution": "Maciej Szczepańczyk, Wikimedia Commons"
   },
   "Q2504735": {
     "file": "Яйцо \"Курочка\".JPG",
@@ -578,7 +579,8 @@
     "page": "https://commons.wikimedia.org/wiki/File:Gaussian_2d.png",
     "artist": "Kghose at English Wikipedia",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "attribution": "Kghose at the English-language Wikipedia"
   },
   "Q89543682": {
     "file": "Masterpieces of the sea (Morris, Richards, 1912) Cover.jpg",
@@ -1005,7 +1007,8 @@
     "page": "https://commons.wikimedia.org/wiki/File:Microsoft_Lumia_640,_model_RM-1077,_orange-47223.jpg",
     "artist": "Raimond Spekking",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution": "© Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons)"
   },
   "Q20399601": {
     "file": "Microsoft Lumia 640 XL (cropped).jpg",
@@ -1096,7 +1099,8 @@
     "page": "https://commons.wikimedia.org/wiki/File:EF-S_60mm_Macro_USM.jpg",
     "artist": "Woof69",
     "license": "CC BY 2.5",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.5"
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "attribution": "I, Woof69"
   },
   "Q52016117": {
     "file": "Canon EOS 2000D.jpg",
@@ -1264,7 +1268,8 @@
     "page": "https://commons.wikimedia.org/wiki/File:VVVVVV_-_The_Tomb_of_Mad_Carew.png",
     "artist": "Terry Cavanagh",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "attribution": "\"Terry Cavanagh - http://thelettervsixtim.es/\" (must include link if medium allows)"
   },
   "Q66035140": {
     "file": "A Short Hike Screenshot 5.png",
@@ -1383,7 +1388,8 @@
     "page": "https://commons.wikimedia.org/wiki/File:Oric_Atmos_01a.jpg",
     "artist": "derivative work: CarbonCaribou (talk) Oric_Atmos_01.jpg: Original image by Museo8bits",
     "license": "CC BY-SA 2.5",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "attribution": "Miguel Durán for El Museo de los 8 Bits"
   },
   "Q134166256": {
     "file": "AMD RYZEN 9 9950X3D - DOVRESTI COMPRARLO¿ (1920p 30fps VP9 LQ-128kbit AAC)-00.00.04.000.png",
@@ -1439,7 +1445,8 @@
     "page": "https://commons.wikimedia.org/wiki/File:Logitech_MX_300_-7121.jpg",
     "artist": "Raimond Spekking",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution": "© Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons)"
   },
   "Q135904300": {
     "file": "Logitech Anywhere MX Mouse (6172967157).jpg",
@@ -1460,7 +1467,8 @@
     "page": "https://commons.wikimedia.org/wiki/File:Logitech_M185-2899.jpg",
     "artist": "Raimond Spekking",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution": "© Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons)"
   },
   "Q135904370": {
     "file": "Logitech corded mouse m500 imgp1410 smial wp.jpg",
@@ -1481,7 +1489,8 @@
     "page": "https://commons.wikimedia.org/wiki/File:Logitech_K750-3466.jpg",
     "artist": "Raimond Spekking",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attribution": "© Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons)"
   },
   "Q136086723": {
     "file": "Computerhardware und Peripherie 20240203 HOF07036 RAW-Export.png",
@@ -1521,7 +1530,7 @@
   "Q1391641": {
     "file": "OUYA-Console-set-h.png",
     "page": "https://commons.wikimedia.org/wiki/File:OUYA-Console-set-h.png",
-    "artist": ".mw-parser-output .hlist dl,.mw-parser-output .hlist ol,.mw-parser-output .hlist ul{margin:0;padding:0}.mw-parser-output",
+    "artist": "Original: Evan-Amos Derivative work: Alhadis",
     "license": "Public domain",
     "licenseUrl": ""
   },
@@ -1668,7 +1677,7 @@
   "Q4787355": {
     "file": "OpenPMA-0.2-booting.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:OpenPMA-0.2-booting.jpg",
-    "artist": "Martin M. Creutziger (setup + photograph), Thomas B. Rücker (setup + photograph), Axel Buron (artwork on the splash scre",
+    "artist": "Martin M. Creutziger (setup + photograph), Thomas B. Rücker (setup + photograph), Axel Buron (artwork on the splash screen) - members of the openPMA core team.",
     "license": "CC BY-SA 2.5",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
   },
@@ -1761,7 +1770,8 @@
     "page": "https://commons.wikimedia.org/wiki/File:Canon24mmf280200.jpg",
     "artist": "Ashley Pomeroy (talk)",
     "license": "CC BY 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "attribution": "Ashley Pomeroy at English Wikipedia"
   },
   "Q602406": {
     "file": "ZX80.jpg",
@@ -1787,7 +1797,7 @@
   "Q62603091": {
     "file": "Sega Genesis Mini 02.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Sega_Genesis_Mini_02.jpg",
-    "artist": "Wilfredor",
+    "artist": "Wilfredo Rodríguez (Wilfredor)",
     "license": "CC0",
     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
   },
