@@ -82,3 +82,18 @@ test('three new Spanish bonus words earn a hint while repeats give no credit', a
   await el('hint').click();
   await expect(el('hint')).toBeDisabled();
 });
+
+test('after a failed dictionary download theme paths still work and retry keeps progress', async ({
+  page,
+}) => {
+  await page.route('**/words-*.txt', (route) => route.abort(), { times: 1 });
+  await freshStart(page, '/game/theme-strands');
+  const el = (id: string) => page.getByTestId('ts-' + id);
+  await el('pick-en-desserts').click();
+  await expect(el('retry')).toBeVisible();
+  for (const c of [4, 3, 2, 7, 7]) await el('cell-' + c).click();
+  await expect(el('count')).toContainText('1 of');
+  await el('retry').click();
+  await expect(el('play')).toHaveAttribute('data-ready', 'true');
+  await expect(el('count')).toContainText('1 of');
+});

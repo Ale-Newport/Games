@@ -5,6 +5,7 @@
  * already in the project (five-letter words, survey answers, category answers). Simplification: the
  * Spanish list is smaller, so fewer Spanish non-theme words earn hints.
  */
+import { memoizeUntilFailure } from '../../core/assets/load';
 import { EXTRA_CATEGORIES } from '../category-letters/categories';
 import { loadWordList } from '../shared/semantic/semantic';
 import { SHEETS } from '../shared/survey/sheets';
@@ -57,19 +58,13 @@ function spanishWords(): Set<string> {
   return new Set([...out].filter(usable));
 }
 
-const cache = new Map<'en' | 'es', Promise<Set<string>>>();
-
-export function loadDictionary(lang: 'en' | 'es'): Promise<Set<string>> {
-  let d = cache.get(lang);
-  if (!d) {
-    d =
-      lang === 'es'
-        ? Promise.resolve(spanishWords())
-        : loadWordList().then(
-            (words) =>
-              new Set([...words.map(fold), ...[...validWords('en')].map(fold)].filter(usable)),
-          );
-    cache.set(lang, d);
-  }
-  return d;
+const dictionaries = {
+  en: memoizeUntilFailure(async () => {
+    const words = await loadWordList();
+    return new Set([...words.map(fold), ...[...validWords('en')].map(fold)].filter(usable));
+  }),
+  es: memoizeUntilFailure(async () => spanishWords()),
+};
+export function loadDictionary(lang: 'en' | 'es') {
+  return dictionaries[lang]();
 }

@@ -5,6 +5,7 @@
  * letters (tap the last letter again to submit) or with the keyboard (arrows, Space, Enter,
  * Backspace).
  */
+import { useAsset } from '../../core/assets/useAsset';
 import { gameLink } from '../../app/router';
 import { ShareResult } from '../../components/ShareResult';
 import { Bot, CalendarDays, Lightbulb, RotateCcw } from 'lucide-react';
@@ -75,7 +76,6 @@ export function StrandsGame({
   const [lang, setLang] = useState<'en' | 'es'>(locale === 'es' ? 'es' : 'en');
 
   const [state, setStateRaw] = useState<StrandsState | null>(null);
-  const [dicts, setDicts] = useState<Partial<Record<'en' | 'es', Set<string>>>>({});
   const [trace, setTrace] = useState<number[]>([]);
   const [dragging, setDragging] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: SubmitResult; word: string } | null>(null);
@@ -92,17 +92,8 @@ export function StrandsGame({
   };
 
   const puzzleLang = state ? puzzleById(state.puzzleId).lang : lang;
-  const dict = dicts[puzzleLang] ?? null;
-  useEffect(() => {
-    if (dicts[puzzleLang]) return;
-    let alive = true;
-    void loadDictionary(puzzleLang).then(
-      (d) => alive && setDicts((x) => ({ ...x, [puzzleLang]: d })),
-    );
-    return () => {
-      alive = false;
-    };
-  }, [puzzleLang, dicts]);
+  const dictionary = useAsset(() => loadDictionary(puzzleLang), puzzleLang);
+  const dict = dictionary.value;
 
   const start = (id: string, m: 'play' | 'watch' | 'friend') => {
     setLang(puzzleById(id).lang);
@@ -377,7 +368,19 @@ export function StrandsGame({
   const over = s.status === 'won';
 
   return (
-    <div className={styles.wrap} data-testid="ts-play">
+    <div className={styles.wrap} data-testid="ts-play" data-ready={!!dict}>
+      {!over && Boolean(dictionary.error) && (
+        <div role="alert">
+          <p>
+            {locale === 'es'
+              ? 'No se pudo cargar el diccionario de pistas.'
+              : 'The bonus word list could not be loaded.'}
+          </p>
+          <button className="btn" type="button" onClick={dictionary.retry} data-testid="ts-retry">
+            {locale === 'es' ? 'Volver a intentar' : 'Retry'}
+          </button>
+        </div>
+      )}
       <div className={styles.theme}>
         <span>{t('play.theme')}</span>
         <strong data-testid="ts-clue">{p.clue}</strong>
@@ -394,7 +397,13 @@ export function StrandsGame({
             : ' ')}
       </p>
       <p className={styles.feedback} aria-live="polite" data-testid="ts-feedback">
-        {feedback && !traced ? t(`fb.${feedback.kind}`, { word: feedback.word }) : ' '}
+        {feedback && !traced
+          ? !dict && feedback.kind === 'not-a-word'
+            ? locale === 'es'
+              ? 'Diccionario pendiente. Vuelve a trazar la palabra.'
+              : 'Word list pending. Trace this word again when ready.'
+            : t(`fb.${feedback.kind}`, { word: feedback.word })
+          : ' '}
       </p>
       <svg
         className={styles.grid}
