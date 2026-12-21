@@ -63,3 +63,22 @@ test('a found word survives a board switch and reload', async ({ page }) => {
   await el('pick-en-desserts').click();
   await expect(el('count')).toContainText('1 of');
 });
+
+test('three new Spanish bonus words earn a hint while repeats give no credit', async ({ page }) => {
+  await freshStart(page, '/game/theme-strands', 'es');
+  const el = (id: string) => page.getByTestId('ts-' + id);
+  await el('pick-es-deportes').click();
+  for (const path of [
+    [5, 11, 17, 22],
+    [12, 18, 19, 24],
+    [33, 38, 31, 24],
+    [16, 22, 17, 10, 15],
+  ]) {
+    await expect(el('hint')).toBeDisabled();
+    for (const c of [...path, path.at(-1)!]) await el('cell-' + c).click();
+  }
+  await expect(el('feedback')).toContainText('FOSIL');
+  await expect(el('hint')).toBeEnabled();
+  await el('hint').click();
+  await expect(el('hint')).toBeDisabled();
+});

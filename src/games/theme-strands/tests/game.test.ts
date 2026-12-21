@@ -1,3 +1,4 @@
+import { BONUS_ES, fold } from '../dictionary';
 import { describe, expect, it } from 'vitest';
 import { describeAdapterContract } from '../../../ai/protocols/contract-suite';
 import { findPaths } from '../ai';
@@ -167,4 +168,24 @@ it('round trips every board without putting the answer in its URL', () => {
   }
   for (const invalid of ['en-0', 'es-25', 'en-0002', 'es-aeropuerto', 'de-1', undefined])
     expect(sharedBoard(invalid)).toBeUndefined();
+});
+
+it('every supplemental Spanish word earns credit on a real grid and only once per board', () => {
+  const bonus = new Set(BONUS_ES.map(fold));
+  expect(bonus.size).toBe(260);
+  const seen = new Set<string>();
+  for (const p of puzzlesFor('es')) {
+    const s = newGame(p);
+    const board = new Set<string>();
+    for (const path of findPaths(s, bonus)) {
+      const { state, word, result } = submitPath(s, path, (w) => DICTS.es.has(w));
+      if (!bonus.has(word) || result !== 'hint-word') continue;
+      expect(state.progress).toBe(1);
+      expect(submitPath(state, path, (w) => DICTS.es.has(w)).result).toBe('already');
+      seen.add(word);
+      board.add(word);
+    }
+    expect(board.size, p.id).toBeGreaterThanOrEqual(19);
+  }
+  expect(seen).toEqual(bonus);
 });
