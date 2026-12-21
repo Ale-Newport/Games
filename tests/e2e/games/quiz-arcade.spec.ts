@@ -20,7 +20,7 @@ test('Quiz Arcade: type elements, give up and see the missed answers', async ({ 
   expect(link).toContain('challenge=elements');
   await page.getByTestId('qz-practice').click();
   await page.getByTestId('qz-input').fill('Neon');
-  await expect(page.getByTestId('qz-score')).toHaveText('5/118');
+  await expect(page.getByTestId('qz-score')).toHaveText('1/114');
   await expectNoHorizontalOverflow(page);
   await page.goto(link);
   await page.getByTestId('qz-challenge').click();

@@ -76,7 +76,8 @@ it('practises only the missing answers untimed without credit or changing a save
   fireEvent.click(screen.getByTestId('qz-giveup'));
   fireEvent.click(screen.getByTestId('qz-practice'));
   await settle(600000);
-  expect(screen.getByTestId('qz-score').textContent).toBe('1/8');
+  expect(screen.getByTestId('qz-score').textContent).toBe('0/7');
+  expect(screen.getByTestId('qz-table').textContent).not.toContain('Mars');
   for (const name of ['Mercury', 'Venus', 'Earth', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'])
     type(name);
   expect(screen.getByTestId('qz-result').getAttribute('data-status')).toBe('won');
@@ -94,4 +95,25 @@ it('allows leaving a direct quiz launch', async () => {
   fireEvent.click(screen.getByTestId('qz-menu-btn'));
   await settle(100);
   expect(screen.getByTestId('qz-resume')).toBeTruthy();
+});
+
+it('keeps distractors but allows unlimited practice mistakes and shrinks repeated retries', async () => {
+  vi.useFakeTimers();
+  const { services, calls } = createTestServices();
+  render(<Game services={services} />);
+  await settle(0);
+  const tile = (n: number) => screen.getByRole('button', { name: String(n) });
+  fireEvent.click(screen.getByTestId('qz-start-pick-primes'));
+  fireEvent.click(tile(2));
+  fireEvent.click(screen.getByTestId('qz-giveup'));
+  fireEvent.click(screen.getByTestId('qz-practice'));
+  expect(screen.queryByRole('button', { name: '2' })).toBeNull();
+  for (const n of [4, 6, 8, 9, 10]) fireEvent.click(tile(n));
+  fireEvent.click(tile(3));
+  expect(screen.getByTestId('qz-score').textContent).toMatch(/^1\//);
+  fireEvent.click(screen.getByTestId('qz-giveup'));
+  fireEvent.click(screen.getByTestId('qz-practice'));
+  expect(screen.queryByRole('button', { name: '3' })).toBeNull();
+  expect(tile(4)).toBeTruthy();
+  expect(calls.results).toHaveLength(1);
 });

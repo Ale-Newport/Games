@@ -16,7 +16,7 @@ test('World Quiz: type countries of Europe onto the map', async ({ page }) => {
   await page.getByTestId('qz-practice').click();
   await expect(page.getByTestId('qz-clock')).toContainText('Untimed');
   await page.getByTestId('qz-input').fill('Portugal');
-  await expect(page.getByTestId('qz-score')).toContainText('5/');
+  await expect(page.getByTestId('qz-score')).toContainText('1/');
   await expectNoHorizontalOverflow(page);
 });
 

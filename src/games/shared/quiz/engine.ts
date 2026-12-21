@@ -149,9 +149,10 @@ export function newAttempt(q: Quiz, lang: Lang, seed: number): QuizState {
 export const foundCount = (q: Quiz, s: QuizState) => targets(q).filter((i) => s.found[i]).length;
 export const total = (q: Quiz) => targets(q).length;
 
-function settle(q: Quiz, s: QuizState): QuizState {
+function settle(q: Quiz, s: QuizState, practice = false): QuizState {
   if (foundCount(q, s) === total(q)) return { ...s, status: 'won' };
-  if (q.format === 'pick' && s.wrong >= MAX_STRIKES) return { ...s, status: 'gave-up' };
+  if (!practice && q.format === 'pick' && s.wrong >= MAX_STRIKES)
+    return { ...s, status: 'gave-up' };
   return s;
 }
 
@@ -200,6 +201,7 @@ export function click(
   q: Quiz,
   s: QuizState,
   index: number,
+  practice = false,
 ): { state: QuizState; correct: boolean } {
   if (s.status !== 'playing' || !q.items[index]) return { state: s, correct: false };
   if (q.format === 'pick') {
@@ -208,7 +210,7 @@ export function click(
     const next = ok
       ? { ...s, found: s.found.map((f, i) => f || i === index) }
       : { ...s, wrong: s.wrong + 1 };
-    return { state: settle(q, next), correct: ok };
+    return { state: settle(q, next, practice), correct: ok };
   }
   if (q.format !== 'click' && q.format !== 'map-click') return { state: s, correct: false };
   const cur = currentItem(q, s);

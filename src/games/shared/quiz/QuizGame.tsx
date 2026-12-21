@@ -173,7 +173,8 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     };
   }, [slot]);
 
-  const quiz = state ? byId.get(state.quizId)! : null;
+  const [practiceQuiz, setPracticeQuiz] = useState<Quiz | null>(null);
+  const quiz = mode === 'practice' ? practiceQuiz : state ? byId.get(state.quizId)! : null;
 
   const persist = (patch: Partial<Saved>) => {
     const next = { ...savedRef.current, ...patch };
@@ -182,6 +183,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
   };
 
   const begin = (q: Quiz, m: AttemptMode, resume?: QuizState) => {
+    setPracticeQuiz(m === 'practice' ? q : null);
     if (m === 'friend') count('challengeStart', def.gameId);
     const s = resume ?? newAttempt(q, lang, randomSeed() >>> 0);
     setState(s);
@@ -266,7 +268,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
   const onClick = (index: number) => {
     const s = stateRef.current;
     if (!s || !quiz) return;
-    const { state: next, correct } = click(quiz, s, index);
+    const { state: next, correct } = click(quiz, s, index, mode === 'practice');
     servicesRef.current.playSound(correct ? QUIZ_SOUNDS.hit : QUIZ_SOUNDS.miss);
     setFlash({ index, ok: correct });
     window.setTimeout(() => setFlash(null), 350);
@@ -574,7 +576,13 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
             {cur !== null && q.items[cur]!.hint ? pickText(q.items[cur]!.hint!, s.lang) : ''}
           </p>
         ) : (
-          <p className={styles.prompt}>{t('play.strikes', { n: s.wrong, max: MAX_STRIKES })}</p>
+          <p className={styles.prompt}>
+            {mode === 'practice'
+              ? locale === 'es'
+                ? 'Inténtalo las veces que quieras.'
+                : 'Try as many times as you like.'
+              : t('play.strikes', { n: s.wrong, max: MAX_STRIKES })}
+          </p>
         )}
         <div className={styles.tiles} data-testid="qz-tiles">
           {tiles.map((i) => {
@@ -680,9 +688,11 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
                 type="button"
                 className="btn"
                 data-testid="qz-practice"
-                onClick={() =>
-                  begin(q, 'practice', { ...newAttempt(q, s.lang, s.seed), found: s.found.slice() })
-                }
+                onClick={() => {
+                  // Keep all distractors but remove answers already learned, even on a second retry.
+                  const missed = { ...q, items: q.items.filter((_, i) => !s.found[i]) };
+                  begin(missed, 'practice', newAttempt(missed, s.lang, s.seed));
+                }}
               >
                 {locale === 'es' ? 'Practicar pendientes' : 'Practice missed answers'} ·{' '}
                 {total(q) - foundCount(q, s)}
@@ -692,7 +702,15 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
               type="button"
               className="btn btn-primary"
               onClick={() =>
-                begin(q, mode, mode === 'friend' ? newAttempt(q, s.lang, s.seed) : undefined)
+                begin(
+                  q,
+                  mode,
+                  mode === 'friend'
+                    ? newAttempt(q, s.lang, s.seed)
+                    : mode === 'practice'
+                      ? newAttempt(q, s.lang, randomSeed() >>> 0)
+                      : undefined,
+                )
               }
               data-testid="qz-again"
             >
