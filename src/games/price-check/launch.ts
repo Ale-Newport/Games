@@ -4,6 +4,17 @@ import { newEndless, type PriceData, type Category } from './engine';
 // Version 1 is ordered. Do not edit the sequence or the deal algorithm in place.
 // Prices are advertised US amounts, before sales tax, for the configuration shown.
 const sources = {
+  pspgo: 'https://blog.playstation.com/2009/10/01/pspgo-available-now/',
+  portal:
+    'https://blog.playstation.com/2023/08/23/playstations-first-remote-play-dedicated-device-playstation-portal-remote-player-to-launch-later-this-year-at-199-99/',
+  lite: 'https://www.nintendo.com/us/whatsnew/nintendo-offers-more-ways-to-play-with-the-launch-of-a-blue-nintendo-switch-lite-system/',
+  shuffle: 'https://www.apple.com/newsroom/2005/01/11Apple-Introduces-iPod-shuffle/',
+  phone: 'https://www.apple.com/newsroom/2007/06/18iPhone-Delivers-Up-to-Eight-Hours-of-Talk-Time/',
+  ibook: 'https://www.apple.com/newsroom/2001/05/01Apple-Unveils-All-New-iBook/',
+  fold: 'https://news.samsung.com/us/galaxy-fold-interactive/',
+  laptop:
+    'https://blogs.windows.com/devices/2020/10/01/introducing-surface-laptop-go-new-updates-to-surface-pro-x-and-new-accessories/',
+  air: 'https://www.apple.com/newsroom/2008/01/30MacBook-Air-Now-Shipping/',
   psp: 'https://sony.mediaroom.com/2005-02-03-PSP-PlayStation-Portable-Set-to-Release-on-March-24-Across-North-America',
   ipod: 'https://www.apple.com/newsroom/2001/11/09Apple-s-iPod-Available-in-Stores-Tomorrow/',
   mac: 'https://www.apple.com/newsroom/2003/06/23Apple-Unleashes-the-Worlds-Fastest-Personal-Computer-the-Power-Mac-G5/',
@@ -250,33 +261,168 @@ const rows: RecordRow[] = [
     'Precio inicial de la versión Pro',
   ],
 ];
+// Independent v1 pool for portable hardware. Its order also defines shared links.
+const portable: RecordRow[] = [
+  [
+    'ibook',
+    'tech',
+    2001,
+    1299,
+    'Apple iBook · 500 MHz',
+    'White notebook with a 10 GB drive, 64 MB of memory and a CD-ROM drive',
+    'Portátil blanco con disco de 10 GB, 64 MB de memoria y lector de CD-ROM',
+  ],
+  [
+    'shuffle',
+    'gadgets',
+    2005,
+    99,
+    'iPod shuffle · 512 MB',
+    'The smaller capacity of the original screenless player',
+    'La versión de menor capacidad del reproductor original sin pantalla',
+  ],
+  [
+    'shuffle',
+    'gadgets',
+    2005,
+    149,
+    'iPod shuffle · 1 GB',
+    'First generation, with twice the storage of the entry model',
+    'Primera generación con el doble de espacio que el modelo básico',
+  ],
+  [
+    'psp',
+    'consoles',
+    2005,
+    249.99,
+    'PSP Value Pack',
+    'The North American launch bundle with headphones and a memory card',
+    'El paquete de lanzamiento norteamericano con auriculares y tarjeta de memoria',
+  ],
+  [
+    'phone',
+    'gadgets',
+    2007,
+    499,
+    'Apple iPhone · 4 GB',
+    'The first model sold in the US, before monthly service charges',
+    'El modelo original en EE. UU., sin incluir las cuotas mensuales',
+  ],
+  [
+    'phone',
+    'gadgets',
+    2007,
+    599,
+    'Apple iPhone · 8 GB',
+    'The larger capacity at the first US launch, excluding service charges',
+    'La mayor capacidad del primer lanzamiento en EE. UU., sin incluir las cuotas',
+  ],
+  [
+    'air',
+    'tech',
+    2008,
+    1799,
+    'MacBook Air · 80 GB',
+    'The original slim notebook with a hard disk',
+    'El portátil ultrafino original con disco duro',
+  ],
+  [
+    'pspgo',
+    'consoles',
+    2009,
+    249.99,
+    'Sony PSPgo',
+    'Sliding screen and 16 GB of internal storage',
+    'Pantalla deslizante y 16 GB de almacenamiento interno',
+  ],
+  [
+    'fold',
+    'gadgets',
+    2019,
+    1980,
+    'Samsung Galaxy Fold',
+    'Starting price announced for the first folding model in the US',
+    'Precio inicial anunciado para el primer modelo plegable en EE. UU.',
+  ],
+  [
+    'laptop',
+    'tech',
+    2020,
+    549.99,
+    'Surface Laptop Go',
+    'Entry configuration of the first generation',
+    'Configuración básica de la primera generación',
+  ],
+  [
+    'lite',
+    'consoles',
+    2021,
+    199.99,
+    'Nintendo Switch Lite',
+    'The blue edition released in May, without a game',
+    'La edición azul de mayo, sin juego incluido',
+  ],
+  [
+    'portal',
+    'consoles',
+    2023,
+    199.99,
+    'PlayStation Portal',
+    'Remote player for streaming from a PS5',
+    'Dispositivo de juego a distancia que recibe la imagen de una PS5',
+  ],
+];
+
 export const LAUNCH_ROUNDS = 6;
+export type Pack = '1' | 'p1';
+const packs = { '1': rows, p1: portable };
+
 export const SETS = rows.length / LAUNCH_ROUNDS;
 
 export function readLaunch(code?: string) {
-  const match = /^1-(0|[1-9]\d{0,9})-([0-3])$/.exec(code ?? '');
-  if (!match || Number(match[1]) > 0xffffffff) return null;
-  return { seed: Number(match[1]), set: Number(match[2]) };
+  const match = /^(1|p1)-(0|[1-9]\d{0,9})-([0-9])$/.exec(code ?? '');
+  if (!match || Number(match[2]) > 0xffffffff) return null;
+  const pack: Pack = match[1] === 'p1' ? 'p1' : '1';
+  const set = Number(match[3]);
+  if (set >= packs[pack].length / LAUNCH_ROUNDS) return null;
+  return { pack, seed: Number(match[2]), set };
 }
 
-export function launchDeck(base: PriceData, seed: number, set = 0) {
+export function launchDeck(base: PriceData, seed: number, set = 0, pack: Pack = '1') {
+  const pool = packs[pack];
+  const sets = pool.length / LAUNCH_ROUNDS;
+  if (!Number.isInteger(set) || set < 0 || set >= sets) throw new RangeError('Unknown launch set');
   const order = new Rng(seed)
-    .shuffle(rows.map((_, i) => i))
+    .shuffle(pool.map((_, i) => i))
     .slice(set * LAUNCH_ROUNDS, (set + 1) * LAUNCH_ROUNDS);
   const data: PriceData = {
     source: 'launch-v1',
     cpi: base.cpi,
     items: order.map((i) => {
-      const [, category, year, price, name, en, es] = rows[i]!;
-      return ['launch-' + i, category, 'USD', price, year, name, name, en, es, '', 0];
+      const [, category, year, price, name, en, es] = pool[i]!;
+      return [
+        (pack === '1' ? 'launch-' : 'portable-') + i,
+        category,
+        'USD',
+        price,
+        year,
+        name,
+        name,
+        en,
+        es,
+        '',
+        0,
+      ];
     }),
   };
   return {
     data,
     seed,
     set,
-    code: `1-${seed}-${set}`,
-    sources: order.map((i) => sources[rows[i]![0]]),
+    pack,
+    sets,
+    code: `${pack}-${seed}-${set}`,
+    sources: order.map((i) => sources[pool[i]![0]]),
     session: newEndless(data, seed, 'hard', 'all', 'closest', new Set(), LAUNCH_ROUNDS),
   };
 }

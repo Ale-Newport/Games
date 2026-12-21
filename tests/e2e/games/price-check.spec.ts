@@ -127,3 +127,30 @@ for (const locale of ['en', 'es'] as const) {
     },
   );
 }
+
+test('portable prices keep their own share code and deal the next six items', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  await freshStart(page, '/game/price-check?launch=p1-37-0&extra=private', 'es');
+  const el = (id: string) => page.getByTestId('pc-' + id);
+  await expect(el('portable')).toContainText('Jugar la serie compartida');
+  await el('portable').click();
+  await expect(el('set')).toHaveText('Serie 1 de 2');
+  for (const amount of ['149', '249,99', '99', '199,99', '1980', '499']) {
+    await el('typed').fill(amount);
+    await el('lock').click();
+    await expect(el('announcement')).toHaveAttribute('href', /^https:/);
+    await expectNoHorizontalOverflow(page);
+    await el('next').click();
+  }
+  await expect(el('final')).toHaveText('600 / 600');
+  await page.getByRole('button', { name: 'Copiar reto' }).click();
+  const result = await page.getByLabel('Resultado', { exact: true }).inputValue();
+  expect(result).toContain('?launch=p1-37-0');
+  expect(result).not.toMatch(/private|Galaxy|iPod/);
+  await el('again').click();
+  await expect(el('set')).toHaveText('Serie 2 de 2');
+  await expect(el('name')).toContainText('MacBook Air');
+  await expectNoHorizontalOverflow(page);
+});

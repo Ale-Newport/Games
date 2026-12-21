@@ -6,7 +6,7 @@ import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
  */
 import { gameLink } from '../../app/router';
 import { ShareResult } from '../../components/ShareResult';
-import { historicalNotes, launchDeck, readLaunch, SETS } from './launch';
+import { historicalNotes, launchDeck, readLaunch, type Pack } from './launch';
 import { copyResult } from '../../app/copy-result';
 import {
   BarChart3,
@@ -193,8 +193,8 @@ export function PriceGame({ services }: GameProps) {
     setView('play');
     if (!deck) persist({ session: s });
   };
-  const startLaunch = (seed = randomSeed() >>> 0, set = 0) => {
-    const deck = launchDeck(base, seed, set);
+  const startLaunch = (seed = randomSeed() >>> 0, set = 0, pack: Pack = '1') => {
+    const deck = launchDeck(base, seed, set, pack);
     begin(deck.session, deck);
   };
   const exitLaunch = () => {
@@ -230,8 +230,14 @@ export function PriceGame({ services }: GameProps) {
         saved={saved}
         today={today}
         copied={copied}
-        invited={invite ? 'valid' : services.launchParams.launch === undefined ? 'none' : 'invalid'}
-        onLaunch={() => startLaunch(invite?.seed, invite?.set)}
+        invited={
+          invite ? invite.pack : services.launchParams.launch === undefined ? 'none' : 'invalid'
+        }
+        onLaunch={(pack) =>
+          invite?.pack === pack
+            ? startLaunch(invite.seed, invite.set, pack)
+            : startLaunch(undefined, 0, pack)
+        }
         onDaily={startDaily}
         onEndless={startEndless}
         onResume={() => saved.session && begin(saved.session)}
@@ -240,17 +246,20 @@ export function PriceGame({ services }: GameProps) {
       />
     );
 
+  const packName = t(launch?.pack === 'p1' ? 'launch.portable' : 'launch.title');
+  const setLabel = launch && t('launch.progress', { n: launch.set + 1, total: launch.sets });
   if (view === 'results')
     return (
       <div className={shared.menu}>
         <div className={shared.menuCard} data-testid="pc-results">
           <h2 className={shared.menuTitle}>
             {launch
-              ? t('launch.title')
+              ? packName
               : session.mode === 'daily'
                 ? t('results.daily', { n: session.day + 1 })
                 : t('results.endless')}
           </h2>
+          {launch && <p className={shared.hintText}>{setLabel}</p>}
           <p className={styles.bigTotal} data-testid="pc-final">
             {t('results.total', {
               total: session.total,
@@ -280,7 +289,7 @@ export function PriceGame({ services }: GameProps) {
           {launch && (
             <ShareResult
               gameId="price-check"
-              title={t('launch.title')}
+              title={packName}
               heading={t('results.total', { total: session.total, max: session.limit * 100 })}
               lines={[shareText(session, '').split('\n')[1]!]}
               url={gameLink('price-check', { launch: launch.code })}
@@ -304,14 +313,17 @@ export function PriceGame({ services }: GameProps) {
               onClick={
                 launch
                   ? () =>
-                      launch.set + 1 < SETS
-                        ? startLaunch(launch.seed, launch.set + 1)
-                        : startLaunch()
+                      launch.set + 1 < launch.sets
+                        ? startLaunch(launch.seed, launch.set + 1, launch.pack)
+                        : startLaunch(undefined, 0, launch.pack)
                   : startEndless
               }
               data-testid="pc-again"
             >
-              <InfinityIcon size={16} /> {launch ? t('launch.again') : t('results.again')}
+              <InfinityIcon size={16} />{' '}
+              {launch
+                ? t(launch.set + 1 === launch.sets ? 'launch.shuffle' : 'launch.again')
+                : t('results.again')}
             </button>
             <button
               type="button"
@@ -425,7 +437,7 @@ export function PriceGame({ services }: GameProps) {
       <div className={styles.bar}>
         <span>
           {launch
-            ? t('launch.title')
+            ? packName
             : session.mode === 'daily'
               ? t('play.daily', { n: session.day + 1 })
               : t('play.endless', {
@@ -441,6 +453,7 @@ export function PriceGame({ services }: GameProps) {
         <span data-testid="pc-total">{t('play.total', { n: session.total })}</span>
       </div>
       <div className={styles.card}>
+        {launch && <small data-testid="pc-set">{setLabel}</small>}
         <div className={styles.item}>
           <div className={styles.picture}>
             <Photo
@@ -670,8 +683,8 @@ function Menu({
   saved: Saved;
   today: number;
   copied: boolean;
-  invited: 'valid' | 'invalid' | 'none';
-  onLaunch: () => void;
+  invited: Pack | 'invalid' | 'none';
+  onLaunch: (pack: Pack) => void;
   onDaily: () => void;
   onEndless: () => void;
   onResume: () => void;
@@ -697,14 +710,26 @@ function Menu({
           <h3>{t('launch.title')}</h3>
           {invited === 'invalid' && <p role="alert">{t('launch.invalid')}</p>}
           <p className={shared.hintText}>{t('launch.hint')}</p>
-          <button
-            type="button"
-            className={invited === 'valid' ? 'btn btn-primary' : 'btn'}
-            onClick={onLaunch}
-            data-testid="pc-launch"
-          >
-            <Play size={16} /> {t(invited === 'valid' ? 'launch.invite' : 'launch.start')}
-          </button>
+          <div className={styles.chips}>
+            {(['1', 'p1'] as const).map((pack) => (
+              <button
+                key={pack}
+                type="button"
+                className={invited === pack ? 'btn btn-primary' : 'btn'}
+                onClick={() => onLaunch(pack)}
+                data-testid={pack === '1' ? 'pc-launch' : 'pc-portable'}
+              >
+                <Play size={16} />{' '}
+                {t(
+                  invited === pack
+                    ? 'launch.invite'
+                    : pack === '1'
+                      ? 'launch.start'
+                      : 'launch.portable',
+                )}
+              </button>
+            ))}
+          </div>
         </section>
         {resumable && (
           <button
