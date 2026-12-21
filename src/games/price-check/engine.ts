@@ -1,3 +1,4 @@
+import { readNumber } from '../shared/daily/number';
 import { unseenFirst } from '../shared/daily/rotation';
 /**
  * Price Check rules (pure). Each round shows a real product, artwork or collectible with its
@@ -319,4 +320,30 @@ export function isSession(v: unknown, d?: PriceData): v is Session {
         (r.guess === null ? r.score === null : isNum(r.guess) && r.guess > 0 && isNum(r.score)),
     )
   );
+}
+
+export function parsePrice(input: string, currency: Currency, locale: string): number | null {
+  const symbols: Partial<Record<Currency, string>> = {
+    USD: '$',
+    CAD: '$',
+    AUD: '$',
+    EUR: '€',
+    GBP: '£',
+    INR: '₹',
+    JPY: '¥',
+    CNY: '¥',
+    KRW: '₩',
+    RUB: '₽',
+  };
+  const text = input.trim().toUpperCase();
+  const unit = [currency, symbols[currency]].find(
+    (u) => u && (text.startsWith(u) || text.endsWith(u)),
+  );
+  const amount = unit
+    ? text.startsWith(unit)
+      ? text.slice(unit.length)
+      : text.slice(0, -unit.length)
+    : text;
+  const value = readNumber(amount, locale);
+  return value !== null && value > 0 ? value : null;
 }

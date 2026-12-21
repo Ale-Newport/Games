@@ -29,6 +29,7 @@ import {
   dayNumber,
   finish,
   invalidReason,
+  conflictRow,
   isSession,
   keyStates,
   LENGTH,
@@ -339,6 +340,8 @@ export function EquationGame({ services }: GameProps) {
   const len = LENGTH[p.size];
   const tries = TRIES[p.size];
   const over = p.status !== 'playing';
+  const conflict =
+    !over && !invalidReason(typed, len) ? conflictRow(p.guesses, p.answer, typed) : 0;
   const keys = keyStates(p.guesses, p.answer);
   const rows = Array.from({ length: tries }, (_, r) => {
     if (r < p.guesses.length)
@@ -430,6 +433,11 @@ export function EquationGame({ services }: GameProps) {
             </div>
           ))}
         </div>
+        {!error && conflict > 0 && (
+          <p role="status" className={styles.warn} data-testid="eq-conflict">
+            {t('conflict', { n: conflict })}
+          </p>
+        )}
         {error && (
           <p className={styles.warn} role="alert" data-testid="eq-error">
             {error}

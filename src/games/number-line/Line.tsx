@@ -76,7 +76,9 @@ export function Line({
     const px = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse()).x;
     return Math.min(1, Math.max(0, (px - PAD) / (W - 2 * PAD)));
   };
+  const owner = useRef<number | null>(null);
   const down = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== null) return;
     if (locked || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const p = posFromEvent(e);
     if (p === null) return;
@@ -93,17 +95,21 @@ export function Line({
     });
     const i = grab >= 0 ? grab : selected;
     e.preventDefault();
-    svg.current?.setPointerCapture(e.pointerId);
+    svg.current?.setPointerCapture?.(e.pointerId);
+    owner.current = e.pointerId;
     drag.current = i;
     onSelect(i);
     onPlace(i, p);
   };
   const move = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== e.pointerId) return;
     if (drag.current === null || locked) return;
     const p = posFromEvent(e);
     if (p !== null) onPlace(drag.current, p);
   };
-  const up = () => {
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== e.pointerId) return;
+    owner.current = null;
     drag.current = null;
   };
   const keyFor = (i: number) => (e: KeyboardEvent<SVGGElement>) => {
@@ -163,6 +169,7 @@ export function Line({
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
+        onLostPointerCapture={up}
         role="group"
         aria-label={label}
         data-locked={locked}

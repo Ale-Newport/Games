@@ -23,7 +23,7 @@ import { useLatest } from '../../core/game-engine/hooks';
 import { randomSeed } from '../../core/game-engine/random';
 import type { GameProps } from '../../core/game-engine/types';
 import { createTranslator, type Translator } from '../../core/i18n';
-import { parseNumber } from '../order-of-magnitude/OrderOfMagnitudeGame';
+import { parsePrice } from './engine';
 import { CountUp, dailyStreak } from '../shared/daily/daily';
 import shared from '../shared/sudoku/SudokuGame.module.css';
 import { CategoryArt } from './CategoryArt';
@@ -304,7 +304,7 @@ export function PriceGame({ services }: GameProps) {
     if (revealed) return;
     let v = value;
     if (typed.trim()) {
-      const parsed = parseNumber(typed.replace(/[^\d.,eE-]/g, ''), locale);
+      const parsed = parsePrice(typed, it.currency, locale);
       const l = parsed === null ? NaN : Math.log10(parsed);
       if (parsed === null || !(l >= sc[0] && l <= sc[1])) {
         setInvalid(true);
@@ -510,13 +510,21 @@ export function PriceGame({ services }: GameProps) {
                   <b>{t('reveal.price', { price: money(it.price, it.currency, locale) })}</b>
                 </p>
                 <p>
-                  {ratio < 1.02
+                  {round.score === 100
                     ? t('reveal.exact')
                     : t('reveal.off', {
                         x: nf.format(ratio),
                         dir: round.guess! > it.price ? t('reveal.high') : t('reveal.low'),
                       })}
                 </p>
+                {round.guess !== it.price && (
+                  <p data-testid="pc-delta">
+                    {t('reveal.delta', {
+                      amount: money(Math.abs(round.guess! - it.price), it.currency, locale),
+                      direction: round.guess! > it.price ? t('reveal.high') : t('reveal.low'),
+                    })}
+                  </p>
+                )}
                 {todayMoney && todayMoney.year > it.year && (
                   <p data-testid="pc-today">
                     {t('reveal.today', {

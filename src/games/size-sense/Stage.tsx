@@ -153,21 +153,27 @@ export function Stage({
       axis === 'horizontal' ? (p.x - g.x) / s : (ground - p.y) / (s * (axis === 'disc' ? 1 : th));
     return clamp(m, range);
   };
+  const owner = useRef<number | null>(null);
   const down = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== null) return;
     if (revealed || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault();
-    svgRef.current?.setPointerCapture(e.pointerId);
+    svgRef.current?.setPointerCapture?.(e.pointerId);
+    owner.current = e.pointerId;
     dragRef.current = true;
     setDragging(true);
     const m = toMetres(e);
     if (m) onGuess(m);
   };
   const move = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== e.pointerId) return;
     if (!dragRef.current || revealed) return;
     const m = toMetres(e);
     if (m) onGuess(m);
   };
-  const up = () => {
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== e.pointerId) return;
+    owner.current = null;
     // Ending the drag re-runs the easing effect towards the new fit.
     dragRef.current = false;
     setDragging(false);
@@ -226,6 +232,7 @@ export function Stage({
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
+        onLostPointerCapture={up}
         data-revealed={revealed}
         data-axis={axis}
       >

@@ -69,22 +69,28 @@ export function Timeline({ value, onChange, answer, disabled, label, format, mar
     const px = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse()).x;
     return yearAt((px - PAD) / (W - 2 * PAD));
   };
+  const owner = useRef<number | null>(null);
   const down = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== null) return;
     if (disabled || markers || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const yr = pointerYear(e);
     if (yr === null) return;
     e.preventDefault();
-    svg.current?.setPointerCapture(e.pointerId);
+    svg.current?.setPointerCapture?.(e.pointerId);
+    owner.current = e.pointerId;
     focusEl.current?.focus({ preventScroll: true });
     dragging.current = true;
     set(yr);
   };
   const move = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== e.pointerId) return;
     if (!dragging.current || disabled) return;
     const yr = pointerYear(e);
     if (yr !== null) set(yr);
   };
-  const up = () => {
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== e.pointerId) return;
+    owner.current = null;
     dragging.current = false;
   };
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -128,6 +134,7 @@ export function Timeline({ value, onChange, answer, disabled, label, format, mar
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
+        onLostPointerCapture={up}
         data-disabled={disabled}
         aria-hidden={markers ? undefined : true}
         role={markers ? 'img' : undefined}

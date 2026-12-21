@@ -7,6 +7,7 @@ import {
   DAILY_SIZES,
   finish,
   invalidReason,
+  conflictRow,
   isSession,
   isValid,
   keyStates,
@@ -222,4 +223,10 @@ describeAdapterContract(env, {
       'triesLeft',
     ]);
   },
+});
+
+it('checks previous colours including symbol counts without rejecting probes', () => {
+  expect(conflictRow(['11+6=17'], '12+5=17', '11+6=17')).toBe(1);
+  expect(conflictRow(['11+6=17'], '12+5=17', '13+4=17')).toBe(0);
+  expect(conflictRow(['11+6=17', '13+4=17'], '12+5=17', '13+4=17')).toBe(2);
 });

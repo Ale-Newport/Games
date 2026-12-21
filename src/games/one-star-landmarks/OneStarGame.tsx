@@ -265,6 +265,7 @@ export function OneStarGame({ services }: GameProps) {
   const p = placeAt(data, r.target);
   const over = r.status !== 'playing';
   const misses = r.guesses.filter((g) => g !== r.target);
+  const lines = reviewFor(p, r)[lang];
   const shown = over ? 3 : linesShown(misses.length);
   const hints = misses.map((g) => hintFor(data, g, r.target));
   const results = over ? [] : search(data, text, new Set(r.guesses));
@@ -384,13 +385,11 @@ export function OneStarGame({ services }: GameProps) {
             </span>
           </span>
         </header>
-        {reviewFor(p, r)
-          [lang].slice(0, shown)
-          .map((line, i) => (
-            <p key={i} className={styles.line} data-testid={`os-line-${i}`}>
-              {line}
-            </p>
-          ))}
+        {lines.slice(0, shown).map((line, i) => (
+          <p key={i} className={styles.line} data-testid={`os-line-${i}`}>
+            {line}
+          </p>
+        ))}
         {shown < 3 && <p className={styles.more}>{t('review.more')}</p>}
       </article>
 

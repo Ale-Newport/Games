@@ -268,3 +268,8 @@ export function isSession(v: unknown): v is Session {
     )
   );
 }
+
+/** Compare a proposed solution to the clues the player already has. */
+export function conflictRow(guesses: readonly string[], answer: string, candidate: string): number {
+  return guesses.findIndex((g) => pattern(mark(g, answer)) !== pattern(mark(g, candidate))) + 1;
+}

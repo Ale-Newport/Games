@@ -2,6 +2,7 @@ import type { Dictionary, Locale } from '../../core/i18n';
 
 export const STRINGS: Record<Locale, Dictionary> = {
   en: {
+    'reveal.delta': 'Difference · {amount} ({direction})',
     title: 'Price Check',
     subtitle: 'Consoles, cameras, games, books, aircraft, famous paintings: what did it cost?',
     loading: 'Loading 1,149 priced items…',
@@ -76,6 +77,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'results.again': 'Play endless',
   },
   es: {
+    'reveal.delta': 'Diferencia · {amount} ({direction})',
     title: '¿Cuánto costó?',
     subtitle: 'Consolas, cámaras, juegos, libros, aviones, cuadros famosos: ¿cuánto costaban?',
     loading: 'Cargando 1.149 artículos con precio…',

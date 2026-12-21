@@ -94,12 +94,15 @@ export function ScatterChart({
       Math.min(1, Math.max(0, 1 - (p.y - M.top) / PH)),
     ];
   };
+  const owner = useRef<number | null>(null);
   const down = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== null) return;
     if (revealed || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const p = pointer(e);
     if (!p) return;
     e.preventDefault();
-    svg.current?.setPointerCapture(e.pointerId);
+    svg.current?.setPointerCapture?.(e.pointerId);
+    owner.current = e.pointerId;
     // Grab a placed marker near the pointer, otherwise place the active one.
     let which = activeRef.current;
     placedRef.current.forEach((q, i) => {
@@ -110,11 +113,14 @@ export function ScatterChart({
     onPlace(which, p);
   };
   const move = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== e.pointerId) return;
     if (dragging.current === null || revealed) return;
     const p = pointer(e);
     if (p) onPlace(dragging.current, p);
   };
-  const up = () => {
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== e.pointerId) return;
+    owner.current = null;
     if (dragging.current === null) return;
     dragging.current = null;
     // Move on to the next mystery country still to place.
@@ -168,6 +174,7 @@ export function ScatterChart({
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
+        onLostPointerCapture={up}
         data-revealed={revealed}
       >
         <rect x={M.left} y={M.top} width={PW} height={PH} className={styles.plotBg} />

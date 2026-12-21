@@ -2,6 +2,7 @@ import type { Dictionary, Locale } from '../../core/i18n';
 
 export const STRINGS: Record<Locale, Dictionary> = {
   en: {
+    conflict: 'This works, but conflicts with row {n}. Submit anyway to test symbols.',
     title: 'Equation Guess',
     subtitle: 'Find the hidden equation. Every guess must be true.',
     loading: 'Loading the equations…',
@@ -67,6 +68,8 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'results.missed': 'missed',
   },
   es: {
+    conflict:
+      'La igualdad es válida, pero contradice la fila {n}. Puedes enviarla para probar símbolos.',
     title: 'Adivina la ecuación',
     subtitle: 'Descubre la ecuación oculta. Cada intento tiene que ser cierto.',
     loading: 'Cargando las ecuaciones…',

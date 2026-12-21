@@ -17,6 +17,7 @@ import {
   newEndless,
   next,
   pool,
+  parsePrice,
   scale,
   scoreGuess,
   shareText,
@@ -190,4 +191,11 @@ describeAdapterContract(env, {
       'year',
     ]);
   },
+});
+
+it('only accepts well-formed prices in the displayed currency', () => {
+  expect(parsePrice('€ 0,75', 'EUR', 'es')).toBe(0.75);
+  expect(parsePrice('1,250 USD', 'USD', 'en')).toBe(1250);
+  for (const s of ['1x2', '$-4', '20 EUR', '0', '2$3', '€20', '1,25', '1.2.3'])
+    expect(parsePrice(s, 'USD', 'en')).toBeNull();
 });

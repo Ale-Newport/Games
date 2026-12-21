@@ -83,23 +83,29 @@ export function GapChart({
     });
     return best;
   };
+  const owner = useRef<number | null>(null);
   const down = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== null) return;
     if (locked || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const p = point(e);
     if (!p) return;
     const i = nearestGap(p.x);
     if (i < 0) return;
     e.preventDefault();
-    svg.current?.setPointerCapture(e.pointerId);
+    svg.current?.setPointerCapture?.(e.pointerId);
+    owner.current = e.pointerId;
     drag.current = i;
     onSet(i, vAt(p.y));
   };
   const move = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== e.pointerId) return;
     if (drag.current === null || locked) return;
     const p = point(e);
     if (p) onSet(drag.current, vAt(p.y));
   };
-  const up = () => {
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== e.pointerId) return;
+    owner.current = null;
     drag.current = null;
   };
   const keyFor = (i: number) => (e: KeyboardEvent<SVGGElement>) => {
@@ -145,6 +151,7 @@ export function GapChart({
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
+        onLostPointerCapture={up}
         role="group"
         aria-label={label}
         data-locked={locked}
