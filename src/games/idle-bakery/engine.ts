@@ -145,6 +145,21 @@ export function newBakery(
   };
 }
 
+// Use the same per-item ceiling as fixed bundles, including at the affordability boundary.
+export function affordable(s: Bakery, id: string) {
+  const b = BY_BUILDING.get(id);
+  if (!b || !Number.isFinite(s.cookies)) return 0;
+  const owned = s.owned[id] ?? 0;
+  let total = 0,
+    n = 0;
+  while (true) {
+    const price = Math.ceil(b.price * Math.pow(1.15, owned + n));
+    if (!(price > 0) || total + price > s.cookies) return n;
+    total += price;
+    n++;
+  }
+}
+
 export const priceOf = (s: Bakery, id: string, n = 1) => {
   const b = BY_BUILDING.get(id)!;
   const owned = s.owned[id] ?? 0;
@@ -188,8 +203,9 @@ export function click(s: Bakery): Bakery {
 }
 
 export function buy(s: Bakery, id: string, n = 1): Bakery {
+  if (!BY_BUILDING.has(id) || !Number.isSafeInteger(n) || n <= 0 || n > affordable(s, id)) return s;
   const price = priceOf(s, id, n);
-  if (!BY_BUILDING.has(id) || s.cookies < price) return s;
+  if (s.cookies < price) return s;
   return {
     ...s,
     cookies: s.cookies - price,

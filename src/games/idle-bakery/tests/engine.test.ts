@@ -13,6 +13,7 @@ import {
   offline,
   prestigeFor,
   priceOf,
+  affordable,
   shop,
   short,
   tick,
@@ -95,3 +96,15 @@ describe('Idle Bakery economy', () => {
 });
 
 describeAdapterContract(env, { configs: [{}], playouts: 1, maxSteps: 3601 });
+
+it('max spends exactly the displayed bundle including per-unit rounding', () => {
+  for (const n of [1, 2, 10, 75]) {
+    const cost = priceOf(newBakery(4), 'cursor', n);
+    expect(affordable(rich(cost - 1), 'cursor')).toBe(n - 1);
+    expect(affordable(rich(cost), 'cursor')).toBe(n);
+    expect(buy(rich(cost), 'cursor', n).cookies).toBe(0);
+  }
+  const state = rich(3000);
+  for (const n of [-2, 1.2, 0, Infinity, Number.MAX_SAFE_INTEGER])
+    expect(buy(state, 'cursor', n)).toBe(state);
+});

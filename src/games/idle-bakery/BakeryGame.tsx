@@ -26,6 +26,7 @@ import {
   offline,
   prestigeFor,
   priceOf,
+  affordable,
   shop,
   short,
   tick,
@@ -118,7 +119,7 @@ export function BakeryGame({ services }: GameProps) {
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
   const [b, setB] = useState<Bakery>(() => newBakery(seedFor()));
   const [loaded, setLoaded] = useState(false);
-  const [bulk, setBulk] = useState<1 | 10>(1);
+  const [bulk, setBulk] = useState<1 | 10 | 'max'>(1);
   const [floats, setFloats] = useState<{ id: number; x: number; y: number; text: string }[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [news, setNews] = useState(0);
@@ -393,11 +394,21 @@ export function BakeryGame({ services }: GameProps) {
               >
                 {t('buy.10')}
               </button>
+              <button
+                type="button"
+                className="btn btn-small"
+                aria-pressed={bulk === 'max'}
+                onClick={() => setBulk('max')}
+                data-testid="ib-bulk-max"
+              >
+                {lang === 'es' ? 'Máx.' : 'Max'}
+              </button>
             </span>
           </h3>
           <div className={styles.buildings}>
             {unlockedBuildings.map((x) => {
-              const price = priceOf(b, x.id, bulk);
+              const amount = bulk === 'max' ? affordable(b, x.id) : bulk;
+              const price = priceOf(b, x.id, Math.max(1, amount));
               const owned = b.owned[x.id] ?? 0;
               return (
                 <button
@@ -406,7 +417,7 @@ export function BakeryGame({ services }: GameProps) {
                   className={styles.building}
                   disabled={b.cookies < price}
                   onClick={() => {
-                    const next = buy(bRef.current, x.id, bulk);
+                    const next = buy(bRef.current, x.id, amount);
                     commit(next);
                     play(next.events);
                   }}
@@ -419,6 +430,7 @@ export function BakeryGame({ services }: GameProps) {
                   <span>
                     <strong>{t(`b.${x.id}`)}</strong>
                     <small className={`${styles.price} ${b.cookies < price ? styles.short : ''}`}>
+                      {bulk === 'max' && amount > 0 ? '×' + amount + ' · ' : ''}
                       {n(price)}
                     </small>
                     {owned > 0 && (
