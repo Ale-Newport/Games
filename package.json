@@ -34,7 +34,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node --import tsx tools/game-guides.ts && node --import tsx tools/check-guides.mjs",
     "preview": "vite preview --port 4173 --strictPort",
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
