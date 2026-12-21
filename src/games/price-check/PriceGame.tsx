@@ -19,7 +19,7 @@ import {
   Plus,
   RotateCcw,
 } from 'lucide-react';
-import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
 import { useLatest } from '../../core/game-engine/hooks';
@@ -64,8 +64,10 @@ interface Tally {
   sum: number;
   exact: number;
 }
+type SavedRun = Session & { entry?: { typed: string; draft: number | null; locale: string } };
 interface Saved {
-  session: Session | null;
+  session: SavedRun | null;
+  paused?: SavedRun[];
   daily: { [day: string]: number };
   seen: number[];
   difficulty: Difficulty;
@@ -73,6 +75,36 @@ interface Saved {
   rule: Rule;
   record: Tally;
 }
+function runs(saved: Saved) {
+  return [saved.session, ...(saved.paused ?? [])].filter(
+    (s): s is SavedRun => s?.status === 'playing',
+  );
+}
+function endlessRun(saved: Saved) {
+  return runs(saved).find(
+    (s) =>
+      s.mode === 'endless' &&
+      s.topic === saved.topic &&
+      s.rule === saved.rule &&
+      s.difficulty === saved.difficulty,
+  );
+}
+// A daily begun before midnight can be finished the next day. Endless runs
+// are independent for each combination of rule, difficulty and topic.
+// Keep the most recent in schema 1's session field for older saves.
+function switchRun(saved: Saved, target: SavedRun | null, today: number) {
+  const others = runs(saved).filter((s) => {
+    if (s.mode === 'daily' && s.day < today - 1) return false;
+    if (!target) return s !== saved.session;
+    if (target.mode !== s.mode) return true;
+    return s.mode === 'daily'
+      ? s.day !== target.day
+      : s.difficulty !== target.difficulty || s.rule !== target.rule || s.topic !== target.topic;
+  });
+  if (target?.status === 'playing') return { session: target, paused: others };
+  return { session: others.shift() ?? null, paused: others };
+}
+
 const EMPTY: Saved = {
   session: null,
   daily: {},
@@ -157,7 +189,13 @@ export function PriceGame({ services }: GameProps) {
     let alive = true;
     void slot.load().then((d) => {
       if (!alive) return;
-      if (d) setSaved(d);
+      if (d)
+        setSaved({
+          ...d,
+          paused: Array.isArray(d.paused)
+            ? d.paused.filter((s) => isSession(s) && s.status === 'playing')
+            : [],
+        });
       setLoaded(true);
     });
     return () => {
@@ -166,11 +204,38 @@ export function PriceGame({ services }: GameProps) {
   }, [slot]);
 
   const persist = (patch: Partial<Saved>) => {
-    const n = { ...savedRef.current, ...patch };
+    const n = {
+      ...savedRef.current,
+      ...patch,
+      ...(patch.session !== undefined ? switchRun(savedRef.current, patch.session, today) : {}),
+    };
     savedRef.current = n;
     setSaved(n);
     void slot.save(n);
   };
+
+  // Coalesce rapid slider changes and flush before navigation or backgrounding.
+  const pending = useRef<SavedRun | null>(null);
+  const flush = useLatest(() => {
+    if (pending.current) {
+      persist({ session: pending.current });
+      pending.current = null;
+    }
+  });
+  useEffect(() => {
+    const checkpoint = () => flush.current();
+    window.addEventListener('pagehide', checkpoint);
+    document.addEventListener('visibilitychange', checkpoint);
+    return () => {
+      window.removeEventListener('pagehide', checkpoint);
+      document.removeEventListener('visibilitychange', checkpoint);
+      checkpoint();
+    };
+  }, [flush]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => flush.current(), 200);
+    return () => window.clearTimeout(timer);
+  }, [typed, draft, flush]);
 
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!asset.value || !loaded)
@@ -183,15 +248,25 @@ export function PriceGame({ services }: GameProps) {
   const invite = readLaunch(services.launchParams.launch);
   const data = launch?.data ?? base;
 
-  const begin = (s: Session, deck: ReturnType<typeof launchDeck> | null = null) => {
+  const begin = (run: SavedRun, deck: ReturnType<typeof launchDeck> | null = null) => {
+    const { entry, ...s } = run;
     setLaunch(deck);
     setSession(s);
-    setDraft(null);
-    setTyped('');
+    const raw = typeof entry?.typed === 'string' ? entry.typed : '';
+    setTyped(
+      entry?.locale && entry.locale !== locale
+        ? raw.replace(/[.,]/g, (c) => (c === ',' ? '.' : ','))
+        : raw,
+    );
+    setDraft(
+      typeof entry?.draft === 'number' && entry.draft > 0 && Number.isFinite(entry.draft)
+        ? entry.draft
+        : null,
+    );
     setInvalid(false);
     setCopied(false);
     setView('play');
-    if (!deck) persist({ session: s });
+    if (!deck) persist({ session: run });
   };
   const startLaunch = (seed = randomSeed() >>> 0, set = 0, pack: Pack = '1') => {
     const deck = launchDeck(base, seed, set, pack);
@@ -205,13 +280,16 @@ export function PriceGame({ services }: GameProps) {
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
   const startDaily = () => {
-    const r = saved.session;
-    if (r && r.mode === 'daily' && r.day === today && r.status === 'playing') return begin(r);
+    const r = runs(saved).find((s) => s.mode === 'daily' && s.day === today);
+    if (r) return begin(r);
     begin(newDaily(base, today));
   };
   const startEndless = () => {
     const { difficulty, topic, rule, seen } = savedRef.current;
-    begin(newEndless(base, seedFor(), difficulty, topic, rule, new Set(seen)));
+    begin(
+      endlessRun(savedRef.current) ??
+        newEndless(base, seedFor(), difficulty, topic, rule, new Set(seen)),
+    );
   };
   const copy = (text: string) =>
     void copyResult(
@@ -240,7 +318,7 @@ export function PriceGame({ services }: GameProps) {
         }
         onDaily={startDaily}
         onEndless={startEndless}
-        onResume={() => saved.session && begin(saved.session)}
+        onResume={(run) => begin(run)}
         onPick={persist}
         onShare={copy}
       />
@@ -329,14 +407,13 @@ export function PriceGame({ services }: GameProps) {
               <InfinityIcon size={16} />{' '}
               {launch
                 ? t(launch.set + 1 === launch.sets ? 'launch.shuffle' : 'launch.again')
-                : t('results.again')}
+                : t(endlessRun(saved) ? 'menu.resumeEndless' : 'results.again')}
             </button>
             <button
               type="button"
               className="btn"
               onClick={() => {
                 if (launch) return exitLaunch();
-                persist({ session: null });
                 setView('menu');
               }}
               data-testid="pc-menu-btn"
@@ -356,7 +433,25 @@ export function PriceGame({ services }: GameProps) {
   const parsed = typed.trim() ? parsePrice(typed, it.currency, locale) : null;
   const validTyped = parsed !== null && Math.log10(parsed) >= sc[0] && Math.log10(parsed) <= sc[1];
   const value = validTyped ? parsed : (draft ?? Math.pow(10, (sc[0] + sc[1]) / 2));
+  const queueEntry = (typed: string, draft: number | null) => {
+    if (!launch) pending.current = { ...session, entry: { typed, draft, locale } };
+  };
+  const pause =
+    !launch && session.status === 'playing' ? (
+      <button
+        className="btn"
+        type="button"
+        data-testid="pc-pause"
+        onClick={() => {
+          flush.current();
+          setView('menu');
+        }}
+      >
+        {t('play.pause')}
+      </button>
+    ) : null;
   const adjust = (v: number) => {
+    queueEntry('', v);
     setTyped('');
     setInvalid(false);
     setDraft(v);
@@ -374,6 +469,7 @@ export function PriceGame({ services }: GameProps) {
       setInvalid(true);
       return;
     }
+    pending.current = null;
     const s = guess(session, data, value);
     const r = current(s);
     const svc = servicesRef.current;
@@ -414,6 +510,7 @@ export function PriceGame({ services }: GameProps) {
   };
   const onEnd = () => {
     if (launch) return exitLaunch();
+    pending.current = null;
     const s = finish(session);
     if (s.count > 0)
       servicesRef.current.recordResult({
@@ -538,8 +635,10 @@ export function PriceGame({ services }: GameProps) {
               <input
                 type="text"
                 inputMode="decimal"
+                maxLength={80}
                 value={typed}
                 onChange={(e) => {
+                  queueEntry(e.target.value, draft);
                   setTyped(e.target.value);
                   setInvalid(false);
                 }}
@@ -567,6 +666,7 @@ export function PriceGame({ services }: GameProps) {
               >
                 <Lock size={16} /> {t('play.lock')}
               </button>
+              {pause}
               {session.mode === 'endless' && (
                 <button type="button" className="btn" onClick={onEnd} data-testid="pc-end">
                   {t('play.end')}
@@ -660,6 +760,7 @@ export function PriceGame({ services }: GameProps) {
               >
                 {session.status === 'done' ? t('play.results') : t('play.next')}
               </button>
+              {pause}
               {session.mode === 'endless' && (
                 <button type="button" className="btn" onClick={onEnd} data-testid="pc-end">
                   {t('play.end')}
@@ -694,17 +795,25 @@ function Menu({
   onLaunch: (pack: Pack) => void;
   onDaily: () => void;
   onEndless: () => void;
-  onResume: () => void;
+  onResume: (run: SavedRun) => void;
   onPick: (p: Partial<Saved>) => void;
   onShare: (text: string) => void;
 }) {
   const r = saved.record;
   const done = saved.daily[today];
-  const resumable =
-    saved.session?.status === 'playing' &&
-    !(saved.session.mode === 'daily' && saved.session.day !== today)
-      ? saved.session
-      : null;
+  const active = runs(saved).filter(
+    (s) => s.mode === 'endless' || s.day === today || s.day === today - 1,
+  );
+  const resumable = active[0];
+  const describe = (run: Session) =>
+    run.mode === 'daily'
+      ? t('play.daily', { n: run.day + 1 })
+      : [
+          t('rule.' + run.rule),
+          t('diff.' + run.difficulty),
+          t(run.topic === 'all' ? 'topic.all' : 'cat.' + run.topic),
+        ].join(' · ');
+
   return (
     <div className={shared.menu}>
       <div className={shared.menuCard} data-testid="pc-menu">
@@ -737,11 +846,28 @@ function Menu({
             ))}
           </div>
         </section>
+        {active.length > 1 && (
+          <details data-testid="pc-list">
+            <summary>{t('menu.saved', { n: active.length })}</summary>
+            <div className={shared.menuActions}>
+              {active.map((run) => (
+                <button
+                  type="button"
+                  key={run.mode + run.day + run.rule + run.difficulty + run.topic}
+                  className="btn"
+                  onClick={() => onResume(run)}
+                >
+                  {describe(run)}
+                </button>
+              ))}
+            </div>
+          </details>
+        )}
         {resumable && (
           <button
             type="button"
             className={`btn ${shared.resume}`}
-            onClick={onResume}
+            onClick={() => onResume(resumable)}
             data-testid="pc-resume"
           >
             <RotateCcw size={16} />
@@ -749,11 +875,8 @@ function Menu({
               {t('menu.resume')}
               <small>
                 {t('menu.resumeHint', {
-                  mode:
-                    resumable.mode === 'daily'
-                      ? t('play.daily', { n: resumable.day + 1 })
-                      : t(`diff.${resumable.difficulty}`),
-                  n: resumable.count + 1,
+                  mode: describe(resumable),
+                  n: resumable.count + Number(current(resumable).guess === null),
                 })}
               </small>
             </span>
@@ -782,7 +905,12 @@ function Menu({
               onClick={onDaily}
               data-testid="pc-daily"
             >
-              <Play size={16} /> {t('menu.start')}
+              <Play size={16} />{' '}
+              {t(
+                active.some((s) => s.mode === 'daily' && s.day === today)
+                  ? 'menu.resume'
+                  : 'menu.start',
+              )}
             </button>
           )}
         </section>
@@ -848,7 +976,7 @@ function Menu({
             onClick={onEndless}
             data-testid="pc-endless"
           >
-            <Play size={16} /> {t('menu.start')}
+            <Play size={16} /> {t(endlessRun(saved) ? 'menu.resumeEndless' : 'menu.start')}
           </button>
         </section>
         <section className={styles.modeCard} data-testid="pc-record">

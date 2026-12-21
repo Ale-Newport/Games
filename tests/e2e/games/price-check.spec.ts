@@ -165,3 +165,37 @@ for (const [id, code, prices, firstNext] of [
     await expectNoHorizontalOverflow(page);
   });
 }
+
+test('two daily drafts and an endless reveal stay independent across local midnight and reload', async ({
+  page,
+}) => {
+  const start = await page.evaluate(() => new Date(2026, 11, 31, 23, 59).getTime());
+  await page.clock.install({ time: new Date(start) });
+  await freshStart(page, '/game/price-check', 'es');
+  const el = (id: string) => page.getByTestId('pc-' + id);
+  await el('daily').click();
+  const first = await el('name').textContent();
+  await el('typed').fill('123,45');
+  await page.clock.fastForward(65000);
+  await el('pause').click();
+  await el('daily').click();
+  await expect(el('typed')).toHaveValue('');
+  await el('typed').fill('67,89');
+  await el('pause').click();
+  await el('endless').click();
+  await el('lock').click();
+  await el('pause').click();
+  await page.reload();
+  await el('list').locator('summary').click();
+  await expect(el('list').getByRole('button')).toHaveCount(3);
+  await el('list').getByRole('button', { name: /365/ }).click();
+  await expect(el('typed')).toHaveValue('123,45');
+  await expect(el('name')).toHaveText(first!);
+  await el('pause').click();
+  await el('daily').click();
+  await expect(el('typed')).toHaveValue('67,89');
+  await el('pause').click();
+  await el('endless').click();
+  await expect(el('reveal')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+});

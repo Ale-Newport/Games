@@ -192,3 +192,42 @@ it.each(['en', 'es'] as const)(
     expect(screen.queryByTestId('pc-today')).toBeNull();
   },
 );
+
+it('resumes independent daily and endless estimates without scoring a lock twice', async () => {
+  const { services, calls } = createTestServices({ locale: 'es', launchParams: { deal: '4' } });
+  const view = render(<Game services={services} />);
+  const id = (key: string) => screen.getByTestId('pc-' + key);
+  const click = (key: string) => fireEvent.click(id(key));
+  fireEvent.click(await screen.findByTestId('pc-daily'));
+  const daily = id('name').textContent;
+  fireEvent.change(id('typed'), { target: { value: '19,99' } });
+  click('pause');
+  click('topic-consoles');
+  click('endless');
+  const first = id('name').textContent;
+  click('lock');
+  click('pause');
+  click('rule-under');
+  click('endless');
+  fireEvent.change(id('slider'), { target: { value: '610' } });
+  const value = id('value').textContent;
+  fireEvent(window, new Event('pagehide'));
+  view.unmount();
+  render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('pc-daily'));
+  expect(id('name').textContent).toBe(daily);
+  expect(id('typed')).toHaveProperty('value', '19,99');
+  click('pause');
+  click('endless');
+  expect(id('value').textContent).toBe(value);
+  click('end');
+  click('rule-closest');
+  click('endless');
+  expect(id('name').textContent).toBe(first);
+  expect(id('reveal')).toBeTruthy();
+  click('end');
+  expect(calls.results).toHaveLength(1);
+  click('menu-btn');
+  click('resume');
+  expect(id('typed')).toHaveProperty('value', '19,99');
+});
