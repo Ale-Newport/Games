@@ -4,6 +4,7 @@
  * give up — in its format (type-in list or hint table, slideshow, click grid, pick-all, map), and a
  * results panel that reveals what was missed. "Watch the AI" lets an agent take the quiz.
  */
+import { useDraftCheckpoint } from '../daily/useDraftCheckpoint';
 import { gameLink } from '../../../app/router';
 import { ShareResult } from '../../../components/ShareResult';
 import { count } from '../../../app/activity';
@@ -58,9 +59,20 @@ export interface QuizGameDef {
   ) => void;
 }
 
+type SavedAttempt = QuizState & { draft?: string };
 interface Saved {
-  attempt: QuizState | null;
+  attempt: SavedAttempt | null;
+  paused?: SavedAttempt[];
   bests: Record<string, number>;
+}
+
+function attempts(saved: Saved) {
+  return [saved.attempt, ...(saved.paused ?? [])].filter(
+    (s): s is SavedAttempt => s?.status === 'playing',
+  );
+}
+function findAttempt(saved: Saved, q: Quiz, lang: Lang) {
+  return attempts(saved).find((a) => a.quizId === q.id && a.lang === lang);
 }
 
 const todayKey = () => {
@@ -165,7 +177,16 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
       .load()
       .then((d) => {
         if (!alive) return;
-        if (d) setSaved(d);
+        if (d)
+          setSaved({
+            ...d,
+            paused: Array.isArray(d.paused)
+              ? d.paused.filter((a) => {
+                  const q = byId.get(a?.quizId);
+                  return q && isValidAttempt(a, q) && a.status === 'playing';
+                })
+              : [],
+          });
         setLoaded(true);
       })
       .catch(() => {
@@ -174,28 +195,47 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     return () => {
       alive = false;
     };
-  }, [slot]);
+  }, [slot, byId]);
 
   const [practiceQuiz, setPracticeQuiz] = useState<Quiz | null>(null);
   const quiz = mode === 'practice' ? practiceQuiz : state ? byId.get(state.quizId)! : null;
 
   const persist = (patch: Partial<Saved>) => {
     const next = { ...savedRef.current, ...patch };
+    savedRef.current = next;
     setSaved(next);
     void slot.save(next);
   };
 
-  const begin = (q: Quiz, m: AttemptMode, resume?: QuizState) => {
+  const draft = useRef('');
+  // Normal clock updates include the draft. Flush an edit made between ticks
+  // if the tab hides or the player returns to the menu.
+  const checkpoint = useDraftCheckpoint<string>((value) => {
+    const current = stateRef.current;
+    if (current?.status === 'playing') persist({ attempt: { ...current, draft: value } });
+  });
+  const edit = (text: string) => {
+    draft.current = text;
+    setTyped(text);
+  };
+  const begin = (q: Quiz, m: AttemptMode, resume?: SavedAttempt) => {
     setPracticeQuiz(m === 'practice' ? q : null);
     if (m === 'friend') count('challengeStart', def.gameId);
-    const s = resume ?? newAttempt(q, lang, randomSeed() >>> 0);
+    const previous = savedRef.current;
+    const run = resume ?? (m === 'play' ? findAttempt(previous, q, lang) : undefined);
+    const { draft: raw, ...s }: SavedAttempt = run ?? newAttempt(q, lang, randomSeed() >>> 0);
+    const text = typeof raw === 'string' ? raw : '';
     setState(s);
     setMode(m);
-    setTyped('');
-    setConfirmable(false);
+    edit(text);
+    setConfirmable(!!text && canExtendAnswer(q, s, text) && typeAnswer(q, s, text).hit !== null);
     setFlash(null);
     setMapWrong(null);
-    if (m === 'play') persist({ attempt: s });
+    if (m === 'play') {
+      setLang(s.lang);
+      const paused = attempts(previous).filter((a) => a.quizId !== s.quizId || a.lang !== s.lang);
+      persist({ attempt: { ...s, draft: text }, paused });
+    }
     window.setTimeout(() => inputRef.current?.focus(), 0);
   };
 
@@ -228,7 +268,8 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
       ...savedRef.current.bests,
       [q.id]: Math.max(savedRef.current.bests[q.id] ?? 0, pct),
     };
-    persist({ attempt: null, bests });
+    const [attempt, ...paused] = savedRef.current.paused ?? [];
+    persist({ attempt: attempt ?? null, paused, bests });
     svc.recordResult({
       outcome: s.status === 'won' ? 'complete' : 'loss',
       score: pct,
@@ -240,10 +281,11 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
 
   const apply = (next: QuizState) => {
     const q = byId.get(next.quizId)!;
+    checkpoint.cancel();
     const before = stateRef.current;
     setState(next);
     if (before?.status === 'playing' && next.status !== 'playing') finish(q, next);
-    else if (mode === 'play') persist({ attempt: next });
+    else if (mode === 'play') persist({ attempt: { ...next, draft: draft.current } });
   };
 
   // Countdown.
@@ -276,9 +318,12 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     setConfirmable(pending);
     if (hit !== null && !pending) {
       servicesRef.current.playSound(QUIZ_SOUNDS.hit);
-      setTyped('');
+      edit('');
       apply(next);
-    } else setTyped(text);
+    } else {
+      edit(text);
+      if (mode === 'play') checkpoint.queue(text);
+    }
   };
 
   const onClick = (index: number) => {
@@ -339,6 +384,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
   }, [mode, state?.status, state?.quizId]);
 
   const toMenu = () => {
+    checkpoint.flush();
     setState(null);
     setMode('menu');
   };
@@ -348,7 +394,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
   if (mode === 'menu' || !state || !quiz) {
     const groups = new Map<string, Quiz[]>();
     for (const q of def.quizzes) groups.set(q.category, [...(groups.get(q.category) ?? []), q]);
-    const resume = saved.attempt && saved.attempt.status === 'playing' ? saved.attempt : null;
+    const resume = attempts(saved)[0];
     return (
       <div className={styles.menu} data-testid="qz-menu">
         <div className={shared.menuCard}>
@@ -381,7 +427,9 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
               <RotateCcw size={16} />
               <span>
                 {t('menu.resume')}
-                <small>{pickText(byId.get(resume.quizId)!.title, locale)}</small>
+                <small>
+                  {pickText(byId.get(resume.quizId)!.title, locale)} · {resume.lang.toUpperCase()}
+                </small>
               </span>
             </button>
           )}
@@ -434,6 +482,11 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
                   data-testid={`qz-start-${q.id}`}
                 >
                   <strong>{pickText(q.title, locale)}</strong>
+                  {findAttempt(saved, q, lang) && (
+                    <span data-testid={'qz-paused-' + q.id}>
+                      {t('menu.resume')} · {lang.toUpperCase()}
+                    </span>
+                  )}
                   <span className="muted">{pickText(q.description, locale)}</span>
                   <span className={styles.meta}>
                     {t(`format.${q.format}`)} · {formatClock(q.seconds * 1000)} · {total(q)}
@@ -594,7 +647,10 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
             <button
               type="button"
               className="btn"
-              onClick={() => apply(skip(q, s))}
+              onClick={() => {
+                edit('');
+                apply(skip(q, s));
+              }}
               disabled={mode === 'watch'}
               data-testid="qz-skip"
             >
