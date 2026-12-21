@@ -132,6 +132,8 @@ export function pool(d: PriceData, diff: Difficulty, topic: Topic): number[] {
 /** The guess scale (log10) for an item: its category and currency's price extent, ×/÷ 10. */
 const scaleCache = new WeakMap<PriceData, Map<string, [number, number]>>();
 export function scale(d: PriceData, it: Item): [number, number] {
+  // A fixed axis prevents the six selected products from revealing their price range.
+  if (d.source === 'launch-v1') return [0, 4];
   let c = scaleCache.get(d);
   if (!c) scaleCache.set(d, (c = new Map()));
   const key = `${it.category}:${it.currency}`;

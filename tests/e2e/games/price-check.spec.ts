@@ -70,3 +70,31 @@ test('Spanish archive keeps the cassette deck clue, currency, difference and lic
   await expect(el('license')).toHaveAttribute('href', /creativecommons\.org\/publicdomain\/zero/);
   await expectNoHorizontalOverflow(page);
 });
+
+test('Spanish launch challenge preserves cents and shares only the six scores and set', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  await freshStart(page, '/game/price-check?launch=1-37-0&extra=private', 'es');
+  const el = (id: string) => page.getByTestId('pc-' + id);
+  await el('launch').click();
+  for (const amount of ['399', '399,99', '499', '79', '349', '699']) {
+    await expect(el('announcement')).toHaveCount(0);
+    await el('typed').fill(amount);
+    await el('lock').click();
+    await expect(el('price')).toContainText(amount);
+    await expect(el('announcement')).toHaveAttribute('href', /^https:/);
+    await el('next').click();
+  }
+  await expect(el('final')).toHaveText('600 / 600');
+  await page.getByRole('button', { name: 'Copiar reto' }).click();
+  const text = await page.getByLabel('Resultado', { exact: true }).inputValue();
+  expect(text).toContain('?launch=1-37-0');
+  expect(text).not.toMatch(/private|399|Google|iPad|Apple/);
+  await expectNoHorizontalOverflow(page);
+  await screenshot(page, 'price-launch');
+  await el('again').click();
+  await expect(el('name')).not.toHaveText('Google Pixel Watch · LTE');
+});

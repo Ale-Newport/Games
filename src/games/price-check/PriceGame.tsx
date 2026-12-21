@@ -4,6 +4,9 @@ import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
  * play (item card with photo or illustration, year, description; price box with dial, slider and
  * typing), reveal (price, ratio, today's money, sources and photo credit) and results.
  */
+import { gameLink } from '../../app/router';
+import { ShareResult } from '../../components/ShareResult';
+import { launchDeck, readLaunch, SETS } from './launch';
 import { copyResult } from '../../app/copy-result';
 import {
   BarChart3,
@@ -141,6 +144,7 @@ export function PriceGame({ services }: GameProps) {
   const [saved, setSaved] = useState<Saved>(EMPTY);
   const [loaded, setLoaded] = useState(false);
   const [view, setView] = useState<'menu' | 'play' | 'results'>('menu');
+  const [launch, setLaunch] = useState<ReturnType<typeof launchDeck> | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [draft, setDraft] = useState<number | null>(null);
   const [typed, setTyped] = useState('');
@@ -175,27 +179,39 @@ export function PriceGame({ services }: GameProps) {
         {t('loading')}
       </p>
     );
-  const { data, credits } = asset.value;
+  const { data: base, credits } = asset.value;
+  const invite = readLaunch(services.launchParams.launch);
+  const data = launch?.data ?? base;
 
-  const begin = (s: Session) => {
+  const begin = (s: Session, deck: ReturnType<typeof launchDeck> | null = null) => {
+    setLaunch(deck);
     setSession(s);
     setDraft(null);
     setTyped('');
     setInvalid(false);
     setCopied(false);
     setView('play');
-    persist({ session: s });
+    if (!deck) persist({ session: s });
+  };
+  const startLaunch = (seed = randomSeed() >>> 0, set = 0) => {
+    const deck = launchDeck(base, seed, set);
+    begin(deck.session, deck);
+  };
+  const exitLaunch = () => {
+    setLaunch(null);
+    setSession(null);
+    setView('menu');
   };
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
   const startDaily = () => {
     const r = saved.session;
     if (r && r.mode === 'daily' && r.day === today && r.status === 'playing') return begin(r);
-    begin(newDaily(data, today));
+    begin(newDaily(base, today));
   };
   const startEndless = () => {
     const { difficulty, topic, rule, seen } = savedRef.current;
-    begin(newEndless(data, seedFor(), difficulty, topic, rule, new Set(seen)));
+    begin(newEndless(base, seedFor(), difficulty, topic, rule, new Set(seen)));
   };
   const copy = (text: string) =>
     void copyResult(
@@ -214,6 +230,8 @@ export function PriceGame({ services }: GameProps) {
         saved={saved}
         today={today}
         copied={copied}
+        invited={!!invite}
+        onLaunch={() => startLaunch(invite?.seed, invite?.set)}
         onDaily={startDaily}
         onEndless={startEndless}
         onResume={() => saved.session && begin(saved.session)}
@@ -227,9 +245,11 @@ export function PriceGame({ services }: GameProps) {
       <div className={shared.menu}>
         <div className={shared.menuCard} data-testid="pc-results">
           <h2 className={shared.menuTitle}>
-            {session.mode === 'daily'
-              ? t('results.daily', { n: session.day + 1 })
-              : t('results.endless')}
+            {launch
+              ? t('launch.title')
+              : session.mode === 'daily'
+                ? t('results.daily', { n: session.day + 1 })
+                : t('results.endless')}
           </h2>
           <p className={styles.bigTotal} data-testid="pc-final">
             {t('results.total', {
@@ -257,27 +277,47 @@ export function PriceGame({ services }: GameProps) {
               );
             })}
           </ol>
+          {launch && (
+            <ShareResult
+              gameId="price-check"
+              title={t('launch.title')}
+              heading={t('results.total', { total: session.total, max: session.limit * 100 })}
+              lines={[shareText(session, '').split('\n')[1]!]}
+              url={gameLink('price-check', { launch: launch.code })}
+              locale={locale}
+            />
+          )}
           <div className={shared.menuActions}>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => copy(shareText(session, t('title')))}
-              data-testid="pc-share"
-            >
-              <Copy size={16} /> {copied ? t('menu.copied') : t('menu.share')}
-            </button>
+            {!launch && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => copy(shareText(session, t('title')))}
+                data-testid="pc-share"
+              >
+                <Copy size={16} /> {copied ? t('menu.copied') : t('menu.share')}
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-primary"
-              onClick={startEndless}
+              onClick={
+                launch
+                  ? () =>
+                      launch.set + 1 < SETS
+                        ? startLaunch(launch.seed, launch.set + 1)
+                        : startLaunch()
+                  : startEndless
+              }
               data-testid="pc-again"
             >
-              <InfinityIcon size={16} /> {t('results.again')}
+              <InfinityIcon size={16} /> {launch ? t('launch.again') : t('results.again')}
             </button>
             <button
               type="button"
               className="btn"
               onClick={() => {
+                if (launch) return exitLaunch();
                 persist({ session: null });
                 setView('menu');
               }}
@@ -316,6 +356,10 @@ export function PriceGame({ services }: GameProps) {
     const r = current(s);
     const svc = servicesRef.current;
     svc.playSound(r.score! >= 85 ? SOUNDS.great! : r.score! > 0 ? SOUNDS.good! : SOUNDS.poor!);
+    if (launch) {
+      setSession(s);
+      return;
+    }
     const rec = savedRef.current.record;
     const record: Tally = {
       rounds: rec.rounds + 1,
@@ -344,9 +388,10 @@ export function PriceGame({ services }: GameProps) {
   };
   const onNext = () => {
     if (session.status === 'done') return setView('results');
-    begin(next(session, data, new Set(savedRef.current.seen)));
+    begin(next(session, data, launch ? new Set() : new Set(savedRef.current.seen)), launch);
   };
   const onEnd = () => {
+    if (launch) return exitLaunch();
     const s = finish(session);
     if (s.count > 0)
       servicesRef.current.recordResult({
@@ -376,12 +421,14 @@ export function PriceGame({ services }: GameProps) {
     <div className={styles.wrap} data-testid="pc-play">
       <div className={styles.bar}>
         <span>
-          {session.mode === 'daily'
-            ? t('play.daily', { n: session.day + 1 })
-            : t('play.endless', {
-                difficulty: t(`diff.${session.difficulty}`),
-                topic: session.topic === 'all' ? t('topic.all') : t(`cat.${session.topic}`),
-              })}
+          {launch
+            ? t('launch.title')
+            : session.mode === 'daily'
+              ? t('play.daily', { n: session.day + 1 })
+              : t('play.endless', {
+                  difficulty: t(`diff.${session.difficulty}`),
+                  topic: session.topic === 'all' ? t('topic.all') : t(`cat.${session.topic}`),
+                })}
         </span>
         <span data-testid="pc-round">
           {session.limit
@@ -406,7 +453,7 @@ export function PriceGame({ services }: GameProps) {
             </h3>
             {it.description[lang] && <p className={styles.desc}>{it.description[lang]}</p>}
             <p className={styles.question} data-testid="pc-question">
-              {t('play.question', { year: it.year })}
+              {t(launch ? 'launch.question' : 'play.question', { year: it.year })}
             </p>
             <p className={styles.unit}>
               {t('play.currency', { currency: it.currency })}
@@ -538,9 +585,20 @@ export function PriceGame({ services }: GameProps) {
               </div>
             </div>
             <p className={styles.source}>
-              <a href={`https://www.wikidata.org/wiki/${it.id}`} target="_blank" rel="noreferrer">
-                {t('reveal.source', { id: it.id })}
-              </a>
+              {launch ? (
+                <a
+                  data-testid="pc-announcement"
+                  href={launch.sources[round.item]}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t('launch.source')}
+                </a>
+              ) : (
+                <a href={`https://www.wikidata.org/wiki/${it.id}`} target="_blank" rel="noreferrer">
+                  {t('reveal.source', { id: it.id })}
+                </a>
+              )}
               {credit && (
                 <>
                   {' · '}
@@ -576,6 +634,8 @@ function Menu({
   saved,
   today,
   copied,
+  invited,
+  onLaunch,
   onDaily,
   onEndless,
   onResume,
@@ -586,6 +646,8 @@ function Menu({
   saved: Saved;
   today: number;
   copied: boolean;
+  invited: boolean;
+  onLaunch: () => void;
   onDaily: () => void;
   onEndless: () => void;
   onResume: () => void;
@@ -607,6 +669,18 @@ function Menu({
           <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
+        <section className={styles.modeCard}>
+          <h3>{t('launch.title')}</h3>
+          <p className={shared.hintText}>{t('launch.hint')}</p>
+          <button
+            type="button"
+            className={invited ? 'btn btn-primary' : 'btn'}
+            onClick={onLaunch}
+            data-testid="pc-launch"
+          >
+            <Play size={16} /> {t(invited ? 'launch.invite' : 'launch.start')}
+          </button>
+        </section>
         {resumable && (
           <button
             type="button"

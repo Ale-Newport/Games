@@ -2,6 +2,14 @@ import type { Dictionary, Locale } from '../../core/i18n';
 
 export const STRINGS: Record<Locale, Dictionary> = {
   en: {
+    'launch.title': 'Launch prices',
+    'launch.hint':
+      'Guess six US launch prices. Four sets cover 24 products. This practice challenge leaves your saved run and records intact.',
+    'launch.start': 'Start a set',
+    'launch.invite': 'Play shared set',
+    'launch.question': 'What US price was announced in {year}?',
+    'launch.source': 'Manufacturer’s announcement',
+    'launch.again': 'Next set',
     'reveal.delta': 'Difference · {amount} ({direction})',
     title: 'Price Check',
     subtitle: 'Consoles, cameras, games, books, aircraft, famous paintings: what did it cost?',
@@ -77,6 +85,14 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'results.again': 'Play endless',
   },
   es: {
+    'launch.title': 'Precios de lanzamiento',
+    'launch.hint':
+      'Adivina seis precios de lanzamiento en EE. UU. Cuatro series cubren 24 productos. Este reto de práctica conserva tu partida y tus récords.',
+    'launch.start': 'Empezar serie',
+    'launch.invite': 'Jugar la serie compartida',
+    'launch.question': '¿Qué precio se anunció en EE. UU. en {year}?',
+    'launch.source': 'Anuncio del fabricante',
+    'launch.again': 'Siguiente serie',
     'reveal.delta': 'Diferencia · {amount} ({direction})',
     title: '¿Cuánto costó?',
     subtitle: 'Consolas, cámaras, juegos, libros, aviones, cuadros famosos: ¿cuánto costaban?',

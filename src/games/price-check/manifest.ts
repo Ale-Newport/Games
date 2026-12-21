@@ -11,8 +11,8 @@ export const manifest: GameManifest = {
     es: 'Una consola al salir, una cámara, una primera edición, un Van Gogh subastado: ¿cuánto costó?',
   },
   description: {
-    en: 'The price-guessing game on real records: 1,149 verified, dated prices from Wikidata — consoles and games at launch, computers, cameras, phones, books, software, aircraft and auctioned art — with photos from Wikimedia Commons (credited) or original illustrations. Guess closest, or play the don’t-go-over rule; every reveal adds the price in today’s money from World Bank inflation. Daily six-item challenge and endless play by category.',
-    es: 'El juego de adivinar precios con datos reales: 1.149 precios verificados y fechados de Wikidata —consolas y juegos al salir, ordenadores, cámaras, móviles, libros, programas, aviones y arte subastado— con fotos de Wikimedia Commons (acreditadas) o ilustraciones propias. Acércate lo más posible o juega sin pasarte; cada respuesta muestra el precio en dinero de hoy según la inflación del Banco Mundial. Reto diario de seis artículos y juego sin fin por categorías.',
+    en: 'Guess historical prices for computers, cameras, books, aircraft and art at auction. Play six daily items or explore 1,149 Wikidata records by category. In Launch prices, estimate the US price of a specific device, check the manufacturer’s announcement and challenge a friend to the same six products.',
+    es: 'Adivina precios históricos de ordenadores, cámaras, libros, aviones y obras de arte. Juega seis artículos diarios o explora 1.149 registros de Wikidata por categoría. En Precios de lanzamiento, estima el precio en EE. UU., consulta el anuncio del fabricante y reta a un amigo con los mismos seis productos.',
   },
   category: 'estimation',
   genre: { en: 'Price guessing', es: 'Adivinar precios' },

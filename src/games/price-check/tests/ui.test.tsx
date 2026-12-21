@@ -83,3 +83,32 @@ it('locks the last visible adjustment even after a manual entry', async () => {
   fireEvent.click(screen.getByTestId('pc-lock'));
   expect(screen.getByTestId('pc-reveal')).toBeTruthy();
 });
+
+it('plays an invited set and another set without overwriting a live daily', async () => {
+  const live = createTestServices();
+  const view = render(<Game services={live.services} />);
+  fireEvent.click(await screen.findByTestId('pc-daily'));
+  const original = screen.getByTestId('pc-name').textContent;
+  view.unmount();
+  const again = createTestServices({ launchParams: { launch: '1-37-0' } }, live.getSaved());
+  render(<Game services={again.services} />);
+  fireEvent.click(await screen.findByTestId('pc-launch'));
+  const names = [];
+  for (const price of [399, 399.99, 499, 79, 349, 699]) {
+    expect(screen.queryByTestId('pc-announcement')).toBeNull();
+    names.push(screen.getByTestId('pc-name').textContent);
+    fireEvent.change(screen.getByTestId('pc-typed'), { target: { value: String(price) } });
+    fireEvent.click(screen.getByTestId('pc-lock'));
+    expect(screen.getByTestId('pc-announcement').getAttribute('href')).toMatch(/^https:/);
+    fireEvent.click(screen.getByTestId('pc-next'));
+  }
+  expect(screen.getByTestId('pc-final').textContent).toBe('600 / 600');
+  fireEvent.click(screen.getByTestId('pc-again'));
+  expect(names).not.toContain(screen.getByTestId('pc-name').textContent);
+  fireEvent.click(screen.getByTestId('pc-end'));
+  expect(again.calls.results).toHaveLength(0);
+  expect(again.calls.achievements).toHaveLength(0);
+  expect(again.getSaved()).toEqual(live.getSaved());
+  fireEvent.click(screen.getByTestId('pc-resume'));
+  expect(screen.getByTestId('pc-name').textContent).toBe(original);
+});

@@ -31,12 +31,17 @@ export function Rules({ locale }: { locale: Locale }) {
           <b>Diario</b>: seis artículos con la regla del más cercano. <b>Sin fin</b>: regla,
           dificultad y categoría a elegir.
         </p>
+        <p>
+          En <b>Precios de lanzamiento</b>, adivina el precio anunciado en EE. UU. para la versión
+          indicada. Cada serie tiene seis productos. El enlace del resultado permite jugar la misma
+          serie. Los retos de práctica no modifican tus partidas guardadas ni tus récords.
+        </p>
         <h3>Datos</h3>
         <p>
-          1.149 precios de Wikidata (CC0) con fecha, comprobados (coherentes, plausibles para su
-          categoría, el más antiguo con fecha como precio de salida). 277 fotos de Wikimedia Commons
-          con su autor y licencia; el resto usa ilustraciones propias. No hay precios de segunda
-          mano: no existe una fuente abierta y verificable de ellos.
+          Los modos diario y sin fin usan 1.149 precios históricos de Wikidata. La primera cifra
+          registrada puede estar redondeada o corresponder a otra fecha o mercado. Las series de
+          lanzamiento usan anuncios de los fabricantes. Las 277 fotos de Wikimedia Commons incluyen
+          su autor y licencia.
         </p>
       </>
     );
@@ -71,12 +76,16 @@ export function Rules({ locale }: { locale: Locale }) {
         <b>Daily</b>: six items under the closest rule. <b>Endless</b>: choose the rule, difficulty
         and category.
       </p>
+      <p>
+        In <b>Launch prices</b>, guess the advertised US price for the exact model shown. Each set
+        has six products. Share the result to invite a friend to the same set. Practice leaves your
+        saves and records alone.
+      </p>
       <h3>Data</h3>
       <p>
-        1,149 dated prices from Wikidata (CC0), checked (consistent, plausible for the category, the
-        earliest dated price taken as the launch price). 277 photos from Wikimedia Commons with
-        their author and licence; the rest use original illustrations. There are no second-hand
-        prices: no open, verifiable source of them exists.
+        Daily and endless play draw on 1,149 historical Wikidata prices. The earliest recorded
+        amount can be rounded or refer to a different date or market. Launch sets use manufacturer
+        announcements. The 277 Wikimedia Commons photos include creator and licence details.
       </p>
     </>
   );
