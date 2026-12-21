@@ -55,3 +55,35 @@ describe('Rough Guess UI', () => {
     expect(again.calls.results[0]).toMatchObject({ mode: 'endless:normal' });
   });
 });
+
+it('retains the unsent daily input across an endless run and a reload', async () => {
+  const { services, calls } = createTestServices();
+  const el = (key: string) => screen.getByTestId('rg-' + key);
+  const open = async () => {
+    const view = render(<Game services={services} />);
+    await screen.findByTestId('rg-menu', {}, { timeout: 15000 });
+    return view;
+  };
+  const first = await open();
+  fireEvent.click(el('daily'));
+  fireEvent.keyDown(el('handle-lo'), { key: 'Home' });
+  fireEvent.keyDown(el('handle-hi'), { key: 'End' });
+  const read = () => el('readout').textContent;
+  const pending = read();
+  first.unmount();
+  const second = await open();
+  fireEvent.click(el('endless'));
+  const subject = el('subject').textContent;
+  second.unmount();
+  await open();
+  fireEvent.click(el('daily'));
+  expect(read()).toEqual(pending);
+  fireEvent.click(el('pause'));
+  expect(el('saved')).toBeTruthy();
+  fireEvent.click(el('endless'));
+  expect(el('subject').textContent).toBe(subject);
+  fireEvent.click(el('end'));
+  fireEvent.click(el('resume'));
+  expect(read()).toEqual(pending);
+  expect(calls.results).toHaveLength(0);
+});

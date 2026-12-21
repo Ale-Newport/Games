@@ -1,3 +1,5 @@
+import { useNumericSaves } from '../shared/daily/useNumericSaves';
+import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 import { readNumber } from '../shared/daily/number';
 /**
@@ -18,9 +20,8 @@ import {
   Minus,
   Play,
   Plus,
-  RotateCcw,
 } from 'lucide-react';
-import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
 import { useLatest } from '../../core/game-engine/hooks';
@@ -41,6 +42,7 @@ import {
   finish,
   guess,
   isSession,
+  isSci,
   lock,
   newDaily,
   newEndless,
@@ -69,8 +71,10 @@ interface Tally {
   exact: number;
   first: number;
 }
+type SavedRun = Session & { draft?: { sci: Sci; typed: string } };
 interface Saved {
-  session: Session | null;
+  session: SavedRun | null;
+  paused?: SavedRun[];
   daily: { [day: string]: number };
   seen: number[];
   difficulty: Difficulty;
@@ -151,35 +155,17 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
     () => services.saveSlot<Saved>({ schema: 1, validate: isSaved }),
     [services],
   );
-  const [saved, setSaved] = useState<Saved>(EMPTY);
-  const [loaded, setLoaded] = useState(false);
   const [view, setView] = useState<'menu' | 'play' | 'results'>('menu');
   const [session, setSession] = useState<Session | null>(null);
   const [sci, setSci] = useState<Sci>(START);
   const [typed, setTyped] = useState('');
   const [copied, setCopied] = useState(false);
   const today = useDailyNumber(dayNumber());
-  const savedRef = useLatest(saved);
+  const { saved, savedRef, loaded, persist, checkpoint, daily, endless } = useNumericSaves<
+    SavedRun,
+    Saved
+  >(slot, EMPTY, today, isSession);
   const sciRef = useLatest(sci);
-
-  useEffect(() => {
-    let alive = true;
-    void slot.load().then((d) => {
-      if (!alive) return;
-      if (d) setSaved(d);
-      setLoaded(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [slot]);
-
-  const persist = (patch: Partial<Saved>) => {
-    const n = { ...savedRef.current, ...patch };
-    savedRef.current = n;
-    setSaved(n);
-    void slot.save(n);
-  };
 
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!data || !loaded)
@@ -189,26 +175,39 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
       </p>
     );
 
-  const begin = (s: Session) => {
+  const begin = (run: SavedRun) => {
+    checkpoint.cancel();
+    const { draft: edit, ...s } = run;
     setSession(s);
     const r = current(s);
-    setSci(r.guesses.length ? toSci(r.guesses[r.guesses.length - 1]!) : START);
-    setTyped('');
+    const valid =
+      !r.locked &&
+      edit?.sci &&
+      typeof edit.sci.m === 'number' &&
+      isSci(edit.sci) &&
+      typeof edit.typed === 'string';
+    const value = valid
+      ? edit.sci
+      : r.guesses.length
+        ? toSci(r.guesses[r.guesses.length - 1]!)
+        : START;
+    sciRef.current = value;
+    setSci(value);
+    setTyped(valid ? edit.typed : '');
     setCopied(false);
     setView('play');
-    persist({ session: s });
+    persist({ session: run });
   };
   const seenSet = () => new Set(savedRef.current.seen);
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
   const startDaily = () => {
-    const r = saved.session;
-    if (r && r.mode === 'daily' && r.day === today && r.status === 'playing') return begin(r);
+    if (daily) return begin(daily);
     begin(newDaily(data, today));
   };
   const startEndless = () => {
     const { difficulty, topic } = savedRef.current;
-    begin(newEndless(data, seedFor(), difficulty, topic, seenSet()));
+    begin(endless ?? newEndless(data, seedFor(), difficulty, topic, seenSet()));
   };
   const copy = (text: string) =>
     void copyResult(
@@ -229,7 +228,9 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
         copied={copied}
         onDaily={startDaily}
         onEndless={startEndless}
-        onResume={() => saved.session && begin(saved.session)}
+        onResume={begin}
+        hasDaily={!!daily}
+        hasEndless={!!endless}
         onPick={persist}
         onShare={copy}
       />
@@ -290,7 +291,6 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
               type="button"
               className="btn"
               onClick={() => {
-                persist({ session: null });
                 setView('menu');
               }}
               data-testid="om-menu-btn"
@@ -344,16 +344,18 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
 
   const onGuess = () => {
     if (!canGuess(session)) return;
+    checkpoint.cancel();
     const s = guess(session, data, sciRef.current);
     setSession(s);
     if (current(s).locked) record(s);
     else {
       servicesRef.current.playSound(SOUNDS.tick!);
-      persist({ session: s });
+      persist({ session: { ...s, draft: { sci: sciRef.current, typed } } });
     }
   };
   const onLock = () => {
     if (!canLock(session)) return;
+    checkpoint.cancel();
     const s = lock(session, data);
     setSession(s);
     record(s);
@@ -363,6 +365,7 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
     begin(next(session, data, seenSet()));
   };
   const onEnd = () => {
+    checkpoint.cancel();
     const s = finish(session);
     if (s.count > 0)
       servicesRef.current.recordResult({
@@ -371,7 +374,7 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
         mode: `endless:${s.difficulty}`,
       });
     setSession(s);
-    persist({ session: null });
+    persist({ session: s });
     setView(s.count > 0 ? 'results' : 'menu');
   };
 
@@ -389,15 +392,17 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
     const n = { m: Math.min(9.9, Math.max(1, mm)), e };
     sciRef.current = n;
     setSci(n);
+    checkpoint.queue({ session: { ...session, draft: { sci: n, typed } } });
   };
   const setE = (e: number) => {
     const n = { m: sciRef.current.m, e: Math.max(EXP_RANGE[0], Math.min(EXP_RANGE[1], e)) };
     sciRef.current = n;
     setSci(n);
+    checkpoint.queue({ session: { ...session, draft: { sci: n, typed } } });
   };
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!canGuess(session) && !(canLock(session) && (e.key === 'l' || e.key === 'L'))) return;
-    if ((e.target as HTMLElement).tagName === 'INPUT') return;
+    if ((e.target as HTMLElement).closest('input,button,a')) return;
     const step = e.shiftKey ? 1 : 0.1;
     if (e.key === 'ArrowUp') setE(sciRef.current.e + 1);
     else if (e.key === 'ArrowDown') setE(sciRef.current.e - 1);
@@ -414,6 +419,7 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
     const n = toSci(v);
     sciRef.current = n;
     setSci(n);
+    checkpoint.queue({ session: { ...session, draft: { sci: n, typed } } });
   };
 
   const nf1 = new Intl.NumberFormat(locale === 'es' ? 'es-ES' : 'en-US', {
@@ -443,6 +449,19 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
             : t('play.questionN', { n: session.count + (round.locked ? 0 : 1) })}
         </span>
         <span data-testid="om-total">{t('play.total', { n: session.total })}</span>
+        {session.status === 'playing' && (
+          <button
+            type="button"
+            className="btn"
+            data-testid="om-pause"
+            onClick={() => {
+              checkpoint.flush();
+              setView('menu');
+            }}
+          >
+            {t('play.pause')}
+          </button>
+        )}
       </div>
       <div className={styles.card}>
         <div className={styles.head}>
@@ -558,7 +577,12 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
                 inputMode="decimal"
                 value={typed}
                 placeholder={t('play.typeHint')}
-                onChange={(e) => setTyped(e.target.value)}
+                onChange={(e) => {
+                  setTyped(e.target.value);
+                  checkpoint.queue({
+                    session: { ...session, draft: { sci: sciRef.current, typed: e.target.value } },
+                  });
+                }}
                 onBlur={applyTyped}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
@@ -656,6 +680,8 @@ function Menu({
   onDaily,
   onEndless,
   onResume,
+  hasDaily,
+  hasEndless,
   onPick,
   onShare,
 }: {
@@ -665,17 +691,14 @@ function Menu({
   copied: boolean;
   onDaily: () => void;
   onEndless: () => void;
-  onResume: () => void;
+  onResume: (run: SavedRun) => void;
+  hasDaily: boolean;
+  hasEndless: boolean;
   onPick: (p: Partial<Saved>) => void;
   onShare: (text: string) => void;
 }) {
   const r = saved.record;
   const done = saved.daily[today];
-  const resumable =
-    saved.session?.status === 'playing' &&
-    !(saved.session.mode === 'daily' && saved.session.day !== today)
-      ? saved.session
-      : null;
   return (
     <div className={shared.menu}>
       <div className={shared.menuCard} data-testid="om-menu">
@@ -684,28 +707,22 @@ function Menu({
           <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
-        {resumable && (
-          <button
-            type="button"
-            className={`btn ${shared.resume}`}
-            onClick={onResume}
-            data-testid="om-resume"
-          >
-            <RotateCcw size={16} />
-            <span>
-              {t('menu.resume')}
-              <small>
-                {t('menu.resumeHint', {
-                  mode:
-                    resumable.mode === 'daily'
-                      ? t('play.daily', { n: resumable.day + 1 })
-                      : t(`diff.${resumable.difficulty}`),
-                  n: resumable.count + 1,
-                })}
-              </small>
-            </span>
-          </button>
-        )}
+        <ResumeRuns<SavedRun>
+          prefix="om"
+          saved={saved}
+          today={today}
+          t={t}
+          onResume={onResume}
+          describe={(s) =>
+            s.mode === 'daily'
+              ? t('play.daily', { n: s.day + 1 })
+              : t('play.endless', {
+                  difficulty: t('diff.' + s.difficulty),
+                  topic: t('topic.' + s.topic),
+                })
+          }
+          awaiting={(s) => !current(s).locked}
+        />
         <section className={styles.modeCard}>
           <h3>
             <CalendarDays size={18} /> {t('menu.daily', { n: today + 1 })}
@@ -729,7 +746,7 @@ function Menu({
               onClick={onDaily}
               data-testid="om-daily"
             >
-              <Play size={16} /> {t('menu.start')}
+              <Play size={16} /> {t(hasDaily ? 'menu.resume' : 'menu.start')}
             </button>
           )}
         </section>
@@ -778,7 +795,7 @@ function Menu({
             onClick={onEndless}
             data-testid="om-endless"
           >
-            <Play size={16} /> {t('menu.start')}
+            <Play size={16} /> {t(hasEndless ? 'menu.resume' : 'menu.start')}
           </button>
         </section>
         <section className={styles.modeCard} data-testid="om-record">

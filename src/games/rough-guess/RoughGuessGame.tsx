@@ -1,3 +1,5 @@
+import { useNumericSaves } from '../shared/daily/useNumericSaves';
+import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Rough Guess screens: menu (daily, endless with difficulty and topic, resume, record), play
@@ -5,16 +7,8 @@ import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
  * (scores, calibration verdict, share line).
  */
 import { copyResult } from '../../app/copy-result';
-import {
-  BarChart3,
-  CalendarDays,
-  Copy,
-  Infinity as InfinityIcon,
-  Lock,
-  Play,
-  RotateCcw,
-} from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { BarChart3, CalendarDays, Copy, Infinity as InfinityIcon, Lock, Play } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
 import { useLatest } from '../../core/game-engine/hooks';
@@ -58,8 +52,10 @@ interface Tally {
   /** Sum of range widths (orders of magnitude). */
   widths: number;
 }
+type SavedRun = Session & { draft?: [number, number] };
 interface Saved {
-  session: Session | null;
+  session: SavedRun | null;
+  paused?: SavedRun[];
   daily: { [day: string]: number };
   seen: string[];
   difficulty: Difficulty;
@@ -117,34 +113,16 @@ export function RoughGuessGame({ services }: GameProps) {
     () => services.saveSlot<Saved>({ schema: 1, validate: isSaved }),
     [services],
   );
-  const [saved, setSaved] = useState<Saved>(EMPTY);
-  const [loaded, setLoaded] = useState(false);
   const [view, setView] = useState<'menu' | 'play' | 'results'>('menu');
   const [session, setSession] = useState<Session | null>(null);
   const [range, setRange] = useState<[number, number]>([0, 1]);
   const [copied, setCopied] = useState(false);
   const today = useDailyNumber(dayNumber());
-  const savedRef = useLatest(saved);
+  const { saved, savedRef, loaded, persist, checkpoint, daily, endless } = useNumericSaves<
+    SavedRun,
+    Saved
+  >(slot, EMPTY, today, isSession);
   const rangeRef = useLatest(range);
-
-  useEffect(() => {
-    let alive = true;
-    void slot.load().then((d) => {
-      if (!alive) return;
-      if (d) setSaved(d);
-      setLoaded(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [slot]);
-
-  const persist = (patch: Partial<Saved>) => {
-    const n = { ...savedRef.current, ...patch };
-    savedRef.current = n;
-    setSaved(n);
-    void slot.save(n);
-  };
 
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!bank || !loaded)
@@ -155,24 +133,36 @@ export function RoughGuessGame({ services }: GameProps) {
     );
 
   const fmt = (q: Question, v: number) => formatValue(q, v, locale, t);
-  const begin = (s: Session) => {
+  const begin = (run: SavedRun) => {
+    checkpoint.cancel();
+    const { draft: edit, ...s } = run;
     setSession(s);
-    setRange(startRange(domain(bank, question(bank, current(s).key))));
+    const bounds = domain(bank, question(bank, current(s).key));
+    const valid =
+      !current(s).range &&
+      Array.isArray(edit) &&
+      edit.length === 2 &&
+      edit.every(Number.isFinite) &&
+      edit[0] >= bounds[0] &&
+      edit[0] < edit[1] &&
+      edit[1] <= bounds[1];
+    const value = valid ? edit : startRange(bounds);
+    rangeRef.current = value;
+    setRange(value);
     setCopied(false);
     setView('play');
-    persist({ session: s });
+    persist({ session: run });
   };
   const seenSet = () => new Set(savedRef.current.seen);
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
   const startDaily = () => {
-    const r = saved.session;
-    if (r && r.mode === 'daily' && r.day === today && r.status === 'playing') return begin(r);
+    if (daily) return begin(daily);
     begin(newDaily(bank, today));
   };
   const startEndless = () => {
     const { difficulty, topic } = savedRef.current;
-    begin(newEndless(bank, seedFor(), difficulty, topic, seenSet()));
+    begin(endless ?? newEndless(bank, seedFor(), difficulty, topic, seenSet()));
   };
   const copy = (text: string) =>
     void copyResult(
@@ -193,7 +183,9 @@ export function RoughGuessGame({ services }: GameProps) {
         copied={copied}
         onDaily={startDaily}
         onEndless={startEndless}
-        onResume={() => saved.session && begin(saved.session)}
+        onResume={begin}
+        hasDaily={!!daily}
+        hasEndless={!!endless}
         onPick={persist}
         onShare={copy}
       />
@@ -258,7 +250,6 @@ export function RoughGuessGame({ services }: GameProps) {
               type="button"
               className="btn"
               onClick={() => {
-                persist({ session: null });
                 setView('menu');
               }}
               data-testid="rg-menu-btn"
@@ -287,6 +278,7 @@ export function RoughGuessGame({ services }: GameProps) {
 
   const onLock = () => {
     if (revealed) return;
+    checkpoint.cancel();
     const [a, b] = rangeRef.current;
     const s = answer(session, bank, Math.pow(10, a), Math.pow(10, b));
     const r = current(s);
@@ -330,6 +322,7 @@ export function RoughGuessGame({ services }: GameProps) {
     begin(next(session, bank, seenSet()));
   };
   const onEnd = () => {
+    checkpoint.cancel();
     const s = finish(session);
     if (s.count > 0)
       servicesRef.current.recordResult({
@@ -338,7 +331,7 @@ export function RoughGuessGame({ services }: GameProps) {
         mode: `endless:${s.difficulty}`,
       });
     setSession(s);
-    persist({ session: null });
+    persist({ session: s });
     setView(s.count > 0 ? 'results' : 'menu');
   };
 
@@ -372,6 +365,19 @@ export function RoughGuessGame({ services }: GameProps) {
         </span>
         <span data-testid="rg-hits">{t('play.hits', { h: session.hits, n: session.count })}</span>
         <span data-testid="rg-total">{t('play.total', { n: session.total })}</span>
+        {session.status === 'playing' && (
+          <button
+            type="button"
+            className="btn"
+            data-testid="rg-pause"
+            onClick={() => {
+              checkpoint.flush();
+              setView('menu');
+            }}
+          >
+            {t('play.pause')}
+          </button>
+        )}
       </div>
       <div className={styles.card}>
         <div className={styles.head}>
@@ -391,7 +397,11 @@ export function RoughGuessGame({ services }: GameProps) {
           key={round.key}
           domain={d}
           range={shown}
-          onRange={setRange}
+          onRange={(value) => {
+            rangeRef.current = value;
+            setRange(value);
+            checkpoint.queue({ session: { ...session, draft: value } });
+          }}
           answer={revealed ? Math.log10(q.value) : null}
           hit={hit}
           format={(v) => fmt(q, v)}
@@ -496,6 +506,8 @@ function Menu({
   onDaily,
   onEndless,
   onResume,
+  hasDaily,
+  hasEndless,
   onPick,
   onShare,
 }: {
@@ -505,17 +517,14 @@ function Menu({
   copied: boolean;
   onDaily: () => void;
   onEndless: () => void;
-  onResume: () => void;
+  onResume: (run: SavedRun) => void;
+  hasDaily: boolean;
+  hasEndless: boolean;
   onPick: (p: Partial<Saved>) => void;
   onShare: (text: string) => void;
 }) {
   const r = saved.record;
   const done = saved.daily[today];
-  const resumable =
-    saved.session?.status === 'playing' &&
-    !(saved.session.mode === 'daily' && saved.session.day !== today)
-      ? saved.session
-      : null;
   const nf = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 2 });
   return (
     <div className={shared.menu}>
@@ -525,28 +534,22 @@ function Menu({
           <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
-        {resumable && (
-          <button
-            type="button"
-            className={`btn ${shared.resume}`}
-            onClick={onResume}
-            data-testid="rg-resume"
-          >
-            <RotateCcw size={16} />
-            <span>
-              {t('menu.resume')}
-              <small>
-                {t('menu.resumeHint', {
-                  mode:
-                    resumable.mode === 'daily'
-                      ? t('play.daily', { n: resumable.day + 1 })
-                      : t(`diff.${resumable.difficulty}`),
-                  n: resumable.count + 1,
-                })}
-              </small>
-            </span>
-          </button>
-        )}
+        <ResumeRuns<SavedRun>
+          prefix="rg"
+          saved={saved}
+          today={today}
+          t={t}
+          onResume={onResume}
+          describe={(s) =>
+            s.mode === 'daily'
+              ? t('play.daily', { n: s.day + 1 })
+              : t('play.endless', {
+                  difficulty: t('diff.' + s.difficulty),
+                  topic: t('topic.' + s.topic),
+                })
+          }
+          awaiting={(s) => current(s).range === null}
+        />
         <section className={styles.modeCard}>
           <h3>
             <CalendarDays size={18} /> {t('menu.daily', { n: today + 1 })}
@@ -570,7 +573,7 @@ function Menu({
               onClick={onDaily}
               data-testid="rg-daily"
             >
-              <Play size={16} /> {t('menu.start')}
+              <Play size={16} /> {t(hasDaily ? 'menu.resume' : 'menu.start')}
             </button>
           )}
         </section>
@@ -619,7 +622,7 @@ function Menu({
             onClick={onEndless}
             data-testid="rg-endless"
           >
-            <Play size={16} /> {t('menu.start')}
+            <Play size={16} /> {t(hasEndless ? 'menu.resume' : 'menu.start')}
           </button>
         </section>
         <section className={styles.modeCard} data-testid="rg-record">

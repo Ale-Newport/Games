@@ -66,3 +66,35 @@ describe('Order of Magnitude UI', () => {
     );
   });
 });
+
+it('retains the unsent daily input across an endless run and a reload', async () => {
+  const { services, calls } = createTestServices();
+  const el = (key: string) => screen.getByTestId('om-' + key);
+  const open = async () => {
+    const view = render(<Game services={services} />);
+    await screen.findByTestId('om-menu', {}, { timeout: 15000 });
+    return view;
+  };
+  const first = await open();
+  fireEvent.click(el('daily'));
+  fireEvent.click(el('e-up'));
+  fireEvent.change(el('typed'), { target: { value: '4.52e' } });
+  const read = () => [el('e').textContent, (el('typed') as HTMLInputElement).value];
+  const pending = read();
+  first.unmount();
+  const second = await open();
+  fireEvent.click(el('endless'));
+  const subject = el('subject').textContent;
+  second.unmount();
+  await open();
+  fireEvent.click(el('daily'));
+  expect(read()).toEqual(pending);
+  fireEvent.click(el('pause'));
+  expect(el('saved')).toBeTruthy();
+  fireEvent.click(el('endless'));
+  expect(el('subject').textContent).toBe(subject);
+  fireEvent.click(el('end'));
+  fireEvent.click(el('resume'));
+  expect(read()).toEqual(pending);
+  expect(calls.results).toHaveLength(0);
+});

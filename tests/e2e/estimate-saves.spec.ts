@@ -90,3 +90,59 @@ for (const [game, prefix] of [
     },
   );
 }
+
+for (const [game, prefix] of [
+  ['order-of-magnitude', 'om'],
+  ['rough-guess', 'rg'],
+] as const) {
+  test(
+    game + ' keeps the two daily estimates and an endless reveal across New Year',
+    async ({ page }) => {
+      const before = await page.evaluate(() => new Date(2026, 11, 31, 23, 59).getTime());
+      await page.clock.install({ time: new Date(before) });
+      await freshStart(page, '/game/' + game, 'es');
+      const el = (id: string) => page.getByTestId(prefix + '-' + id);
+      await el('daily').click();
+      const first = await el('subject').textContent();
+      if (prefix === 'om') {
+        await el('e-up').click();
+        await el('typed').fill('4,52e');
+      } else {
+        await el('handle-lo').press('Home');
+        await el('handle-hi').press('End');
+      }
+      const value = el(prefix === 'om' ? 'e' : 'readout');
+      const expected = await value.textContent();
+      await page.clock.fastForward(65000);
+      await el('pause').click();
+      await el('daily').click();
+      const second = await el('subject').textContent();
+      await el('pause').click();
+      await el('endless').click();
+      if (prefix === 'om') {
+        await el('guess').click();
+        if (await el('lock').isVisible()) await el('lock').click();
+      } else await el('lock').click();
+      const score = await el('score').textContent();
+      await el('pause').click();
+      await waitForStored(page, (v) => (v as { paused?: unknown[] })?.paused?.length === 2);
+      await page.reload();
+      await el('saved').locator('summary').click();
+      await expect(el('saved').getByRole('button')).toHaveCount(3);
+      await expectNoHorizontalOverflow(page);
+      await el('resume').click();
+      await expect(el('score')).toHaveText(score!);
+      await el('end').click();
+      await el('menu-btn').click();
+      await el('daily').click();
+      await expect(el('subject')).toHaveText(second!);
+      await el('pause').click();
+      await el('saved').locator('summary').click();
+      await el('saved').getByRole('button').last().click();
+      await expect(el('subject')).toHaveText(first!);
+      await expect(value).toHaveText(expected!);
+      if (prefix === 'om') await expect(el('typed')).toHaveValue('4,52e');
+      await expectNoHorizontalOverflow(page);
+    },
+  );
+}
