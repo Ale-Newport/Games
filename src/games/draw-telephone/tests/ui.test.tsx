@@ -21,6 +21,13 @@ describe('Draw Telephone UI', () => {
       const text = screen.queryByTestId('dt-text');
       if (text)
         fireEvent.change(text, { target: { value: step === 0 ? 'A cat in space' : 'a cat' } });
+      if (step === 0) {
+        fireEvent.click(screen.getByTestId('turn-hide'));
+        expect(screen.queryByTestId('dt-text')).toBeNull();
+        expect(document.body.textContent).not.toContain('A cat in space');
+        fireEvent.click(screen.getByTestId('turn-resume'));
+        expect((screen.getByTestId('dt-text') as HTMLInputElement).value).toBe('A cat in space');
+      }
       fireEvent.click(screen.getByTestId('dt-done'));
     }
     expect(await screen.findByTestId('dt-album')).toBeTruthy();

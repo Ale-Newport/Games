@@ -1,3 +1,5 @@
+import { useIntermission } from '../shared/party/Intermission';
+import { Recap } from '../shared/party/Recap';
 /**
  * The Syllable Bomb table: a lobby (bots, prompt difficulty), then the players around a fizzing
  * bomb showing the prompt. On your turn type a word containing it; bots think and type theirs live.
@@ -76,6 +78,7 @@ export function BombGame({
     setStateRaw(s);
   };
 
+  const { paused, control, cover } = useIntermission(state?.status === 'playing', locale);
   useEffect(() => {
     let alive = true;
     void slot.load().then((d) => alive && d && setSettings(d));
@@ -141,7 +144,7 @@ export function BombGame({
 
   // The fuse: burns continuously while the game runs.
   useEffect(() => {
-    if (!state || state.status !== 'playing') return;
+    if (paused || !state || state.status !== 'playing') return;
     let last = performance.now();
     const id = window.setInterval(() => {
       const now = performance.now();
@@ -152,13 +155,13 @@ export function BombGame({
     }, 100);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state?.status]);
+  }, [paused, state?.status]);
 
   // Bots: think, then type their word letter by letter.
   const livesKey = state?.players.map((p) => p.lives).join();
   useEffect(() => {
     const s = state;
-    if (!s || s.status !== 'playing' || !common || !all) return;
+    if (paused || !s || s.status !== 'playing' || !common || !all) return;
     const holder = s.players[s.holder]!;
     if (!holder.bot) return;
     const rng = new Rng((s.turns * 7919 + s.used.length + s.holder * 31) >>> 0);
@@ -187,7 +190,7 @@ export function BombGame({
     }
     return () => timers.forEach((x) => window.clearTimeout(x));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state?.holder, state?.turns, state?.status, livesKey, common, all]);
+  }, [paused, state?.holder, state?.turns, state?.status, livesKey, common, all]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -219,6 +222,7 @@ export function BombGame({
       </p>
     );
 
+  if (cover) return cover;
   if (!state) {
     return (
       <div className={shared.menu} data-testid="sb-menu">
@@ -286,6 +290,7 @@ export function BombGame({
 
   return (
     <div className={styles.wrap} data-testid="sb-play">
+      {control}
       <div className={styles.table}>
         {s.players.map((p, i) => {
           const a = (i / n) * Math.PI * 2 - Math.PI / 2;
@@ -360,6 +365,11 @@ export function BombGame({
           </strong>
           <span>{t('end.words', { n: s.used.length })}</span>
           <div className={shared.menuActions}>
+            <Recap
+              result={{ id: 'syllable-bomb', words: s.used.length, players: s.players.length }}
+              title={t('title')}
+              locale={locale}
+            />
             <button
               type="button"
               className="btn btn-primary"

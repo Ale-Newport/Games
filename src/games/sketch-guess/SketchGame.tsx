@@ -1,3 +1,5 @@
+import { useIntermission } from '../shared/party/Intermission';
+import { Recap } from '../shared/party/Recap';
 /**
  * The Sketch & Guess table: a lobby (language, bots, drawing time, rounds), then turns in which a
  * drawer picks one of three words and draws while everyone else guesses in the chat. Bots draw by
@@ -108,6 +110,10 @@ export function SketchGame({
     setPhase(p);
   };
 
+  const { paused, control, cover } = useIntermission(
+    phase === 'choose' || phase === 'draw' || phase === 'reveal',
+    locale,
+  );
   useEffect(() => {
     let alive = true;
     void slot.load().then((d) => alive && d && setSettings(d));
@@ -179,13 +185,13 @@ export function SketchGame({
 
   // Choosing: bots pick at once; the player has 15 seconds.
   useEffect(() => {
-    if (phase !== 'choose' || !state) return;
+    if (paused || phase !== 'choose' || !state) return;
     const drawer = state.players[state.turn.drawer]!;
     const auto = () => pick(new Rng(state.round * 7 + state.turnIndex).pick(state.turn.options));
     const id = window.setTimeout(auto, drawer.bot ? 1500 : 15000);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, state?.turnIndex, state?.round]);
+  }, [paused, phase, state?.turnIndex, state?.round]);
 
   const finishTurn = () => {
     const s = stateRef.current;
@@ -222,7 +228,7 @@ export function SketchGame({
 
   // The clock, the bot drawer's hand and the bots' guesses.
   useEffect(() => {
-    if (phase !== 'draw') return;
+    if (paused || phase !== 'draw') return;
     const id = window.setInterval(() => {
       const s = stateRef.current;
       if (!s) return;
@@ -259,11 +265,11 @@ export function SketchGame({
     }, 250);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, model]);
+  }, [paused, phase, model]);
 
   // Turn results, then the next turn or the podium.
   useEffect(() => {
-    if (phase !== 'reveal') return;
+    if (paused || phase !== 'reveal') return;
     const id = window.setTimeout(() => {
       const s = stateRef.current!;
       const next = nextTurn(s);
@@ -287,7 +293,7 @@ export function SketchGame({
     }, 4500);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase]);
+  }, [paused, phase]);
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -297,6 +303,7 @@ export function SketchGame({
   };
 
   // ---------------------------------------------------------------- lobby
+  if (cover) return cover;
   if (phase === 'lobby' || !state) {
     const seg = <K extends keyof Settings>(
       key: K,
@@ -403,6 +410,11 @@ export function SketchGame({
           ))}
         </ol>
         <div className={shared.menuActions}>
+          <Recap
+            result={{ id: 'sketch-guess', scores: s.players.map((p) => p.score) }}
+            title={t('title')}
+            locale={locale}
+          />
           <button
             type="button"
             className="btn btn-primary"
@@ -429,6 +441,7 @@ export function SketchGame({
 
   return (
     <div className={styles.room} data-testid="sg-room">
+      {control}
       <div className={styles.top}>
         <span className={styles.clock} data-low={remaining <= 10} data-testid="sg-clock">
           ⏱ {phase === 'draw' ? remaining : s.seconds}

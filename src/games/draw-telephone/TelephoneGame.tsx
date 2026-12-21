@@ -1,3 +1,5 @@
+import { useIntermission } from '../shared/party/Intermission';
+import { Recap } from '../shared/party/Recap';
 /**
  * The Draw Telephone table: a lobby (language, people on this device with names, bots, time per
  * step), then each step in turn for every person on the device behind a hand-over screen — write a
@@ -93,6 +95,11 @@ export function TelephoneGame({
     setStateRaw(s);
   };
 
+  const { paused, control, cover } = useIntermission(
+    ready && state?.status !== 'album',
+    locale,
+    (ms) => setDeadline((d) => d + ms),
+  );
   useEffect(() => {
     let alive = true;
     void slot.load().then((d) => alive && d && setSettings(d));
@@ -213,7 +220,7 @@ export function TelephoneGame({
 
   // Step clock for the person playing (drawing gets the full time, writing half).
   useEffect(() => {
-    if (!ready || !deadline) return;
+    if (paused || !ready || !deadline) return;
     const id = window.setInterval(() => {
       const n = Date.now();
       setNow(n);
@@ -224,11 +231,12 @@ export function TelephoneGame({
     }, 250);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, deadline]);
+  }, [paused, ready, deadline]);
 
   const left = Math.max(0, Math.ceil((deadline - now) / 1000));
 
   // ---------------------------------------------------------------- lobby
+  if (cover) return cover;
   if (!state) {
     const seg = <K extends 'humans' | 'bots' | 'seconds'>(
       key: K,
@@ -381,6 +389,14 @@ export function TelephoneGame({
               >
                 {t('album.nextChain')} <ChevronRight size={16} />
               </button>
+              <Recap
+                result={{ id: 'draw-telephone', chains: state.chains.length, steps: steps(state) }}
+                title={t('title')}
+                locale={locale}
+              />
+              <button type="button" className="btn" data-testid="dt-again" onClick={start}>
+                {locale === 'es' ? 'Otra partida' : 'Play again'}
+              </button>
               <button
                 type="button"
                 className="btn"
@@ -422,6 +438,7 @@ export function TelephoneGame({
 
   return (
     <div className={styles.step} data-testid={`dt-step-${kind}`}>
+      {control}
       <div className={styles.head}>
         <span>{t('play.step', { n: state.step + 1, of: steps(state) })}</span>
         <span className={styles.clock} data-low={left <= 10}>

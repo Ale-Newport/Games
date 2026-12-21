@@ -1,3 +1,5 @@
+import { useIntermission } from '../shared/party/Intermission';
+import { Recap } from '../shared/party/Recap';
 /**
  * The Code Words table: a menu (your role — operative or spymaster — and the rival spymaster's
  * skill, watch the AI), the 5×5 board of code words (the key shown to the spymaster), the current
@@ -79,6 +81,7 @@ export function CodeWordsGame({
   const vectorsAsset = useAsset(() => loadVectors(lang), lang);
   const vectors = vectorsAsset.value;
 
+  const { paused, control, cover } = useIntermission(state?.status === 'playing', locale);
   useEffect(() => {
     let alive = true;
     void slot.load().then((d) => {
@@ -145,7 +148,7 @@ export function CodeWordsGame({
   // Bot seats: spymasters' clues and operatives' touches, one step at a time.
   useEffect(() => {
     const s = state;
-    if (!s || !vectors || s.status !== 'playing') return;
+    if (paused || !s || !vectors || s.status !== 'playing') return;
     const humanSpymaster = role === 'spymaster' && s.turn === 'red' && s.phase === 'clue';
     const humanOperative = role === 'operative' && s.turn === 'red' && s.phase === 'guess';
     if (humanSpymaster || humanOperative) return;
@@ -169,7 +172,7 @@ export function CodeWordsGame({
     );
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, vectors]);
+  }, [paused, state, vectors]);
 
   const sendClue = (e: FormEvent) => {
     e.preventDefault();
@@ -185,6 +188,7 @@ export function CodeWordsGame({
     apply(giveClue(s, clueWord, clueNumber));
   };
 
+  if (cover) return cover;
   if (!vectors)
     return vectorsAsset.error ? (
       <LoadError onRetry={vectorsAsset.retry} />
@@ -286,6 +290,7 @@ export function CodeWordsGame({
 
   return (
     <div className={styles.wrap} data-testid="cw-play">
+      {control}
       <div className={styles.bar}>
         <span className={styles.count} data-team="red" data-testid="cw-red">
           {remaining(s, 'red')}
@@ -365,6 +370,17 @@ export function CodeWordsGame({
           >
             <SkipForward size={16} /> {t('play.pass')}
           </button>
+        )}
+        {s.status === 'over' && (
+          <Recap
+            result={{
+              id: 'code-words',
+              winner: s.winner!,
+              revealed: s.revealed.filter(Boolean).length,
+            }}
+            title={t('title')}
+            locale={locale}
+          />
         )}
         {s.status === 'over' && (
           <button

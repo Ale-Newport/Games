@@ -1,3 +1,5 @@
+import { useIntermission } from '../shared/party/Intermission';
+import { Recap } from '../shared/party/Recap';
 /**
  * The Caption Battle table: a lobby (language, people on this device and their names, bots,
  * rounds), then per round: each person captions the picture behind a hand-over screen (with a live
@@ -129,6 +131,11 @@ export function CaptionGame({
     setStateRaw(s);
   };
 
+  const { paused, control, cover } = useIntermission(
+    ready && (state?.phase === 'caption' || state?.phase === 'rate'),
+    locale,
+    (ms) => setDeadline((d) => d + ms),
+  );
   useEffect(() => {
     let alive = true;
     void slot.load().then((d) => alive && d && setSettings(d));
@@ -227,7 +234,7 @@ export function CaptionGame({
   };
 
   useEffect(() => {
-    if (!ready || state?.phase !== 'caption') return;
+    if (paused || !ready || state?.phase !== 'caption') return;
     const id = window.setInterval(() => {
       const n = Date.now();
       setNow(n);
@@ -238,7 +245,7 @@ export function CaptionGame({
     }, 250);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, deadline, state?.phase]);
+  }, [paused, ready, deadline, state?.phase]);
 
   // Watch mode and results screens move on by themselves.
   useEffect(() => {
@@ -249,6 +256,7 @@ export function CaptionGame({
   }, [state?.phase, state?.history.length]);
 
   // ---------------------------------------------------------------- lobby
+  if (cover) return cover;
   if (!state) {
     const seg = <K extends 'humans' | 'bots' | 'rounds'>(
       key: K,
@@ -349,6 +357,7 @@ export function CaptionGame({
           ))}
         </ol>
         <div className={shared.menuActions}>
+          <Recap result={{ id: 'caption-battle', scores: sc }} title={t('title')} locale={locale} />
           <button type="button" className="btn btn-primary" onClick={start} data-testid="cb-again">
             <Play size={16} /> {t('end.again')}
           </button>
@@ -416,6 +425,7 @@ export function CaptionGame({
     const left = Math.max(0, Math.ceil((deadline - now) / 1000));
     return (
       <div className={styles.step} data-testid="cb-caption">
+        {control}
         <div className={styles.head}>
           <span>{t('results.title', { n: s.history.length, of: s.rounds })}</span>
           <span data-low={left <= 10}>⏱ {left}</span>
@@ -445,6 +455,7 @@ export function CaptionGame({
 
   return (
     <div className={styles.results} data-testid="cb-rate">
+      {control}
       <h2>{t('play.rateTitle', { name })}</h2>
       <div className={styles.gallery}>
         {r.captions.map((c, i) =>
