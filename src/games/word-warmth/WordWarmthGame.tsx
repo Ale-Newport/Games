@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * The Word Warmth table: a menu (today's puzzle, random word, watch the AI, resume), the header
  * with today's nearest/tenth/thousandth similarities, the guess box, the latest guess and the
@@ -67,6 +68,7 @@ export function WordWarmthGame({
       }),
     [services],
   );
+  const today = useDailyNumber(gameNumber());
   const [mode, setMode] = useState<'menu' | 'play' | 'watch'>(
     services.launchParams.mode === 'watch' ? 'watch' : 'menu',
   );
@@ -82,7 +84,8 @@ export function WordWarmthGame({
     setStateRaw(s);
   };
   // New games use the interface language; a game in progress keeps its own.
-  const menuLang = semanticLang(locale);
+  const requested = services.launchParams.wordLang;
+  const menuLang = requested === 'es' || requested === 'en' ? requested : semanticLang(locale);
   const lang: SemanticLang = mode !== 'menu' && state ? langOf(state) : menuLang;
   const vectorsAsset = useAsset(() => loadVectors(lang), lang);
   const vectors = vectorsAsset.value;
@@ -201,15 +204,21 @@ export function WordWarmthGame({
   }
 
   if (mode === 'menu' || !state) {
-    const today = gameNumber();
     const stats = services.getStats();
     const resume = saved.state && saved.state.status === 'playing' ? saved.state : null;
     return (
       <div className={shared.menu} data-testid="ww-menu">
         <div className={shared.menuCard}>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker history={saved.daily} lang={lang} />
           <p className="muted">{t('menu.subtitle')}</p>
-          <p className={shared.hintText}>{t('menu.language')}</p>
+          <p className={shared.hintText}>
+            {lang === locale
+              ? t('menu.language')
+              : lang === 'es'
+                ? 'Shared puzzle · Palabras en español'
+                : 'Reto compartido · Words in English'}
+          </p>
           {resume && (
             <button
               type="button"
@@ -307,7 +316,7 @@ export function WordWarmthGame({
       `🔥 ${s.guesses.filter((g) => g.near !== null && g.near >= 900).length}  🌡️ ${s.guesses.filter((g) => g.near !== null).length}  🧊 ${s.guesses.filter((g) => g.near === null).length}`,
       `best ${best}/${NEAREST}`,
     ].join('\n');
-    void copyResult('word-warmth', text).then(
+    void copyResult('word-warmth', text, s.gameNo ?? undefined, langOf(s)).then(
       () => setCopied(true),
       () => setCopied(false),
     );

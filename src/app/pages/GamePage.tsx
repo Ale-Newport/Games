@@ -267,7 +267,8 @@ function LoadedGamePage({
           </div>
         ) : (
           <GameErrorBoundary message={t('game.error')} retry={t('game.reload')}>
-            {manifest.number >= 231 && manifest.number <= 246 ? (
+            {(manifest.number >= 231 && manifest.number <= 246) ||
+            [206, 207, 209, 211, 212].includes(manifest.number) ? (
               <DatedGame id={id} Game={Game} services={services} />
             ) : (
               <Game services={services} />

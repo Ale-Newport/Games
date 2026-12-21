@@ -5,7 +5,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     title: 'Word Warmth',
     'menu.subtitle':
       'Guess the secret word from how similar in meaning your guesses are. Get into its nearest thousand words and watch the counter climb to 1000/1000.',
-    'menu.daily': 'Puzzle #{n} (today)',
+    'menu.daily': 'Puzzle #{n}',
     'menu.random': 'Random word',
     'menu.watch': 'Watch the AI',
     'menu.resume': 'Resume',
@@ -43,7 +43,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     title: 'Calor de palabras',
     'menu.subtitle':
       'Adivina la palabra secreta por lo parecido en significado de tus intentos. Entra en sus mil palabras más cercanas y mira subir el contador hasta 1000/1000.',
-    'menu.daily': 'Reto n.º {n} (hoy)',
+    'menu.daily': 'Reto n.º {n}',
     'menu.random': 'Palabra al azar',
     'menu.watch': 'Ver a la IA',
     'menu.resume': 'Continuar',

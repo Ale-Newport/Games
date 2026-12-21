@@ -56,7 +56,7 @@ test('all sixteen calendar menus expose the chosen day in Spanish', async ({ pag
       await page.goto('./#/game/' + game + '?challengeDate=2026-04-10');
       await expect(page.getByTestId('challenge-date')).toContainText('Archivo');
       await expect(page.locator('[data-testid$="-daily"]')).toBeVisible({ timeout: 15000 });
-      await expect(page.locator('[data-testid$="-daily"]')).toContainText('100');
+      await expect(page.getByRole('heading', { name: /100$/ })).toBeVisible();
       await expect(page.getByText('Practicar un reto anterior')).toBeVisible();
       await expectNoHorizontalOverflow(page);
     });

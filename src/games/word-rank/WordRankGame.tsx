@@ -1,3 +1,6 @@
+import { navigate } from '../../app/router';
+import { dateOf } from '../shared/daily/calendar';
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * The Word Rank table: a menu (today's game, random word, past games by number, watch the AI,
  * resume), the guess box, the latest guess pinned on top of a list sorted by rank with closeness
@@ -70,6 +73,7 @@ export function WordRankGame({
       }),
     [services],
   );
+  const today = useDailyNumber(gameNumber());
   const [mode, setMode] = useState<'menu' | 'play' | 'watch'>(
     services.launchParams.mode === 'watch' ? 'watch' : 'menu',
   );
@@ -77,7 +81,7 @@ export function WordRankGame({
   const [state, setStateRaw] = useState<RankState | null>(null);
   const [typed, setTyped] = useState('');
   const [message, setMessage] = useState('');
-  const [archiveNo, setArchiveNo] = useState(Math.max(0, gameNumber() - 1));
+  const [archiveNo, setArchiveNo] = useState(Math.max(0, today - 1));
   const [copied, setCopied] = useState(false);
   const stateRef = useRef<RankState | null>(null);
   const savedRef = useLatest(saved);
@@ -86,7 +90,8 @@ export function WordRankGame({
     setStateRaw(s);
   };
   // New games use the interface language; a game in progress keeps its own.
-  const menuLang = semanticLang(locale);
+  const requested = services.launchParams.wordLang;
+  const menuLang = requested === 'es' || requested === 'en' ? requested : semanticLang(locale);
   const lang: SemanticLang = mode !== 'menu' && state ? langOf(state) : menuLang;
   const vectorsAsset = useAsset(() => loadVectors(lang), lang);
   const vectors = vectorsAsset.value;
@@ -219,15 +224,21 @@ export function WordRankGame({
 
   // ---------------------------------------------------------------- menu
   if (mode === 'menu' || !state) {
-    const today = gameNumber();
     const stats = services.getStats();
     const resume = saved.state && saved.state.status === 'playing' ? saved.state : null;
     return (
       <div className={shared.menu} data-testid="wr-menu">
         <div className={shared.menuCard}>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker history={saved.daily} lang={lang} />
           <p className="muted">{t('menu.subtitle')}</p>
-          <p className={shared.hintText}>{t('menu.language')}</p>
+          <p className={shared.hintText}>
+            {lang === locale
+              ? t('menu.language')
+              : lang === 'es'
+                ? 'Shared puzzle · Palabras en español'
+                : 'Reto compartido · Words in English'}
+          </p>
           {resume && (
             <button
               type="button"
@@ -254,6 +265,7 @@ export function WordRankGame({
               onClick={() =>
                 start(newGame(dailySecret(today, lang), today, MAX_GUESSES, lang), 'play')
               }
+              disabled={saved.daily[dailyKey(today, lang)] !== undefined}
               data-testid="wr-daily"
             >
               <CalendarDays size={16} /> {t('menu.daily', { n: today + 1 })}
@@ -297,7 +309,10 @@ export function WordRankGame({
                 className="btn"
                 disabled={today < 1}
                 onClick={() =>
-                  start(newGame(dailySecret(archiveNo, lang), archiveNo, MAX_GUESSES, lang), 'play')
+                  navigate('/game/word-rank', {
+                    challengeDate: dateOf(Math.floor(archiveNo)),
+                    wordLang: lang,
+                  })
                 }
                 data-testid="wr-archive"
               >
@@ -343,7 +358,7 @@ export function WordRankGame({
       `${s.status === 'won' ? '✅' : '❌'} ${s.guesses.length} · 💡 ${s.hints}`,
       `🟩 ${counts.close}  🟨 ${counts.warm}  🟥 ${counts.far}`,
     ].join('\n');
-    void copyResult('word-rank', text).then(
+    void copyResult('word-rank', text, s.gameNo ?? undefined, langOf(s)).then(
       () => setCopied(true),
       () => setCopied(false),
     );

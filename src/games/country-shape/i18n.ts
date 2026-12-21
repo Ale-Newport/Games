@@ -5,7 +5,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     title: 'Country Shape',
     'menu.subtitle':
       'Name the country from its outline in six guesses. Each miss tells you how far, which way and how close you are.',
-    'menu.daily': 'Shape #{n} (today)',
+    'menu.daily': 'Shape #{n}',
     'menu.random': 'Practice shape',
     'menu.watch': 'Watch the AI',
     'menu.resume': 'Resume',
@@ -32,7 +32,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     title: 'Silueta de país',
     'menu.subtitle':
       'Nombra el país por su contorno en seis intentos. Cada fallo te dice a qué distancia, en qué dirección y lo cerca que estás.',
-    'menu.daily': 'Silueta n.º {n} (hoy)',
+    'menu.daily': 'Silueta n.º {n}',
     'menu.random': 'Silueta de práctica',
     'menu.watch': 'Ver a la IA',
     'menu.resume': 'Continuar',

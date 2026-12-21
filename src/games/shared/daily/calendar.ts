@@ -27,3 +27,16 @@ export function practiceServices(base: GameServices): GameServices {
     isAchievementUnlocked: () => false,
   };
 }
+
+/** A pending day keeps yesterday's streak alive. A recorded loss breaks it. */
+export function dailyRecord(
+  history: Readonly<Record<string, number>>,
+  day: number,
+  lang: 'en' | 'es' = 'en',
+) {
+  const score = (n: number) => history[lang === 'es' ? 'es:' + n : String(n)];
+  const result = score(day);
+  let streak = 0;
+  for (let n = result === undefined ? day - 1 : day; n >= 0 && (score(n) ?? 0) > 0; n--) streak++;
+  return { streak, result };
+}

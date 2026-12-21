@@ -5,7 +5,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     title: 'Hot & Cold Globe',
     'menu.subtitle':
       'Find the mystery country on a spinning globe. Every guess is coloured by how close it is — the hotter the colour, the closer the border.',
-    'menu.daily': 'Country #{n} (today)',
+    'menu.daily': 'Country #{n}',
     'menu.random': 'Practice',
     'menu.watch': 'Watch the AI',
     'menu.resume': 'Resume',
@@ -31,7 +31,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     title: 'Globo frío o caliente',
     'menu.subtitle':
       'Encuentra el país misterioso en un globo giratorio. Cada intento se colorea según lo cerca que está: cuanto más cálido el color, más cerca la frontera.',
-    'menu.daily': 'País n.º {n} (hoy)',
+    'menu.daily': 'País n.º {n}',
     'menu.random': 'Práctica',
     'menu.watch': 'Ver a la IA',
     'menu.resume': 'Continuar',

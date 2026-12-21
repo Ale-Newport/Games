@@ -5,7 +5,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     title: 'Flag Reveal',
     'menu.subtitle':
       'A flag hides behind six tiles. Every wrong guess lifts one and tells you how far you are. Six guesses.',
-    'menu.daily': 'Flag #{n} (today)',
+    'menu.daily': 'Flag #{n}',
     'menu.random': 'Practice flag',
     'menu.watch': 'Watch the AI',
     'menu.resume': 'Resume',
@@ -28,7 +28,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     title: 'Bandera oculta',
     'menu.subtitle':
       'Una bandera se esconde tras seis piezas. Cada fallo levanta una y te dice lo lejos que estás. Seis intentos.',
-    'menu.daily': 'Bandera n.º {n} (hoy)',
+    'menu.daily': 'Bandera n.º {n}',
     'menu.random': 'Bandera de práctica',
     'menu.watch': 'Ver a la IA',
     'menu.resume': 'Continuar',

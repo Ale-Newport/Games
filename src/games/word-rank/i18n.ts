@@ -5,7 +5,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     title: 'Word Rank',
     'menu.subtitle':
       'Find the secret word. Every guess gets a rank by meaning: the secret is #1, its closest word #2, and so on through 30,000 words.',
-    'menu.daily': 'Game #{n} (today)',
+    'menu.daily': 'Game #{n}',
     'menu.random': 'Random word',
     'menu.archive': 'Past games',
     'menu.archivePick': 'Play game #',
@@ -38,7 +38,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     title: 'Ranking de palabras',
     'menu.subtitle':
       'Encuentra la palabra secreta. Cada intento recibe un puesto por significado: la secreta es la n.º 1, la más cercana la n.º 2, y así entre 30 000 palabras.',
-    'menu.daily': 'Partida n.º {n} (hoy)',
+    'menu.daily': 'Partida n.º {n}',
     'menu.random': 'Palabra al azar',
     'menu.archive': 'Partidas anteriores',
     'menu.archivePick': 'Jugar la n.º',

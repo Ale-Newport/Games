@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * The Flag Reveal table: a menu (today's flag, practice, watch the AI, km/mi), the flag behind its
  * six tiles, the country box with suggestions, clue rows (name, distance, arrow, proximity) and the
@@ -61,6 +62,7 @@ export function FlagRevealGame({
       }),
     [services],
   );
+  const today = useDailyNumber(gameNumber());
   const [mode, setMode] = useState<'menu' | 'play' | 'watch'>(
     services.launchParams.mode === 'watch' ? 'watch' : 'menu',
   );
@@ -160,13 +162,13 @@ export function FlagRevealGame({
     saved.miles ? `${Math.round(km * 0.621371).toLocaleString()} mi` : `${km.toLocaleString()} km`;
 
   if (mode === 'menu' || !state) {
-    const today = gameNumber();
     const stats = services.getStats();
     const resume = saved.state && saved.state.status === 'playing' ? saved.state : null;
     return (
       <div className={shared.menu} data-testid="fr-menu">
         <div className={shared.menuCard}>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker history={saved.daily} />
           <p className="muted">{t('menu.subtitle')}</p>
           {resume && (
             <button
@@ -303,7 +305,7 @@ export function FlagRevealGame({
               type="button"
               className="btn"
               onClick={() =>
-                void copyResult('flag-reveal', share(s, t('title'))).then(
+                void copyResult('flag-reveal', share(s, t('title')), s.gameNo ?? undefined).then(
                   () => setCopied(true),
                   () => setCopied(false),
                 )

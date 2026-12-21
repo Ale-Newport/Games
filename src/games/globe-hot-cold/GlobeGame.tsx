@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * The Hot & Cold Globe table: a menu (today's country, practice, watch the AI), the globe with
  * guessed countries coloured by heat, the country box, the closest guess, the list sorted by
@@ -60,6 +61,7 @@ export function GlobeGame({
       }),
     [services],
   );
+  const today = useDailyNumber(gameNumber());
   const [mode, setMode] = useState<'menu' | 'play' | 'watch'>(
     services.launchParams.mode === 'watch' ? 'watch' : 'menu',
   );
@@ -149,13 +151,13 @@ export function GlobeGame({
   }, [mode, state?.guesses.length, state?.status]);
 
   if (mode === 'menu' || !state) {
-    const today = gameNumber();
     const stats = services.getStats();
     const resume = saved.state && saved.state.status === 'playing' ? saved.state : null;
     return (
       <div className={shared.menu} data-testid="gl-menu">
         <div className={shared.menuCard}>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker history={saved.daily} />
           <p className="muted">{t('menu.subtitle')}</p>
           {resume && (
             <button
@@ -253,7 +255,7 @@ export function GlobeGame({
               type="button"
               className="btn"
               onClick={() =>
-                void copyResult('globe-hot-cold', share(s, t('title'))).then(
+                void copyResult('globe-hot-cold', share(s, t('title')), s.gameNo ?? undefined).then(
                   () => setCopied(true),
                   () => setCopied(false),
                 )

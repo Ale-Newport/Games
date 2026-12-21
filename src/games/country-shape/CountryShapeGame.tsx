@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * The Country Shape table: a menu (today's shape, practice, watch the AI, km/mi), the silhouette,
  * the country box with suggestions, guess rows (name, distance, arrow, proximity), and after the
@@ -73,6 +74,7 @@ export function CountryShapeGame({
       }),
     [services],
   );
+  const today = useDailyNumber(gameNumber());
   const [mode, setMode] = useState<'menu' | 'play' | 'watch'>(
     services.launchParams.mode === 'watch' ? 'watch' : 'menu',
   );
@@ -176,13 +178,13 @@ export function CountryShapeGame({
     saved.miles ? `${Math.round(km * 0.621371).toLocaleString()} mi` : `${km.toLocaleString()} km`;
 
   if (mode === 'menu' || !state) {
-    const today = gameNumber();
     const stats = services.getStats();
     const resume = saved.state && saved.state.status === 'playing' ? saved.state : null;
     return (
       <div className={shared.menu} data-testid="cs-menu">
         <div className={shared.menuCard}>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker history={saved.daily} />
           <p className="muted">{t('menu.subtitle')}</p>
           {resume && (
             <button
@@ -257,7 +259,7 @@ export function CountryShapeGame({
   const target = country(s.target);
   const name = target.name[lang];
   const onShare = () => {
-    void copyResult('country-shape', share(s, t('title'))).then(
+    void copyResult('country-shape', share(s, t('title')), s.gameNo ?? undefined).then(
       () => setCopied(true),
       () => setCopied(false),
     );
