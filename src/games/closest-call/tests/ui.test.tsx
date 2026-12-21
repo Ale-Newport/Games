@@ -67,3 +67,44 @@ describe('Closest Call UI', () => {
     expect(screen.getByTestId('cc-turn').textContent).toMatch(/Rosa/);
   });
 });
+
+it('separates unfinished custom turns and daily games without stale draft writes', async () => {
+  const svc = createTestServices();
+  const el = (id: string) => screen.getByTestId('cc-' + id);
+  const open = async () => {
+    const view = render(<Game services={svc.services} />);
+    await screen.findByTestId('cc-lobby', {}, { timeout: 15000 });
+    return view;
+  };
+  const first = await open();
+  fireEvent.click(el('person-1'));
+  fireEvent.click(el('remove-2'));
+  fireEvent.click(el('start'));
+  fireEvent.click(el('submit'));
+  const turn = el('turn').textContent;
+  fireEvent.change(el('slider'), { target: { value: '371' } });
+  fireEvent.change(el('typed'), { target: { value: '2e' } });
+  first.unmount();
+  const second = await open();
+  fireEvent.click(el('daily'));
+  second.unmount();
+  await open();
+  fireEvent.click(el('resume-custom'));
+  expect(el('turn').textContent).toBe(turn);
+  expect(el('slider')).toHaveProperty('value', '371');
+  expect(el('typed')).toHaveProperty('value', '2e');
+  fireEvent.change(el('typed'), { target: { value: '' } });
+  fireEvent.click(el('submit'));
+  fireEvent.click(el('pause'));
+  fireEvent.click(el('start'));
+  fireEvent.click(el('cancel'));
+  fireEvent.click(el('resume'));
+  expect(el('reveal')).toBeTruthy();
+  fireEvent.click(el('pause'));
+  fireEvent.click(el('start'));
+  fireEvent.click(el('replace'));
+  expect(el('typed')).toHaveProperty('value', '');
+  fireEvent.click(el('pause'));
+  expect(el('resume-daily')).toBeTruthy();
+  expect(svc.calls.results).toHaveLength(0);
+});

@@ -1,3 +1,4 @@
+import { useDraftCheckpoint } from '../shared/daily/useDraftCheckpoint';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Closest Call screens: lobby (daily, custom line-up of people and computer contestants, resume,
@@ -59,12 +60,31 @@ interface Tally {
   bulls: number;
   points: number;
 }
+type SavedGame = Game & { edit?: { seat: number; value: number | null; typed: string } };
 interface Saved {
-  game: Game | null;
+  game: SavedGame | null;
+  paused?: SavedGame[];
   lineup: Player[];
   daily: { [day: string]: number };
   record: Tally;
 }
+
+function activeGames(saved: Saved) {
+  return [saved.game, ...(saved.paused ?? [])].filter(
+    (g): g is SavedGame => g?.status === 'playing',
+  );
+}
+
+function updateGames(saved: Saved, next: SavedGame, today: number) {
+  const others = activeGames(saved).filter((g) => {
+    if (g.mode === 'daily' && g.day < today - 1) return false;
+    return g.mode !== next.mode || (g.mode === 'daily' && g.day !== next.day);
+  });
+  return next.status === 'playing'
+    ? { game: next, paused: others }
+    : { game: others.shift() ?? null, paused: others };
+}
+
 const isSaved = (d: unknown): d is Saved => {
   if (typeof d !== 'object' || d === null) return false;
   const s = d as Saved;
@@ -124,7 +144,7 @@ export function ClosestCallGame({ services }: GameProps) {
     let alive = true;
     void slot.load().then((d) => {
       if (!alive) return;
-      if (d) setSaved(d);
+      if (d) setSaved({ ...d, paused: Array.isArray(d.paused) ? d.paused.filter(isGame) : [] });
       setLoaded(true);
     });
     return () => {
@@ -133,12 +153,15 @@ export function ClosestCallGame({ services }: GameProps) {
   }, [slot]);
 
   const persist = (patch: Partial<Saved>) => {
-    const n = { ...savedRef.current, ...patch };
+    const previous = savedRef.current;
+    const slots = patch.game ? updateGames(previous, patch.game, today) : {};
+    const n = { ...previous, ...patch, ...slots };
     savedRef.current = n;
     setSaved(n);
     void slot.save(n);
   };
 
+  const checkpoint = useDraftCheckpoint<SavedGame>((run) => persist({ game: run }));
   const onSettled = (g: Game) => {
     const r = currentRound(g);
     if (!r.points || !bank) return;
@@ -191,6 +214,7 @@ export function ClosestCallGame({ services }: GameProps) {
   };
 
   const apply = (g: Game) => {
+    checkpoint.cancel();
     setGame(g);
     if (currentRound(g).points && !currentRound(gameRef.current ?? g).points) onSettled(g);
     else persist({ game: g });
@@ -222,13 +246,25 @@ export function ClosestCallGame({ services }: GameProps) {
       </p>
     );
 
-  const start = (g: Game) => {
-    setDraft(null);
-    setTyped('');
+  const start = (run: SavedGame) => {
+    checkpoint.cancel();
+    const { edit, ...g } = run;
+    const seat = turn(g);
+    const valid = seat >= 0 && !g.players[seat]!.bot && edit?.seat === seat;
+    const bounds = domain(bank, question(bank, currentRound(g).key));
+    setDraft(
+      valid &&
+        typeof edit.value === 'number' &&
+        edit.value >= 10 ** bounds[0] &&
+        edit.value <= 10 ** bounds[1]
+        ? edit.value
+        : null,
+    );
+    setTyped(valid && typeof edit.typed === 'string' ? edit.typed : '');
     setInvalid(false);
     setCopied(false);
     setGame(g);
-    persist({ game: g });
+    persist({ game: run });
   };
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
@@ -240,9 +276,9 @@ export function ClosestCallGame({ services }: GameProps) {
         saved={saved}
         today={today}
         copied={copied}
-        onResume={() => saved.game && start(saved.game)}
+        onResume={start}
         onDaily={() => {
-          const g = saved.game;
+          const g = activeGames(saved).find((g) => g.mode === 'daily' && g.day === today);
           if (g && g.mode === 'daily' && g.day === today && g.status === 'playing') return start(g);
           start(newDaily(bank, today, you));
         }}
@@ -270,6 +306,10 @@ export function ClosestCallGame({ services }: GameProps) {
   const value = draft ?? Math.pow(10, (d[0] + d[1]) / 2);
   const clampV = (v: number) => Math.min(Math.pow(10, d[1]), Math.max(Math.pow(10, d[0]), v));
 
+  const adjust = (value: number) => {
+    setDraft(value);
+    checkpoint.queue({ ...game, edit: { seat: p, value, typed } });
+  };
   const submit = () => {
     if (!human) return;
     let v = value;
@@ -289,10 +329,15 @@ export function ClosestCallGame({ services }: GameProps) {
     apply(guess(game, bank, v));
   };
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (!human || (e.target as HTMLElement).tagName === 'INPUT') return;
+    if (
+      !human ||
+      (e.target as HTMLElement).closest('input') ||
+      (e.key === 'Enter' && (e.target as HTMLElement).closest('button,a'))
+    )
+      return;
     const f = e.shiftKey ? 1.5 : 1.05;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setDraft(clampV(value * f));
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setDraft(clampV(value / f));
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') adjust(clampV(value * f));
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') adjust(clampV(value / f));
     else if (e.key === 'Enter') submit();
     else return;
     e.preventDefault();
@@ -320,6 +365,19 @@ export function ClosestCallGame({ services }: GameProps) {
       </ol>
       <div className={styles.card}>
         <div className={styles.bar}>
+          {game.status === 'playing' && (
+            <button
+              type="button"
+              className="btn"
+              data-testid="cc-pause"
+              onClick={() => {
+                checkpoint.flush();
+                setGame(null);
+              }}
+            >
+              {t('play.pause')}
+            </button>
+          )}
           <span data-testid="cc-round">{t('play.round', { n: game.rounds.length })}</span>
           {roundMultiplier(game.rounds.length - 1) > 1 && (
             <span className={styles.double}>{t('play.double')}</span>
@@ -387,20 +445,17 @@ export function ClosestCallGame({ services }: GameProps) {
                   ))}
                 </ol>
                 <div className={styles.actions}>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => start(newGame(bank, game.players, seedFor()))}
-                    data-testid="cc-again"
-                  >
-                    <RotateCcw size={16} /> {t('end.again')}
-                  </button>
+                  <CustomStart
+                    t={t}
+                    saved={saved}
+                    id="cc-again"
+                    onStart={() => start(newGame(bank, game.players, seedFor()))}
+                  />
                   <button
                     type="button"
                     className="btn"
                     onClick={() => {
                       setGame(null);
-                      persist({ game: null });
                     }}
                     data-testid="cc-menu"
                   >
@@ -429,7 +484,7 @@ export function ClosestCallGame({ services }: GameProps) {
               <button
                 type="button"
                 className="btn"
-                onClick={() => setDraft(clampV(value / 1.5))}
+                onClick={() => adjust(clampV(value / 1.5))}
                 aria-label="÷1.5"
                 data-testid="cc-down"
               >
@@ -439,7 +494,7 @@ export function ClosestCallGame({ services }: GameProps) {
               <button
                 type="button"
                 className="btn"
-                onClick={() => setDraft(clampV(value * 1.5))}
+                onClick={() => adjust(clampV(value * 1.5))}
                 aria-label="×1.5"
                 data-testid="cc-up"
               >
@@ -452,7 +507,7 @@ export function ClosestCallGame({ services }: GameProps) {
               max={1000}
               value={Math.round(((Math.log10(value) - d[0]) / (d[1] - d[0])) * 1000)}
               onChange={(e) =>
-                setDraft(Math.pow(10, d[0] + (Number(e.target.value) / 1000) * (d[1] - d[0])))
+                adjust(Math.pow(10, d[0] + (Number(e.target.value) / 1000) * (d[1] - d[0])))
               }
               aria-label={t('play.answer')}
               className={styles.slider}
@@ -469,6 +524,10 @@ export function ClosestCallGame({ services }: GameProps) {
                 value={typed}
                 onChange={(e) => {
                   setTyped(e.target.value);
+                  checkpoint.queue({
+                    ...game,
+                    edit: { seat: p, value: draft, typed: e.target.value },
+                  });
                   setInvalid(false);
                 }}
                 onKeyDown={(e) => {
@@ -519,7 +578,7 @@ function Lobby({
   saved: Saved;
   today: number;
   copied: boolean;
-  onResume: () => void;
+  onResume: (g: SavedGame) => void;
   onDaily: () => void;
   onCustom: (lineup: Player[]) => void;
   onShare: (text: string) => void;
@@ -527,7 +586,9 @@ function Lobby({
   const [lineup, setLineup] = useState<Player[]>(saved.lineup);
   const done = saved.daily[today];
   const r = saved.record;
-  const resumable = saved.game?.status === 'playing' ? saved.game : null;
+  const resumable = activeGames(saved).filter(
+    (g) => g.mode === 'custom' || g.day === today || g.day === today - 1,
+  );
   const set = (i: number, patch: Partial<Player>) =>
     setLineup(lineup.map((p, k) => (k === i ? { ...p, ...patch } : p)));
   return (
@@ -538,20 +599,30 @@ function Lobby({
           <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
-        {resumable && (
+        {resumable.map((g, i) => (
           <button
+            key={g.mode + g.day}
             type="button"
             className={`btn ${shared.resume}`}
-            onClick={onResume}
-            data-testid="cc-resume"
+            onClick={() => onResume(g)}
+            data-testid={
+              !i
+                ? 'cc-resume'
+                : g.mode === 'custom'
+                  ? 'cc-resume-custom'
+                  : g.day === today
+                    ? 'cc-resume-daily'
+                    : 'cc-resume-yesterday'
+            }
           >
             <RotateCcw size={16} />
             <span>
-              {t('menu.resume')}
-              <small>{t('menu.resumeHint', { n: resumable.rounds.length })}</small>
+              {t('menu.resume')} ·{' '}
+              {g.mode === 'custom' ? t('menu.custom') : t('menu.daily', { n: g.day + 1 })}
+              <small>{t('menu.resumeHint', { n: g.rounds.length })}</small>
             </span>
           </button>
-        )}
+        ))}
         <section className={styles.modeCard}>
           <h3>
             <CalendarDays size={18} /> {t('menu.daily', { n: today + 1 })}
@@ -658,16 +729,14 @@ function Lobby({
                 <UserPlus size={16} /> {t('menu.add')}
               </button>
             )}
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() =>
+            <CustomStart
+              t={t}
+              saved={saved}
+              id="cc-start"
+              onStart={() =>
                 onCustom(lineup.map((p, i) => ({ ...p, name: p.name.trim() || `P${i + 1}` })))
               }
-              data-testid="cc-start"
-            >
-              <Play size={16} /> {t('menu.start')}
-            </button>
+            />
           </div>
         </section>
         <section className={styles.modeCard} data-testid="cc-record">
@@ -695,5 +764,59 @@ function Lobby({
         </section>
       </div>
     </div>
+  );
+}
+
+// A rematch from a completed daily also creates a custom game.
+function CustomStart({
+  t,
+  saved,
+  id,
+  onStart,
+}: {
+  t: Translator;
+  saved: Saved;
+  id: 'cc-start' | 'cc-again';
+  onStart: () => void;
+}) {
+  const [confirm, setConfirm] = useState(false);
+  if (confirm)
+    return (
+      <div role="group" aria-label={t('menu.replacePrompt')}>
+        <p>{t('menu.replacePrompt')}</p>
+        <button
+          type="button"
+          className="btn"
+          data-testid="cc-cancel"
+          onClick={() => setConfirm(false)}
+        >
+          {t('menu.cancel')}
+        </button>
+        <button type="button" className="btn" data-testid="cc-replace" onClick={onStart}>
+          {t('menu.replace')}
+        </button>
+      </div>
+    );
+  return (
+    <button
+      type="button"
+      className="btn btn-primary"
+      data-testid={id}
+      onClick={() =>
+        activeGames(saved).some((g) => g.mode === 'custom') ? setConfirm(true) : onStart()
+      }
+    >
+      {id === 'cc-again' ? (
+        <>
+          <RotateCcw size={16} />
+          {t('end.again')}
+        </>
+      ) : (
+        <>
+          <Play size={16} />
+          {t('menu.start')}
+        </>
+      )}
+    </button>
   );
 }

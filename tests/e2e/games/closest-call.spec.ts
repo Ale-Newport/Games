@@ -1,10 +1,16 @@
 import { expect, test } from '@playwright/test';
-import { expectNoHorizontalOverflow, freshStart, screenshot } from '../helpers';
+import { expectNoHorizontalOverflow, freshStart, screenshot, waitForStored } from '../helpers';
 
 test('Closest Call: a full daily game against three computer contestants', async ({ page }) => {
   test.setTimeout(150_000);
   await freshStart(page, '/game/closest-call');
-  await page.getByTestId('cc-daily').click();
+  const el = (id: string) => page.getByTestId('cc-' + id);
+  await el('person-1').click();
+  await el('remove-2').click();
+  await el('start').click();
+  await el('typed').fill('3e');
+  await el('pause').press('Enter');
+  await el('daily').click();
   await expect(page.getByTestId('cc-subject')).toBeVisible({ timeout: 15_000 });
   await expectNoHorizontalOverflow(page);
   await screenshot(page, 'closest-call-start');
@@ -34,9 +40,14 @@ test('Closest Call: a full daily game against three computer contestants', async
   await expect(page.getByTestId('cc-final')).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await screenshot(page, 'closest-call-final');
-  await page.getByTestId('cc-menu').click();
+  await el('again').click();
+  await expect(el('replace')).toBeVisible();
+  await el('cancel').click();
+  await el('menu').click();
   await page.reload();
   await expect(page.getByTestId('cc-daily-done')).toBeVisible({ timeout: 15_000 });
+  await el('resume').click();
+  await expect(el('typed')).toHaveValue('3e');
 });
 
 test('Closest Call: two people take turns on one device', async ({ page }) => {
@@ -55,4 +66,36 @@ test('Closest Call: two people take turns on one device', async ({ page }) => {
   await page.getByTestId('cc-submit').click();
   await expect(page.getByTestId('cc-reveal')).toBeVisible();
   await expect(page.getByTestId('cc-arrow-1')).toBeVisible();
+});
+
+test('Spanish custom answers survive a daily switch and require a deliberate replacement', async ({
+  page,
+}) => {
+  await freshStart(page, '/game/closest-call?deal=3', 'es');
+  const el = (id: string) => page.getByTestId('cc-' + id);
+  await el('person-1').click();
+  await el('remove-2').click();
+  await el('name-1').fill('Rosa');
+  await el('start').click();
+  await el('submit').click();
+  await el('slider').fill('371');
+  await el('typed').fill('2,4e');
+  await el('pause').click();
+  await el('daily').click();
+  await el('pause').click();
+  await waitForStored(page, (v) => (v as { paused?: unknown[] })?.paused?.length === 1);
+  await page.reload();
+  await el('resume-custom').click();
+  await expect(el('turn')).toContainText('Rosa');
+  await expect(el('slider')).toHaveValue('371');
+  await expect(el('typed')).toHaveValue('2,4e');
+  await el('pause').click();
+  await el('start').click();
+  await expect(el('cancel')).toHaveText('Conservar partida');
+  await expectNoHorizontalOverflow(page);
+  await el('replace').click();
+  await expect(el('typed')).toHaveValue('');
+  await expect(el('turn')).not.toContainText('Rosa');
+  await el('pause').click();
+  await expect(el('resume-daily')).toBeVisible();
 });
