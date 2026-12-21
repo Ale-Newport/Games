@@ -50,3 +50,26 @@ for (const [id, words, explanation] of [
     await screenshot(page, 'word-groups-' + id);
   });
 }
+
+test('both language drafts survive a reload and opening a third puzzle', async ({ page }) => {
+  await freshStart(page, '/game/word-groups');
+  const el = (id: string) => page.getByTestId('wg2-' + id);
+  await el('pick-en-1').click();
+  await el('tile-BANANA').click();
+  await el('menu-btn').click();
+  await el('lang-es').click();
+  await el('pick-es-32').click();
+  await el('tile-DEDOS').click();
+  await el('menu-btn').click();
+  await expect(el('pick-es-32')).toHaveAttribute('data-paused', 'true');
+  await page.reload();
+  await el('pick-en-10').click();
+  await el('menu-btn').click();
+  await el('pick-en-1').click();
+  await expect(el('tile-BANANA')).toHaveAttribute('aria-pressed', 'true');
+  await el('menu-btn').click();
+  await el('lang-es').click();
+  await el('pick-es-32').click();
+  await expect(el('tile-DEDOS')).toHaveAttribute('aria-pressed', 'true');
+  await expectNoHorizontalOverflow(page);
+});

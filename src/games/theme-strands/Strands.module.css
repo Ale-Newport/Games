@@ -185,3 +185,12 @@
   fill: #35c8ff;
   stroke: #35c8ff;
 }
+
+.pick[data-paused='true'] {
+  padding-inline: 1px;
+  border-style: dashed;
+}
+.pick small {
+  margin-left: 2px;
+  font-size: 0.7em;
+}

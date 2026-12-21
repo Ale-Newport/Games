@@ -39,10 +39,7 @@ import { STRINGS } from './i18n';
 import { GROUP_SOUNDS } from './sounds';
 import styles from './WordGroups.module.css';
 
-interface Saved {
-  state: GroupsState | null;
-  results: Record<string, 'won' | 'lost'>;
-}
+import { useBoardSaves } from '../shared/daily/useBoardSaves';
 
 export function WordGroupsGame({
   services,
@@ -58,24 +55,16 @@ export function WordGroupsGame({
   const { locale } = services;
   const t = useMemo(() => createTranslator(STRINGS, locale), [locale]);
   const servicesRef = useLatest(services);
-  const slot = useMemo(
-    () =>
-      services.saveSlot<Saved>({
-        schema: 1,
-        validate: (d: unknown): d is Saved =>
-          typeof d === 'object' &&
-          d !== null &&
-          ((d as Saved).state === null || isValidState((d as Saved).state)) &&
-          typeof (d as Saved).results === 'object',
-      }),
-    [services],
+  const { saved, ready, draft, persist } = useBoardSaves<GroupsState, 'won' | 'lost'>(
+    services,
+    isValidState,
   );
   const practised = useRef(new Set<string>());
   const [mode, setMode] = useState<'menu' | 'play' | 'watch' | 'friend'>(
     services.launchParams.mode === 'watch' ? 'watch' : 'menu',
   );
   const [lang, setLang] = useState<'en' | 'es'>(locale === 'es' ? 'es' : 'en');
-  const [saved, setSaved] = useState<Saved>({ state: null, results: {} });
+
   const [state, setStateRaw] = useState<GroupsState | null>(null);
   const [toast, setToast] = useState<Feedback | null>(null);
   const [shake, setShake] = useState(0);
@@ -89,28 +78,17 @@ export function WordGroupsGame({
     mode === 'watch' ? aiLang : 'off',
   );
   const vectors = vectorsAsset.value;
-  const savedRef = useLatest(saved);
+
   const setState = (s: GroupsState | null) => {
     stateRef.current = s;
     setStateRaw(s);
   };
 
-  useEffect(() => {
-    let alive = true;
-    void slot.load().then((d) => alive && d && setSaved(d));
-    return () => {
-      alive = false;
-    };
-  }, [slot]);
-
-  const persist = (patch: Partial<Saved>) => {
-    const next = { ...savedRef.current, ...patch };
-    setSaved(next);
-    void slot.save(next);
-  };
-
-  const start = (puzzleId: string, m: 'play' | 'watch' | 'friend', resume?: GroupsState) => {
-    const s = resume ?? newGame(puzzleById(puzzleId), randomSeed() >>> 0);
+  const start = (puzzleId: string, m: 'play' | 'watch' | 'friend') => {
+    setLang(puzzleById(puzzleId).lang);
+    const s =
+      (m === 'play' ? draft(puzzleId) : undefined) ??
+      newGame(puzzleById(puzzleId), randomSeed() >>> 0);
     setState(s);
     setMode(m);
     setToast(null);
@@ -138,9 +116,9 @@ export function WordGroupsGame({
     if (mode === 'friend') practised.current.add(s.puzzleId);
     if (mode !== 'play') return;
     const results = {
-      ...savedRef.current.results,
+      ...saved.results,
       [s.puzzleId]: s.status === 'won' ? 'won' : 'lost',
-    } as Saved['results'];
+    } as Record<string, 'won' | 'lost'>;
     persist({ state: null, results });
     svc.recordResult({
       outcome: s.status === 'won' ? 'win' : 'loss',
@@ -223,6 +201,7 @@ export function WordGroupsGame({
 
   // ---------------------------------------------------------------- menu
   if (mode === 'menu' || !state) {
+    if (!ready) return <div aria-busy="true" />;
     const invited = [...puzzlesFor('en'), ...puzzlesFor('es')].find(
       (x) => x.id === services.launchParams.board,
     );
@@ -238,7 +217,6 @@ export function WordGroupsGame({
               className="btn btn-primary"
               data-testid="wg2-invite"
               onClick={() => {
-                setLang(invited.lang);
                 start(invited.id, 'friend');
               }}
             >
@@ -256,10 +234,13 @@ export function WordGroupsGame({
             <button
               type="button"
               className={`btn ${shared.resume}`}
-              onClick={() => start(resume.puzzleId, 'play', resume)}
+              onClick={() => start(resume.puzzleId, 'play')}
               data-testid="wg2-resume"
             >
-              <RotateCcw size={16} /> <span>{t('menu.resume')}</span>
+              <RotateCcw size={16} />{' '}
+              <span>
+                {t('menu.resume')} · {resume.puzzleId}
+              </span>
             </button>
           )}
           <fieldset className={shared.group}>
@@ -305,11 +286,13 @@ export function WordGroupsGame({
                   type="button"
                   className={styles.pick}
                   data-result={saved.results[p.id] ?? 'none'}
+                  data-paused={!!draft(p.id)}
                   onClick={() => start(p.id, 'play')}
-                  aria-label={`#${i + 1}${saved.results[p.id] ? ` · ${t(saved.results[p.id] === 'won' ? 'menu.solved' : 'menu.failed')}` : ''}`}
+                  aria-label={`#${i + 1}${draft(p.id) ? ' · ' + t('menu.resume') : saved.results[p.id] ? ` · ${t(saved.results[p.id] === 'won' ? 'menu.solved' : 'menu.failed')}` : ''}`}
                   data-testid={`wg2-pick-${p.id}`}
                 >
                   {i + 1}
+                  {draft(p.id) && <small aria-hidden="true">Ⅱ</small>}
                 </button>
               ))}
             </div>

@@ -54,3 +54,29 @@ it('keeps the original board while solving an invite and starting a follow-up pu
   fireEvent.click(el('resume'));
   expect(el('tile-BANANA').getAttribute('aria-pressed')).toBe('true');
 });
+
+it('retains the other language after completing a restored board', async () => {
+  const { services, calls } = createTestServices();
+  const view = render(<Game services={services} />);
+  const click = (id: string) => fireEvent.click(screen.getByTestId('wg2-' + id));
+  fireEvent.click(await screen.findByTestId('wg2-pick-en-1'));
+  click('tile-BANANA');
+  click('menu-btn');
+  click('lang-es');
+  click('pick-es-32');
+  click('tile-DEDOS');
+  view.unmount();
+  render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('wg2-pick-en-1'));
+  expect(screen.getByTestId('wg2-tile-BANANA').getAttribute('aria-pressed')).toBe('true');
+  click('deselect');
+  for (const g of puzzleById('en-1').groups) {
+    for (const w of g.words) click('tile-' + w);
+    click('submit');
+  }
+  click('menu-btn');
+  expect(screen.getByTestId('wg2-pick-en-1').getAttribute('data-result')).toBe('won');
+  click('resume');
+  expect(screen.getByTestId('wg2-tile-DEDOS').getAttribute('aria-pressed')).toBe('true');
+  expect(calls.results).toHaveLength(1);
+});

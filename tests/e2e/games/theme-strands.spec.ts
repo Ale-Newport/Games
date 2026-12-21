@@ -48,3 +48,18 @@ test('plays an invited Spanish board, copies a spoiler-free link and resumes an 
   await el('resume').click();
   await expect(el('clue')).toHaveText('Sweet tooth');
 });
+
+test('a found word survives a board switch and reload', async ({ page }) => {
+  await freshStart(page, '/game/theme-strands');
+  const el = (id: string) => page.getByTestId('ts-' + id);
+  await el('pick-en-desserts').click();
+  for (const c of [4, 3, 2, 7, 7]) await el('cell-' + c).click();
+  await expect(el('count')).toContainText('1 of');
+  await el('menu-btn').click();
+  await el('pick-en-cats').click();
+  await el('menu-btn').click();
+  await page.reload();
+  await expect(el('pick-en-desserts')).toHaveAttribute('data-paused', 'true');
+  await el('pick-en-desserts').click();
+  await expect(el('count')).toContainText('1 of');
+});

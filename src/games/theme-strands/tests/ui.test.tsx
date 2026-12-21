@@ -53,3 +53,20 @@ it('shares a finished foreign-language board without replacing an unfinished sav
   fireEvent.click(screen.getByTestId('ts-resume'));
   expect(screen.getByTestId('ts-clue').textContent).toBe(puzzleById('en-cats').clue);
 });
+
+it('restores found words from a legacy slot after switching boards and reloading', async () => {
+  const { services, getSaved } = createTestServices();
+  const view = render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('ts-pick-en-desserts'));
+  for (const c of [4, 3, 2, 7, 7]) fireEvent.pointerDown(screen.getByTestId('ts-cell-' + c));
+  fireEvent.pointerUp(window);
+  const { state, results } = getSaved() as { state: unknown; results: unknown };
+  view.unmount();
+  const old = createTestServices({}, { state, results });
+  const second = render(<Game services={old.services} />);
+  fireEvent.click(await screen.findByTestId('ts-pick-en-cats'));
+  second.unmount();
+  render(<Game services={old.services} />);
+  fireEvent.click(await screen.findByTestId('ts-pick-en-desserts'));
+  expect(screen.getByTestId('ts-count').textContent).toContain('1 of');
+});

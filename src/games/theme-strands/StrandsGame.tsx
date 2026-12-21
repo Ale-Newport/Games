@@ -42,10 +42,7 @@ import { STRINGS } from './i18n';
 import { STRANDS_SOUNDS } from './sounds';
 import styles from './Strands.module.css';
 
-interface Saved {
-  state: StrandsState | null;
-  results: Record<string, number>;
-}
+import { useBoardSaves } from '../shared/daily/useBoardSaves';
 
 const CELL = 56;
 const cx = (c: number) => (c % COLS) * CELL + CELL / 2;
@@ -67,23 +64,15 @@ export function StrandsGame({
   const { locale } = services;
   const t = useMemo(() => createTranslator(STRINGS, locale), [locale]);
   const servicesRef = useLatest(services);
-  const slot = useMemo(
-    () =>
-      services.saveSlot<Saved>({
-        schema: 1,
-        validate: (d: unknown): d is Saved =>
-          typeof d === 'object' &&
-          d !== null &&
-          ((d as Saved).state === null || isValidState((d as Saved).state)) &&
-          typeof (d as Saved).results === 'object',
-      }),
-    [services],
+  const { saved, ready, draft, persist } = useBoardSaves<StrandsState, number>(
+    services,
+    isValidState,
   );
   const [mode, setMode] = useState<'menu' | 'play' | 'watch' | 'friend'>(
     services.launchParams.mode === 'watch' ? 'watch' : 'menu',
   );
   const [lang, setLang] = useState<'en' | 'es'>(locale === 'es' ? 'es' : 'en');
-  const [saved, setSaved] = useState<Saved>({ state: null, results: {} });
+
   const [state, setStateRaw] = useState<StrandsState | null>(null);
   const [dicts, setDicts] = useState<Partial<Record<'en' | 'es', Set<string>>>>({});
   const [trace, setTrace] = useState<number[]>([]);
@@ -95,19 +84,11 @@ export function StrandsGame({
   /** Cells entered by dragging during the current press (a tap enters none). */
   const draggedRef = useRef(0);
   const traceRef = useLatest(trace);
-  const savedRef = useLatest(saved);
+
   const setState = (s: StrandsState | null) => {
     stateRef.current = s;
     setStateRaw(s);
   };
-
-  useEffect(() => {
-    let alive = true;
-    void slot.load().then((d) => alive && d && setSaved(d));
-    return () => {
-      alive = false;
-    };
-  }, [slot]);
 
   const puzzleLang = state ? puzzleById(state.puzzleId).lang : lang;
   const dict = dicts[puzzleLang] ?? null;
@@ -122,14 +103,9 @@ export function StrandsGame({
     };
   }, [puzzleLang, dicts]);
 
-  const persist = (patch: Partial<Saved>) => {
-    const next = { ...savedRef.current, ...patch };
-    setSaved(next);
-    void slot.save(next);
-  };
-
-  const start = (id: string, m: 'play' | 'watch' | 'friend', resume?: StrandsState) => {
-    const s = resume ?? newGame(puzzleById(id));
+  const start = (id: string, m: 'play' | 'watch' | 'friend') => {
+    setLang(puzzleById(id).lang);
+    const s = (m === 'play' ? draft(id) : undefined) ?? newGame(puzzleById(id));
     setState(s);
     setMode(m);
     setTrace([]);
@@ -169,7 +145,7 @@ export function StrandsGame({
     if (next.status === 'won') {
       svc.playSound(STRANDS_SOUNDS.win);
       if (mode === 'play') {
-        const results = { ...savedRef.current.results, [next.puzzleId]: next.hintsUsed };
+        const results = { ...saved.results, [next.puzzleId]: next.hintsUsed };
         persist({ state: null, results });
         svc.recordResult({
           outcome: 'complete',
@@ -282,6 +258,7 @@ export function StrandsGame({
 
   // ---------------------------------------------------------------- menu
   if (mode === 'menu' || !state) {
+    if (!ready) return <div aria-busy="true" />;
     const invited = sharedBoard(services.launchParams.board);
     const today = dailyPuzzle(lang, gameNumber());
     const resume = saved.state && saved.state.status === 'playing' ? saved.state : null;
@@ -297,7 +274,6 @@ export function StrandsGame({
                 className="btn btn-primary"
                 data-testid="ts-invite"
                 onClick={() => {
-                  setLang(invited.lang);
                   start(invited.id, 'friend');
                 }}
               >
@@ -315,10 +291,13 @@ export function StrandsGame({
             <button
               type="button"
               className={`btn ${shared.resume}`}
-              onClick={() => start(resume.puzzleId, 'play', resume)}
+              onClick={() => start(resume.puzzleId, 'play')}
               data-testid="ts-resume"
             >
-              <RotateCcw size={16} /> <span>{t('menu.resume')}</span>
+              <RotateCcw size={16} />{' '}
+              <span>
+                {t('menu.resume')} · {resume.puzzleId}
+              </span>
             </button>
           )}
           <fieldset className={shared.group}>
@@ -363,11 +342,14 @@ export function StrandsGame({
                   key={p.id}
                   type="button"
                   className={styles.pick}
+                  aria-label={`#${i + 1}${draft(p.id) ? ' · ' + t('menu.resume') : ''}`}
                   data-done={saved.results[p.id] !== undefined}
+                  data-paused={!!draft(p.id)}
                   onClick={() => start(p.id, 'play')}
                   data-testid={`ts-pick-${p.id}`}
                 >
                   {i + 1}
+                  {draft(p.id) && <small aria-hidden="true">Ⅱ</small>}
                 </button>
               ))}
             </div>
