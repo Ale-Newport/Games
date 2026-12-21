@@ -185,6 +185,12 @@ export function refThing(data: SizeData, ref: RefId): Thing {
 // and the scope of its height is unclear. Keep all existing row offsets.
 export const archivedHeight = (id: string) => id === 'Q133575';
 
+// The institutions give different figures for these four heights (landmarks.ts).
+// Keep pack 1 unchanged and apply only the cave exclusion to pack 2.
+const disputed = new Set(['Q142917', 'Q216402', 'Q151952', 'Q1454363']);
+const excludeHeight = (id: string) => archivedHeight(id) || disputed.has(id);
+const includeAll = () => false;
+
 /* ---------- pools ---------- */
 
 const poolCache = new WeakMap<SizeData, Map<string, number[]>>();
@@ -235,7 +241,7 @@ export function pickReference(
   target: number,
   rng: Rng,
   difficulty: Difficulty,
-  legacy = false,
+  exclude = excludeHeight,
 ): RefId {
   const t = thingAt(data, target);
   const axis = AXIS[t.family];
@@ -252,11 +258,10 @@ export function pickReference(
   for (const b of BUILT_IN) if (AXIS[b.family] === axis && fits(b.metres)) candidates.push(b.id);
   if (candidates.length) {
     const selected = rng.pick(candidates);
-    if (legacy || typeof selected === 'string' || !archivedHeight(data.objects[selected]![0]))
-      return selected;
+    if (typeof selected === 'string' || !exclude(data.objects[selected]![0])) return selected;
     // Replace only an affected draw, keeping the RNG stream for later rounds.
     const alternatives = candidates.filter(
-      (r) => typeof r === 'string' || !archivedHeight(data.objects[r]![0]),
+      (r) => typeof r === 'string' || !exclude(data.objects[r]![0]),
     );
     if (alternatives.length) return new Rng(rng.state).pick(alternatives);
   }
@@ -272,8 +277,7 @@ export function pickReference(
     }
   };
   data.objects.forEach(([id, family, , metres], i) => {
-    if ((legacy || !archivedHeight(id)) && i !== target && id !== t.id && AXIS[family] === axis)
-      consider(i, metres);
+    if (!exclude(id) && i !== target && id !== t.id && AXIS[family] === axis) consider(i, metres);
   });
   for (const b of BUILT_IN) if (AXIS[b.family] === axis) consider(b.id, b.metres);
   return best;
@@ -285,14 +289,14 @@ export function pickTarget(
   difficulty: Difficulty,
   topic: Topic,
   avoid: ReadonlySet<number> = new Set(),
-  legacy = false,
+  exclude = excludeHeight,
 ): number {
   const ids = pool(data, difficulty, topic);
   const groups = [...byFamily(data, unseenFirst(ids, avoid)).values()];
   const target = rng.pick(rng.pick(groups));
-  if (legacy || !archivedHeight(data.objects[target]![0])) return target;
+  if (!exclude(data.objects[target]![0])) return target;
   const valid = unseenFirst(
-    ids.filter((i) => !archivedHeight(data.objects[i]![0])),
+    ids.filter((i) => !exclude(data.objects[i]![0])),
     avoid,
   );
   const same = valid.filter((i) => data.objects[i]![1] === data.objects[target]![1]);
@@ -344,11 +348,12 @@ function addRound(s: Session, data: SizeData, avoid: ReadonlySet<number>): Sessi
   const lastFamily = s.rounds.length
     ? data.objects[s.rounds[s.rounds.length - 1]!.target]![1]
     : null;
-  const legacy = s.mode === 'daily' && packFor('size-sense', s.day) !== '2';
-  let target = pickTarget(data, rng, s.difficulty, s.topic, used, legacy);
+  const pack = s.mode === 'daily' ? (packFor('size-sense', s.day) ?? '1') : '3';
+  const exclude = pack === '1' ? includeAll : pack === '2' ? archivedHeight : excludeHeight;
+  let target = pickTarget(data, rng, s.difficulty, s.topic, used, exclude);
   for (let k = 0; k < 8 && data.objects[target]![1] === lastFamily; k++)
-    target = pickTarget(data, rng, s.difficulty, s.topic, used, legacy);
-  const ref = pickReference(data, target, rng, s.difficulty, legacy);
+    target = pickTarget(data, rng, s.difficulty, s.topic, used, exclude);
+  const ref = pickReference(data, target, rng, s.difficulty, exclude);
   const rounds = [...s.rounds, { target, ref, guess: null, score: null }];
   return { ...s, rng: rng.state, rounds: rounds.slice(-KEEP_ROUNDS) };
 }

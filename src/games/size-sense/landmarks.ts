@@ -12,6 +12,19 @@ interface Measurement {
 }
 
 export const landmarks: Partial<Record<string, Measurement>> = {
+  Q142917: {
+    name: { en: 'Mother Ukraine in Kyiv', es: 'Madre Ucrania en Kiev' },
+    scope: {
+      en: 'Use the archived height for the monument including its pedestal. The museum gives a different total.',
+      es: 'Usa la altura archivada del monumento con pedestal. El museo da otro total.',
+    },
+    after: {
+      en: 'The game uses 108 m. The museum lists 102 m, consistent with the separate Wikidata figures of 62 m for the statue and 40 m for its pedestal.',
+      es: 'El juego usa 108 m. El museo indica 102 m, que coinciden con la suma de los 62 m de la estatua y los 40 m del pedestal según Wikidata.',
+    },
+    source: 'National Museum of the History of Ukraine in the Second World War',
+    url: 'https://www.warmuseum.kyiv.ua/en/about-us',
+  },
   Q1454363: {
     name: { en: 'Liberty on the Île aux Cygnes', es: 'La Libertad de la Île aux Cygnes' },
     scope: {

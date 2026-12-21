@@ -247,8 +247,9 @@ it('retains the archived cave measurement only in the original calendar', () => 
   expect(current(newEndless(data, 1, 'normal', 'all', allOthers)).target).not.toBe(cave);
 });
 
-it('keeps six annotated landmarks on their original values and avoids numerical hints', () => {
+it('keeps seven annotated landmarks on their original values and avoids numerical hints', () => {
   const values: Record<string, number> = {
+    Q142917: 108,
     Q1454363: 11,
     Q179900: 5.17,
     Q151952: 2.02,
@@ -272,6 +273,29 @@ it('keeps six annotated landmarks on their original values and avoids numerical 
       expect(note.after[lang]).toMatch(/\d/);
       if (id === 'Q1454363') expect(note.scope[lang]).toMatch(/Par[ií]s/);
       if (id === 'Q179900') expect(th.name[lang]).toMatch(/Michelangelo|Miguel Ángel/);
+    }
+  }
+});
+
+it('preserves older monument draws and skips disputed targets and references from 2028', () => {
+  const retired = ['Q133575', 'Q142917', 'Q216402', 'Q151952', 'Q1454363'];
+  const kyiv = data.objects.findIndex((r) => r[0] === 'Q142917');
+  expect(current(newDaily(data, 299)).ref).toBe(kyiv);
+  expect(current(newDaily(data, 674)).target).toBe(kyiv);
+  const reviewed = new Set(
+    pool(data, 'normal', 'all').filter((i) => !retired.includes(data.objects[i]![0])),
+  );
+  const endless = current(newEndless(data, 1, 'normal', 'all', reviewed));
+  expect(reviewed.has(endless.target)).toBe(true);
+  for (const day of [
+    730, 755, 780, 788, 796, 797, 803, 805, 812, 858, 890, 920, 972, 975, 1057, 1098,
+  ]) {
+    let s = newDaily(data, day);
+    for (let i = 0; i < DAILY_ROUNDS; i++) {
+      const { target, ref } = current(s);
+      expect(retired).not.toContain(thingAt(data, target).id);
+      expect(retired).not.toContain(refThing(data, ref).id);
+      if (i + 1 < DAILY_ROUNDS) s = next(play(s, 1), data);
     }
   }
 });

@@ -144,3 +144,16 @@ test('Spanish landmark notes distinguish the recorded score and catalogue measur
   await expect(note.getByRole('link')).toHaveAttribute('href', /cl010277627/);
   await expectNoHorizontalOverflow(page);
 });
+
+test('archived Kyiv reference explains the museum total only after locking', async ({ page }) => {
+  await freshStart(page, '/game/size-sense?challengeDate=2026-10-27&pack=1');
+  await page.getByTestId('ss-daily').click();
+  await expect(page.getByTestId('ss-scope').first()).toContainText('pedestal');
+  await expect(page.getByTestId('ss-source-note')).toHaveCount(0);
+  await page.getByTestId('ss-lock').click();
+  const note = page.getByTestId('ss-source-note').first();
+  await expect(note).toContainText('108 m');
+  await expect(note).toContainText('102 m');
+  await expect(note.getByRole('link')).toHaveAttribute('href', /warmuseum.kyiv.ua/);
+  await expectNoHorizontalOverflow(page);
+});

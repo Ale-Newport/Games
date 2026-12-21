@@ -177,6 +177,8 @@ it('switches the landmark, size and scatter links at the first day of 2027', () 
   });
   expect(packFor('size-sense', 364)).toBe('1');
   expect(packFor('size-sense', 365)).toBe('2');
+  expect(packFor('size-sense', 729)).toBe('2');
+  expect(packFor('size-sense', 730)).toBe('3');
   expect(packFor('plot-the-point', 364)).toBe('1');
   expect(packFor('plot-the-point', 365)).toBe('2');
   expect(challengeParams('word-rank', 365, 'es')).toEqual({
