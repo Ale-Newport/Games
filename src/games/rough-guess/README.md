@@ -79,3 +79,9 @@ Play it safe 74.1, **Calibrated 325.6**.
 answer on its scale over 2,000 draws, scoring, daily determinism, invalid ranges, hits and misses,
 validation, agent ordering, adapter contract); `tests/ui.test.tsx`; and
 `tests/e2e/games/rough-guess.spec.ts` (desktop + Pixel 7).
+
+### Switching runs
+
+Pause returns to the menu. Resume opens the most recent unfinished run. When several exist the saved games list opens each directly. Schema 1 reads older sessions and keeps an optional `paused` list for other dates and settings. The current and previous daily remain available, with one endless slot per difficulty and topic selection. A clock rollback hides later dates. Archive practice is separate.
+
+Both handles are stored as unrounded log positions in the current question domain. Invalid bounds fall back to the initial band. Locked rounds use the measured range from the round. An abrupt process kill can lose pending writes. See [the shared save hook](../shared/daily/useNumericSaves.ts) and [browser checks](../../../tests/e2e/estimate-saves.spec.ts).

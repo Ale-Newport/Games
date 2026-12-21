@@ -84,3 +84,7 @@ standings, illegal answers, daily line-up, beliefs from related facts only, flan
 tying, level ordering in duels, multi-player adapter contract); `tests/ui.test.tsx` (full daily
 against three computers with fake timers; two people taking turns, invalid input, resume);
 `tests/e2e/games/closest-call.spec.ts` (desktop + Pixel 7).
+
+### Switching tables
+
+A profile can keep one unfinished custom game alongside the current and previous daily. Pause saves the current turn. The menu shows the mode and round of each available game. A new custom table or rematch asks before replacing an unfinished custom game. The optional schema 1 draft belongs to the active seat and is cleared by a submission. Names and draft numbers stay in local profile storage and are visible to people using the same profile. A shared device does not authenticate individual players. See [the browser scenarios](../../../tests/e2e/games/closest-call.spec.ts).

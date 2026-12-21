@@ -84,3 +84,9 @@ resumed after a reload.
 ### Simplifications
 
 None known. Only non-negative whole results are used (no negative right sides), as stated above.
+
+### Switching runs
+
+Pause returns to the menu. Resume opens the most recent unfinished run. When several exist the saved games list opens each directly. Schema 1 reads older sessions and keeps an optional `paused` list for other dates and settings. The current and previous daily remain available, with one endless slot per size selection. A clock rollback hides later dates. Archive practice is separate.
+
+Only the unfinished equation is added to the engine save. The game checks the keypad alphabet and puzzle length on resume. A rejected duplicate is already visible in the history and does not fill the next row. An abrupt process kill can lose pending writes. See [the shared save hook](../shared/daily/useNumericSaves.ts) and [browser checks](../../../tests/e2e/estimate-saves.spec.ts).

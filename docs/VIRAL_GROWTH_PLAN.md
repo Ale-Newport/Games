@@ -6,6 +6,8 @@ Every playable route has a share button. Before completion it points to the game
 
 Use the end screen for a reproducible challenge in Scale Shift, Word Groups, Theme Strands, both surveys, Category Letters and both quizzes. These links carry a board, day, trio, ordered prompts or seeded settings. They omit player names and typed responses. Recipients play locally. There are no live rooms or remote standings. Copy, selectable text, native sharing and a 1080 × 1080 PNG cover different browser capabilities. Cancelling native share does not count as success.
 
+For example, `#/game/scale-shift?trio=v2-0-1-2` opens Resource Planning in the recipient’s language. The three indices stay within that pack. The link leaves the recipient’s daily score alone.
+
 Category Letters now encodes the topic pool in each invitation. Older v1 tables keep 57 categories. A v2 example is `#/game/category-letters?table=v2-1-es-6-60-1-1-0-normal-0-0` for one Spanish round with six prompts and a one-minute timer. The link replays the same categories without sharing answers.
 
 Price Check has a separate launch-price practice link. For example, `#/game/price-check?launch=1-37-0` opens the menu with **Play shared set**. The code specifies a version, seed and set number. Results share the total, six colour squares and a clean link, omitting answers and unrelated query parameters. The next three sets exhaust this deck, then a new seed starts a fresh cycle. A link starting later in the sequence has fewer sets left. These challenges leave daily progress, records and achievements alone. Unsupported codes show a warning.

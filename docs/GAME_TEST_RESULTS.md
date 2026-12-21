@@ -159,6 +159,12 @@ These are overlapping batches on local builds with two workers and zero retries.
 | 16/16  | Word Rank, Word Warmth and word archive including the new Spanish filtered hint after reload         |
 | 14/14  | Desktop catalogue module batches and platform flows including worker evaluation                      |
 
+## Seventh pass follow-up through 4cbc225
+
+- Order of Magnitude and Rough Guess passed 53 unit and 20 Chromium cases. Clue Ladder and Number Line passed 52 and 24. Closest Call passed 23 and 6 including Spanish two-seat recovery and custom replacement. Through Aerial Eye and Equation Guess the broader selection passed 193 tests in 20 files and 30 browser cases. Browser selections reuse estimate-saves.spec.ts. They overlap. Regression scenarios include switching modes with unsent input, a locked reveal and Spanish New Year rollover.
+- The full run through fd6cc1b passed 5,498 tests in 637 files. After Scale Shift, 1,239 focused tests passed in 129 files, with lint and production build green. The large chunk warning remains.
+- Scale Shift passed 15 unit cases and 8 Chromium cases including conflicting tabs, v1, and v2 from English to Spanish. Tests evaluate each resource conversion in both languages and exercise every topic and difficulty. A one-off comparison of the original IDs, answers, rendered descriptions and 730 daily and 730 seeded draws before and after the pack matched SHA-256 `cbb0397658bdfef0658c70c0811709dc3fc12afeb91fddd02b31be1a56d8c0e4`.
+
 ## Open verification work
 
 The entire Playwright collection for non-target games, every accessibility and localisation path, long-session memory and render budgets, physical devices, VoiceOver, Safari, Firefox, native OS share delivery, concurrent tabs and deployed Pages behaviour remain unverified. Local counters were tested with synthetic actions. They provide no public traffic or conversion figures.

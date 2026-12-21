@@ -89,3 +89,9 @@ typed and rejected guesses, resume mid-ladder after a reload, End run.
 
 None known. The bracket clue may show a single fact when the answer is the largest or smallest of
 its family (e.g. the tallest building), or “no related fact” when the family is too small.
+
+### Switching runs
+
+Pause returns to the menu. Resume opens the most recent unfinished run. When several exist the saved games list opens each directly. Schema 1 reads older sessions and keeps an optional `paused` list for other dates and settings. The current and previous daily remain available, with one endless slot per difficulty and topic selection. A clock rollback hides later dates. Archive practice is separate.
+
+An unfinished number and its slider setting survive separately. A submitted value, the current rung and the decision to keep or climb come from the stored round. An abrupt process kill can lose pending writes. See [the shared save hook](../shared/daily/useNumericSaves.ts) and [browser checks](../../../tests/e2e/estimate-saves.spec.ts).

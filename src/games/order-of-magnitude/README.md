@@ -86,3 +86,9 @@ factors, feasible-range property test, number formatting and parsing, pools and 
 determinism, guess/lock rules and illegal moves, endless totals and validation, agent ordering,
 adapter contract with an observation check); `tests/ui.test.tsx`; and
 `tests/e2e/games/order-of-magnitude.spec.ts` (desktop + Pixel 7).
+
+### Switching runs
+
+Pause returns to the menu. Resume opens the most recent unfinished run. When several exist the saved games list opens each directly. Schema 1 reads older sessions and keeps an optional `paused` list for other dates and settings. The current and previous daily remain available, with one endless slot per difficulty and topic selection. A clock rollback hides later dates. Archive practice is separate.
+
+The raw text and the selected mantissa and exponent are independent. Incomplete text survives a reload. Submitting a guess supersedes a pending edit. An abrupt process kill can lose pending writes. See [the shared save hook](../shared/daily/useNumericSaves.ts) and [browser checks](../../../tests/e2e/estimate-saves.spec.ts).

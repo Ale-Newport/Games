@@ -88,3 +88,9 @@ a full daily (desktop + mobile) and keyboard picks after a miss with resume.
 ### Simplifications
 
 None known. Places are one photo each (the one Wikidata names as the aerial view).
+
+### Switching runs
+
+Pause returns to the menu. Resume opens the most recent unfinished run. When several exist the saved games list opens each directly. Schema 1 reads older sessions and keeps an optional `paused` list for other dates and settings. The current and previous daily remain available, with one endless slot per difficulty and category selection. A clock rollback hides later dates. Archive practice is separate.
+
+The saved photo, choices and previous misses determine the zoom level. A revealed answer can be resumed without another score. An abrupt process kill can lose pending writes. See [the shared save hook](../shared/daily/useNumericSaves.ts) and [browser checks](../../../tests/e2e/estimate-saves.spec.ts).

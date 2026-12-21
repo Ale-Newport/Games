@@ -76,3 +76,9 @@ keyboard placing with resume.
 
 None known. A country outside the 2nd–98th percentile is never a reference or a mystery; it can
 still exist in the data.
+
+### Switching runs
+
+Pause returns to the menu. Resume opens the most recent unfinished run. When several exist the saved games list opens each directly. Schema 1 reads older sessions and keeps an optional `paused` list for other dates and settings. The current and previous daily remain available, with one endless slot per difficulty and topic selection. A clock rollback hides later dates. Archive practice is separate.
+
+Every placement is saved with the board. On returning, the first unplaced pin receives the selection. Locked boards retain their scores. An abrupt process kill can lose pending writes. See [the shared save hook](../shared/daily/useNumericSaves.ts) and [browser checks](../../../tests/e2e/estimate-saves.spec.ts).
