@@ -46,3 +46,24 @@ describe('Disc Soccer UI', () => {
     expect(calls.results).toHaveLength(1);
   }, 120_000);
 });
+
+it('opens an invitation and pauses the clock on focus loss', async () => {
+  fake();
+  const { services } = createTestServices({
+    launchParams: { arena: '1', deal: '81', opt_level: 'hard' },
+  });
+  render(<Game services={services} />);
+  await settle(0);
+  expect(screen.getByTestId('ds-level-hard').getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(screen.getByTestId('ds-start'));
+  await settle(400);
+  fireEvent.keyDown(window, { key: 'ArrowRight' });
+  fireEvent.blur(window);
+  const clock = screen.getByTestId('ds-hud-hud.time');
+  const time = clock.textContent;
+  await settle(3000);
+  expect(clock.textContent).toBe(time);
+  fireEvent.click(screen.getByTestId('ds-resume-run'));
+  await settle(5000);
+  expect(clock.textContent).not.toBe(time);
+});

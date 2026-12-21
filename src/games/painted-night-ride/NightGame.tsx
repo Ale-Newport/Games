@@ -2,7 +2,7 @@ import { Bot, Play, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SoundSpec } from '../../core/audio/audio-engine';
 import { useLatest } from '../../core/game-engine/hooks';
-import { randomSeed } from '../../core/game-engine/random';
+import { useChallenge, readOptions } from '../shared/arcade/Challenge';
 import type { GameProps } from '../../core/game-engine/types';
 import { createTranslator } from '../../core/i18n';
 import { isTypingTarget } from '../../core/input/keyboard';
@@ -31,6 +31,7 @@ interface Saved {
 const isSaved = (d: unknown): d is Saved =>
   typeof d === 'object' && d !== null && isRide((d as Saved).ride);
 const MODES: Mode[] = ['starlight', 'constellation', 'free'];
+const RIDE_OPTIONS = [{ id: 'ride', values: MODES, initial: 'starlight' }];
 
 const SOUNDS: Record<string, SoundSpec> = {
   orb: [
@@ -77,8 +78,8 @@ export function NightGame({ services }: GameProps) {
     [services],
   );
   const params = services.launchParams;
-  const seedFor = () => (params.deal ? Number(params.deal) : randomSeed()) >>> 0;
-  const [mode, setMode] = useState<Mode>('starlight');
+  const { seedFor, invite } = useChallenge('painted-night-ride', services, RIDE_OPTIONS);
+  const [mode, setMode] = useState<Mode>(() => readOptions(RIDE_OPTIONS, params).ride as Mode);
   const [saved, setSaved] = useState<Saved | null>(null);
   const [run, setRun] = useState<{ ride: Ride; watch: boolean; id: number } | null>(() =>
     params.mode === 'watch' ? { ride: newRide(seedFor(), 'starlight'), watch: true, id: 1 } : null,
@@ -135,6 +136,7 @@ export function NightGame({ services }: GameProps) {
             </div>
             <p className={shared.hintText}>{t(`mode.${mode}.hint`)}</p>
           </fieldset>
+          {invite({ ride: mode })}
           <div className={shared.menuActions}>
             <button
               type="button"
@@ -345,7 +347,7 @@ function Ride3D({
       )
         return;
       if (e.code === 'KeyP' || e.code === 'Escape') {
-        setPaused((p) => !p);
+        if (!e.repeat) setPaused((p) => !p);
         e.preventDefault();
         return;
       }
@@ -354,7 +356,11 @@ function Ride3D({
       if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
     };
     const up = (e: KeyboardEvent) => keys.current.delete(e.code);
-    const blur = () => keys.current.clear();
+    const blur = () => {
+      keys.current.clear();
+      pad.current = { ...NONE };
+      if (!watch) setPaused(true);
+    };
     const hidden = () => document.hidden && setPaused(true);
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
@@ -367,6 +373,10 @@ function Ride3D({
       document.removeEventListener('visibilitychange', hidden);
     };
   }, [watch]);
+  useEffect(() => {
+    keys.current.clear();
+    pad.current = { ...NONE };
+  }, [paused]);
 
   // Touch buttons: data-k names the control, data-v its value while held.
   const padSet = (e: React.PointerEvent<HTMLButtonElement>, on: boolean) => {

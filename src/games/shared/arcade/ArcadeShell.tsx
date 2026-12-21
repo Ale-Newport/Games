@@ -1,3 +1,4 @@
+import { useChallenge, readOptions } from './Challenge';
 /**
  * The shell shared by the real-time arcade games: a menu (the game's options, play, resume, watch
  * the AI, best score); a canvas scaled to the screen and driven by a fixed-step loop (the
@@ -26,7 +27,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { useLatest } from '../../../core/game-engine/hooks';
-import { randomSeed } from '../../../core/game-engine/random';
+
 import type { GameServices } from '../../../core/game-engine/types';
 import { createTranslator } from '../../../core/i18n';
 import { isTypingTarget } from '../../../core/input/keyboard';
@@ -108,12 +109,11 @@ export function ArcadeShell<S, A extends string>({
       }),
     [services, def],
   );
-  const asked = Number(services.launchParams.deal);
-  const fixedSeed = Number.isInteger(asked) && asked > 0 ? asked : null;
+  const { seedFor, invite } = useChallenge(def.id, services, def.options);
   const id = (s: string) => `${def.prefix}-${s}`;
   const [mode, setMode] = useState<Mode>(services.launchParams.mode === 'watch' ? 'watch' : 'menu');
   const [options, setOptions] = useState<Record<string, string>>(() =>
-    Object.fromEntries(def.options.map((o) => [o.id, o.initial])),
+    readOptions(def.options, services.launchParams),
   );
   const [saved, setSaved] = useState<Saved<S> | null>(null);
   const [paused, setPaused] = useState(false);
@@ -151,12 +151,21 @@ export function ArcadeShell<S, A extends string>({
     };
   }, [slot, def]);
 
+  const clearInputs = () => {
+    heldRef.current.clear();
+    tappedRef.current.clear();
+    pointerRef.current = null;
+    pointerTapRef.current = null;
+    hoverRef.current = null;
+  };
+  useEffect(() => {
+    clearInputs();
+  }, [paused]);
   const begin = (m: Mode, state: S, opts: Record<string, string>) => {
     // Keys drive the game from here on, not the button that started it.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     stateRef.current = state;
-    heldRef.current.clear();
-    tappedRef.current.clear();
+    clearInputs();
     setOptions(opts);
     setMode(m);
     setPaused(false);
@@ -165,7 +174,7 @@ export function ArcadeShell<S, A extends string>({
     setRunId((r) => r + 1);
   };
   const fresh = (m: Mode, opts: Record<string, string>) =>
-    begin(m, def.init(fixedSeed ?? randomSeed() >>> 0, opts), opts);
+    begin(m, def.init(seedFor(), opts), opts);
 
   useEffect(() => {
     if (mode === 'watch' && !stateRef.current) fresh('watch', options);
@@ -234,8 +243,16 @@ export function ArcadeShell<S, A extends string>({
     const onHide = () => {
       if (document.hidden && modeRef.current === 'play') setPaused(true);
     };
+    const blur = () => {
+      clearInputs();
+      if (modeRef.current === 'play') setPaused(true);
+    };
+    window.addEventListener('blur', blur);
     document.addEventListener('visibilitychange', onHide);
-    return () => document.removeEventListener('visibilitychange', onHide);
+    return () => {
+      window.removeEventListener('blur', blur);
+      document.removeEventListener('visibilitychange', onHide);
+    };
   }, [modeRef]);
 
   const restart = () => fresh(modeRef.current === 'watch' ? 'watch' : 'play', optionsRef.current);
@@ -253,15 +270,15 @@ export function ArcadeShell<S, A extends string>({
       )
         return;
       const c = KEYS[e.key];
-      if (c && modeRef.current === 'play') {
+      if (c && !pausedRef.current && modeRef.current === 'play') {
         heldRef.current.add(c);
         tappedRef.current.add(c);
         e.preventDefault();
       } else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
-        setPaused((p) => !p);
+        if (!e.repeat) setPaused((p) => !p);
         e.preventDefault();
       } else if (e.key === 'r' || e.key === 'R') {
-        restart();
+        if (!e.repeat) restart();
         e.preventDefault();
       }
     };
@@ -343,6 +360,7 @@ export function ArcadeShell<S, A extends string>({
               )}
             </fieldset>
           ))}
+          {invite(options)}
           <div className={shared.menuActions}>
             <button
               type="button"
@@ -367,6 +385,7 @@ export function ArcadeShell<S, A extends string>({
   }
 
   const press = (c: Control, on: boolean) => {
+    if (paused || ended) return;
     if (on) {
       heldRef.current.add(c);
       tappedRef.current.add(c);
@@ -398,7 +417,7 @@ export function ArcadeShell<S, A extends string>({
           role="img"
           data-testid={id('canvas')}
           onPointerDown={(e) => {
-            if (!def.pointer || mode !== 'play') return;
+            if (paused || ended || !def.pointer || mode !== 'play') return;
             e.currentTarget.setPointerCapture?.(e.pointerId);
             pointerRef.current = { ...toLogical(e), down: true, mouse: e.pointerType === 'mouse' };
             pointerTapRef.current = pointerRef.current;

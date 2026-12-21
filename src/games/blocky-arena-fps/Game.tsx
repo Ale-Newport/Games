@@ -8,7 +8,7 @@ import {
 } from 'react';
 import type { SoundSpec } from '../../core/audio/audio-engine';
 import { useLatest } from '../../core/game-engine/hooks';
-import { randomSeed } from '../../core/game-engine/random';
+import { useChallenge, readOptions } from '../shared/arcade/Challenge';
 import type { GameProps, GameServices } from '../../core/game-engine/types';
 import { createTranslator, type Translator } from '../../core/i18n';
 import { isTypingTarget } from '../../core/input/keyboard';
@@ -101,9 +101,11 @@ export function Game({ services }: GameProps) {
     [services],
   );
   const [saved, setSaved] = useState<Saved | null>(null);
-  const [options, setOptions] = useState<Record<string, string>>(defaults);
+  const [options, setOptions] = useState<Record<string, string>>(() =>
+    readOptions(OPTIONS, services.launchParams),
+  );
   const params = services.launchParams;
-  const seedFor = () => (params.deal ? Number(params.deal) : randomSeed()) >>> 0;
+  const { seedFor, invite } = useChallenge('blocky-arena-fps', services, OPTIONS);
   const [run, setRun] = useState<{
     match: Match;
     options: Record<string, string>;
@@ -177,6 +179,7 @@ export function Game({ services }: GameProps) {
               )}
             </fieldset>
           ))}
+          {invite(options)}
           <div className={shared.menuActions}>
             <button
               type="button"
@@ -477,7 +480,8 @@ function Arena({
   useEffect(() => {
     if (watch) {
       const down = (e: KeyboardEvent) => {
-        if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') setPaused((p) => !p);
+        if (e.key === 'p' || e.key === 'P' || e.key === 'Escape')
+          if (!e.repeat) setPaused((p) => !p);
       };
       window.addEventListener('keydown', down);
       return () => window.removeEventListener('keydown', down);
@@ -496,7 +500,7 @@ function Arena({
         return;
       }
       if (e.code === 'KeyP' || (e.code === 'Escape' && !document.pointerLockElement)) {
-        setPaused((p) => !p);
+        if (!e.repeat) setPaused((p) => !p);
         e.preventDefault();
         return;
       }
@@ -510,7 +514,10 @@ function Arena({
       }
       keys.current.delete(e.code);
     };
-    const blur = () => keys.current.clear();
+    const blur = () => {
+      keys.current.clear();
+      if (runningRef.current) setPaused(true);
+    };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     window.addEventListener('blur', blur);
@@ -519,8 +526,24 @@ function Arena({
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', blur);
     };
-  }, [watch]);
+  }, [watch, runningRef]);
 
+  useEffect(() => {
+    keys.current.clear();
+    mouse.current = { fire: false, aim: false, dyaw: 0, dpitch: 0 };
+    Object.assign(touch.current, {
+      fx: 0,
+      sx: 0,
+      fire: false,
+      jump: false,
+      crouch: false,
+      reload: false,
+      swap: false,
+      stick: -1,
+      look: -1,
+    });
+    if (stickKnob.current) stickKnob.current.style.transform = '';
+  }, [paused]);
   // Mouse look with pointer lock; losing the lock pauses.
   useEffect(() => {
     if (watch) return;
