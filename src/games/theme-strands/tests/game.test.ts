@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { describeAdapterContract } from '../../../ai/protocols/contract-suite';
 import { findPaths } from '../ai';
-import { DICTS, applyStrands, env, finderMove } from '../ai-adapter';
+import { DICTS, strandsActions, applyStrands, env, finderMove } from '../ai-adapter';
 import {
   COLS,
   ROWS,
@@ -104,4 +104,25 @@ describeAdapterContract(env, {
   playouts: 2,
   maxSteps: 600,
   illegalActions: () => ['p:0,40', 'p:', 'hint'].filter((a) => a !== 'hint') as never[],
+});
+
+it('keeps DFS action order after extras and solved words in both languages', () => {
+  for (const p of PUZZLES) {
+    const dict = DICTS[p.lang];
+    let s = newGame(p);
+    for (const w of answers(p)) {
+      const paths = findPaths(s, dict);
+      const extra = paths.find(
+        (path) => submitPath(s, path, (x) => dict.has(x)).result === 'hint-word',
+      );
+      if (extra) s = submitPath(s, extra, (x) => dict.has(x)).state;
+      const legal = paths.filter((path) =>
+        ['theme', 'spangram', 'hint-word'].includes(submitPath(s, path, (x) => dict.has(x)).result),
+      );
+      expect(strandsActions(s).filter((a) => a !== 'hint')).toEqual(
+        legal.map((path) => 'p:' + path.join(',')),
+      );
+      s = submitPath(s, p.paths[w]!, (x) => dict.has(x)).state;
+    }
+  }
 });

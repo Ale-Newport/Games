@@ -23,6 +23,7 @@ import {
   puzzlesFor,
   submitPath,
   takeHint,
+  usedCells,
   type StrandsState,
 } from './engine';
 import { PUZZLES } from './puzzles';
@@ -33,15 +34,41 @@ const dictOf = (s: StrandsState) => DICTS[puzzleById(s.puzzleId).lang];
 
 export type StrandsAction = `p:${string}` | 'hint';
 
+// Tracing only removes free cells. Index each board once in DFS order and filter
+// its paths as play progresses. An extra word never blocks the canonical answer.
+interface Candidate {
+  path: number[];
+  action: StrandsAction;
+  extra: string | null;
+}
+const boards = new Map<string, Candidate[]>();
+function candidates(s: StrandsState) {
+  const cached = boards.get(s.puzzleId);
+  if (cached) return cached;
+  const fresh = newGame(puzzleById(s.puzzleId));
+  const dict = dictOf(s);
+  const paths: Candidate[] = [];
+  for (const path of findPaths(fresh, dict)) {
+    const { word, result } = submitPath(fresh, path, (w) => dict.has(w));
+    if (result === 'theme' || result === 'spangram' || result === 'hint-word')
+      paths.push({
+        path,
+        action: `p:${path.join(',')}`,
+        extra: result === 'hint-word' ? word : null,
+      });
+  }
+  boards.set(s.puzzleId, paths);
+  return paths;
+}
 export function strandsActions(s: StrandsState): StrandsAction[] {
   if (s.status !== 'playing') return [];
-  const dict = dictOf(s);
-  const out: StrandsAction[] = findPaths(s, dict)
-    .filter((path) => {
-      const r = submitPath(s, path, (w) => dict.has(w)).result;
-      return r !== 'already' && r !== 'not-a-word' && r !== 'invalid';
-    })
-    .map((path) => `p:${path.join(',')}` as StrandsAction);
+  const used = usedCells(s);
+  const seen = new Set(s.extraWords);
+  const out: StrandsAction[] = [];
+  for (const { path, extra, action } of candidates(s)) {
+    if (extra && seen.has(extra)) continue;
+    if (!path.some((cell) => used.has(cell))) out.push(action);
+  }
   if (s.progress >= WORDS_PER_HINT) out.push('hint');
   return out;
 }
