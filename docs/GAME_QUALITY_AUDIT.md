@@ -68,3 +68,13 @@ P1 prioritises small pools or specific interaction risks. P2 indicates deeper fo
 - [Fermi](https://fermi.gg/) informed the three-estimate structure and mean factor. See [Scale Shift](FERMI_IMPLEMENTATION.md) for the calculation and differences.
 
 These are partial checks against selected public pages. No complete observation of every reference game was performed. The source inventory remains a baseline. Use the [matrix](GAME_IMPROVEMENT_PROGRESS.md) for changes since this audit.
+
+## Follow-up evidence from the 37-game pass
+
+The table above remains the original inventory. The [progress matrix](GAME_IMPROVEMENT_PROGRESS.md) records the current implementation and the [content ledger](GAME_CONTENT_EXPANSION.md) contains before and after counts. This pass used local source, metadata, gameplay and tests. The original-game research column remains partial.
+
+- The temperature UI accepted a Celsius label but evaluated typed values as kelvin. Price input removed arbitrary characters and could turn an invalid entry into a different number. Year Guess accepted contradictory eras. These paths now have explicit parsing and tests.
+- Several finite histories discarded IDs while their pools still had unused entries. Aerial Eye could choose an exhausted category. Gap Graph looked up a different country identifier from the one it stored. Revisit multi-filter play and long profiles after the current corrections.
+- A six-bot Caption Battle could draw from four authored lines. An automatic six-second gallery transition also limited reading time in human play. Testers can now run a full three-round two-person game against six bots, pause a draft and copy an anonymous result.
+- Password Rules previously wrote puzzle text back to storage through a save effect after the result handler had cleared it. New drafts require explicit local storage selection. This is a fictional puzzle. Avoid entering genuine account information.
+- On the emulated phone the Higher or Lower badge partly covered the second flag because cards had different heights. A test now checks the actual bounding rectangles. Desktop and emulated mobile runs do not establish frame rates or touch quality on physical hardware.
