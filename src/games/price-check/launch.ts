@@ -4,6 +4,14 @@ import { newEndless, type PriceData, type Category } from './engine';
 // Version 1 is ordered. Do not edit the sequence or the deal algorithm in place.
 // Prices are advertised US amounts, before sales tax, for the configuration shown.
 const sources = {
+  nins: 'https://www.nintendo.com/us/whatsnew/nintendo-maintains-nintendo-switch-2-pricing-retail-pre-orders-to-begin-april-24-in-u-s/',
+  xcore:
+    'https://news.xbox.com/en-us/2022/09/07/xbox-elite-series-2-evolving-with-more-ways-to-play/',
+  access:
+    'https://news.xbox.com/en-us/2024/08/21/xbox-accessibility-adaptive-joystick-thumbstick-toppers/',
+  xbox: 'https://news.xbox.com/en-us/2021/08/19/game-on-with-new-xbox-stereo-headset/',
+  edge: 'https://blog.playstation.com/2022/10/18/dualsense-edge-wireless-controller-for-ps5-launches-globally-on-january-26/',
+  vr: 'https://blog.playstation.com/2022/11/02/playstation-vr2-launches-in-february-at-549-99',
   pspgo: 'https://blog.playstation.com/2009/10/01/pspgo-available-now/',
   portal:
     'https://blog.playstation.com/2023/08/23/playstations-first-remote-play-dedicated-device-playstation-portal-remote-player-to-launch-later-this-year-at-199-99/',
@@ -387,16 +395,129 @@ const portable: RecordRow[] = [
   ],
 ];
 
+// The year is the announcement year, which may precede the shipping date.
+const gear: RecordRow[] = [
+  [
+    'edge',
+    'consoles',
+    2022,
+    199.99,
+    'DualSense Edge',
+    'Customisable PS5 controller with a carrying case',
+    'Mando personalizable de PS5 con estuche',
+  ],
+  [
+    'edge',
+    'consoles',
+    2022,
+    19.99,
+    'DualSense Edge · Stick Module',
+    'One replacement stick, sold separately from the controller',
+    'Un joystick de repuesto vendido por separado',
+  ],
+  [
+    'vr',
+    'consoles',
+    2022,
+    549.99,
+    'PlayStation VR2',
+    'Standard headset package with two Sense controllers, without a game',
+    'Visor con dos mandos Sense en el paquete básico sin juego',
+  ],
+  [
+    'vr',
+    'consoles',
+    2022,
+    49.99,
+    'PS VR2 Sense · Charging Station',
+    'A charging dock for the pair of VR controllers',
+    'Base para cargar los dos mandos de realidad virtual',
+  ],
+  [
+    'xbox',
+    'consoles',
+    2021,
+    59.99,
+    'Xbox Stereo Headset',
+    'Wired version with a 3.5 mm plug',
+    'Versión con cable y conector de 3,5 mm',
+  ],
+  [
+    'xcore',
+    'consoles',
+    2022,
+    129.99,
+    'Xbox Elite Series 2 · Core',
+    'White controller without the optional accessory pack',
+    'Mando blanco sin el paquete opcional de accesorios',
+  ],
+  [
+    'xcore',
+    'consoles',
+    2022,
+    59.99,
+    'Xbox Elite · Complete Component Pack',
+    'Accessory kit with paddles and a charging dock, sold without a controller',
+    'Kit con palancas y base de carga, sin mando',
+  ],
+  [
+    'access',
+    'consoles',
+    2024,
+    29.99,
+    'Xbox Adaptive Joystick',
+    'One-handed joystick announced for early 2025',
+    'Joystick para una mano anunciado para principios de 2025',
+  ],
+  [
+    'nins',
+    'consoles',
+    2025,
+    84.99,
+    'Nintendo Switch 2 Pro Controller',
+    'Full-size gamepad at the revised US preorder price in April',
+    'Mando de tamaño completo al precio revisado de reserva en EE. UU. en abril',
+  ],
+  [
+    'nins',
+    'consoles',
+    2025,
+    54.99,
+    'Nintendo Switch 2 Camera',
+    'External camera at the April US preorder price',
+    'Cámara externa al precio de reserva de abril en EE. UU.',
+  ],
+  [
+    'nins',
+    'consoles',
+    2025,
+    119.99,
+    'Nintendo Switch 2 Dock Set',
+    'Extra TV dock set at the April US preorder price',
+    'Conjunto de base adicional para el televisor al precio de reserva de abril en EE. UU.',
+  ],
+  [
+    'nins',
+    'consoles',
+    2025,
+    24.99,
+    'Joy-Con 2 Wheel Set',
+    'Wheel accessories without controllers, at the April US preorder price',
+    'Volantes sin mandos al precio de reserva de abril en EE. UU.',
+  ],
+];
+
 export const LAUNCH_ROUNDS = 6;
-export type Pack = '1' | 'p1';
-const packs = { '1': rows, p1: portable };
+const packs = { '1': rows, p1: portable, g1: gear };
+export type Pack = keyof typeof packs;
+const prefixes = { '1': 'launch-', p1: 'portable-', g1: 'gear-' };
 
 export const SETS = rows.length / LAUNCH_ROUNDS;
 
 export function readLaunch(code?: string) {
-  const match = /^(1|p1)-(0|[1-9]\d{0,9})-([0-9])$/.exec(code ?? '');
+  const match = /^(1|p1|g1)-(0|[1-9]\d{0,9})-([0-9])$/.exec(code ?? '');
   if (!match || Number(match[2]) > 0xffffffff) return null;
-  const pack: Pack = match[1] === 'p1' ? 'p1' : '1';
+  const pack = match[1] as Pack;
   const set = Number(match[3]);
   if (set >= packs[pack].length / LAUNCH_ROUNDS) return null;
   return { pack, seed: Number(match[2]), set };
@@ -414,19 +535,7 @@ export function launchDeck(base: PriceData, seed: number, set = 0, pack: Pack = 
     cpi: base.cpi,
     items: order.map((i) => {
       const [, category, year, price, name, en, es] = pool[i]!;
-      return [
-        (pack === '1' ? 'launch-' : 'portable-') + i,
-        category,
-        'USD',
-        price,
-        year,
-        name,
-        name,
-        en,
-        es,
-        '',
-        0,
-      ];
+      return [prefixes[pack] + i, category, 'USD', price, year, name, name, en, es, '', 0];
     }),
   };
   return {

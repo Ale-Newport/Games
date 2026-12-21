@@ -20,7 +20,8 @@ export const STRINGS: Record<Locale, Dictionary> = {
       'Your score uses the historical Wikidata entry. The announced US launch price was {price}.',
     'launch.title': 'Launch prices',
     'launch.hint':
-      'Six US prices per set. Try four mixed sets or two portable sets. Practice leaves your saves and records intact.',
+      'Six US prices per set. Try four mixed sets, two portable sets or two sets of gaming accessories. Practice leaves your saves and records intact.',
+    'launch.gear': 'Gaming accessories',
     'launch.portable': 'Portable devices',
     'launch.progress': 'Set {n} of {total}',
     'launch.shuffle': 'Shuffle and restart',
@@ -123,7 +124,8 @@ export const STRINGS: Record<Locale, Dictionary> = {
       'La puntuación usa el dato histórico de Wikidata. El precio de lanzamiento anunciado en EE. UU. fue de {price}.',
     'launch.title': 'Precios de lanzamiento',
     'launch.hint':
-      'Seis precios de EE. UU. por serie. Hay cuatro series mixtas y dos de portátiles. Conservas tu partida y tus récords.',
+      'Seis precios de EE. UU. por serie. Hay cuatro series mixtas, dos de portátiles y dos de accesorios para jugar. Conservas tu partida y tus récords.',
+    'launch.gear': 'Accesorios para jugar',
     'launch.portable': 'Portátiles',
     'launch.progress': 'Serie {n} de {total}',
     'launch.shuffle': 'Barajar y reiniciar',

@@ -246,7 +246,13 @@ export function PriceGame({ services }: GameProps) {
       />
     );
 
-  const packName = t(launch?.pack === 'p1' ? 'launch.portable' : 'launch.title');
+  const packName = t(
+    launch?.pack === 'g1'
+      ? 'launch.gear'
+      : launch?.pack === 'p1'
+        ? 'launch.portable'
+        : 'launch.title',
+  );
   const setLabel = launch && t('launch.progress', { n: launch.set + 1, total: launch.sets });
   if (view === 'results')
     return (
@@ -712,22 +718,21 @@ function Menu({
           {invited === 'invalid' && <p role="alert">{t('launch.invalid')}</p>}
           <p className={shared.hintText}>{t('launch.hint')}</p>
           <div className={styles.chips}>
-            {(['1', 'p1'] as const).map((pack) => (
+            {(
+              [
+                ['1', 'launch', 'launch.start'],
+                ['p1', 'portable', 'launch.portable'],
+                ['g1', 'gear', 'launch.gear'],
+              ] as const
+            ).map(([pack, id, label]) => (
               <button
                 key={pack}
                 type="button"
                 className={invited === pack ? 'btn btn-primary' : 'btn'}
                 onClick={() => onLaunch(pack)}
-                data-testid={pack === '1' ? 'pc-launch' : 'pc-portable'}
+                data-testid={'pc-' + id}
               >
-                <Play size={16} />{' '}
-                {t(
-                  invited === pack
-                    ? 'launch.invite'
-                    : pack === '1'
-                      ? 'launch.start'
-                      : 'launch.portable',
-                )}
+                <Play size={16} /> {t(invited === pack ? 'launch.invite' : label)}
               </button>
             ))}
           </div>

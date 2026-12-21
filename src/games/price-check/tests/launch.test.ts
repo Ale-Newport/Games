@@ -6,6 +6,10 @@ import { launchDeck, readLaunch, SETS } from '../launch';
 it('rejects malformed or unknown sets, including overflowing seeds', () => {
   for (const bad of [
     '2-3-0',
+    'g1-2-2',
+    'g1-00-0',
+    'g2-37-0',
+    'g1-4294967296-1',
     'p1-2-2',
     'p1-01-0',
     'p2-5-1',
@@ -63,29 +67,34 @@ it.each([0, 37, 42, 4294967295])(
   },
 );
 
-it.each([0, 37, 42, 4294967295])('plays both portable sets without repeats for seed %i', (seed) => {
-  const names = new Set<string>(),
-    sources = new Set<string>();
-  for (const set of [0, 1]) {
-    const deck = launchDeck(DATA, seed, set, 'p1');
-    expect(readLaunch(deck.code)).toEqual({ pack: 'p1', seed, set });
-    expect(deck.sets).toBe(2);
-    let s = deck.session;
-    for (let j = 0; j < 6; j++) {
-      const id = current(s).item;
-      const it = itemAt(deck.data, id);
-      expect(it.description.es).not.toBe(it.description.en);
-      expect(it.currency).toBe('USD');
-      names.add(it.name.en);
-      const url = deck.sources[id]!;
-      expect(new URL(url).protocol).toBe('https:');
-      sources.add(url);
-      s = guess(s, deck.data, it.price);
-      if (j !== 5) s = next(s, deck.data);
-    }
-    expect(s.total).toBe(600);
-  }
-  expect(names.size).toBe(12);
-  expect(sources.size).toBe(10);
-  expect(() => launchDeck(DATA, seed, 2, 'p1')).toThrow(RangeError);
-});
+for (const pack of ['p1', 'g1'] as const) {
+  it.each([0, 37, 42, 4294967295])(
+    `plays both ${pack} sets without repeats for seed %i`,
+    (seed) => {
+      const names = new Set<string>(),
+        sources = new Set<string>();
+      for (const set of [0, 1]) {
+        const deck = launchDeck(DATA, seed, set, pack);
+        expect(readLaunch(deck.code)).toEqual({ pack, seed, set });
+        expect(deck.sets).toBe(2);
+        let s = deck.session;
+        for (let j = 0; j < 6; j++) {
+          const id = current(s).item;
+          const it = itemAt(deck.data, id);
+          expect(it.description.es).not.toBe(it.description.en);
+          expect(it.currency).toBe('USD');
+          names.add(it.name.en);
+          const url = deck.sources[id]!;
+          expect(new URL(url).protocol).toBe('https:');
+          sources.add(url);
+          s = guess(s, deck.data, it.price);
+          if (j !== 5) s = next(s, deck.data);
+        }
+        expect(s.total).toBe(600);
+      }
+      expect(names.size).toBe(12);
+      expect(sources.size).toBe(pack === 'p1' ? 10 : 6);
+      expect(() => launchDeck(DATA, seed, 2, pack)).toThrow(RangeError);
+    },
+  );
+}

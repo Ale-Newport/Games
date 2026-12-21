@@ -129,29 +129,39 @@ for (const locale of ['en', 'es'] as const) {
   );
 }
 
-test('portable prices keep their own share code and deal the next six items', async ({ page }) => {
-  await page.addInitScript(() =>
-    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
-  );
-  await freshStart(page, '/game/price-check?launch=p1-37-0&extra=private', 'es');
-  const el = (id: string) => page.getByTestId('pc-' + id);
-  await expect(el('portable')).toContainText('Jugar la serie compartida');
-  await el('portable').click();
-  await expect(el('set')).toHaveText('Serie 1 de 2');
-  for (const amount of ['149', '249,99', '99', '199,99', '1980', '499']) {
-    await el('typed').fill(amount);
-    await el('lock').click();
-    await expect(el('announcement')).toHaveAttribute('href', /^https:/);
+for (const [id, code, prices, firstNext] of [
+  ['portable', 'p1-37-0', ['149', '249,99', '99', '199,99', '1980', '499'], 'MacBook Air'],
+  [
+    'gear',
+    'g1-37-0',
+    ['19,99', '84,99', '24,99', '549,99', '49,99', '59,99'],
+    'Xbox Adaptive Joystick',
+  ],
+] as const) {
+  test(id + ' prices keep their own share code and deal the next six items', async ({ page }) => {
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+    );
+    await freshStart(page, '/game/price-check?launch=' + code + '&extra=private', 'es');
+    const el = (id: string) => page.getByTestId('pc-' + id);
+    await expect(el(id)).toContainText('Jugar la serie compartida');
+    await el(id).click();
+    await expect(el('set')).toHaveText('Serie 1 de 2');
+    for (const amount of prices) {
+      await el('typed').fill(amount);
+      await el('lock').click();
+      await expect(el('announcement')).toHaveAttribute('href', /^https:/);
+      await expectNoHorizontalOverflow(page);
+      await el('next').click();
+    }
+    await expect(el('final')).toHaveText('600 / 600');
+    await page.getByRole('button', { name: 'Copiar reto' }).click();
+    const result = await page.getByLabel('Resultado', { exact: true }).inputValue();
+    expect(result).toContain('?launch=' + code);
+    expect(result).not.toMatch(/private|Galaxy|iPod|DualSense|Nintendo|Xbox/);
+    await el('again').click();
+    await expect(el('set')).toHaveText('Serie 2 de 2');
+    await expect(el('name')).toContainText(firstNext);
     await expectNoHorizontalOverflow(page);
-    await el('next').click();
-  }
-  await expect(el('final')).toHaveText('600 / 600');
-  await page.getByRole('button', { name: 'Copiar reto' }).click();
-  const result = await page.getByLabel('Resultado', { exact: true }).inputValue();
-  expect(result).toContain('?launch=p1-37-0');
-  expect(result).not.toMatch(/private|Galaxy|iPod/);
-  await el('again').click();
-  await expect(el('set')).toHaveText('Serie 2 de 2');
-  await expect(el('name')).toContainText('MacBook Air');
-  await expectNoHorizontalOverflow(page);
-});
+  });
+}
