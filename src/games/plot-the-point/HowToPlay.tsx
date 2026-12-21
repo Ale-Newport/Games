@@ -43,7 +43,7 @@ export function Rules({ locale }: { locale: Locale }) {
         </p>
         <h3>Datos</h3>
         <p>
-          Indicadores del Desarrollo Mundial del Banco Mundial (CC BY 4.0): 18 parejas de
+          Indicadores del Desarrollo Mundial del Banco Mundial (CC BY 4.0): 28 parejas de
           indicadores, años con al menos 60 países con ambos datos.
         </p>
       </>
@@ -89,7 +89,7 @@ export function Rules({ locale }: { locale: Locale }) {
       </p>
       <h3>Data</h3>
       <p>
-        World Bank World Development Indicators (CC BY 4.0): 18 indicator pairs, years with at least
+        World Bank World Development Indicators (CC BY 4.0): 28 indicator pairs, years with at least
         60 countries reporting both values.
       </p>
     </>

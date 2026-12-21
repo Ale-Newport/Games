@@ -137,9 +137,19 @@ describe('scoring', () => {
       ),
     };
     const after = computerPlacements(tampered, c);
+    // Changing an extreme value resizes the visible axes. Compare predictions
+    // in the original units instead of comparing screen positions.
+    const original = layout(data, c);
+    const changed = layout(tampered, c);
     after.forEach((p, i) => {
-      expect(p[0]).toBeCloseTo(before[i]![0], 1);
-      expect(p[1]).toBeCloseTo(before[i]![1], 1);
+      for (const [j, axis] of [
+        [0, 'x'],
+        [1, 'y'],
+      ] as const) {
+        const expected = denorm(before[i]![j], original[axis]);
+        const actual = denorm(p[j], changed[axis]);
+        expect(Math.abs(actual - expected) / Math.max(1, Math.abs(expected))).toBeLessThan(1e-10);
+      }
     });
   });
 });
@@ -214,4 +224,49 @@ it('prefers a different pair of axes across rematches', () => {
   const first = pickChart(data, new Rng(7), 'normal');
   const second = pickChart(data, new Rng(7), 'normal', new Set([first.pair + ':2000:1']));
   expect(second.pair).not.toBe(first.pair);
+});
+
+it('uses all 28 pairs in new runs and keeps pre-2027 dailies on the original 18', () => {
+  expect(new Set(PAIRS.map((p) => [p.x, p.y].sort().join(':'))).size).toBe(28);
+  const seen = new Set<string>();
+  const pairs = new Set<number>();
+  const rng = new Rng(104);
+  for (let i = 0; i < 28; i++) {
+    const c = pickChart(data, rng, 'normal', seen);
+    pairs.add(c.pair);
+    seen.add(chartKey(c));
+  }
+  expect(pairs.size).toBe(28);
+  for (let day = 0; day < 365; day++) expect(current(newDaily(data, day)).c.pair).toBeLessThan(18);
+  expect(
+    Array.from({ length: 60 }, (_, i) => current(newDaily(data, 365 + i)).c.pair).some(
+      (p) => p >= 18,
+    ),
+  ).toBe(true);
+});
+
+it('finds the final unseen triple and then recycles the oldest playable one', () => {
+  const entities = data.entities.filter((e) => !e[4]).slice(0, 60);
+  const limited: StatsData = {
+    ...data,
+    entities,
+    indicators: [PAIRS[0]!.x, PAIRS[0]!.y, 'SP.POP.TOTL'],
+    series: [],
+  };
+  for (let i = 0; i < 60; i++) {
+    limited.series.push(
+      [0, i, 2000, [1000 + i]],
+      [1, i, 2000, [40 + i / 2]],
+      [2, i, 2000, [i < 6 ? 4e7 : 1e6]],
+    );
+  }
+  const keys = ['0:2000:0,1,7', '0:2000:1,3,4'];
+  for (let a = 0; a < 4; a++)
+    for (let b = a + 1; b < 5; b++)
+      for (let c = b + 1; c < 6; c++) keys.push(`0:2000:${a},${b},${c}`);
+  const last = keys.pop()!;
+  const rng = new Rng(5);
+  rng.int = () => 0;
+  expect(chartKey(pickChart(limited, rng, 'easy', new Set(keys)))).toBe(last);
+  expect(chartKey(pickChart(limited, rng, 'easy', new Set([...keys, last])))).toBe(keys[1]);
 });

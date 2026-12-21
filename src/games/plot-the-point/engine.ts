@@ -5,6 +5,7 @@
  * true position in chart coordinates (the axes the player sees, log or linear). Sessions: a
  * five-chart daily challenge or an endless run. See README.md.
  */
+import { packFor } from '../shared/daily/packs';
 import { Rng, type RngState } from '../../core/game-engine/random';
 import { INDICATOR_BY_CODE, type Indicator } from '../shared/stats/indicators';
 import { entityAt, type StatsData } from '../shared/stats/stats';
@@ -17,7 +18,7 @@ export interface Pair {
 }
 
 /** Indicator pairs that make meaningful scatter charts. */
-export const PAIRS: Pair[] = [
+const ORIGINAL_PAIRS: Pair[] = [
   { x: 'NY.GDP.PCAP.KD', y: 'SP.DYN.LE00.IN', xLog: true, yLog: false },
   { x: 'NY.GDP.PCAP.KD', y: 'SP.DYN.TFRT.IN', xLog: true, yLog: false },
   { x: 'NY.GDP.PCAP.KD', y: 'SP.URB.TOTL.IN.ZS', xLog: true, yLog: false },
@@ -36,6 +37,21 @@ export const PAIRS: Pair[] = [
   { x: 'EG.ELC.ACCS.ZS', y: 'SP.DYN.IMRT.IN', xLog: false, yLog: true },
   { x: 'AG.YLD.CREL.KG', y: 'NV.AGR.TOTL.ZS', xLog: true, yLog: false },
   { x: 'NE.EXP.GNFS.ZS', y: 'NE.IMP.GNFS.ZS', xLog: true, yLog: true },
+];
+
+// Append only. Saved rounds use the pair index.
+export const PAIRS: Pair[] = [
+  ...ORIGINAL_PAIRS,
+  { x: 'AG.LND.ARBL.ZS', y: 'AG.YLD.CREL.KG', xLog: false, yLog: true },
+  { x: 'EN.POP.DNST', y: 'SP.URB.TOTL.IN.ZS', xLog: true, yLog: false },
+  { x: 'IT.CEL.SETS.P2', y: 'IT.NET.USER.ZS', xLog: false, yLog: false },
+  { x: 'SP.POP.0014.TO.ZS', y: 'SP.POP.65UP.TO.ZS', xLog: false, yLog: false },
+  { x: 'SP.ADO.TFRT', y: 'SP.DYN.TFRT.IN', xLog: false, yLog: false },
+  { x: 'NV.IND.MANF.ZS', y: 'NE.EXP.GNFS.ZS', xLog: false, yLog: true },
+  { x: 'SP.URB.TOTL.IN.ZS', y: 'EG.ELC.ACCS.ZS', xLog: false, yLog: false },
+  { x: 'NY.GDP.PCAP.KD', y: 'EG.USE.PCAP.KG.OE', xLog: true, yLog: true },
+  { x: 'SP.POP.TOTL', y: 'IS.AIR.PSGR', xLog: true, yLog: true },
+  { x: 'SP.DYN.LE00.IN', y: 'SH.DYN.MORT', xLog: false, yLog: true },
 ];
 
 export type Difficulty = 'easy' | 'normal' | 'hard';
@@ -179,34 +195,69 @@ export function pickChart(
   rng: Rng,
   d: Difficulty,
   avoid: ReadonlySet<string> = new Set(),
+  original = false,
 ): Chart {
+  const pairs = original ? ORIGINAL_PAIRS : PAIRS;
+  const lv = LEVELS[d];
+  function eligible(p: number, year: number) {
+    const ents = countriesFor(data, pairs[p]!, year);
+    if (ents.length < MIN_COUNTRIES) return [];
+    return ents.filter((e) => (valueOf(data, 'SP.POP.TOTL', e, year) ?? 0) >= lv.minPop);
+  }
   const recentPairs = new Set(
     Array.from(avoid)
-      .slice(-Math.max(0, PAIRS.length - 1))
+      .slice(-Math.max(0, pairs.length - 1))
       .map((k) => Number(k.split(':')[0])),
   );
-  const fresh = PAIRS.map((_, i) => i).filter((i) => !recentPairs.has(i));
-  for (let attempt = 0; attempt < 300; attempt++) {
-    const p = attempt < 10 && fresh.length ? rng.pick(fresh) : rng.int(PAIRS.length);
+  const fresh = pairs.map((_, i) => i).filter((i) => !recentPairs.has(i));
+  for (let attempt = 0; attempt < (original ? 300 : 50); attempt++) {
+    const p = attempt < 10 && fresh.length ? rng.pick(fresh) : rng.int(pairs.length);
     const years = yearsFor(data, p);
     if (!years.length) continue;
     const year = rng.pick(years);
-    const ents = countriesFor(data, PAIRS[p]!, year);
-    if (ents.length < MIN_COUNTRIES) continue;
-    const lv = LEVELS[d];
-    const pool = ents.filter((e) => (valueOf(data, 'SP.POP.TOTL', e, year) ?? 0) >= lv.minPop);
+    const pool = eligible(p, year);
     if (pool.length < lv.targets * 2) continue;
     const targets = rng
       .shuffle(pool)
       .slice(0, lv.targets)
       .sort((a, b) => a - b);
     const c: Chart = { pair: p, year, targets };
-    if (attempt < 50 && avoid.has(chartKey(c))) continue;
+    if ((!original || attempt < 50) && avoid.has(chartKey(c))) continue;
     return c;
   }
+  // Visit combinations lazily. Each miss consumes a distinct key in the
+  // history, so a large country pool never needs to be materialised as triples.
+  const recency = new Map([...avoid].map((key, i) => [key, i]));
+  let oldest: Chart | undefined;
+  let rank = Infinity;
+  for (let p = 0; p < pairs.length; p++) {
+    for (const year of yearsFor(data, p)) {
+      const pool = eligible(p, year);
+      if (pool.length < lv.targets * 2) continue;
+      for (const targets of combinations(pool, lv.targets)) {
+        const chart = { pair: p, year, targets };
+        const i = recency.get(chartKey(chart));
+        if (i === undefined) return chart;
+        if (i < rank) {
+          rank = i;
+          oldest = chart;
+        }
+      }
+    }
+  }
+  if (oldest) return oldest;
   throw new Error('No suitable scatter chart');
 }
 
+function* combinations(pool: number[], count: number, start = 0): Generator<number[]> {
+  if (!count) {
+    yield [];
+    return;
+  }
+  for (let i = start; i <= pool.length - count; i++) {
+    for (const rest of combinations(pool, count - 1, i + 1)) yield [pool[i]!, ...rest];
+  }
+}
 export const chartKey = (c: Chart) => `${c.pair}:${c.year}:${c.targets.join(',')}`;
 
 /** Points for one placement: 100 · e^(−distance / 0.15), the chart being a unit square. */
@@ -252,8 +303,10 @@ function addRound(s: Session, data: StatsData, avoid: ReadonlySet<string>): Sess
     ...s.rounds.map((r) => chartKey(r.c)),
   ]);
   const lastPair = s.rounds.length ? s.rounds[s.rounds.length - 1]!.c.pair : -1;
-  let c = pickChart(data, rng, s.difficulty, used);
-  for (let k = 0; k < 10 && c.pair === lastPair; k++) c = pickChart(data, rng, s.difficulty, used);
+  const original = packFor('plot-the-point', s.day) === '1';
+  let c = pickChart(data, rng, s.difficulty, used, original);
+  for (let k = 0; k < 10 && c.pair === lastPair; k++)
+    c = pickChart(data, rng, s.difficulty, used, original);
   const rounds = [...s.rounds, { c, guesses: null, scores: null, score: null }];
   return { ...s, rng: rng.state, rounds: rounds.slice(-KEEP_ROUNDS) };
 }

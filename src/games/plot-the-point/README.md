@@ -20,7 +20,7 @@ CC BY 4.0; see #231).
 
 ### Charts (`plot-the-point-wdi`)
 
-- 18 indicator pairs chosen to make meaningful scatter plots (GDP per person × life expectancy,
+- 28 indicator pairs chosen to make meaningful scatter plots (GDP per person × life expectancy,
   fertility, urbanisation, internet use, CO₂; fertility × infant mortality, ageing; population ×
   tourists; GDP × air passengers; health spending × life expectancy; renewables × CO₂; women in
   the labour force × fertility; agriculture × urbanisation; energy use × CO₂; birth × death rate;
