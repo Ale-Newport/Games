@@ -1,0 +1,72 @@
+# Organic discovery and measurement
+
+## What ships with the build
+
+Every playable route has a share button. Before completion it points to the game. Afterwards it can include the latest reported outcome, score and time from that page. It excludes launch parameters and user input. The generic link starts the game and does not guarantee a matching deal. Existing copy controls in 22 titles add a clean play link.
+
+Use the end screen for a reproducible challenge in Scale Shift, Word Groups, both surveys, Category Letters and both quizzes. These links carry a board, day, trio, ordered prompts or seeded settings. They omit player names and typed responses. Recipients play locally. There are no live rooms or remote standings. Copy, selectable text, native sharing and a 1080 × 1080 PNG cover different browser capabilities. Cancelling native share does not count as success.
+
+The production build generates 210 English guides and 210 Spanish guides, plus a sitemap with the root. Each guide has an independent URL, alternate language links, article artwork, play links, related games, canonical metadata, Open Graph tags and VideoGame JSON-LD. Use the guide URL for previews. A fragment-only game URL shares the site's root metadata. This follows the motivation in [Google's JavaScript SEO guidance](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics). Search placement and indexing are unverified. Most guides still use the site-wide preview and manifest descriptions. Expand distinctive rules, strategy, FAQs and screenshots game by game.
+
+## Launch sequence after publication
+
+1. **Check the live Pages subpath first.** Open a guide in each language, try its play links in a clean browser, confirm the sitemap and social preview, and complete one real daily challenge. Verify that answers remain hidden in a default share. No deployment or submission has been made in this pass.
+2. **Start with one daily game.** Consider [Daily Games to Play](https://dailygamestoplay.com/submit) and [Everdle](https://everdle.com/submit). Review each directory's current criteria and terms. Supply a working direct Scale Shift link, UTC reset, calculator screenshot, controls and attribution. Record submission dates and accepted listings separately.
+3. **Seek small opt-in playtests.** Invite an existing maths or geography group only with organizer permission. Ask a pair to compare the same trio and explain one unit conversion. For a party group, try one phone, two seats and seven survey questions. Record where participants needed help. Request no names or raw answers.
+4. **Consider an independent HTML build.** Check [itch.io HTML5 packaging requirements](https://itch.io/docs/creators/html5), redistribution terms, iframe sizing, mobile focus, persistence and clipboard access before uploading. Keep GitHub Pages as the canonical distribution.
+5. **Use relevant feedback threads selectively.** Review [r/WebGames rules](https://www.reddit.com/r/WebGames/about/rules/) and [r/playmygame rules](https://www.reddit.com/r/playmygame/about/rules/) at the time of posting. These are candidates, without verified permission. Disclose authorship. Skip channels that exclude self-promotion. Avoid duplicated posts, mass outreach, incentives or automated submissions. Defer broader launch platforms until feedback shows a reason to return.
+
+## Demonstration pack
+
+These are captures from automated browser play on an empty test profile. The scores come from actual game logic. They are demonstration results only. The estimates, graph and survey examples include reveals. Use the first frame or a new challenge for spoiler-free posts.
+
+| Game               | Sequence                                                                                                                                                                                | Suggested caption                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Scale Shift        | [Calculator](media/scale-shift/scale-calculator-desktop.png), then [reference](media/scale-shift/scale-reveal-desktop.png) or [phone reveal](media/scale-shift/scale-reveal-mobile.png) | How far off was your estimate?                  |
+| Graph Forecast     | [Prediction](media/discovery/graph-forecast-drawn-desktop.png), then [observations](media/discovery/graph-forecast-reveal-desktop.png)                                                  | Follow the pink line, then check the green one. |
+| Country Shape      | [Outline and first clue](media/discovery/country-shape-desktop.png)                                                                                                                     | Your first guess is 4,340 km away. Where next?  |
+| Crowd Answer Climb | [Two-seat results](media/discovery/crowd-answer-climb-party-desktop.png)                                                                                                                | ¿Qué respuesta daría todo el mundo?             |
+
+The graph uses Sweden's death rate per 1,000 people from the [World Bank indicator](https://data.worldbank.org/indicator/SP.DYN.CDRT.IN?locations=SE). Keep the source credit visible. The survey's two seats deliberately played common and uncommon answers to illustrate the scoring. Its popularity bands are editorial.
+
+To refresh, build first and run the Scale Shift, Graph Forecast, Country Shape and survey Playwright specs in a single invocation. Inspect test-results/screenshots for overlays and spoilers before selecting captures. Document any different clues or data series. Playwright replaces its output for each test run. Keep selected PNGs under docs/media. Never include a real profile or personal answers without permission.
+
+## Ready-to-use copy
+
+**Daily listing**
+
+> Scale Shift gives you three estimates and one guess each. Half the answer and twice the answer both score 2×. How close can you get to 1×? Try the [daily trio](https://ale-newport.github.io/Games/#/game/scale-shift) or compare the same questions with a friend. A new set arrives at midnight UTC.
+
+**Spanish challenge**
+
+> ¿Cuánto tardarías en recorrer un río en kayak? En Cambio de escala tienes tres preguntas, una calculadora y un intento por pregunta. Cuanto más cerca de 1×, mejor. [Juega al reto diario](https://ale-newport.github.io/Games/guide/scale-shift/es/) y comparte tu resultado sin revelar las respuestas.
+
+**Graph demonstration**
+
+> I built a game where you draw the missing years of a real chart. Would you keep the line going or turn it around? [Draw your forecast](https://ale-newport.github.io/Games/#/game/graph-forecast) and compare it with the World Bank series.
+
+**Party playtest**
+
+> We’re testing a two-player word game on one phone. You have seven prompts. Try the obvious answer in [Crowd Answer Climb](https://ale-newport.github.io/Games/#/game/crowd-answer-climb), then try an unusual one in [Rare Answer Dive](https://ale-newport.github.io/Games/#/game/rare-answer-dive). Was it clear whose turn came next?
+
+## Local measurement
+
+Profile → Optional local activity starts off. Turning it on creates daily UTC counters for this browser across profiles. Download a JSON report locally or disable to remove the record. Each write prunes days outside the latest 28 calendar days. There is no background deletion while the browser is closed. No identifiers, user answers, scores, full URLs, error strings or network analytics in these counters.
+
+| Counter                                        | Meaning and limitation                                                                    |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| visit                                          | App entry. Refreshes also count.                                                          |
+| catalogueClick, variant                        | Card link or variant activation. Keyboard and pointer paths can differ.                   |
+| open, firstInput                               | Module loaded and first pointer or key event in its stage. Input can be a menu action.    |
+| result, dailyResult                            | Engine-reported results, including losses, and results explicitly tagged daily.           |
+| shareClick, copy, nativeShare                  | Action tried, clipboard write resolved, native API resolved. No delivery receipt.         |
+| challengeOpen, challengeStart, challengeFinish | Valid shared trio or quiz opened, attempted or ended. Includes retries and quiz give-ups. |
+| error                                          | Game module load failure. Runtime exception tracking remains incomplete.                  |
+
+For a given browser, compare results per open and successful copies or native actions per share click. For supported challenges compare starts per open and ends per start. Leave rates blank for zero denominators. Rematches can push some ratios above one. Rank games by opens, results and errors alongside sample sizes. Look separately at games with many first inputs and few results. These are activity counts. They cannot establish invitation delivery, unique people or population conversion.
+
+## Unmeasured outcomes
+
+Daily and weekly active users, first-visit cohorts returning on day 1 and 7, session depth, time to first play, abandonment, device breakdown, impressions, unlimited starts and referral attribution remain unmeasured across visitors. Count distinct consenting participants in each relevant window only if a future, independently reviewed collection design supports it. Keep client-only counters until governance, data minimisation, retention, withdrawal and hosting have been reviewed. No external monitoring or paid service has been configured.
+
+First candidate experiment after adequate baseline traffic and consent review is daily placement on the home page. Compare daily completions per eligible impression against current placement, watching error rate and time to first play. Define the observation window, minimum detectable effect and stop rule in advance. Do not infer lift from local test sessions.

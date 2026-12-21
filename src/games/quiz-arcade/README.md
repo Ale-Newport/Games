@@ -53,3 +53,7 @@ random, casual (knows half), expert (knows 95%).
 slideshow skips, strikes, clicks, clock, agents, achievements, adapter contract),
 `tests/ui.test.tsx` (typing without Enter, give up, best saved, pick-all strikes, timeout),
 `tests/e2e/games/quiz-arcade.spec.ts`.
+
+### Practice and invitations
+
+After an incomplete round, choose Practice missed answers to keep all correct entries on the board and retry the others without a countdown. Pick quizzes retain strikes. The result card links to the same quiz, seed and language. Open that link and choose Play challenge to attempt the full set. Practice and friend rounds do not write to the saved attempt, records or achievements.

@@ -20,3 +20,9 @@ Scale Shift uses the existing local snapshot at src/games/order-of-magnitude/que
 4. Only release after the production build and browser tests pass. No automatic upstream overwrite is scheduled.
 
 Question IDs combine kind and entity ID because an entity can supply more than one measurement. Questions are lazy with the game. Difficulty filters by familiarity, using the existing Wikipedia sitelink and World Bank population tiers. Unlimited draws without replacement within the selected pool until depleted, then reuses the oldest eligible records. Daily selection is seeded independently. Tests cover a full year without duplicate records. This does not imply 5,008 independent reasoning strategies.
+
+## Practice and prompt selection
+
+Category Letters retains 56 categories. All classic letters in each language have at least twelve categories with known responses. Version 1.1 draws fresh supported categories before reusing them. The optional full alphabet can still require free answers and votes. Pre-1.1 saves keep their original deal algorithm and cannot generate a new-format invitation. New invitations encode the seed and options. Preserve category order, letter pools and bot draws or add a new invitation version.
+
+Quiz Arcade retains 18 quizzes and World Quiz retains 21. Untimed practice preserves found items and retries the remaining ones. A player can skip to this practice path after giving up. Practice and friend rounds award no achievements or profile results. Their links depend on stable quiz definitions and seed order. Future changes to those definitions need an invitation migration.

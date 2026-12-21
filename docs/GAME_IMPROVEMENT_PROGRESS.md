@@ -1,52 +1,55 @@
 # Improvement status
 
-Partial means a rule or walkthrough was checked. No denotes unverified work in this iteration.
+This matrix covers 46 original targets and one addition. Partial research means at least one external rules page or walkthrough was checked. No means no verified change or investigation in that column. Shell includes the share menu and a static guide. Copy adds a direct link and fallback to a game’s own result action. Challenge reproduces a specific deal. Tests cover selected scenarios, with detail and limitations in [test results](GAME_TEST_RESULTS.md). IN PROGRESS applies to the wider quality brief even where a specific fix is finished.
 
-| Game | Original researched | Rules fixed | Content expanded | UI improved | Sharing | Tested | Status |
-|---|---|---|---|---|---|---|---|
-|rare-answer-dive|No|No|No|No|No|No|NOT STARTED|
-|crowd-answer-climb|Partial|No|No|No|No|No|NOT STARTED|
-|category-letters|No|No|No|No|No|No|NOT STARTED|
-|quiz-arcade|No|No|No|No|No|No|NOT STARTED|
-|world-quiz|No|No|No|No|No|No|NOT STARTED|
-|word-rank|No|No|No|No|No|No|NOT STARTED|
-|word-warmth|No|No|No|No|No|No|NOT STARTED|
-|word-groups|No|No|No|No|No|No|NOT STARTED|
-|country-shape|No|No|No|No|No|No|NOT STARTED|
-|theme-strands|No|No|No|No|No|No|NOT STARTED|
-|flag-reveal|No|No|No|No|No|No|NOT STARTED|
-|globe-hot-cold|No|No|No|No|No|No|NOT STARTED|
-|sketch-guess|Partial|No|No|No|No|No|NOT STARTED|
-|draw-telephone|Partial|No|No|No|No|No|NOT STARTED|
-|code-words|No|No|No|No|No|No|NOT STARTED|
-|caption-battle|No|No|No|No|No|No|NOT STARTED|
-|syllable-bomb|No|No|No|No|No|No|NOT STARTED|
-|disc-soccer|No|No|No|No|No|No|NOT STARTED|
-|stack-duel|No|No|No|No|No|No|NOT STARTED|
-|snake-arena|No|No|No|No|No|No|NOT STARTED|
-|cell-arena|No|No|No|No|No|No|NOT STARTED|
-|blocky-arena-fps|No|No|No|No|No|No|NOT STARTED|
-|endless-craft|No|No|No|No|No|No|NOT STARTED|
-|password-rules|No|No|No|No|No|No|NOT STARTED|
-|higher-lower|No|No|No|No|No|No|NOT STARTED|
-|mind-reader|No|No|No|No|No|No|NOT STARTED|
-|doodle-recognizer|No|No|No|No|No|No|NOT STARTED|
-|idle-bakery|No|No|No|No|No|No|NOT STARTED|
-|when-and-where|No|No|No|No|No|No|NOT STARTED|
-|painted-night-ride|No|No|No|No|No|No|NOT STARTED|
-|graph-forecast|Partial|No|No|No|No|No|NOT STARTED|
-|size-sense|Partial|No|No|No|No|No|NOT STARTED|
-|order-of-magnitude|Partial|No|No|No|No|No|NOT STARTED|
-|rough-guess|No|No|No|No|No|No|NOT STARTED|
-|closest-call|No|No|No|No|No|No|NOT STARTED|
-|plot-the-point|No|No|No|No|No|No|NOT STARTED|
-|price-check|No|No|No|No|No|No|NOT STARTED|
-|clue-ladder|No|No|No|No|No|No|NOT STARTED|
-|year-guess|No|No|No|No|No|No|NOT STARTED|
-|one-star-landmarks|No|No|No|No|No|No|NOT STARTED|
-|fact-match|No|No|No|No|No|No|NOT STARTED|
-|aerial-eye|No|No|No|No|No|No|NOT STARTED|
-|number-line|No|No|No|No|No|No|NOT STARTED|
-|trend-draw|No|No|No|No|No|No|NOT STARTED|
-|gap-graph|No|No|No|No|No|No|NOT STARTED|
-|equation-guess|Partial|No|No|No|No|No|NOT STARTED|
+Use the [audit](GAME_QUALITY_AUDIT.md) and [content ledger](GAME_CONTENT_EXPANSION.md) for previous counts, content deltas, source information and next steps. All except Scale Shift and Word Groups retain the source pools recorded in the audit.
+
+| Game               | Original researched | Rules fixed          | Content expanded | UI improved   | Sharing   | Tested         | Status      |
+| ------------------ | ------------------- | -------------------- | ---------------- | ------------- | --------- | -------------- | ----------- |
+| rare-answer-dive   | Partial             | Prompt rotation      | History          | Party rematch | Challenge | Unit + browser | IN PROGRESS |
+| crowd-answer-climb | Partial             | Prompt rotation      | History          | Party rematch | Challenge | Unit + browser | IN PROGRESS |
+| category-letters   | Partial             | Classic lists, saves | Rotation         | Shared table  | Challenge | Unit + browser | IN PROGRESS |
+| quiz-arcade        | Partial             | Practice, exit       | Retry missed     | Practice      | Challenge | Unit + browser | IN PROGRESS |
+| world-quiz         | Partial             | Practice, exit       | Retry missed     | Practice      | Challenge | Unit + browser | IN PROGRESS |
+| word-rank          | No                  | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| word-warmth        | No                  | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| word-groups        | No                  | Unplayed first       | +24 boards       | Board invite  | Challenge | Unit + browser | IN PROGRESS |
+| country-shape      | No                  | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| theme-strands      | No                  | Legal path speed     | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| flag-reveal        | No                  | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| globe-hot-cold     | No                  | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| sketch-guess       | Partial             | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| draw-telephone     | Partial             | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| code-words         | No                  | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| caption-battle     | No                  | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| syllable-bomb      | No                  | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| disc-soccer        | No                  | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| stack-duel         | No                  | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| snake-arena        | No                  | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| cell-arena         | No                  | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| blocky-arena-fps   | No                  | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| endless-craft      | No                  | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| password-rules     | No                  | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| higher-lower       | No                  | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| mind-reader        | No                  | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| doodle-recognizer  | No                  | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| idle-bakery        | No                  | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| when-and-where     | No                  | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| painted-night-ride | No                  | No                   | No               | Shell         | Shell     | Unit + browser | IN PROGRESS |
+| graph-forecast     | Partial             | Rapid edits          | No               | Year table    | Copy      | Unit + browser | IN PROGRESS |
+| size-sense         | Partial             | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| order-of-magnitude | Partial             | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| rough-guess        | No                  | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| closest-call       | No                  | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| plot-the-point     | No                  | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| price-check        | No                  | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| clue-ladder        | No                  | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| year-guess         | No                  | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| one-star-landmarks | No                  | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| fact-match         | No                  | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| aerial-eye         | No                  | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| number-line        | No                  | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| trend-draw         | No                  | Rapid edits          | No               | Year table    | Copy      | Unit + browser | IN PROGRESS |
+| gap-graph          | No                  | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| equation-guess     | Partial             | No                   | No               | Shell         | Copy      | Unit + browser | IN PROGRESS |
+| scale-shift        | Partial             | New game             | 5,008 pairs      | New           | Challenge | Unit + browser | TESTING     |

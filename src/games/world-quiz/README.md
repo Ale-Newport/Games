@@ -53,3 +53,7 @@ As #204: any quiz, quiz of the day, Watch the AI; `{ attempt, bests }` save; act
 languages, aliases, map clicks by code, achievements, adapter contract), `tests/ui.test.tsx`
 (typing paints the map, giving up reveals the rest), `tests/e2e/games/world-quiz.spec.ts`;
 shared world data tests in `../shared/world/tests/`.
+
+### Practice and invitations
+
+After an incomplete round, choose Practice missed answers to keep all correct entries on the board and retry the others without a countdown. Pick quizzes retain strikes. The result card links to the same quiz, seed and language. Open that link and choose Play challenge to attempt the full set. Practice and friend rounds do not write to the saved attempt, records or achievements.

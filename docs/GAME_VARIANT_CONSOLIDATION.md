@@ -5,3 +5,5 @@
 The selector is #/library/chess for example, with current filters in the query and matching entries first. Back restores filters. Old group=off links resolve to the consolidated view. All #/game/... links remain direct. Independent games such as Mahjong Solitaire and Riichi, drawing telephone and drawing guesses, and different country puzzles no longer collapse by genre. Close calls include survey scoring polarities (kept together) and Pente with captures (separate).
 
 Check tests/platform/families.test.ts for membership invariants and tests/e2e/platform.spec.ts for browser navigation.
+
+After Scale Shift there are 265 registrations and 210 library entries before filtering. The guide builder uses the same grouping. The new game stands on its own. Each of the 33 group definitions lists explicit IDs. These editorial boundaries are candidates for user review, particularly closely related rule systems with different player counts. No global migration of favourites, statistics or saved games was performed.

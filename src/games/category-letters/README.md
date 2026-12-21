@@ -63,3 +63,7 @@ Reward: points / list size. Agents: random, obvious answers, original thinker.
 check, alliteration, duplicates and votes, multi-round letters and bot answers, original beats
 obvious, achievements, adapter contract), `tests/ui.test.tsx` (solo round with review, two humans
 with the timer, watch mode), `tests/e2e/games/category-letters.spec.ts`.
+
+### Version 1.1
+
+The classic die now deals categories with a known answer for the rolled letter. Unused supported categories have priority. Full alphabet play can still require free responses and table votes for sparse letters. Previous saves retain their deal algorithm. Share a new table from its results screen to replay the same seed and options without sending player names or typed answers. Watching or joining an invitation leaves your saved table alone.
