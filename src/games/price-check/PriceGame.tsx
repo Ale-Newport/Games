@@ -105,7 +105,8 @@ export function money(v: number, currency: Currency, locale: string): string {
   return new Intl.NumberFormat(locale === 'es' ? 'es-ES' : 'en-US', {
     style: 'currency',
     currency,
-    maximumSignificantDigits: v >= 1000 ? 4 : 3,
+    // Some historical UK records include fractions of a penny.
+    ...(v < 1 ? { maximumFractionDigits: 4 } : {}),
   }).format(v);
 }
 
@@ -293,24 +294,25 @@ export function PriceGame({ services }: GameProps) {
   const it = itemAt(data, round.item);
   const sc = scale(data, it);
   const revealed = round.guess !== null;
-  const value = draft ?? Math.pow(10, (sc[0] + sc[1]) / 2);
+  const parsed = typed.trim() ? parsePrice(typed, it.currency, locale) : null;
+  const validTyped = parsed !== null && Math.log10(parsed) >= sc[0] && Math.log10(parsed) <= sc[1];
+  const value = validTyped ? parsed : (draft ?? Math.pow(10, (sc[0] + sc[1]) / 2));
+  const adjust = (v: number) => {
+    setTyped('');
+    setInvalid(false);
+    setDraft(v);
+  };
   const clampV = (v: number) => Math.min(Math.pow(10, sc[1]), Math.max(Math.pow(10, sc[0]), v));
   const credit = credits[it.id];
   const todayMoney = inToday(data, it);
 
   const lock = () => {
     if (revealed) return;
-    let v = value;
-    if (typed.trim()) {
-      const parsed = parsePrice(typed, it.currency, locale);
-      const l = parsed === null ? NaN : Math.log10(parsed);
-      if (parsed === null || !(l >= sc[0] && l <= sc[1])) {
-        setInvalid(true);
-        return;
-      }
-      v = parsed;
+    if (typed.trim() && !validTyped) {
+      setInvalid(true);
+      return;
     }
-    const s = guess(session, data, v);
+    const s = guess(session, data, value);
     const r = current(s);
     const svc = servicesRef.current;
     svc.playSound(r.score! >= 85 ? SOUNDS.great! : r.score! > 0 ? SOUNDS.good! : SOUNDS.poor!);
@@ -357,10 +359,10 @@ export function PriceGame({ services }: GameProps) {
     setView(s.count > 0 ? 'results' : 'menu');
   };
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (revealed || (e.target as HTMLElement).tagName === 'INPUT') return;
+    if (revealed || (e.target as HTMLElement).closest('button,input')) return;
     const f = e.shiftKey ? 1.5 : 1.05;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setDraft(clampV(value * f));
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setDraft(clampV(value / f));
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') adjust(clampV(value * f));
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') adjust(clampV(value / f));
     else if (e.key === 'Enter') lock();
     else return;
     e.preventDefault();
@@ -420,7 +422,7 @@ export function PriceGame({ services }: GameProps) {
               <button
                 type="button"
                 className="btn"
-                onClick={() => setDraft(clampV(value / 1.5))}
+                onClick={() => adjust(clampV(value / 1.5))}
                 aria-label="÷1.5"
                 data-testid="pc-down"
               >
@@ -430,7 +432,7 @@ export function PriceGame({ services }: GameProps) {
               <button
                 type="button"
                 className="btn"
-                onClick={() => setDraft(clampV(value * 1.5))}
+                onClick={() => adjust(clampV(value * 1.5))}
                 aria-label="×1.5"
                 data-testid="pc-up"
               >
@@ -443,9 +445,10 @@ export function PriceGame({ services }: GameProps) {
               max={1000}
               value={Math.round(((Math.log10(value) - sc[0]) / (sc[1] - sc[0])) * 1000)}
               onChange={(e) =>
-                setDraft(Math.pow(10, sc[0] + (Number(e.target.value) / 1000) * (sc[1] - sc[0])))
+                adjust(Math.pow(10, sc[0] + (Number(e.target.value) / 1000) * (sc[1] - sc[0])))
               }
               aria-label={t('play.guess')}
+              aria-valuetext={money(value, it.currency, locale)}
               className={styles.slider}
               data-testid="pc-slider"
             />
@@ -495,7 +498,7 @@ export function PriceGame({ services }: GameProps) {
             <div className={styles.scoreRow}>
               <div className={styles.score} data-grade={grade(round.score!)}>
                 <small>
-                  {round.score === 0 && round.guess! > it.price
+                  {session.rule === 'under' && round.guess! > it.price * 1.005
                     ? t('reveal.over')
                     : t('reveal.score')}
                 </small>

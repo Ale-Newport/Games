@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createTestServices } from '../../../core/game-engine/test-services';
+import { money } from '../PriceGame';
 import { Game } from '../Game';
 
 afterEach(cleanup);
@@ -55,4 +56,30 @@ describe('Price Check UI', () => {
     await waitFor(() => expect(screen.getByTestId('pc-results')).toBeTruthy());
     expect(again.calls.results[0]).toMatchObject({ mode: 'endless:under' });
   });
+});
+
+it('preserves retail cents and historical half-pennies in both locales', () => {
+  expect(money(399.99, 'USD', 'en')).toBe('$399.99');
+  expect(money(399.99, 'USD', 'es')).toContain('399,99');
+  expect(money(0.075, 'GBP', 'en')).toBe('£0.075');
+  expect(money(450313000, 'USD', 'en')).toContain('450,313,000');
+});
+it('locks the last visible adjustment even after a manual entry', async () => {
+  const { services } = createTestServices({ launchParams: { deal: '4' } });
+  render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('pc-topic-consoles'));
+  fireEvent.click(screen.getByTestId('pc-endless'));
+  const typed = screen.getByTestId('pc-typed') as HTMLInputElement;
+  fireEvent.change(typed, { target: { value: '100' } });
+  expect(screen.getByTestId('pc-value').textContent).toContain('100');
+  fireEvent.click(screen.getByTestId('pc-up'));
+  expect(typed.value).toBe('');
+  expect(screen.getByTestId('pc-slider').getAttribute('aria-valuetext')).toContain('150');
+  fireEvent.change(typed, { target: { value: 'invalid' } });
+  fireEvent.click(screen.getByTestId('pc-lock'));
+  fireEvent.change(screen.getByTestId('pc-slider'), { target: { value: '610' } });
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(typed.value).toBe('');
+  fireEvent.click(screen.getByTestId('pc-lock'));
+  expect(screen.getByTestId('pc-reveal')).toBeTruthy();
 });
