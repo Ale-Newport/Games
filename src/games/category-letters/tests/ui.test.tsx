@@ -244,3 +244,14 @@ it('protects the original draft through cancellation, practice, a rematch and ex
     else Reflect.deleteProperty(proto, 'showModal');
   }
 });
+
+it('uses the full alphabet pack only for new whole alphabet games', async () => {
+  vi.useFakeTimers();
+  const { services, getSaved } = createTestServices();
+  render(<Game services={services} />);
+  await settle(100);
+  fireEvent.click(screen.getByTestId('cl-all-letters'));
+  fireEvent.click(screen.getByTestId('cl-start'));
+  await settle(1000);
+  expect(getSaved()).toMatchObject({ state: { dealVersion: 3, settings: { allLetters: true } } });
+});

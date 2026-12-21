@@ -215,7 +215,7 @@ export function CategoryGame({
       { ...config, humans },
       invitation?.seed ?? fixedSeed ?? randomSeed() >>> 0,
       m === 'watch' ? ['AI'] : Array.from({ length: humans }, (_, i) => humanName(i)),
-      invitation?.version ?? (fixedSeed === null ? 2 : 1),
+      invitation?.version ?? (fixedSeed !== null ? 1 : config.allLetters ? 3 : 2),
     );
     setState(s);
     setMode(m);

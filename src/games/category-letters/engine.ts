@@ -9,7 +9,8 @@ import type { LocalizedText } from '../../core/i18n';
 import { normalize as surveyNormalize } from '../shared/survey/engine';
 import { EXTRA_SHEETS } from '../shared/survey/extra-sheets';
 import { SHEETS, type Band, type SheetSource } from '../shared/survey/sheets';
-import { EXTRA_CATEGORIES } from './categories';
+import { ALPHABET_TOPICS } from './alphabet';
+import { EXTRA_CATEGORIES, type ExtraCategory } from './categories';
 
 export type Lang = 'en' | 'es';
 export type Skill = 'easy' | 'normal' | 'hard';
@@ -84,9 +85,9 @@ function surveyCategories(sheets: readonly SheetSource[]): Category[] {
   return out;
 }
 
-function buildBank(): Category[] {
-  const out = surveyCategories(SHEETS);
-  for (const c of EXTRA_CATEGORIES) {
+function topics(source: readonly ExtraCategory[]): Category[] {
+  const out: Category[] = [];
+  for (const c of source) {
     const known: Record<Lang, Known[]> = { en: [], es: [] };
     for (const lang of ['en', 'es'] as const)
       for (const name of c[lang]
@@ -104,12 +105,14 @@ export function normalize(text: string): string {
   return surveyNormalize(text);
 }
 
-export const BANK: readonly Category[] = buildBank();
-export type DealVersion = 1 | 2;
+export const BANK: readonly Category[] = [...surveyCategories(SHEETS), ...topics(EXTRA_CATEGORIES)];
+export type DealVersion = 1 | 2 | 3;
 // Do not reorder either pool: even a single extra shuffle draw changes later letters.
 export const EXPANDED_BANK: readonly Category[] = [...BANK, ...surveyCategories(EXTRA_SHEETS)];
+export const ALPHABET_BANK: readonly Category[] = [...EXPANDED_BANK, ...topics(ALPHABET_TOPICS)];
+const EXPANDED_IDS = new Set(EXPANDED_BANK.map((c) => c.id));
 const ORIGINAL_IDS = new Set(BANK.map((c) => c.id));
-const BY_ID = new Map(EXPANDED_BANK.map((c) => [c.id, c]));
+const BY_ID = new Map(ALPHABET_BANK.map((c) => [c.id, c]));
 
 export function categoryById(id: string): Category {
   const c = BY_ID.get(id);
@@ -240,6 +243,8 @@ export function newGame(
   humanNames: string[] = [],
   dealVersion: DealVersion = 1,
 ): CLState {
+  if (dealVersion === 3 && !settings.allLetters)
+    throw new RangeError('Full alphabet required for table v3');
   const humans = Math.max(1, Math.min(MAX_HUMANS, settings.humans));
   const bots = Math.max(0, Math.min(MAX_BOTS, settings.bots));
   const players: Player[] = [
@@ -297,7 +302,7 @@ function supportedCategories(lang: Lang, letter: string) {
   let ids = byLetter.get(key);
   if (!ids) {
     ids = new Set(
-      EXPANDED_BANK.filter((c) => candidates(c, lang, letter).some((k) => k.key.length > 0)).map(
+      ALPHABET_BANK.filter((c) => candidates(c, lang, letter).some((k) => k.key.length > 0)).map(
         (c) => c.id,
       ),
     );
@@ -312,11 +317,11 @@ function startRound(s: CLState): CLState {
   const used = new Set(s.rounds.map((r) => r.letter));
   const fresh = [...letters].filter((l) => !used.has(l));
   const letter = rng.pick(fresh.length ? fresh : [...letters]);
-  const bank = s.dealVersion === 2 ? EXPANDED_BANK : BANK;
+  const bank = s.dealVersion === 3 ? ALPHABET_BANK : s.dealVersion === 2 ? EXPANDED_BANK : BANK;
   const deck = rng.shuffle(bank.map((c) => c.id));
-  if (s.dealVersion === 1 || s.dealVersion === 2) {
-    // Stable sort preserves seeded random order inside each tier. The full alphabet
-    // can still require free answers and table votes for sparse letters such as Ñ.
+  if (s.dealVersion !== undefined) {
+    // Stable sort preserves seeded random order inside each tier. In v3 every letter
+    // has at least twelve categories with a matching example.
     const previous = new Set(s.rounds.flatMap((r) => r.categories));
     const known = supportedCategories(s.settings.lang, letter);
     const priority = (id: string) => (known.has(id) ? 0 : 2) + Number(previous.has(id));
@@ -326,7 +331,13 @@ function startRound(s: CLState): CLState {
   const answers = s.players.map((p) =>
     p.bot
       ? categories.map((id) =>
-          botAnswer(categoryById(id), s.settings, letter, rng, s.dealVersion === 2),
+          botAnswer(
+            categoryById(id),
+            s.settings,
+            letter,
+            rng,
+            s.dealVersion === 2 || s.dealVersion === 3,
+          ),
         )
       : categories.map(() => ''),
   );
@@ -453,8 +464,15 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 export function isValidState(v: unknown): v is CLState {
   if (!isObj(v) || !isObj(v.settings) || !Array.isArray(v.players) || !Array.isArray(v.rounds))
     return false;
-  if (v.dealVersion !== undefined && v.dealVersion !== 1 && v.dealVersion !== 2) return false;
-  const ids = v.dealVersion === 2 ? BY_ID : ORIGINAL_IDS;
+  if (
+    v.dealVersion !== undefined &&
+    v.dealVersion !== 1 &&
+    v.dealVersion !== 2 &&
+    v.dealVersion !== 3
+  )
+    return false;
+  if (v.dealVersion === 3 && v.settings.allLetters !== true) return false;
+  const ids = v.dealVersion === 3 ? BY_ID : v.dealVersion === 2 ? EXPANDED_IDS : ORIGINAL_IDS;
   const st = v.settings;
   if (st.lang !== 'en' && st.lang !== 'es') return false;
   if (!LIST_SIZES.includes(st.size as never) || !TIMERS.includes(st.seconds as never)) return false;

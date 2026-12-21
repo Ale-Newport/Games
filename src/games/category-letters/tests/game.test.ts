@@ -5,6 +5,9 @@ import { Rng } from '../../../core/game-engine/random';
 import { applyCl, clActions, clEnv, pickAnswer } from '../ai-adapter';
 import {
   BANK,
+  ALPHABET_BANK,
+  ALL_LETTERS,
+  categoryById,
   EXPANDED_BANK,
   DEFAULT_SETTINGS,
   DIE,
@@ -179,7 +182,7 @@ describe('Seeded category tables', () => {
       alliteration: true,
     };
     for (const seed of [0, 42, 0xffffffff])
-      for (const version of [1, 2] as const)
+      for (const version of [1, 2, 3] as const)
         expect(readTable(encodeTable(seed, settings, version))).toEqual({
           version,
           seed,
@@ -249,3 +252,34 @@ it('allows a v2 bot to play the only matching Spanish alias for a workshop tool'
   expect(round.categories[3]).toBe('workshop');
   expect(round.answers.slice(1).map((a) => a[3])).toContain('berbiquí');
 });
+
+it.each(['en', 'es'] as const)(
+  'has twelve playable categories for every %s letter with the full die',
+  (lang) => {
+    const settings = { ...DEFAULT_SETTINGS, lang, allLetters: true, rounds: 5 as const, bots: 0 };
+    expect(new Set(ALPHABET_BANK.map((c) => c.id)).size).toBe(83);
+    const letters = new Set(ALL_LETTERS[lang]);
+    for (let seed = 0; seed < 500 && letters.size; seed++) {
+      let game = newGame(settings, seed, [], 3);
+      const rolled = new Set<string>();
+      while (game.phase !== 'done') {
+        const { categories, letter } = currentRound(game);
+        expect(rolled.has(letter)).toBe(false);
+        rolled.add(letter);
+        letters.delete(letter);
+        expect(new Set(categories).size).toBe(12);
+        const words = categories.map((id) => {
+          const known = candidates(categoryById(id), lang, letter).find((k) => k.key);
+          expect(known, letter + ' ' + id).toBeDefined();
+          return known!.name;
+        });
+        game = submitList(game, words);
+        expect(roundPoints(game)).toEqual([12]);
+        const restored: unknown = JSON.parse(JSON.stringify(game));
+        if (!isValidState(restored)) throw new Error('Rejected full alphabet game');
+        game = confirmRound(restored);
+      }
+    }
+    expect([...letters]).toEqual([]);
+  },
+);

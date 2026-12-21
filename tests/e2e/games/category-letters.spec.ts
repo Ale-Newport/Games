@@ -120,3 +120,38 @@ test('a saved table survives Escape, practice, changing the roster and a reload'
   await expect(el('input-0')).toHaveValue('');
   await expectNoHorizontalOverflow(page);
 });
+
+test('plays and shares a full Spanish Ñ table without exposing answers', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  const table = 'v3-31-es-12-120-1-1-0-normal-0-1';
+  await freshStart(page, '/game/category-letters?table=' + table, 'es');
+  const el = (id: string) => page.getByTestId('cl-' + id);
+  await el('invite').click();
+  await expect(el('letter')).toHaveText('Ñ');
+  const words = [
+    'ñandutí',
+    'Ñuble',
+    'ñu',
+    'ñoquis',
+    'ñoño',
+    'ñire',
+    'ñora',
+    'ñaño',
+    'ñandú',
+    'Ñuñoa',
+    'ñame',
+    'ñapa',
+  ];
+  for (const [i, w] of words.entries()) await el('input-' + i).fill(w.normalize('NFD'));
+  await el('done-btn').click();
+  for (let i = 0; i < 12; i++)
+    await expect(el('answer-0-' + i)).toHaveAttribute('data-verdict', 'known');
+  await expectNoHorizontalOverflow(page);
+  await el('next-round').click();
+  await page.getByRole('button', { name: 'Copiar reto' }).click();
+  const result = await page.getByLabel('Resultado', { exact: true }).inputValue();
+  expect(result).toContain('?table=' + table);
+  expect(result.normalize('NFC')).not.toMatch(/ñandutí|ñoquis/i);
+});
