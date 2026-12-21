@@ -125,3 +125,13 @@ keyboard / typed play with resume.
 None known. Dates are Wikidata's; older dates are mostly recorded in the Julian calendar, which
 differs from the Gregorian by at most 13 days, so the year could only differ for a few dates just
 around New Year.
+
+### Switching runs
+
+Schema 1 still reads the latest session. The optional `paused` list keeps the other unfinished runs. Today's and yesterday's daily remain available, with one endless slot per settings combination. A clock rollback hides later dates until they return. Input checkpoints run after 200 ms of inactivity and flush on pause, page hide, backgrounding and unmount. An abrupt process kill can lose pending writes. Archived practice stays separate.
+
+### Comparison practice
+
+A v1 invitation such as `?compare=1-37-0` contains a seed and zero-based set number. Each seed deals eight ten-pair sets. The 160 subjects have distinct IDs and labels per language. Reveals show the two values and sources. Players can review misses and share the same questions. Practice lives in memory and leaves the profile and normal runs alone. Freeze the snapshot, ordering, filters and shared dealer for existing codes when introducing another version.
+
+Endless uses difficulty, topic and era. Save the raw year separately from the marker so an incomplete input can be corrected after a reload. Each comparison matches two events of one type. Battles, wars and treaties are 8–250 years apart. The other seven types are 3–100 years apart. The gap skips year zero. Four-digit years in titles are excluded. Review titles for indirect clues before widening eligibility.

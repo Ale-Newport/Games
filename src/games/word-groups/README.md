@@ -5,7 +5,7 @@ every puzzle is original to this project, in English and in Spanish).
 
 | File                       | Role                                                              |
 | -------------------------- | ----------------------------------------------------------------- |
-| `puzzles.ts`               | 36 English and 36 Spanish puzzles (four groups, levels 0–3)       |
+| `puzzles.ts`               | 44 English and 44 Spanish puzzles (four groups, levels 0–3)       |
 | `engine.ts`                | Pure rules: select, submit, one away, mistakes, shuffle, share    |
 | `ai.ts`, `ai-adapter.ts`   | Meaning clusterer (shared word vectors); `GameEnvironment`        |
 | `WordGroupsGame.tsx` + CSS | Menu with every puzzle, grid, coloured bars, controls, end reveal |
@@ -26,13 +26,12 @@ every puzzle is original to this project, in English and in Spanish).
 ### Puzzles
 
 Written for this project. Purple groups use wordplay (hidden words, "___ pie", "esconden un
-número"…). Several words deliberately fit two groups; each puzzle was checked by hand to have
-exactly one valid split, and the test suite checks the structure (four groups of four, sixteen
+número"…). Several words deliberately fit two groups; each puzzle has one intended split. The test suite checks the structure (four groups of four, sixteen
 distinct words, labels).
 
 ### Modes
 
-The picker offers every board now. Green marks a solve, red a miss and a pause marker a saved board. The 2026 daily order stays fixed. On 1 January 2027 the menu starts a shuffled 36-day cycle per language. The first 52 boards remain the default seeded AI pool. Explicit IDs can select any puzzle. Watch follows the puzzle language. Some wordplay groups explain the link after the reveal.
+The picker offers every board now. Green marks a solve, red a miss and a pause marker a saved board. The 2026 daily order stays fixed. The 2027 calendar uses a 36-day shuffle per language. January 2028 starts a 44-day cycle. The first 52 boards remain the default seeded AI pool. Explicit IDs can select any puzzle. Watch follows the puzzle language. Some wordplay groups explain the link after the reveal.
 
 ### Save format
 
@@ -52,3 +51,9 @@ Share a solved or missed board with its board ID and a spoiler-free grid. Next s
 `tests/game.test.ts` (puzzle structure, one away, repeats, mistakes, win and loss, share grid,
 shuffle, daily, clusterer), `tests/contract.test.ts`, `tests/ui.test.tsx`,
 `tests/e2e/games/word-groups.spec.ts`.
+
+### Board picker and saves
+
+Use the arrows, Home or End to move between numbers and Enter to play. The picker measures the visible rows after window or zoom changes. Opening a numbered puzzle and returning to the menu restores focus. A normal profile save merges just this board's draft or result into IndexedDB. Reopening the tab refreshes the menu. This protects different boards played in two tabs. Simultaneous moves on one board still compete. Invitations are local practice.
+
+IDs 37–44 in each language add eight original boards. Every new fourth group has an explanation shown after solving or revealing it. Add future puzzles at the end of `puzzles.ts` with permanent IDs. Keep the 2026 and 2027 arrays and shuffle seeds intact, and snapshot the 44-board pool before adding a new rotation. Tests check duplicate sets across languages and reload the new boards after each group. Fresh player review is still needed for alternate solutions.

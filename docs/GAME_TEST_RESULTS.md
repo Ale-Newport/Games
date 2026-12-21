@@ -133,6 +133,32 @@ CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/price-check
 
 See the [continuation commands](GAME_CONTINUATION.md#reproduction-from-the-repository-root) for the full selection. Emulated phone checks do not establish device performance. Shared-device voting relies on the people present. The pause tests cover normal navigation and do not simulate abrupt power loss.
 
+## Seventh pass after c013c74
+
+### Data, engine and interface checks
+
+- The target selection for #201–246 and #265 with platform and shared modules passed 1,228 tests in 127 files. Roadmap validation passed 9 tests. The production build generated 420 linked guide pages with all 265 launch targets. The bundle-size warning remains.
+- Year Guess and Size Sense previously lost inputs on switching runs. The shared checkpoint, session recovery, pair dealer and keyboard boundary tests now pass. The Altamira replay across 730 dates retained seven historical cases and removed the five cases in 2027. No stored daily snapshot was rewritten.
+- Category Letters passed 43 focused checks. The version comparison script exercises 5,300 pairs of v3/v4 deals. It checks matching letters and category order, a listed answer remaining in v4 and no increase in bot entries. See the [measured counts](GAME_CONTENT_EXPANSION.md).
+- Two red storage tests prompted a single-transaction update API. A concurrent test runs 35 mutations through two IndexedDB connections. Both Word Groups and Theme Strands previously lost different boards played from stale menus. The browser cases now recover both. Simultaneous edits to the same board are outside that guarantee.
+- Word Groups passed 31 checks after replacing three duplicated groups. Theme Strands passed 28, including all 64 solver runs and replay of 64 seeds with and without a language setting. Generation added 16 grids without changing the prior 48.
+- Price Check and daily packs passed 65 checks. The two new hardware cases first failed to identify the price as a Wikidata record. The browser loop then resumed the previous technology run when it changed only the deal. The four hardware examples now use independent Playwright contexts to model fresh profiles. Existing resume behavior is intentional.
+- Word Rank passed 28 tests. The semantic script checked nine hints in each mode for all 649 targets (5,841 classic and 5,841 filtered) plus neighbours, score markers and correct guesses for all 520 Word Warmth targets. The optional JSON review stream was kept outside the repository.
+- The first repository run passed 5,488 of 5,489 tests. A Fading Empires game finished without a placement move because the test seeded only the board. The isolated rerun passed before the change. Seeding the second random stream in the test produced three consecutive clean two-test runs without weakening the coverage assertion. Live AI behavior is unchanged. The complete rerun passed 5,491 tests in 637 files. jsdom emitted canvas warnings. Lint, TypeScript, formatting and the production build passed.
+
+### Production Chromium
+
+These are overlapping batches on local builds with two workers and zero retries. Desktop and emulated mobile ran except where noted. Physical devices, OS share sheets, actual screen readers and human judgment are unverified.
+
+| Passed | Scope                                                                                                |
+| ------ | ---------------------------------------------------------------------------------------------------- |
+| 34/34  | Year Guess, Size Sense, checkpointing, profiles, calendar archive, fractional slider and comparisons |
+| 14/14  | Category Letters including v3 and v4 deals                                                           |
+| 50/50  | Word Groups and Theme Strands plus board picker, concurrent tabs and word archive                    |
+| 28/28  | Price Check including four separate hardware contexts and localized prices                           |
+| 16/16  | Word Rank, Word Warmth and word archive including the new Spanish filtered hint after reload         |
+| 14/14  | Desktop catalogue module batches and platform flows including worker evaluation                      |
+
 ## Open verification work
 
 The entire Playwright collection for non-target games, every accessibility and localisation path, long-session memory and render budgets, physical devices, VoiceOver, Safari, Firefox, native OS share delivery, concurrent tabs and deployed Pages behaviour remain unverified. Local counters were tested with synthetic actions. They provide no public traffic or conversion figures.

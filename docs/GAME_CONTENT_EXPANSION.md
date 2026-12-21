@@ -3,18 +3,19 @@
 | Game                          | Baseline                                                     | New scope                                               | Validation and remaining work                                                                                                                               |
 | ----------------------------- | ------------------------------------------------------------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Scale Shift                   | 0                                                            | 5,008 subject-and-model pairs in 18 models and 5 topics | Two languages, dated statistics and explicit units. 93 rows excluded for repeated labels within a kind in either language. Template variety remains finite. |
-| Word Groups                   | 16 EN, 12 ES                                                 | 36 EN, 36 ES                                            | Original boards, 4 distinct sets of 4 words, tested both structurally and by solving. Ambiguity still needs player review.                                  |
+| Word Groups                   | 16 EN, 12 ES                                                 | 44 EN, 44 ES                                            | Original boards, 4 distinct sets of 4 words, tested both structurally and by solving. Ambiguity still needs player review.                                  |
 | Both survey games             | 41 sheets with 2,068 answers                                 | 51 sheets with 2,493 answers                            | 425 new bilingual entries shared by two games. The earlier audit missed the bread sheet. Counts exclude aliases.                                            |
-| Category Letters              | 57 topics in the original code                               | 67 in v2, 83 in full alphabet v3                        | Ten survey topics in v2. Sixteen more topics in v3 support 12 entries for each letter.                                                                      |
+| Category Letters              | 57 topics in the original code                               | 67 in v2, 83 in full alphabet v3 and v4                 | Ten survey topics in v2. Sixteen more topics in v3 support 12 entries for each letter.                                                                      |
 | Quiz Arcade                   | 18 quizzes with 389 items                                    | 24 quizzes with 523 items                               | Six original quizzes using clocks, binary notation, squares, angles, instruments and kitchen actions. Counts include distractors.                           |
 | World Quiz                    | 21 quizzes                                                   | 30 quizzes                                              | 182 capital clues and 115 regional flag slides. These reuse existing countries and images.                                                                  |
 | Graph Forecast and Trend Draw | WDI snapshot of 7,615 series                                 | Same source                                             | Year controls, observation tables and unfinished drafts.                                                                                                    |
 | Plot the Point                | 18 indicator pairs                                           | 28 pairs                                                | All pairs have at least 20 playable years with at least 60 countries. Existing World Bank snapshot.                                                         |
 | Equation Guess                | 16,445 equations                                             | 21,970 equations                                        | Seven adds 5,525 answers in endless play. The six and eight character lists and daily sequence are unchanged.                                               |
-| Theme Strands                 | 12 EN, 8 ES                                                  | 24 EN, 24 ES and 260 extra Spanish hint words           | Added 28 original word pools and generated layouts. Checked spelling, full coverage, adjacency, spanning, crossing and solver completion.                   |
+| Theme Strands                 | 12 EN, 8 ES                                                  | 32 EN, 32 ES and 260 extra Spanish hint words           | Added 44 original word pools and generated layouts. Checked spelling, full coverage, adjacency, spanning, crossing and solver completion.                   |
 | Caption Battle                | 8 illustrated scenes and 32 bot captions per language        | 12 original scenes, 72 captions per language            | Six distinct choices per scene. English and Spanish descriptions for screen readers.                                                                        |
 | Price Check                   | 1,149 price records, 377 with a supplied Spanish description | 1,088 Spanish descriptions and 48 launch configurations | 711 added descriptions. 61 records lack both descriptions. Three practice decks use 27 manufacturer announcements.                                          |
-| Year Guess                    | 5,367 events                                                 | 34 bilingual clue revisions                             | Repeated names now have distinguishing text. [Sources and refresh instructions](../src/games/year-guess/README.md).                                         |
+| Size Sense                    | 5,716 snapshot rows                                          | 80 comparisons per seed                                 | One ambiguous landmark retired from new draws. Old IDs remain available.                                                                                    |
+| Year Guess                    | 5,367 events                                                 | 34 bilingual clue revisions and 80 comparisons per seed | Repeated names now have distinguishing text. [Sources and refresh instructions](../src/games/year-guess/README.md).                                         |
 | One-Star Landmarks            | 137 places and 137 review sets                               | 137 places and 185 sets per language                    | 28 alternate visits and 20 trip reviews. Three lines each in English and Spanish.                                                                           |
 | Order of Magnitude            | 5,101 source records                                         | 5,032 eligible before difficulty                        | 69 excluded for colliding labels. Source offsets stay stable.                                                                                               |
 | Rough Guess shared bank       | 6,642 finite facts plus city pairs                           | 6,581 finite facts plus city pairs                      | 61 excluded after matching kind, year and normalized name in either language. This bank also feeds Clue Ladder, Closest Call and Fact Match.                |
@@ -133,3 +134,42 @@ Vocabulary checks included [ñandutí](https://dle.rae.es/%C3%B1andut%C3%AD), [�
 ### One-Star Landmarks
 
 [Trip v1](../src/games/one-star-landmarks/tours.ts) adds 20 original fictional visits to existing places, with three progressive clues per language for 120 new lines. Each of four trips includes a stop from every region and a fifth stop from the remaining pool. No stop repeats across the four trips for a given seed. The code names the seed and trip index. Freeze row order and region assignments for v1. The 137 places, daily schedule and ordinary endless review selection are unchanged. Tests check repeated lines and distinctive answer words. Humor and difficulty still need playtesting in both languages.
+
+## Seventh pass after c013c74
+
+### Year Guess and Size Sense
+
+The two comparison modes reuse the local Wikidata snapshots. They add no source rows. Each game deals 80 pairs per seed across eight sets. Each set visits ten groups once. The shared [dealer](../src/games/shared/daily/comparisons.ts) excludes repeated IDs and label matches in either language across sets for that seed. Other seeds may overlap. The reveals link to the source records. Preserve the v1 source order and eligibility rules for shared links.
+
+- [Year Guess](../src/games/year-guess/comparisons.ts) compares events of one type. Historical pairs use 8–250 years of separation. Other types use 3–100 years. Four-digit years in titles are excluded. The gap skips year zero.
+- [Size Sense](../src/games/size-sense/comparisons.ts) compares like dimensions in the same family. The larger value is 1.2–8 times the smaller. Recheck individual heights, labels and model variants before broadening coverage.
+- [Altamira Q133575](https://www.wikidata.org/wiki/Q133575#P2048) entered the statue pool through a broader monument classification. The 22.5 m measurement does not identify a specific statue. Seven 2026 day indices retain a target or reference with a warning and a generic marker (32, 104, 122, 215, 243, 304, 346). The 2027 replay previously selected it on days 489, 582, 628, 695 and 704. All five now use eligible alternatives. Stored scores and original indices remain unchanged.
+
+### Price Check
+
+- [SNES Q183259](https://www.wikidata.org/wiki/Q183259#P2284) records $199 in 1991. The [Times-News, 6 June 1991](https://tfpl.sfo2.digitaloceanspaces.com/Newspapers/Times-News_TN499/PDF/1991_06_06.pdf#page=23) reported a planned US price of $199.95. This was an advance report. The game makes no claim that the record names a specific retail package.
+- The [Astro City Mini V record](https://www.wikidata.org/wiki/Q114713194#P2284) in the bundled snapshot is $180 in 2022. [SEGAbits, 19 October 2022](https://segabits.com/blog/2022/10/19/limited-run-games-announces-astro-city-mini-v-western-release-super-zaxxon-bonus-game-added/) reported Limited Run preorders at $159.99 for the console and $199.99 with the Style Kit. Neither proves which offer the snapshot meant. The original product page could not be verified.
+- Both use the recorded amount for scoring and label the second source as contemporary coverage after the guess. These bring the number of annotated entries to 11. Neither changes the separate launch decks.
+
+### Category Letters
+
+One human, three sharp bots, 12 categories and the first 100 seeds dealing each listed initial give 1,200 prompts and 3,600 possible bot entries per row. A covered prompt means the bots had used every distinct normalized listed choice before the player could type. People can also propose unlisted responses. This measures the local answer bank, not actual player acceptance or win rates.
+
+| Initial | v3 covered | v4 covered | v3 bot entries | v4 bot entries |
+| ------- | ---------: | ---------: | -------------: | -------------: |
+| ES Ñ    |      1,138 |          0 |          3,308 |            349 |
+| EN X    |      1,100 |          0 |          3,319 |            277 |
+| ES X    |      1,098 |          0 |          3,306 |            279 |
+| ES W    |      1,148 |          0 |          3,333 |            353 |
+| EN A    |        696 |          0 |          3,337 |          1,658 |
+
+Across all 53 initials the same [replay](../tools/check-category-bots.ts) produced 63,600 prompts. Of these, 29,653 had only one listed answer. The v3 bots covered all answers on 37,638 prompts and filled 175,798 slots. The v4 bots covered all answers on zero prompts and filled 83,033 slots. These samples give each initial equal weight.
+
+The [v4 rule](../src/games/category-letters/engine.ts) removes one normalized answer from all bots when needed, using an independent random stream. In categories with a single listed response, all bots pass. This tradeoff needs player testing and further vocabulary work. The v3 deals and earlier versions remain playable.
+
+### Word puzzles
+
+- Word Groups adds eight boards in each language (37–44) and 16 post-solve explanations. There are now 88 boards and 352 distinct four-word solutions. Structural checks cannot exclude all plausible alternatives.
+- Theme Strands adds grids 25–32 in each language. All 64 have complete non-crossing solutions. The new themes cover aquariums, metalworking, baking, bees, maps, trains, archery and earthquakes. Keep the [generator](../tools/generate-strands.ts) append-only. The seed includes position.
+- Both pickers and numeric invitations offer the new puzzles immediately. Their daily rotations retain the existing 2026 and 2027 assignments. In January 2028 Word Groups starts a 44-board cycle and Theme Strands starts a 32-board cycle per language.
+- Word Rank offers an optional filter on the existing vocabulary. Original ranks, normal guesses and the classic hint path are unchanged. An indirect hint skips any word containing the entire target after accent and case folding. It can therefore be farther away than the usual halfway point.

@@ -57,7 +57,7 @@ Refresh: `npx tsx tools/fetch-sizes.ts --force && npx tsx tools/generate-sizes.t
   | ---------- | ---------------------- | --------------- |
   | Easy       | sitelinks ≥ 30 (525)   | 1.25–3×         |
   | Normal     | sitelinks ≥ 15 (2,587) | 1.3–5×          |
-  | Hard       | all (5,716)            | 1.4–8×          |
+  | Hard       | all eligible           | 1.4–8×          |
 
   References are well-known objects (sitelinks ≥ 25) or the built-in standards, bigger or smaller
   at random; if none fits the ratio, the nearest one does. Targets are drawn family first, then
@@ -109,3 +109,13 @@ guesses, endless totals and trimming, validation, agents, adapter contract with 
 check); `tests/ui.test.tsx` (full daily with keyboard and slider, record, imperial units, resume,
 end run); `tests/e2e/games/size-sense.spec.ts` (daily sized by dragging the handle with real
 pointer moves, reload record; keyboard endless run resumed after reload; desktop and Pixel 7).
+
+### Switching runs
+
+Schema 1 still reads the latest session. The optional `paused` list keeps the other unfinished runs. Today's and yesterday's daily remain available, with one endless slot per settings combination. A clock rollback hides later dates until they return. Input checkpoints run after 200 ms of inactivity and flush on pause, page hide, backgrounding and unmount. An abrupt process kill can lose pending writes. Archived practice stays separate.
+
+### Comparison practice
+
+A v1 invitation such as `?compare=1-37-0` contains a seed and zero-based set number. Each seed deals eight ten-pair sets. The 160 subjects have distinct IDs and labels per language. Reveals show the two values and sources. Players can review misses and share the same questions. Practice lives in memory and leaves the profile and normal runs alone. Freeze the snapshot, ordering, filters and shared dealer for existing codes when introducing another version.
+
+Endless uses difficulty and topic. Store the estimate in metres so a unit change never changes a pending answer. The keyboard range supports arrows, Page Up, Page Down, Home and End. Comparisons use ten families with ratios from 1.2 to 8. The 5,716-row snapshot is unchanged. [Altamira](https://www.wikidata.org/wiki/Q133575#P2048) has an unclear measurement scope and is excluded from new Endless draws and daily v2. Legacy dates keep both the recorded value and a warning. Recheck other landmarks individually before reclassifying.
