@@ -20,12 +20,11 @@ import {
   isValidState,
   newGame,
   puzzleById,
-  puzzlesFor,
   submit,
   toggle,
   type GroupsState,
 } from './engine';
-import { PUZZLES } from './puzzles';
+import { ORIGINAL_PUZZLES } from './puzzles';
 import { RULES_VERSION, RULESET_ID } from './rules-meta';
 
 export const vectors = await loadVectors();
@@ -78,10 +77,12 @@ export const env: GameEnvironment<GroupsState, GroupsAction, GroupsState, Groups
   createInitialState: (c, seed) => {
     const p = c?.puzzle
       ? puzzleById(c.puzzle)
-      : new Rng(seed >>> 0).pick(c?.lang ? puzzlesFor(c.lang) : PUZZLES);
+      : new Rng(seed >>> 0).pick(
+          c?.lang ? ORIGINAL_PUZZLES.filter((p) => p.lang === c.lang) : ORIGINAL_PUZZLES,
+        );
     return newGame(p, seed);
   },
-  reset: (seed) => newGame(new Rng(seed >>> 0).pick(PUZZLES), seed),
+  reset: (seed) => newGame(new Rng(seed >>> 0).pick(ORIGINAL_PUZZLES), seed),
   getObservation: (s) => s,
   getLegalActions: groupActions,
   applyAction: applyGroups,

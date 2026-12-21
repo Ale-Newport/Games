@@ -338,6 +338,9 @@ export function WordGroupsGame({
           >
             <strong>{p.groups[g]!.label}</strong>
             <span>{p.groups[g]!.words.join(', ')}</span>
+            {p.groups[g]!.explanation && (
+              <small data-testid={`wg2-explanation-${g}`}>{p.groups[g]!.explanation}</small>
+            )}
           </div>
         ))}
       </div>

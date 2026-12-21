@@ -112,3 +112,43 @@ describe('Word Groups AI', () => {
     expect(solvedGroups).toBeGreaterThanOrEqual(18);
   });
 });
+
+it('keeps the original 2026 rotation and deals 36 unique puzzles per language from January 2027', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const at = (day: number) => dailyPuzzle(lang, day).id;
+    expect([0, 100, 364].map(at)).toEqual(
+      lang === 'en' ? ['en-11', 'en-1', 'en-11'] : ['es-17', 'es-10', 'es-10'],
+    );
+    const cycle = Array.from({ length: 36 }, (_, i) => at(365 + i));
+    expect(new Set(cycle)).toEqual(
+      new Set(PUZZLES.filter((p) => p.lang === lang).map((p) => p.id)),
+    );
+    expect(new Set(cycle).size).toBe(36);
+    expect(at(364)).not.toBe(at(365));
+    expect(at(401)).toBe(at(365));
+  }
+});
+
+it('has distinct solutions across the catalogue and solves each new board with a reload per group', () => {
+  const groups = new Set<string>();
+  for (const p of PUZZLES) {
+    for (const g of p.groups) {
+      const key = [...g.words].sort().join('|');
+      expect(groups.has(key), p.id + ' ' + key).toBe(false);
+      groups.add(key);
+    }
+  }
+  const additions = PUZZLES.slice(52);
+  expect(additions).toHaveLength(20);
+  for (const p of additions) {
+    expect(p.groups[3].explanation?.length).toBeGreaterThan(20);
+    let s = newGame(p, 1);
+    for (const g of p.groups) {
+      const restored: unknown = JSON.parse(JSON.stringify(s));
+      if (!isValidState(restored)) throw new Error('Rejected ' + p.id);
+      s = submit(pick(restored, g.words)).state;
+    }
+    expect(s.status).toBe('won');
+    expect(shareGrid(s)).not.toContain(p.groups[3].explanation);
+  }
+});

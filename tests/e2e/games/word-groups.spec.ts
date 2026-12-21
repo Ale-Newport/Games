@@ -34,3 +34,19 @@ test('Word Groups: shared board, perfect solve and fresh puzzle', async ({ page 
   await page.getByTestId('wg2-next').click();
   await expect(page.getByTestId('wg2-tile-BANANA')).toBeVisible();
 });
+
+for (const [id, words, explanation] of [
+  ['en-36', ['SOAK', 'SPINE', 'CASH', 'HELM'], 'OAK, PINE, ASH and ELM'],
+  ['es-32', ['TRIBUNO', 'DEDOS', 'ESTRÉS', 'BIZCOCHO'], 'UNO, DOS, TRES y OCHO'],
+] as const) {
+  test('the tricky link in ' + id + ' is explained only after solving it', async ({ page }) => {
+    await freshStart(page, '/game/word-groups?board=' + id, id.startsWith('es') ? 'es' : 'en');
+    await page.getByTestId('wg2-invite').click();
+    await expect(page.getByText(explanation, { exact: false })).toHaveCount(0);
+    for (const word of words) await page.getByTestId('wg2-tile-' + word).click();
+    await page.getByTestId('wg2-submit').click();
+    await expect(page.getByTestId('wg2-explanation-3')).toContainText(explanation);
+    await expectNoHorizontalOverflow(page);
+    await screenshot(page, 'word-groups-' + id);
+  });
+}

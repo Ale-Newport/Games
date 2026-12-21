@@ -7,6 +7,7 @@
  */
 export interface GroupSpec {
   label: string;
+  explanation?: string;
   words: [string, string, string, string];
 }
 export interface Puzzle {
@@ -17,13 +18,17 @@ export interface Puzzle {
 
 function p(id: string, lang: 'en' | 'es', ...rows: [string, string, string, string]): Puzzle {
   const groups = rows.map((r) => {
-    const [label, words] = r.split('|');
-    return { label: label!, words: words!.split(',').map((w) => w.trim()) as GroupSpec['words'] };
+    const [label, words, explanation] = r.split('|');
+    return {
+      label: label!,
+      explanation,
+      words: words!.split(',').map((w) => w.trim()) as GroupSpec['words'],
+    };
   }) as Puzzle['groups'];
   return { id, lang, groups };
 }
 
-export const PUZZLES: Puzzle[] = [
+export const ORIGINAL_PUZZLES: Puzzle[] = [
   p(
     'en-1',
     'en',
@@ -439,5 +444,171 @@ export const PUZZLES: Puzzle[] = [
     'En un periódico|TITULAR,COLUMNA,NOTICIA,PORTADA',
     'Tipos de carta|POSTAL,CERTIFICADA,ABIERTA,ANÓNIMA',
     'Casa de ___|CAMPO,MUÑECAS,APUESTAS,MONEDA',
+  ),
+];
+
+// A final field explains the trick after a group is solved. Keep both pools in
+// publication order for the picker, old daily schedules and direct board links.
+export const PUZZLES: Puzzle[] = [
+  ...ORIGINAL_PUZZLES,
+  p(
+    'en-29',
+    'en',
+    'Pottery supplies|CLAY,KILN,GLAZE,WHEEL',
+    'Hold back|CURB,CHECK,REIN,RESTRAIN',
+    'Things you spin|YARN,TOP,RECORD,WEB',
+    'Sound like letters|BEE,EYE,PEA,QUEUE|Say the four words aloud to hear B, I, P and Q.',
+  ),
+  p(
+    'en-30',
+    'en',
+    'On a camping trip|TENT,STOVE,LANTERN,COMPASS',
+    'Quick looks|PEEKS,GLANCES,GLIMPSES,PEEPS',
+    'Things you can strike|MATCH,POSE,BARGAIN,CHORD',
+    'Silent opening letters|KNIGHT,WRIST,GNOME,PSALM|The K, W, G and P disappear when you say the words.',
+  ),
+  p(
+    'en-31',
+    'en',
+    'Mark a page|FOLD,FLAG,CLIP,BOOKMARK',
+    'Types of boots|CHELSEA,HIKING,COWBOY,RAIN',
+    'Things with tongues|SHOE,BELL,FLAME,PERSON',
+    'Animals tucked inside|EDUCATE,PLANT,GRASP,SCOWL|Find CAT in eduCATe, ANT in plANT, ASP in grASP and COW in sCOWl.',
+  ),
+  p(
+    'en-32',
+    'en',
+    'Tennis calls|FAULT,LET,OUT,DEUCE',
+    'Places to sit|BENCH,STOOL,SOFA,CHAIR',
+    'What a court might have|JUDGE,JURY,CLERK,WITNESS',
+    'Double ___|AGENT,TAKE,DUTY,HEADER|A spy, a second look, two jobs and a pair of games.',
+  ),
+  p(
+    'en-33',
+    'en',
+    'Kinds of footwear|MULE,CLOG,LOAFER,SANDAL',
+    'Travel slowly|CRAWL,CREEP,INCH,TRUDGE',
+    'Imitate or pester|APE,PARROT,BADGER,HOUND|You can imitate someone or pester them.',
+    'Read backwards to get another word|DRAW,LOOP,PART,STAR|WARD, POOL, TRAP and RATS run the other way.',
+  ),
+  p(
+    'en-34',
+    'en',
+    'Musical tempos|LARGO,ADAGIO,ALLEGRO,PRESTO',
+    'Change direction|SWERVE,VEER,PIVOT,TURN',
+    'Things that take a bow|ACTOR,VIOLIN,CELLO,ARCHER|An actor bends forward. The others use a bow.',
+    'Start with a musical note|DODGE,RELAY,MIRROR,FABLE|Sing the opening letters as DO, RE, MI and FA.',
+  ),
+  p(
+    'en-35',
+    'en',
+    'Garden pests|APHID,SLUG,SNAIL,CUTWORM',
+    'Tiny quantities|DASH,PINCH,DROP,TRACE',
+    'Have a head but no face|CABBAGE,NAIL,BEER,SHOWER',
+    'After “book”|WORM,MARK,CASE,END|A bookworm reads. A bookmark saves a page. A bookcase and a bookend hold books.',
+  ),
+  p(
+    'en-36',
+    'en',
+    'A bakery order|BAGEL,ROLL,LOAF,MUFFIN',
+    'Ways to fasten|ZIP,TIE,BUCKLE,BUTTON',
+    'Kinds of knot|REEF,GRANNY,SLIP,BOWLINE',
+    'Drop the first letter to find a tree|SOAK,SPINE,CASH,HELM|OAK, PINE, ASH and ELM appear when you remove S, S, C and H.',
+  ),
+  p(
+    'es-25',
+    'es',
+    'En una colmena|ABEJA,MIEL,CERA,PANAL',
+    'Sonidos de animales|BALIDO,RELINCHO,MAULLIDO,LADRIDO',
+    'Se pueden montar|CABALLO,MUEBLE,ESCENA,TIENDA',
+    'Empiezan por un mes abreviado|ENERGÍA,FEBRIL,MARTILLO,ABRIGO|ENE, FEB, MAR y ABR son los cuatro primeros meses del año.',
+  ),
+  p(
+    'es-26',
+    'es',
+    'Utensilios de costura|DEDAL,AGUJA,HILO,TIJERAS',
+    'Partes de una flor|PÉTALO,SÉPALO,ESTAMBRE,PISTILO',
+    'Tienen cuello|CAMISA,BOTELLA,JIRAFA,CISNE',
+    'Se leen igual en ambos sentidos|RADAR,SALAS,SERES,SOMOS|Empieza por la última letra y retrocede hasta la primera.',
+  ),
+  p(
+    'es-27',
+    'es',
+    'Partes de una casa|TEJADO,PARED,SUELO,VENTANA',
+    'Palabras de imprenta|CURSIVA,NEGRITA,SUBRAYADO,VERSALITA',
+    'Se pueden abrir|CUENTA,PARAGUAS,DEBATE,PUERTA',
+    'Siguen a «hoja de»|RUTA,CÁLCULO,AFEITAR,PAPEL|Una hoja de ruta, de cálculo, de afeitar o de papel.',
+  ),
+  p(
+    'es-28',
+    'es',
+    'Legumbres|LENTEJA,GARBANZO,ALUBIA,GUISANTE',
+    'En la pescadería|MERLUZA,SARDINA,BACALAO,DORADA',
+    'Se pueden pelar|NARANJA,PATATA,CABLE,PLÁTANO',
+    'Contienen un astro|GIRASOL,LUNAR,MARTES,ESTRELLATO|SOL, LUNA, MARTE y ESTRELLA se esconden en las cuatro palabras.',
+  ),
+  p(
+    'es-29',
+    'es',
+    'En un puerto|MUELLE,FARO,GRÚA,DIQUE',
+    'Tipos de viento|BRISA,VENDAVAL,CIERZO,LEVANTE',
+    'Pueden llevar velas|GOLETA,TARTA,CANDELABRO,FRAGATA',
+    'Mar de ___|FONDO,DUDAS,LÁGRIMAS,NUBES|Un mar de dudas expresa incertidumbre. Un mar de nubes puede verse desde una cima.',
+  ),
+  p(
+    'es-30',
+    'es',
+    'En el escritorio|GRAPADORA,CLIP,BOLÍGRAFO,CARPETA',
+    'Maniobras al volante|FRENAR,GIRAR,ADELANTAR,APARCAR',
+    'Se pueden perder|LLAVES,TIEMPO,PACIENCIA,PARTIDO',
+    'Van después de «punto»|FINAL,MUERTO,CIEGO,MEDIO|Punto final, punto muerto, punto ciego y punto medio.',
+  ),
+  p(
+    'es-31',
+    'es',
+    'Deportes de equipo|RUGBI,HOCKEY,BALONMANO,VOLEIBOL',
+    'En una piscina|CORCHERA,TRAMPOLÍN,GORRO,ESCALERA',
+    'Partes del cuerpo con otro uso|BRAZO,BOCA,OJO,PIE|El brazo de un sillón, la boca del metro, el ojo de una aguja y el pie de una lámpara.',
+    'Verbo más sustantivo plural|SACACORCHOS,ABRELATAS,PARARRAYOS,LAVAPLATOS|Saca corchos, abre latas, para rayos y lava platos.',
+  ),
+  p(
+    'es-32',
+    'es',
+    'Se tocan soplando|OBOE,FLAUTA,TROMPETA,CLARINETE',
+    'En un concierto|ESCENARIO,PÚBLICO,ALTAVOZ,ENTRADA',
+    'Se pueden afinar|GUITARRA,VOZ,OÍDO,PUNTERÍA',
+    'Terminan en un número|TRIBUNO,DEDOS,ESTRÉS,BIZCOCHO|Lee las últimas letras para ver UNO, DOS, TRES y OCHO, sin contar las tildes.',
+  ),
+  p(
+    'es-33',
+    'es',
+    'Materiales de construcción|LADRILLO,CEMENTO,ARENA,YESO',
+    'Se usan para medir|REGLA,COMPÁS,BÁSCULA,RELOJ',
+    'Unidades de longitud|MILLA,PIE,PULGADA,YARDA',
+    'Al revés forman otra palabra|ROMA,RATA,SACO,ARROZ|AMOR, ATAR, OCAS y ZORRA.',
+  ),
+  p(
+    'es-34',
+    'es',
+    'En un tren|VAGÓN,ASIENTO,PASILLO,REVISOR',
+    'Sirven para sujetar|PINZA,GANCHO,IMÁN,CUERDA',
+    'Se puede subir|PRECIO,VOLUMEN,CUESTA,ARCHIVO',
+    'Delante de «real»|CAMINO,CASA,TIEMPO,PAVO|Camino real, casa real, tiempo real y pavo real.',
+  ),
+  p(
+    'es-35',
+    'es',
+    'Instrumentos de cuerda|VIOLÍN,VIOLA,ARPA,LAÚD',
+    'En una partitura|SILENCIO,COMPÁS,CLAVE,NOTA',
+    'Se pueden tocar|TIMBRE,CAMPANA,FONDO,PUERTA',
+    'Empiezan con una bebida|CAFETERA,TETERA,VINOTECA,AGUACERO|Se leen CAFÉ, TÉ, VINO y AGUA si se ignoran las tildes.',
+  ),
+  p(
+    'es-36',
+    'es',
+    'Figuras con lados rectos|ROMBO,CUADRADO,TRIÁNGULO,PENTÁGONO',
+    'En el circo|PAYASO,TRAPECISTA,MAGO,DOMADOR',
+    'Se pueden lanzar|PELOTA,MENSAJE,COHETE,MONEDA',
+    'Llevan el nombre de una letra al principio|CERA,PELO,TECHO,DEDO|CE, PE, TE y DE son los nombres de cuatro consonantes.',
   ),
 ];
