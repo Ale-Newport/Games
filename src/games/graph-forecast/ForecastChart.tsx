@@ -77,6 +77,7 @@ export function ForecastChart({
   const last = useRef<{ x: number; y: number } | null>(null);
   const draftRef = useLatest(draft);
   const [cursor, setCursor] = useState(0);
+  const [showYears, setShowYears] = useState(false);
   const [drawing, setDrawing] = useState(false);
   // Handlers read the ref: moves can arrive before React re-renders with the new state.
   const pointer = useRef<number | null>(null);
@@ -230,6 +231,13 @@ export function ForecastChart({
 
   const es = locale === 'es';
   const display = (v: number) => formatValue(v, series.indicator, locale);
+  const selected = yearLabel(first + cursor);
+  const controlValue = cursorValue ?? lastVisible;
+  const setYearValue = (value: number) => {
+    const edited = draft.slice();
+    edited[cursor] = clampTo(c, value);
+    onDraft(edited);
+  };
   return (
     <>
       <div
@@ -406,6 +414,96 @@ export function ForecastChart({
           </p>
         )}
       </div>
+      {!revealed && (
+        <details
+          className={styles.breakdown}
+          onToggle={(e) => setShowYears(e.currentTarget.open)}
+          data-testid="year-editor"
+        >
+          <summary>
+            {es ? 'Consultar datos y ajustar por año' : 'View data and adjust by year'}
+          </summary>
+          {showYears && (
+            <>
+              <p>
+                {es
+                  ? 'Fija el último año para unir los puntos. Luego puedes ajustar cualquier año.'
+                  : 'Set the last year to connect the points. You can still adjust any year.'}
+              </p>
+              <div className={styles.editor}>
+                <label>
+                  {es ? 'Año' : 'Year'}
+                  <select
+                    className="input"
+                    value={cursor}
+                    onChange={(e) => setCursor(Number(e.target.value))}
+                  >
+                    {draft.map((_, i) => (
+                      <option key={i} value={i}>
+                        {yearLabel(first + i)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {es ? 'Tu curva' : 'Your curve'} · {display(controlValue)}
+                  <input
+                    type="range"
+                    min={0}
+                    max={1000}
+                    value={Math.round((1000 * (controlValue - c.lo)) / (c.hi - c.lo))}
+                    aria-label={(es ? 'Valor para ' : 'Value for ') + selected}
+                    aria-valuetext={display(controlValue)}
+                    onChange={(e) =>
+                      setYearValue(c.lo + ((c.hi - c.lo) * Number(e.target.value)) / 1000)
+                    }
+                  />
+                </label>
+              </div>
+              <div className={styles.yearActions}>
+                <button type="button" className="btn" onClick={() => setYearValue(controlValue)}>
+                  {es ? 'Fijar ' : 'Set '}
+                  {selected}
+                </button>
+                <button type="button" className="btn" onClick={() => setCursor(n - 1)}>
+                  {es ? 'Último año' : 'Last year'}
+                </button>
+              </div>
+              <div
+                className={styles.yearList}
+                tabIndex={0}
+                role="region"
+                aria-label={es ? 'Valores por año' : 'Yearly values'}
+              >
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">{es ? 'Año' : 'Year'}</th>
+                      <th scope="col">{es ? 'Dato visible' : 'Observed'}</th>
+                      {guide && <th scope="col">{es ? 'Mundo' : 'World'}</th>}
+                      <th scope="col">{es ? 'Tu curva' : 'Your curve'}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Array.from({ length: L }, (_, i) => {
+                      const reference = guide?.[i];
+                      const guess = draft[i - first] ?? complete?.[i - first];
+                      return (
+                        <tr key={i} aria-current={i === first + cursor ? 'true' : undefined}>
+                          <th scope="row">{yearLabel(i)}</th>
+                          <td>{i < first ? display(values[i]!) : '—'}</td>
+                          {guide && <td>{reference == null ? '—' : display(reference)}</td>}
+                          <td>{guess == null ? '—' : display(guess)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </details>
+      )}
       {pred && (
         <details className={styles.breakdown}>
           <summary>{es ? 'Comparar año a año' : 'Compare year by year'}</summary>

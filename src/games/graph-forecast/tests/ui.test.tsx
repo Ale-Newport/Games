@@ -103,3 +103,20 @@ it('restores a partial daily drawing, clears it and drops stale edits after scor
   fireEvent.click(screen.getByTestId('gf-next'));
   expect((again.getSaved() as typeof saved).draft.every((v) => v === null)).toBe(true);
 });
+
+it('adjusts a forecast without drawing and hides the true observations until scoring', async () => {
+  const { services } = createTestServices();
+  render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('gf-daily'));
+  const details = screen.getByTestId('year-editor');
+  fireEvent.click(details.querySelector('summary')!);
+  fireEvent.click(await screen.findByText('Last year'));
+  fireEvent.change(screen.getByRole('slider'), { target: { value: '700' } });
+  expect(screen.getByTestId('gf-chart').dataset.complete).toBe('true');
+  const last = details.querySelector('tbody tr:last-child')!;
+  expect(last.querySelector('td')?.textContent).toBe('—');
+  expect(last.querySelector('td:last-child')?.textContent).not.toBe('—');
+  fireEvent.click(screen.getByTestId('gf-submit'));
+  expect(screen.getByTestId('gf-score')).toBeTruthy();
+  expect(screen.queryByTestId('year-editor')).toBeNull();
+});

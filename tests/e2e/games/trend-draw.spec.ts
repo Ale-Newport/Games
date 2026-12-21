@@ -74,3 +74,30 @@ test('Trend Draw: clear, keyboard drawing and resume after a reload', async ({ p
   await page.getByTestId('td-end').click();
   await expect(page.getByTestId('td-final')).toHaveText(/^\d+ \/ 100$/);
 });
+
+test('an unfinished pointer drawing survives reload with world values and no hidden observations', async ({
+  page,
+}) => {
+  await freshStart(page, '/game/trend-draw?deal=8');
+  await page.getByTestId('td-endless').click();
+  await draw(page, 1);
+  await waitForStored(
+    page,
+    (v) =>
+      Array.isArray((v as { draft?: unknown })?.draft) &&
+      typeof (v as { draft: unknown[] }).draft.at(-1) === 'number',
+  );
+  await page.reload();
+  await page.getByTestId('td-resume').click();
+  await expect(page.getByTestId('gf-chart')).toHaveAttribute('data-complete', 'true');
+  const editor = page.getByTestId('year-editor');
+  await editor.locator('summary').click();
+  await expect(editor.getByRole('columnheader', { name: 'World' })).toBeVisible();
+  const rows = editor.locator('tbody tr');
+  await expect(rows.first().locator('td').first()).not.toHaveText('—');
+  for (const row of (await rows.all()).slice(1))
+    await expect(row.locator('td').first()).toHaveText('—');
+  await expectNoHorizontalOverflow(page);
+  await page.getByTestId('td-submit').click();
+  await expect(page.getByTestId('td-reveal')).toBeVisible();
+});

@@ -88,3 +88,25 @@ test('Graph Forecast: endless run with the keyboard, resumed after a reload', as
   await page.getByTestId('gf-end').click();
   await expect(page.getByTestId('gf-final')).toHaveText(/^\d+ \/ 100$/);
 });
+
+test('the yearly controls allow a complete Spanish forecast without freehand gestures', async ({
+  page,
+}) => {
+  await freshStart(page, '/game/graph-forecast?deal=35', 'es');
+  await page.getByTestId('gf-endless').click();
+  const editor = page.getByTestId('year-editor');
+  await editor.locator('summary').click();
+  await editor.getByRole('button', { name: 'Último año' }).click();
+  const slider = editor.getByRole('slider');
+  await slider.press('Home');
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveValue('1');
+  const fields = editor.locator('tbody tr').last().locator('td');
+  await expect(fields.first()).toHaveText('—');
+  await expect(fields.last()).not.toHaveText('—');
+  await expectNoHorizontalOverflow(page);
+  await screenshot(page, 'forecast-year-editor');
+  await page.getByTestId('gf-submit').click();
+  await expect(page.getByTestId('gf-reveal')).toBeVisible();
+  await expect(editor).toHaveCount(0);
+});
