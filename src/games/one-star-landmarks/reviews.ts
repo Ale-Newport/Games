@@ -1796,3 +1796,152 @@ export const REVIEWS: Record<string, Review> = {
     ],
   },
 };
+
+// Second voices for returning visitors. These are original fictional complaints.
+// Keep earlier line sets available for saves that predate multiple voices.
+export const SECOND_VISITS: Record<string, Pick<Review, 'en' | 'es'>> = {
+  Q513: {
+    en: [
+      'My chocolate bar was too hard to bite.',
+      'The guide said the queue up ahead was for the summit, not a café.',
+      'I got to the highest point above sea level and there was still cloud above me.',
+    ],
+    es: [
+      'No había quien mordiera mi chocolatina.',
+      'Según el guía, la cola era para llegar a la cima y no para un café.',
+      'Llegué al punto más alto sobre el nivel del mar y aún tenía nubes por encima.',
+    ],
+  },
+  Q12501: {
+    en: [
+      'The shortcut on my map turned out to be a staircase.',
+      'Every ridge had another lookout and yet more stairs.',
+      'I wanted a photo of both ends of this ancient fortification. My panorama mode gave up.',
+    ],
+    es: [
+      'El atajo del mapa resultó ser una escalera.',
+      'En cada cresta había otra atalaya y más escalones.',
+      'Quería sacar los dos extremos de esta fortificación antigua. El modo panorámico se rindió.',
+    ],
+  },
+  Q243: {
+    en: [
+      'The picnic underneath was the best bit.',
+      'Four enormous feet and nowhere to put my bike.',
+      'Do they really need all that iron just to hang a few sparkling lights above the river?',
+    ],
+    es: [
+      'Lo mejor fue el pícnic de abajo.',
+      'Cuatro patas enormes y ni un sitio para dejar la bici.',
+      '¿De verdad hace falta tanto hierro para colgar unas luces centelleantes sobre el río?',
+    ],
+  },
+  Q9141: {
+    en: [
+      'I spent the whole morning waiting for still water.',
+      'My photo of the reflection has a duck in the middle.',
+      'At least the white marble dome and the four minarets are still visible above the pool.',
+    ],
+    es: [
+      'Pasé toda la mañana esperando a que se calmara el agua.',
+      'En mi foto del reflejo sale un pato en medio.',
+      'Al menos se ven la cúpula de mármol blanco y los cuatro minaretes sobre el estanque.',
+    ],
+  },
+  Q19675: {
+    en: [
+      'I got lost looking for the exit.',
+      'The woman everyone came to see was much smaller than the crowd around her.',
+      'I followed the signs back to the glass pyramid. She was still smiling.',
+    ],
+    es: [
+      'Me perdí buscando la salida.',
+      'La mujer que todos venían a ver era mucho más pequeña que el gentío que la rodeaba.',
+      'Seguí las señales hasta la pirámide de cristal. Ella seguía sonriendo.',
+    ],
+  },
+  Q14452: {
+    en: [
+      'Nobody waved back from the shore.',
+      'I had the sea behind me and a row of very long faces ahead.',
+      'All that way across the Pacific to be ignored by enormous stone figures.',
+    ],
+    es: [
+      'Nadie me devolvió el saludo desde la orilla.',
+      'Tenía el océano a mi espalda y una fila de caras larguísimas delante.',
+      'Crucé el Pacífico para que unas figuras enormes de piedra me ignoraran.',
+    ],
+  },
+  Q23883: {
+    en: [
+      'I packed a snorkel for nothing.',
+      'Trying to dive was like pushing a cork underwater.',
+      'I floated so well in that salty water that I could read a newspaper. It was yesterday’s.',
+    ],
+    es: [
+      'Traje el tubo de buceo para nada.',
+      'Intentar sumergirme era como hundir un corcho.',
+      'Flotaba tan bien en aquella agua salada que pude leer el periódico. Era el de ayer.',
+    ],
+  },
+  Q7350: {
+    en: [
+      'I expected a shortcut. We spent ages standing still.',
+      'Our enormous ship waited patiently while the water level changed.',
+      'A series of locks between two oceans, and I still have to carry my own luggage.',
+    ],
+    es: [
+      'Esperaba un atajo. Nos pasamos horas parados.',
+      'Nuestro enorme barco esperó pacientemente mientras cambiaba el nivel del agua.',
+      'Tantas esclusas entre dos océanos y aún tengo que cargar con mi equipaje.',
+    ],
+  },
+  Q9202: {
+    en: [
+      'The ferry ride was over much too soon.',
+      'I got a stiff neck trying to count the points on her crown.',
+      'She has a torch in one hand and a tablet in the other. No spare hand to wave at our boat.',
+    ],
+    es: [
+      'El viaje en ferri se me hizo cortísimo.',
+      'Me quedé con tortícolis al contar las puntas de su corona.',
+      'Lleva una antorcha en una mano y una tabla en la otra. Ni una mano libre para saludar al barco.',
+    ],
+  },
+  Q676203: {
+    en: [
+      'The morning mist took my entire photo slot.',
+      'When it cleared I saw hundreds of green terraces and absolutely no escalators.',
+      'All those Inca stone walls on a ridge high in the Andes, and I forgot my walking boots.',
+    ],
+    es: [
+      'La niebla se comió todo el tiempo que tenía para fotos.',
+      'Al despejarse vi cientos de terrazas verdes y ni una escalera mecánica.',
+      'Tantos muros incas en una cresta de los Andes y yo sin mis botas de montaña.',
+    ],
+  },
+  Q10285: {
+    en: [
+      'I arrived early to get the best seat.',
+      'The oval arena had no floor in the middle and I could see the passages underneath.',
+      'They kept the arches but apparently the gladiators stopped performing ages ago.',
+    ],
+    es: [
+      'Llegué pronto para elegir el mejor asiento.',
+      'Faltaba suelo en el centro de la arena ovalada y se veían los pasadizos de abajo.',
+      'Conservaron los arcos pero parece que los gladiadores dejaron de actuar hace siglos.',
+    ],
+  },
+  Q39671: {
+    en: [
+      'The audio guide did most of the talking.',
+      'I went round in a circle looking for the front door.',
+      'Apparently these enormous upright stones are best at sunrise on the solstice. I came at lunchtime.',
+    ],
+    es: [
+      'La audioguía acaparó la conversación.',
+      'Di una vuelta en círculo buscando la entrada principal.',
+      'Dicen que estas enormes piedras verticales se ven mejor al amanecer del solsticio. Vine a comer.',
+    ],
+  },
+};

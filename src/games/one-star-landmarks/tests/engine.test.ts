@@ -28,7 +28,7 @@ import {
   shareText,
   type Session,
 } from '../engine';
-import { REVIEWS } from '../reviews';
+import { REVIEWS, SECOND_VISITS } from '../reviews';
 
 const idx = (en: string) => DATA.findIndex((r) => r[1] === en);
 const place = (en: string) => placeAt(DATA, idx(en));
@@ -50,23 +50,34 @@ describe('data and reviews', () => {
   });
 
   it('each review has three lines per language and never names its place or country', () => {
+    const lines = new Set<string>();
+    for (const id of Object.keys(SECOND_VISITS)) expect(REVIEWS[id]).toBeDefined();
     for (const [qid, en, es] of DATA) {
-      const r = REVIEWS[qid]!;
-      expect(r.en).toHaveLength(3);
-      expect(r.es).toHaveLength(3);
-      const text = fold([...r.en, ...r.es].join(' '));
-      // The distinctive words of the name (not “tower”, “palace”…) must not appear.
-      const common = new Set(
-        'the of and de la el del los las great mount monte tower torre palace palacio bridge puente castle castillo national park parque nacional museum museo cathedral catedral square plaza falls cataratas lake lago lakes lagos island isla gate puerta wall muro gran valley valle kings reyes st san sea mar dead muerto building edificio city ciudad temple templo museu sign chapel capilla basilica basilica stadium estadio de arc arco gallery galeria fountain fontana house opera abbey abadia new little sirenita glacier glaciar strip lines lineas giant gigante causeway calzada mountain montana table mesa tunnel cliffs acantilados monasterio arch towers torres harbour bahia'.split(
-          ' ',
-        ),
-      );
-      for (const name of [en, es])
-        for (const w of fold(name).split(' '))
-          if (w.length > 3 && !common.has(w))
-            expect(text, `${en}: “${w}”`).not.toMatch(new RegExp(`\\b${w}\\b`));
-      for (const c of r.country.flatMap((x) => x.split('/')))
-        expect(text, `${en}: country`).not.toMatch(new RegExp(`\\b${fold(c)}\\b`));
+      for (const r of [
+        REVIEWS[qid]!,
+        ...(SECOND_VISITS[qid] ? [{ ...REVIEWS[qid]!, ...SECOND_VISITS[qid]! }] : []),
+      ]) {
+        for (const line of [...r.en, ...r.es]) {
+          const label = fold(line);
+          expect(lines.has(label), qid + ': ' + line).toBe(false);
+          lines.add(label);
+        }
+        expect(r.en).toHaveLength(3);
+        expect(r.es).toHaveLength(3);
+        const text = fold([...r.en, ...r.es].join(' '));
+        // The distinctive words of the name (not “tower”, “palace”…) must not appear.
+        const common = new Set(
+          'the of and de la el del los las great mount monte tower torre palace palacio bridge puente castle castillo national park parque nacional museum museo cathedral catedral square plaza falls cataratas lake lago lakes lagos island isla gate puerta wall muro gran valley valle kings reyes st san sea mar dead muerto building edificio city ciudad temple templo museu sign chapel capilla basilica basilica stadium estadio de arc arco gallery galeria fountain fontana house opera abbey abadia new little sirenita glacier glaciar strip lines lineas giant gigante causeway calzada mountain montana table mesa tunnel cliffs acantilados monasterio arch towers torres harbour bahia'.split(
+            ' ',
+          ),
+        );
+        for (const name of [en, es])
+          for (const w of fold(name).split(' '))
+            if (w.length > 3 && !common.has(w))
+              expect(text, `${en}: “${w}”`).not.toMatch(new RegExp(`\\b${w}\\b`));
+        for (const c of r.country.flatMap((x) => x.split('/')))
+          expect(text, `${en}: country`).not.toMatch(new RegExp(`\\b${fold(c)}\\b`));
+      }
     }
   });
 
@@ -242,4 +253,18 @@ describeAdapterContract(env, {
     expect(Object.keys(o).sort()).toEqual(['guessed', 'hints', 'lines', 'round', 'total']);
     expect(JSON.stringify(o)).not.toContain(DATA[current(s).target]![0]);
   },
+});
+
+it('rotates every available region and difficulty through exhaustion, even across restarts', () => {
+  for (const region of ['all', ...REGIONS] as const)
+    for (const d of ['easy', 'normal', 'hard'] as const) {
+      const n = pool(DATA, d, region).length;
+      const seen = new Set<number>();
+      for (let i = 0; i < n; i++) {
+        const r = current(newEndless(DATA, 20, d, region, seen));
+        expect(seen.has(r.target)).toBe(false);
+        seen.add(r.target);
+      }
+      expect(current(newEndless(DATA, 20, d, region, seen)).target).toBe([...seen][0]);
+    }
 });

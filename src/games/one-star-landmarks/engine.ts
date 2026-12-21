@@ -7,7 +7,7 @@
  */
 import { Rng, type RngState } from '../../core/game-engine/random';
 import { greatCircleKm } from '../rough-guess/engine';
-import { REVIEWS, type Review } from './reviews';
+import { REVIEWS, SECOND_VISITS, type Review } from './reviews';
 
 export type Region = 'europe' | 'americas' | 'asia' | 'africa-oceania';
 export const REGIONS: Region[] = ['europe', 'americas', 'asia', 'africa-oceania'];
@@ -106,6 +106,7 @@ export function pool(d: readonly PlaceRow[], diff: Difficulty, region: RegionFil
 
 export interface Round {
   target: number;
+  secondVisit?: boolean;
   guesses: number[];
   status: 'playing' | 'won' | 'lost';
   score: number | null;
@@ -141,7 +142,11 @@ function addRound(s: Session, d: readonly PlaceRow[], avoid: ReadonlySet<number>
   if (!ids.length) ids = pool(d, 'hard', s.region);
   const fresh = ids.filter((i) => !used.has(i));
   if (fresh.length) ids = fresh;
-  else ids = ids.filter((i) => !s.rounds.slice(-3).some((r) => r.target === i));
+  else {
+    // All eligible places have appeared. The persisted set is oldest first.
+    const recent = [...avoid, ...s.rounds.map((r) => r.target)];
+    ids = [ids.reduce((a, b) => (recent.lastIndexOf(a) <= recent.lastIndexOf(b) ? a : b))];
+  }
   // The daily spreads its places over the regions (never two in a row from one region).
   if (s.mode === 'daily' && s.rounds.length) {
     const last = d[s.rounds[s.rounds.length - 1]!.target]![5];
@@ -149,7 +154,13 @@ function addRound(s: Session, d: readonly PlaceRow[], avoid: ReadonlySet<number>
     if (other.length) ids = other;
   }
   const target = rng.pick(ids);
-  const rounds = [...s.rounds, { target, guesses: [], status: 'playing' as const, score: null }];
+  const secondVisit =
+    !!SECOND_VISITS[d[target]![0]] &&
+    (s.mode === 'daily' ? Math.floor(s.day / 7) % 2 === 1 : (s.rng[0]! & 1) === 1);
+  const rounds = [
+    ...s.rounds,
+    { target, secondVisit, guesses: [], status: 'playing' as const, score: null },
+  ];
   return { ...s, rng: rng.state, rounds: s.mode === 'daily' ? rounds : rounds.slice(-KEEP_ROUNDS) };
 }
 
@@ -185,6 +196,9 @@ export const newEndless = (
   limit = 0,
 ) => addRound(base('endless', -1, diff, region, limit, seed), d, avoid);
 
+export function reviewFor(p: Place, r: Round) {
+  return (r.secondVisit && SECOND_VISITS[p.qid]) || p.review;
+}
 export const current = (s: Session): Round => s.rounds[s.rounds.length - 1]!;
 export const awaiting = (s: Session) => s.status === 'playing' && current(s).status === 'playing';
 
@@ -305,6 +319,7 @@ export function isSession(v: unknown, d?: readonly PlaceRow[]): v is Session {
     s.rounds.every(
       (r) =>
         okPlace(r.target) &&
+        (r.secondVisit === undefined || typeof r.secondVisit === 'boolean') &&
         Array.isArray(r.guesses) &&
         r.guesses.length <= MAX_GUESSES &&
         r.guesses.every(okPlace) &&

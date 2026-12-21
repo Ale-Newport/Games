@@ -40,6 +40,7 @@ import {
   newEndless,
   next,
   placeAt,
+  reviewFor,
   POINTS,
   REGION_FILTERS,
   search,
@@ -281,7 +282,7 @@ export function OneStarGame({ services }: GameProps) {
     if (won && nr.guesses.length === 1) svc.unlockAchievement('first-guess');
     if (won && nr.guesses.length === MAX_GUESSES) svc.unlockAchievement('last-chance');
     if (record.found >= 50) svc.unlockAchievement('globetrotter');
-    const seen = [...savedRef.current.seen.filter((k) => k !== nr.target), nr.target].slice(-100);
+    const seen = [...savedRef.current.seen.filter((k) => k !== nr.target), nr.target];
     let daily = savedRef.current.daily;
     if (s.status === 'done') {
       svc.recordResult({
@@ -378,11 +379,13 @@ export function OneStarGame({ services }: GameProps) {
             </span>
           </span>
         </header>
-        {p.review[lang].slice(0, shown).map((line, i) => (
-          <p key={i} className={styles.line} data-testid={`os-line-${i}`}>
-            {line}
-          </p>
-        ))}
+        {reviewFor(p, r)
+          [lang].slice(0, shown)
+          .map((line, i) => (
+            <p key={i} className={styles.line} data-testid={`os-line-${i}`}>
+              {line}
+            </p>
+          ))}
         {shown < 3 && <p className={styles.more}>{t('review.more')}</p>}
       </article>
 

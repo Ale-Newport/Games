@@ -26,6 +26,7 @@ import {
   newEndless,
   next,
   placeAt,
+  reviewFor,
   type Difficulty,
   type Hint,
   type PlaceRow,
@@ -57,7 +58,7 @@ export function observe(s: Session): Observation {
   return {
     round: s.count,
     total: s.total,
-    lines: { en: p.review.en.slice(0, n), es: p.review.es.slice(0, n) },
+    lines: { en: reviewFor(p, r).en.slice(0, n), es: reviewFor(p, r).es.slice(0, n) },
     hints: r.guesses.filter((g) => g !== r.target).map((g) => hintFor(DATA, g, r.target)),
     guessed: [...r.guesses],
   };
