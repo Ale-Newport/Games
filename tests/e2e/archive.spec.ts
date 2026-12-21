@@ -73,3 +73,28 @@ test('the open menu switches to a new daily at local midnight', async ({ page })
   await page.getByText('Practice a past daily').click();
   await expect(page.getByLabel('Challenge date')).toHaveValue('2026-01-31');
 });
+
+test('a mismatched pack never mounts play and the correct pack restores the new review', async ({
+  page,
+}) => {
+  const start = await page.evaluate(() => new Date(2027, 0, 2, 12).getTime());
+  await page.clock.setFixedTime(start);
+  const route = '/game/one-star-landmarks?challengeDate=2027-01-01';
+  await freshStart(page, route + '&pack=1');
+  const error = page.getByText('This challenge date or version is unavailable.');
+  await expect(error).toBeVisible();
+  const daily = page.getByTestId('os-daily');
+  await expect(daily).toHaveCount(0);
+  await page.getByText('Back to today').click();
+  await expect(daily).toBeVisible();
+  await page.goto('./#' + route + '&pack=2');
+  await expect(page.getByTestId('challenge-date')).toContainText('Archive');
+  await daily.click();
+  await page.getByTestId('os-input').fill('Statue of Liberty');
+  await page.getByTestId('os-option-0').click();
+  await page.getByTestId('os-next').click();
+  await expect(page.getByTestId('os-line-0')).toHaveText('My ears popped before lunch.');
+  await page.goto('./#/game/one-star-landmarks?challengeDate=2027-02-01&pack=2');
+  await expect(error).toBeVisible();
+  await expect(daily).toHaveCount(0);
+});
