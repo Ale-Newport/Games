@@ -2,7 +2,7 @@
  * Real statistical time series for the data games (World Bank World Development Indicators,
  * CC BY 4.0), built by tools/generate-stats.ts into `wdi.json`: for every indicator × country or
  * region, the most recent run of consecutive reported years (≥ 20). Pure helpers only — the JSON
- * is loaded lazily (`loadStats`) by the games and statically by their AI adapters.
+ * is loaded lazily (`loadStats`) by the games and their AI adapters through the same module.
  */
 import { INDICATOR_BY_CODE, INDICATORS, type Indicator, type StatTopic } from './indicators';
 

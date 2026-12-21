@@ -14,8 +14,7 @@ import {
   type Outcome,
 } from '../../ai/protocols/types';
 import { forecast, METHODS, type Method } from '../shared/stats/forecast';
-import raw from '../shared/stats/wdi.json';
-import { seriesAt, type StatsData } from '../shared/stats/stats';
+import { loadStats, seriesAt } from '../shared/stats/stats';
 import {
   clampTo,
   computerForecast,
@@ -32,7 +31,7 @@ import {
 } from './engine';
 import { RULES_VERSION, RULESET_ID } from './rules-meta';
 
-const DATA = raw as unknown as StatsData;
+const DATA = await loadStats();
 
 /** An action: one forecasting method for the current graph, or the computer's weighted blend. */
 export type Choice = Method | 'blend';

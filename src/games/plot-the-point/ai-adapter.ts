@@ -14,8 +14,7 @@ import {
   type GameEnvironment,
   type Outcome,
 } from '../../ai/protocols/types';
-import raw from '../shared/stats/wdi.json';
-import type { StatsData } from '../shared/stats/stats';
+import { loadStats } from '../shared/stats/stats';
 import {
   current,
   isSession,
@@ -31,7 +30,7 @@ import {
 import { centroidPlacements, computerPlacements } from './neighbours';
 import { RULES_VERSION, RULESET_ID } from './rules-meta';
 
-const DATA = raw as unknown as StatsData;
+const DATA = await loadStats();
 export const GRID = 25;
 
 export interface State {

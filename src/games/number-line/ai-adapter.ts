@@ -16,8 +16,7 @@ import {
 } from '../../ai/protocols/types';
 import { valueOf } from '../plot-the-point/engine';
 import { INDICATORS } from '../shared/stats/indicators';
-import type { StatsData } from '../shared/stats/stats';
-import wdi from '../shared/stats/wdi.json';
+import { loadStats } from '../shared/stats/stats';
 import {
   allPlaced,
   byPopulation,
@@ -36,7 +35,7 @@ import {
 } from './engine';
 import { RULES_VERSION, RULESET_ID } from './rules-meta';
 
-export const DATA = wdi as unknown as StatsData;
+export const DATA = await loadStats();
 export const BINS = 200;
 export const LOCK = TARGETS * (BINS + 1);
 

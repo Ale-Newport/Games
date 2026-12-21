@@ -16,8 +16,7 @@ import {
 } from '../../ai/protocols/types';
 import { valueOf } from '../plot-the-point/engine';
 import { INDICATORS } from '../shared/stats/indicators';
-import type { StatsData } from '../shared/stats/stats';
-import raw from '../shared/stats/wdi.json';
+import { loadStats } from '../shared/stats/stats';
 import {
   allSet,
   byPopulation,
@@ -36,7 +35,7 @@ import {
 } from './engine';
 import { RULES_VERSION, RULESET_ID } from './rules-meta';
 
-export const DATA = raw as unknown as StatsData;
+export const DATA = await loadStats();
 export const STEPS = 100;
 export const LOCK = GAPS * (STEPS + 1);
 
