@@ -259,6 +259,34 @@ function* combinations(pool: number[], count: number, start = 0): Generator<numb
   }
 }
 export const chartKey = (c: Chart) => `${c.pair}:${c.year}:${c.targets.join(',')}`;
+export type Placements = ([number, number] | null)[];
+export interface Draft {
+  chart: string;
+  placed: Placements;
+  active: number;
+}
+
+/** Older slots and invalid drafts can still resume the underlying session. */
+export function restoreDraft(c: Chart, draft?: Draft): Draft {
+  const chart = chartKey(c);
+  if (
+    draft?.chart === chart &&
+    Number.isInteger(draft.active) &&
+    draft.active >= 0 &&
+    draft.active < c.targets.length &&
+    Array.isArray(draft.placed) &&
+    draft.placed.length === c.targets.length &&
+    draft.placed.every(
+      (p) =>
+        p === null ||
+        (Array.isArray(p) &&
+          p.length === 2 &&
+          p.every((v) => Number.isFinite(v) && v >= 0 && v <= 1)),
+    )
+  )
+    return draft;
+  return { chart, placed: c.targets.map(() => null), active: 0 };
+}
 
 /** Points for one placement: 100 · e^(−distance / 0.15), the chart being a unit square. */
 export function placementScore(guess: [number, number], actual: [number, number]): number {

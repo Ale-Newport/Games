@@ -65,3 +65,22 @@ describe('Plot the Point UI', () => {
     await waitFor(() => expect(screen.getByTestId('pp-results')).toBeTruthy());
   });
 });
+
+it('restores a partially placed daily and clears the draft between rounds', async () => {
+  const first = createTestServices();
+  const view = render(<Game services={first.services} />);
+  fireEvent.click(await screen.findByTestId('pp-daily'));
+  fireEvent.keyDown(screen.getByTestId('pp-chart'), { key: 'ArrowUp' });
+  fireEvent.click(screen.getByTestId('pp-chip-2'));
+  view.unmount();
+  const next = createTestServices({}, JSON.parse(JSON.stringify(first.getSaved())));
+  render(<Game services={next.services} />);
+  fireEvent.click(await screen.findByTestId('pp-daily'));
+  expect(screen.getByTestId('pp-chip-2').getAttribute('aria-selected')).toBe('true');
+  expect(screen.getByTestId('pp-marker-0')).toBeTruthy();
+  expect(screen.queryByTestId('pp-marker-1')).toBeNull();
+  placeAll(4);
+  fireEvent.click(screen.getByTestId('pp-submit'));
+  fireEvent.click(screen.getByTestId('pp-next'));
+  expect(screen.queryByTestId('pp-marker-0')).toBeNull();
+});

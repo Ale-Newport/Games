@@ -38,12 +38,14 @@ import {
   next,
   PAIRS,
   placementScore,
+  restoreDraft,
   shareText,
   submit,
   truth,
   valueOf,
   type Difficulty,
   type Session,
+  type Draft,
 } from './engine';
 import { STRINGS } from './i18n';
 import { computerPlacements } from './neighbours';
@@ -58,6 +60,7 @@ interface Tally {
   beat: number;
 }
 interface Saved {
+  draft?: Draft;
   session: Session | null;
   daily: { [day: string]: number };
   seen: string[];
@@ -136,12 +139,16 @@ export function PlotGame({ services }: GameProps) {
 
   const begin = (s: Session) => {
     setSession(s);
-    setPlaced(current(s).c.targets.map(() => null));
-    setActive(0);
+    const draft = restoreDraft(
+      current(s).c,
+      s === savedRef.current.session && !current(s).guesses ? savedRef.current.draft : undefined,
+    );
+    setPlaced(draft.placed);
+    setActive(draft.active);
     setWarn(false);
     setCopied(false);
     setView('play');
-    persist({ session: s });
+    persist({ session: s, draft });
   };
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
@@ -232,7 +239,7 @@ export function PlotGame({ services }: GameProps) {
               type="button"
               className="btn"
               onClick={() => {
-                persist({ session: null });
+                persist({ session: null, draft: undefined });
                 setView('menu');
               }}
               data-testid="pp-menu-btn"
@@ -266,6 +273,19 @@ export function PlotGame({ services }: GameProps) {
       .slice(0, 6)
       .map((p) => p.ent),
   );
+
+  const select = (i: number) => {
+    setActive(i);
+    persist({ draft: { chart: chartKey(c), placed: placedRef.current, active: i } });
+  };
+  const place = (i: number, p: [number, number], transient = false) => {
+    const n = placedRef.current.slice();
+    n[i] = p;
+    placedRef.current = n;
+    setPlaced(n);
+    setWarn(false);
+    if (!transient) select(i);
+  };
 
   const onSubmit = () => {
     if (revealed) return;
@@ -308,7 +328,7 @@ export function PlotGame({ services }: GameProps) {
       }
     }
     setSession(s);
-    persist({ session: s, record, seen, daily });
+    persist({ session: s, record, seen, daily, draft: undefined });
   };
   const onNext = () => {
     if (session.status === 'done') return setView('results');
@@ -323,7 +343,7 @@ export function PlotGame({ services }: GameProps) {
         mode: `endless:${s.difficulty}`,
       });
     setSession(s);
-    persist({ session: null });
+    persist({ session: null, draft: undefined });
     setView(s.count > 0 ? 'results' : 'menu');
   };
 
@@ -365,13 +385,8 @@ export function PlotGame({ services }: GameProps) {
           placed={shown}
           active={active}
           onActive={setActive}
-          onPlace={(i, p) => {
-            const n = placedRef.current.slice();
-            n[i] = p;
-            placedRef.current = n;
-            setPlaced(n);
-            setWarn(false);
-          }}
+          onPlace={place}
+          onCommit={select}
           truth={real}
           computer={cpu}
           locale={locale}
@@ -386,7 +401,7 @@ export function PlotGame({ services }: GameProps) {
               role="tab"
               aria-selected={i === active}
               className={`${styles.chip} ${styles[`t${i}`]}`}
-              onClick={() => setActive(i)}
+              onClick={() => select(i)}
               disabled={revealed}
               data-placed={shown[i] !== null}
               data-testid={`pp-chip-${i}`}

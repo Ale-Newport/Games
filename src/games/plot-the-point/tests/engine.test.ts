@@ -7,6 +7,7 @@ import type { StatsData } from '../../shared/stats/stats';
 import { env, observe, cellCentre, cellOf } from '../ai-adapter';
 import {
   chartKey,
+  restoreDraft,
   countriesFor,
   current,
   DAILY_ROUNDS,
@@ -269,4 +270,20 @@ it('finds the final unseen triple and then recycles the oldest playable one', ()
   rng.int = () => 0;
   expect(chartKey(pickChart(limited, rng, 'easy', new Set(keys)))).toBe(last);
   expect(chartKey(pickChart(limited, rng, 'easy', new Set([...keys, last])))).toBe(keys[1]);
+});
+
+it('discards mismatched or invalid placements without discarding the game', () => {
+  const c = { pair: 3, year: 2010, targets: [3, 17, 25] };
+  const blank = restoreDraft(c);
+  const draft = { ...blank, active: 1 };
+  draft.placed[0] = [0, 1];
+  expect(restoreDraft(c, draft)).toEqual(draft);
+  for (const bad of [
+    { ...draft, active: 3 },
+    { ...draft, chart: 'different' },
+    { ...draft, placed: [null] },
+    { ...draft, placed: [[1.2, 0] as [number, number], null, null] },
+  ]) {
+    expect(restoreDraft(c, bad)).toEqual(restoreDraft(c));
+  }
 });

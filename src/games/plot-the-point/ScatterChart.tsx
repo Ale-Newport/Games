@@ -20,7 +20,8 @@ interface Props {
   placed: ([number, number] | null)[];
   active: number;
   onActive: (i: number) => void;
-  onPlace: (i: number, p: [number, number]) => void;
+  onPlace: (i: number, p: [number, number], transient?: boolean) => void;
+  onCommit: (i: number) => void;
   truth: [number, number][] | null;
   computer: [number, number][] | null;
   locale: string;
@@ -51,6 +52,7 @@ export function ScatterChart({
   active,
   onActive,
   onPlace,
+  onCommit,
   truth,
   computer,
   locale,
@@ -110,22 +112,23 @@ export function ScatterChart({
     });
     dragging.current = which;
     onActive(which);
-    onPlace(which, p);
+    onPlace(which, p, true);
   };
   const move = (e: PointerEvent<SVGSVGElement>) => {
     if (owner.current !== e.pointerId) return;
     if (dragging.current === null || revealed) return;
     const p = pointer(e);
-    if (p) onPlace(dragging.current, p);
+    if (p) onPlace(dragging.current, p, true);
   };
   const up = (e: PointerEvent<SVGSVGElement>) => {
     if (owner.current !== e.pointerId) return;
     owner.current = null;
     if (dragging.current === null) return;
+    const last = dragging.current;
     dragging.current = null;
     // Move on to the next mystery country still to place.
     const next = placedRef.current.findIndex((q) => q === null);
-    if (next >= 0) onActive(next);
+    if (!revealed) onCommit(next >= 0 ? next : last);
   };
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     if (revealed) return;
@@ -139,7 +142,7 @@ export function ScatterChart({
     else if (e.key === 'ArrowDown') p = [cur[0], cur[1] - step];
     else if (e.key === 'Tab' && !e.shiftKey && i < targets.length - 1) {
       e.preventDefault();
-      onActive(i + 1);
+      onCommit(i + 1);
       return;
     } else if (e.key === 'Enter') {
       e.preventDefault();
