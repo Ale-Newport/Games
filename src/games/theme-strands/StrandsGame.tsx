@@ -68,13 +68,20 @@ export function StrandsGame({
   const visible = usePageVisible();
   const t = useMemo(() => createTranslator(STRINGS, locale), [locale]);
   const servicesRef = useLatest(services);
-  const { saved, ready, draft, persist } = useBoardSaves<StrandsState, number>(
+  const { saved, ready, draft, persist, saveError } = useBoardSaves<StrandsState, number>(
     services,
     isValidState,
   );
   const [mode, setMode] = useState<'menu' | 'play' | 'watch' | 'friend'>(
     services.launchParams.mode === 'watch' ? 'watch' : 'menu',
   );
+  const warning = saveError ? (
+    <p role="alert">
+      {locale === 'es'
+        ? 'No se pudo guardar el progreso. Mantén abierta esta pestaña.'
+        : 'Could not save progress. Keep this tab open.'}
+    </p>
+  ) : null;
   const [lang, setLang] = useState<'en' | 'es'>(locale === 'es' ? 'es' : 'en');
 
   const [state, setStateRaw] = useState<StrandsState | null>(null);
@@ -140,7 +147,7 @@ export function StrandsGame({
       svc.playSound(STRANDS_SOUNDS.win);
       if (mode === 'play') {
         const results = { ...saved.results, [next.puzzleId]: next.hintsUsed };
-        persist({ state: null, results });
+        persist({ finished: next.puzzleId, result: next.hintsUsed });
         svc.recordResult({
           outcome: 'complete',
           score: next.hintsUsed,
@@ -278,6 +285,7 @@ export function StrandsGame({
     return (
       <div className={shared.menu} data-testid="ts-menu">
         <div className={shared.menuCard}>
+          {warning}
           <h2 className={shared.menuTitle}>{t('title')}</h2>
           <p className="muted">{t('menu.subtitle')}</p>
           {invited && (
@@ -383,6 +391,7 @@ export function StrandsGame({
 
   return (
     <div className={styles.wrap} data-testid="ts-play" data-ready={!!dict}>
+      {warning}
       {!over && Boolean(dictionary.error) && (
         <div role="alert">
           <p>

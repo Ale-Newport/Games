@@ -58,10 +58,17 @@ export function WordGroupsGame({
   const visible = usePageVisible();
   const t = useMemo(() => createTranslator(STRINGS, locale), [locale]);
   const servicesRef = useLatest(services);
-  const { saved, ready, draft, persist } = useBoardSaves<GroupsState, 'won' | 'lost'>(
+  const { saved, ready, draft, persist, saveError } = useBoardSaves<GroupsState, 'won' | 'lost'>(
     services,
     isValidState,
   );
+  const warning = saveError ? (
+    <p role="alert">
+      {locale === 'es'
+        ? 'No se pudo guardar el progreso. Mantén abierta esta pestaña.'
+        : 'Could not save progress. Keep this tab open.'}
+    </p>
+  ) : null;
   const practised = useRef(new Set<string>());
   const [mode, setMode] = useState<'menu' | 'play' | 'watch' | 'friend'>(
     services.launchParams.mode === 'watch' ? 'watch' : 'menu',
@@ -123,7 +130,7 @@ export function WordGroupsGame({
       ...saved.results,
       [s.puzzleId]: s.status === 'won' ? 'won' : 'lost',
     } as Record<string, 'won' | 'lost'>;
-    persist({ state: null, results });
+    persist({ finished: s.puzzleId, result: s.status === 'won' ? 'won' : 'lost' });
     svc.recordResult({
       outcome: s.status === 'won' ? 'win' : 'loss',
       score: MAX_MISTAKES - s.mistakes,
@@ -228,6 +235,7 @@ export function WordGroupsGame({
     return (
       <div className={shared.menu} data-testid="wg2-menu">
         <div className={shared.menuCard}>
+          {warning}
           <h2 className={shared.menuTitle}>{t('title')}</h2>
           <p className="muted">{t('menu.subtitle')}</p>
           {invited && (
@@ -328,6 +336,7 @@ export function WordGroupsGame({
   const bars = over ? revealOrder(s) : s.solved;
   return (
     <div className={styles.wrap} data-testid="wg2-play">
+      {warning}
       <p className={styles.instructions}>{t('play.instructions')}</p>
       <div className={styles.bars}>
         {bars.map((g) => (
