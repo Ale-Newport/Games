@@ -22,7 +22,7 @@ describe('Category Letters UI', () => {
     vi.useFakeTimers();
     const { services, calls } = createTestServices({ launchParams: { deal: '31' } });
     render(<Game services={services} />);
-    await settle(0);
+    await settle(100);
     fireEvent.click(screen.getByTestId('cl-lang-en'));
     fireEvent.click(screen.getByTestId('cl-size-6'));
     fireEvent.click(screen.getByTestId('cl-rounds-1'));
@@ -55,7 +55,7 @@ describe('Category Letters UI', () => {
     vi.useFakeTimers();
     const { services } = createTestServices({ launchParams: { deal: '8' } });
     render(<Game services={services} />);
-    await settle(0);
+    await settle(100);
     fireEvent.click(screen.getByTestId('cl-humans-2'));
     fireEvent.click(screen.getByTestId('cl-bots-0'));
     fireEvent.click(screen.getByTestId('cl-seconds-60'));
@@ -117,4 +117,78 @@ it('uses the expanded pack for ordinary new tables', async () => {
   fireEvent.click(screen.getByTestId('cl-start'));
   await settle(1000);
   expect(getSaved()).toMatchObject({ state: { dealVersion: 2 } });
+});
+
+it('freezes an invited Spanish list across a hidden minute without writing to the profile', async () => {
+  vi.useFakeTimers();
+  const hidden = vi.spyOn(document, 'hidden', 'get');
+  try {
+    const { services, calls } = createTestServices({
+      locale: 'es',
+      launchParams: { table: 'v2-1-es-6-60-1-1-0-normal-0-0' },
+    });
+    render(<Game services={services} />);
+    await settle(100);
+    fireEvent.click(screen.getByTestId('cl-invite'));
+    await settle(10600);
+    fireEvent.change(screen.getByTestId('cl-input-3'), { target: { value: 'berbiqui' } });
+    const toggle = (value: boolean) => {
+      hidden.mockReturnValue(value);
+      fireEvent(document, new Event('visibilitychange'));
+    };
+    toggle(true);
+    await act(async () => {
+      vi.advanceTimersByTime(70000);
+    });
+    toggle(false);
+    expect(screen.getByTestId('cl-clock').textContent).toBe('0:50');
+    expect(screen.getByTestId('cl-input-3')).toHaveProperty('value', 'berbiqui');
+    await act(async () => {
+      vi.advanceTimersByTime(50200);
+    });
+    expect(screen.getByTestId('cl-answer-0-3').getAttribute('data-verdict')).toBe('known');
+    expect(calls.saves).toHaveLength(0);
+  } finally {
+    hidden.mockRestore();
+  }
+});
+
+it('shields a resumed party draft, restores its clock and preserves review votes at the menu', async () => {
+  vi.useFakeTimers();
+  const first = createTestServices({ launchParams: { deal: '12' } });
+  const view = render(<Game services={first.services} />);
+  await settle(100);
+  const click = (id: string) => fireEvent.click(screen.getByTestId('cl-' + id));
+  click('humans-2');
+  click('bots-0');
+  click('seconds-60');
+  click('start');
+  await settle(1000);
+  click('ready');
+  await settle(12000);
+  const draft = screen.getByTestId('cl-letter').textContent + 'wozzle';
+  fireEvent.change(screen.getByTestId('cl-input-0'), { target: { value: draft } });
+  fireEvent(window, new Event('pagehide'));
+  view.unmount();
+  const again = createTestServices({}, first.getSaved());
+  render(<Game services={again.services} />);
+  await settle(100);
+  click('resume');
+  expect(screen.getByTestId('cl-pass')).toBeTruthy();
+  expect(screen.queryByDisplayValue(draft)).toBeNull();
+  await settle(5000);
+  click('ready');
+  expect(screen.getByTestId('cl-clock').textContent).toBe('0:48');
+  expect(screen.getByTestId('cl-input-0')).toHaveProperty('value', draft);
+  click('done-btn');
+  expect(screen.queryByDisplayValue(draft)).toBeNull();
+  click('ready');
+  expect(screen.getByTestId('cl-input-0')).toHaveProperty('value', '');
+  expect(screen.getByTestId('cl-clock').textContent).toBe('1:00');
+  click('done-btn');
+  click('vote-0-0');
+  const verdict = screen.getByTestId('cl-answer-0-0').getAttribute('data-verdict');
+  click('menu-btn');
+  click('resume');
+  expect(screen.getByTestId('cl-answer-0-0').getAttribute('data-verdict')).toBe(verdict);
 });

@@ -63,7 +63,9 @@ const isSaved = (d: unknown): d is Saved => {
   return (
     (s.state === null || isValidState(s.state)) &&
     Array.isArray(s.draft) &&
-    typeof s.remainingMs === 'number' &&
+    s.draft.every((a) => typeof a === 'string') &&
+    Number.isFinite(s.remainingMs) &&
+    s.remainingMs >= 0 &&
     typeof s.settings === 'object' &&
     Array.isArray(s.names)
   );
@@ -98,8 +100,13 @@ export function CategoryGame({
   const [state, setStateRaw] = useState<CLState | null>(null);
   const [stage, setStage] = useState<Stage>('roll');
   const [draft, setDraft] = useState<string[]>([]);
-  const [deadline, setDeadline] = useState(0);
-  const [now, setNow] = useState(() => Date.now());
+  const [remaining, setRemaining] = useState(0);
+  const clock = useRef({ left: 0, since: null as number | null });
+  const pendingFill = useRef<Saved | null>(null);
+  const timeLeft = () => {
+    const { left, since } = clock.current;
+    return Math.max(0, left - (since === null ? 0 : Math.max(0, Date.now() - since)));
+  };
   const [rolling, setRolling] = useState('');
   const stateRef = useRef<CLState | null>(null);
   const draftRef = useLatest(draft);
@@ -109,6 +116,7 @@ export function CategoryGame({
     setStateRaw(s);
   };
   const go = (st: Stage) => {
+    if (st === 'roll') setRolling('');
     stageRef.current = st;
     setStage(st);
   };
@@ -135,12 +143,16 @@ export function CategoryGame({
     void slot.save({ state: s, draft: d, remainingMs, settings, names });
   };
 
-  const beginFill = (s: CLState, remainingMs = s.settings.seconds * 1000) => {
+  const beginFill = (s: CLState) => {
+    const saved = pendingFill.current;
+    pendingFill.current = null;
+    const maximum = s.settings.seconds * 1000;
+    const remainingMs = saved?.remainingMs ? Math.min(saved.remainingMs, maximum) : maximum;
     const round = currentRound(s);
     const who = humanIndexes(s)[s.filler]!;
-    setDraft(round.answers[who]!.map((a) => a));
-    setDeadline(Date.now() + remainingMs);
-    setNow(Date.now());
+    setDraft(round.answers[who]!.map((a, i) => saved?.draft[i] ?? a));
+    clock.current = { left: remainingMs, since: document.hidden ? null : Date.now() };
+    setRemaining(remainingMs);
     go('fill');
   };
 
@@ -149,30 +161,36 @@ export function CategoryGame({
     else beginFill(s);
   };
 
-  const roll = (s: CLState, m: Mode) => {
-    go('roll');
-    const letter = currentRound(s).letter;
+  // The roll owns one cancellable timer. Never start a list in the background.
+  useEffect(() => {
+    if (!state || stage !== 'roll' || state.phase !== 'fill' || mode === 'menu') return;
+    const letter = currentRound(state).letter;
+    const pool = state.settings.allLetters
+      ? ALL_LETTERS[state.settings.lang]
+      : DIE[state.settings.lang];
+    const rng = new Rng(state.seed ^ state.rounds.length);
     servicesRef.current.playSound(CL_SOUNDS.roll);
-    if (services.reducedMotion) {
-      setRolling(letter);
-      window.setTimeout(() => afterRoll(s, m), 600);
-      return;
-    }
-    const pool = s.settings.allLetters ? ALL_LETTERS[s.settings.lang] : DIE[s.settings.lang];
-    const rng = new Rng(s.seed ^ s.rounds.length);
-    let n = 0;
-    const id = window.setInterval(() => {
-      n++;
-      if (n >= 14) {
-        window.clearInterval(id);
-        setRolling(letter);
-        servicesRef.current.playSound(CL_SOUNDS.land);
-        window.setTimeout(() => afterRoll(s, m), 900);
-        return;
-      }
-      setRolling(rng.pick([...pool]));
-    }, 90);
-  };
+    const reduced = services.reducedMotion;
+    let tick = 0;
+    const id = window.setInterval(
+      () => {
+        if (document.hidden || stateRef.current !== state || stageRef.current !== 'roll') return;
+        tick++;
+        if (!reduced && tick < 14) setRolling(rng.pick([...pool]));
+        if (!reduced && tick === 14) {
+          setRolling(letter);
+          servicesRef.current.playSound(CL_SOUNDS.land);
+        }
+        if (tick >= (reduced ? 6 : 24)) {
+          window.clearInterval(id);
+          afterRoll(state, mode);
+        }
+      },
+      reduced ? 100 : 90,
+    );
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, stage, mode]);
 
   const start = (m: Mode, shared = false) => {
     const invitation = shared ? table : null;
@@ -191,7 +209,7 @@ export function CategoryGame({
       setResume(null);
       void slot.save({ state: s, draft: [], remainingMs: 0, settings, names });
     }
-    roll(s, m);
+    go('roll');
   };
 
   useEffect(() => {
@@ -213,50 +231,69 @@ export function CategoryGame({
     else go('pass');
   };
 
-  // Timer for the fill stage.
+  // Save the current draft on a tab switch or navigation, even before the
+  // typing debounce. Only charge time spent with the list visible.
   useEffect(() => {
-    if (stage !== 'fill') return;
+    if (stage !== 'fill' || !state) return;
+    const checkpoint = () => {
+      if (stateRef.current === state && stageRef.current === 'fill')
+        persist(state, draftRef.current, Math.max(1, timeLeft()));
+    };
+    const visibility = () => {
+      if (document.hidden) {
+        clock.current = { left: timeLeft(), since: null };
+        setRemaining(clock.current.left);
+        checkpoint();
+      } else clock.current.since ??= Date.now();
+    };
     let lastTick = -1;
     const id = window.setInterval(() => {
-      const nowMs = Date.now();
-      setNow(nowMs);
-      const left = Math.ceil((deadline - nowMs) / 1000);
+      if (document.hidden || clock.current.since === null || stateRef.current !== state) return;
+      const ms = timeLeft();
+      setRemaining(ms);
+      const left = Math.ceil(ms / 1000);
       if (left <= 10 && left > 0 && left !== lastTick) {
         lastTick = left;
         servicesRef.current.playSound(CL_SOUNDS.tick);
       }
-      if (nowMs >= deadline) {
+      if (ms <= 0) {
         window.clearInterval(id);
         servicesRef.current.playSound(CL_SOUNDS.buzzer);
         handIn();
       }
     }, 200);
-    return () => window.clearInterval(id);
+    document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('pagehide', checkpoint);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('pagehide', checkpoint);
+      checkpoint();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage, deadline]);
+  }, [stage, state, mode, invited]);
 
-  // Save the draft as it is typed (so a reload resumes with the same time left).
   useEffect(() => {
-    if (stage !== 'fill' || mode !== 'play' || !state) return;
-    const id = window.setTimeout(
-      () => persist(state, draft, Math.max(0, deadline - Date.now())),
-      400,
-    );
+    if (stage !== 'fill' || mode !== 'play' || invited || !state) return;
+    const id = window.setTimeout(() => {
+      if (stageRef.current === 'fill' && stateRef.current === state)
+        persist(state, draft, Math.max(1, timeLeft()));
+    }, 400);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draft, deadline, mode, stage, state, invited]);
+  }, [draft, mode, stage, state, invited]);
 
   // Watch the AI fill its list, one answer at a time.
   useEffect(() => {
     if (mode !== 'watch' || stage !== 'fill' || !state) return;
     const rng = new Rng(state.seed + state.rounds.length * 101);
     let i = 0;
-    let handoff: number | undefined;
     const id = window.setInterval(() => {
-      const s = stateRef.current!;
+      const s = stateRef.current;
+      if (document.hidden || s !== state || stageRef.current !== 'fill') return;
       if (i >= currentRound(s).categories.length) {
         window.clearInterval(id);
-        handoff = window.setTimeout(handIn, 600);
+        handIn();
         return;
       }
       const a = pickAnswer({ ...s, cursor: i }, rng, true);
@@ -266,7 +303,6 @@ export function CategoryGame({
     }, 650);
     return () => {
       window.clearInterval(id);
-      window.clearTimeout(handoff);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, stage, state?.rounds.length]);
@@ -293,23 +329,28 @@ export function CategoryGame({
       return;
     }
     persist(next, [], next.settings.seconds * 1000);
-    roll(next, mode);
+    go('roll');
   };
 
   // Watch mode moves on from the review by itself.
   useEffect(() => {
     if (mode !== 'watch' || stage !== 'review' || state?.phase !== 'review') return;
-    const id = window.setTimeout(finishRound, 4000);
-    return () => window.clearTimeout(id);
+    let ticks = 0;
+    const id = window.setInterval(() => {
+      if (document.hidden || ++ticks < 40) return;
+      window.clearInterval(id);
+      if (stateRef.current === state) finishRound();
+    }, 100);
+    return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, stage, state?.phase, state?.rounds.length]);
 
   const toMenu = () => {
-    if (mode === 'play' && !invited && state?.phase === 'fill' && stage === 'fill') {
+    if (mode === 'play' && !invited && state && state.phase !== 'done') {
       const saved = {
         state,
-        draft,
-        remainingMs: Math.max(1, deadline - Date.now()),
+        draft: stage === 'fill' ? draft : [],
+        remainingMs: stage === 'fill' ? Math.max(1, timeLeft()) : 0,
         settings: state.settings,
         names,
       };
@@ -400,10 +441,10 @@ export function CategoryGame({
                 setMode('play');
                 setResume(null);
                 if (s.phase === 'review') go('review');
-                else if (resume.remainingMs > 0) {
-                  beginFill(s, resume.remainingMs);
-                  if (resume.draft.length) setDraft(resume.draft);
-                } else afterRoll(s, 'play');
+                else {
+                  pendingFill.current = resume.remainingMs > 0 ? resume : null;
+                  afterRoll(s, 'play');
+                }
               }}
             >
               <RotateCcw size={16} />
@@ -520,16 +561,17 @@ export function CategoryGame({
   const round = currentRound(s);
   const humans = humanIndexes(s);
   const playerName = (i: number) => s.players[i]!.name;
-  const remaining = Math.max(0, deadline - now);
+
+  const die = stage === 'roll' && !services.reducedMotion ? rolling || '?' : round.letter;
   const header = (
     <div className={styles.header}>
       <div
         className={styles.die}
-        aria-label={t('play.letter', { letter: rolling || round.letter })}
+        aria-label={t('play.letter', { letter: die })}
         data-testid="cl-letter"
         data-rolling={stage === 'roll'}
       >
-        {stage === 'roll' ? rolling || '?' : round.letter}
+        {die}
       </div>
       <div className={styles.headInfo}>
         <span>{t('play.round', { n: s.rounds.length, of: s.settings.rounds })}</span>
@@ -765,7 +807,7 @@ export function CategoryGame({
           >
             {s.rounds.length >= s.settings.rounds ? t('review.finish') : t('review.next')}
           </button>
-          <button type="button" className="btn" onClick={toMenu}>
+          <button type="button" className="btn" onClick={toMenu} data-testid="cl-menu-btn">
             {t('controls.menu')}
           </button>
         </div>

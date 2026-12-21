@@ -56,3 +56,33 @@ test('Spanish v2 challenge accepts an unaccented alternative and shares the same
   expect(result).not.toContain('berbiqui');
   await expectNoHorizontalOverflow(page);
 });
+
+test('a backgrounded Spanish table resumes the same private list, then passes to player two', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await freshStart(page, '/game/category-letters?table=v2-1-es-6-60-1-2-0-normal-0-0', 'es');
+  const el = (id: string) => page.getByTestId('cl-' + id);
+  await el('invite').click();
+  await el('ready').click();
+  await el('input-3').fill('berbiqui');
+  await page.clock.fastForward(11000);
+  const hidden = async (value: boolean) =>
+    page.evaluate((h) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: h });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, value);
+  await hidden(true);
+  const before = await el('clock').innerText();
+  await page.clock.fastForward(70000);
+  await expect(el('clock')).toHaveText(before);
+  await hidden(false);
+  await expect(el('input-3')).toHaveValue('berbiqui');
+  await page.clock.fastForward(50000);
+  await expect(el('pass')).toBeVisible();
+  await expect(el('input-3')).toHaveCount(0);
+  await el('ready').click();
+  await expect(el('input-3')).toHaveValue('');
+  await el('done-btn').click();
+  await expect(el('answer-0-3')).toHaveAttribute('data-verdict', 'known');
+});
