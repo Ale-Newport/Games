@@ -41,3 +41,18 @@ it.each([undefined, '2026-01-30', '2026-01-31'])(
     if (challengeDate) expect(screen.getByText('Back to today')).toBeTruthy();
   },
 );
+
+it.each([
+  { challengeDate: '2026-02-29' },
+  { challengeDate: '2027-01-01' },
+  { pack: '1' },
+  { challengeDate: '2026-12-30', pack: '99' },
+])('never mounts the live game for an unavailable challenge %o', (launchParams) => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 11, 31));
+  const { services } = createTestServices({ launchParams });
+  render(<DatedGame id="year-guess" Game={Day} services={services} />);
+  expect(screen.getByRole('alert')).toBeTruthy();
+  expect(screen.queryByTestId('number')).toBeNull();
+  expect(screen.getByText('Back to today').getAttribute('href')).toBe('#/game/year-guess');
+});

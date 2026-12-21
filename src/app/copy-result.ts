@@ -1,4 +1,4 @@
-import { dateOf } from '../games/shared/daily/calendar';
+import { challengeParams } from '../games/shared/daily/packs';
 import { count } from './activity';
 import { gameLink } from './router';
 
@@ -12,9 +12,7 @@ export async function copyResult(
 ) {
   const url = gameLink(
     gameId,
-    day !== undefined && day >= 0
-      ? { challengeDate: dateOf(day), ...(wordLang ? { wordLang } : {}) }
-      : undefined,
+    day !== undefined && day >= 0 ? challengeParams(gameId, day, wordLang) : undefined,
   );
   const text = summary + '\n' + url;
   count('shareClick', gameId);

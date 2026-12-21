@@ -1,5 +1,5 @@
 import { navigate } from '../../app/router';
-import { dateOf } from '../shared/daily/calendar';
+import { challengeParams } from '../shared/daily/packs';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * The Word Rank table: a menu (today's game, random word, past games by number, watch the AI,
@@ -309,10 +309,10 @@ export function WordRankGame({
                 className="btn"
                 disabled={today < 1}
                 onClick={() =>
-                  navigate('/game/word-rank', {
-                    challengeDate: dateOf(Math.floor(archiveNo)),
-                    wordLang: lang,
-                  })
+                  navigate(
+                    '/game/word-rank',
+                    challengeParams('word-rank', Math.floor(archiveNo), lang),
+                  )
                 }
                 data-testid="wr-archive"
               >

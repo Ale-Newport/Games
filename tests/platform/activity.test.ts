@@ -46,6 +46,6 @@ it('shares a calendar challenge without any incidental launch settings', async (
   vi.stubGlobal('navigator', { clipboard: { writeText } });
   await copyResult('clue-ladder', 'Day 100', 99);
   expect(writeText).toHaveBeenCalledWith(
-    'Day 100\n' + location.origin + '/Games/#/game/clue-ladder?challengeDate=2026-04-10',
+    'Day 100\n' + location.origin + '/Games/#/game/clue-ladder?challengeDate=2026-04-10&pack=1',
   );
 });

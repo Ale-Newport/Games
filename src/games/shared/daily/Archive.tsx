@@ -3,6 +3,7 @@ import { CalendarDays } from 'lucide-react';
 import type { GameProps } from '../../../core/game-engine/types';
 import { href, navigate } from '../../../app/router';
 import { dailyRecord, dateOf, localDay, readDate, practiceServices } from './calendar';
+import { challengeParams, packFor } from './packs';
 import styles from './Archive.module.css';
 
 const Calendar = createContext<{ id: string; es: boolean; now: number; day: number | null } | null>(
@@ -47,6 +48,22 @@ export function DatedGame({
     if (lang === 'es' || lang === 'en') return { ...active, launchParams: { wordLang: lang } };
     return active;
   }, [practice, services]);
+  const { challengeDate, pack } = services.launchParams;
+  if (
+    (challengeDate !== undefined && day === null) ||
+    (pack !== undefined && (day === null || pack !== packFor(id, day)))
+  ) {
+    return (
+      <div className={styles.banner} role="alert">
+        <strong>
+          {es
+            ? 'La fecha o la versión de este reto no está disponible.'
+            : 'This challenge date or version is unavailable.'}
+        </strong>
+        <a href={href('/game/' + id)}>{es ? 'Volver a hoy' : 'Back to today'}</a>
+      </div>
+    );
+  }
   return (
     <Calendar.Provider value={{ id, es, now, day }}>
       {day !== null && (
@@ -132,7 +149,7 @@ export function ArchivePicker({
             type="button"
             disabled={target === null || target === context.day}
             onClick={() =>
-              navigate('/game/' + id, { challengeDate: date, ...(lang ? { wordLang: lang } : {}) })
+              target !== null && navigate('/game/' + id, challengeParams(id, target, lang))
             }
           >
             {es ? 'Abrir archivo' : 'Open archive'}
