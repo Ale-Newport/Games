@@ -1,3 +1,4 @@
+import { spanishDescription } from './descriptions';
 import { readNumber } from '../shared/daily/number';
 import { unseenFirst } from '../shared/daily/rotation';
 /**
@@ -80,7 +81,7 @@ export function itemAt(d: PriceData, i: number): Item {
     price,
     year,
     name: { en, es },
-    description: { en: den, es: des || den },
+    description: { en: den, es: spanishDescription(den, des) },
     image,
     fame,
   };

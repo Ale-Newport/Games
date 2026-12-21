@@ -546,6 +546,20 @@ export function PriceGame({ services }: GameProps) {
                   <a href={credit.page} target="_blank" rel="noreferrer" data-testid="pc-credit">
                     {t('reveal.photo', { artist: credit.artist, license: credit.license })}
                   </a>
+                  {credit.licenseUrl && (
+                    <>
+                      {' '}
+                      ·{' '}
+                      <a
+                        href={credit.licenseUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        data-testid="pc-license"
+                      >
+                        {locale === 'es' ? 'Licencia' : 'License'}
+                      </a>
+                    </>
+                  )}
                 </>
               )}
             </p>

@@ -199,3 +199,32 @@ it('only accepts well-formed prices in the displayed currency', () => {
   for (const s of ['1x2', '$-4', '20 EUR', '0', '2$3', '€20', '1,25', '1.2.3'])
     expect(parsePrice(s, 'USD', 'en')).toBeNull();
 });
+
+it('keeps book editions and price records distinguishable in either language', () => {
+  for (const lang of ['en', 'es'] as const) {
+    const labels = new Set<string>();
+    for (let i = 0; i < DATA.items.length; i++) {
+      const item = itemAt(DATA, i);
+      const label = [
+        item.category,
+        item.currency,
+        item.year,
+        item.name[lang],
+        item.description[lang],
+      ]
+        .join('|')
+        .toLowerCase()
+        .replace(/\s+/g, ' ');
+      if (labels.has(label)) throw Error(label);
+      labels.add(label);
+    }
+  }
+  const localized = DATA.items.filter((r, i) => !r[8] && itemAt(DATA, i).description.es !== r[7]);
+  expect(localized.length).toBeGreaterThan(350);
+  for (const credit of Object.values(credits)) {
+    if (credit.licenseUrl)
+      expect(['creativecommons.org', 'www.gnu.org', 'artlibre.org']).toContain(
+        new URL(credit.licenseUrl).hostname,
+      );
+  }
+});
