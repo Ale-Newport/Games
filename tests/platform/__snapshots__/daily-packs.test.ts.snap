@@ -1,5 +1,68 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`finishes every estimation daily after reloads on day 0 1`] = `
+{
+  "aerial-eye": "668932386f382c5344c8",
+  "closest-call": "411f36558ea336fb00a2",
+  "clue-ladder": "d1c39ab1272c6a900db3",
+  "equation-guess": "f370df8412a73349f4cc",
+  "fact-match": "b7c024b8832e1bfeab3d",
+  "gap-graph": "018810dfd9f6209c7e28",
+  "graph-forecast": "dd151f518284c7867c04",
+  "number-line": "2e349f8ab294bd616f41",
+  "one-star-landmarks": "a240d67e77f9a5455919",
+  "order-of-magnitude": "741a3ef482da6620b607",
+  "plot-the-point": "9d4d1b1066441d4df86c",
+  "price-check": "0ad6e635b2f5ff882650",
+  "rough-guess": "4e6e08145aa91eeb84be",
+  "size-sense": "927a9658e4ab237c3982",
+  "trend-draw": "b21a828bec80ea9d9515",
+  "year-guess": "ff715ca86e55b8e44f27",
+}
+`;
+
+exports[`finishes every estimation daily after reloads on day 253 1`] = `
+{
+  "aerial-eye": "f63a623887c8b171400a",
+  "closest-call": "5a6b6e794f3e2306e6a3",
+  "clue-ladder": "99de4b0ac9e236e44888",
+  "equation-guess": "d9a85fd340cb6dbba284",
+  "fact-match": "5e439bb487a3b950dfd0",
+  "gap-graph": "c1403675bc6307b79209",
+  "graph-forecast": "e872c7224271085be5bf",
+  "number-line": "18e323671f9dc8632fd3",
+  "one-star-landmarks": "92bc16e472a6b6133713",
+  "order-of-magnitude": "5b4d3a5c2a3cb10891f7",
+  "plot-the-point": "2610933ffbf7202ff4b5",
+  "price-check": "7651d2ab87527c04f0a3",
+  "rough-guess": "06e40de9481296549e5c",
+  "size-sense": "d61613739d4626fe42c0",
+  "trend-draw": "f1a1581bcb186a6d5b01",
+  "year-guess": "6aaf98dec5fb9e09a8c3",
+}
+`;
+
+exports[`finishes every estimation daily after reloads on day 298 1`] = `
+{
+  "aerial-eye": "38f05c7fe0887e7ea946",
+  "closest-call": "302c036a01c983576703",
+  "clue-ladder": "845cfaa36dd0efba6beb",
+  "equation-guess": "6bf47320f994654f956b",
+  "fact-match": "d17669185f94efb207ea",
+  "gap-graph": "1ae716606764bfd071c3",
+  "graph-forecast": "20d3968dfa789c5b6e3c",
+  "number-line": "e5329868ca7626375696",
+  "one-star-landmarks": "3745002e3a67ac5a6dd9",
+  "order-of-magnitude": "42424d6042c28aef255f",
+  "plot-the-point": "3738057890bc307ee34a",
+  "price-check": "b8b9ffc5ac0f4be1dc09",
+  "rough-guess": "a82e00c11a1edb7580f5",
+  "size-sense": "246981b4da4f71b047b9",
+  "trend-draw": "ffd5b4da2d761b8f4ad1",
+  "year-guess": "4b5721f5c0e87d62caf8",
+}
+`;
+
 exports[`finishes every estimation daily after reloads on day 364 1`] = `
 {
   "aerial-eye": "8d584ca20f5a25fc7a0e",
@@ -39,5 +102,47 @@ exports[`finishes every estimation daily after reloads on day 365 1`] = `
   "size-sense": "459bad3f6ea3e3cf3662",
   "trend-draw": "818c182262a2d23d32ab",
   "year-guess": "df9c51d33c57d30e2cb9",
+}
+`;
+
+exports[`finishes every estimation daily after reloads on day 729 1`] = `
+{
+  "aerial-eye": "116622588eb14938a3c7",
+  "closest-call": "12de9283a087dc22d942",
+  "clue-ladder": "f71f58e3ef2692907967",
+  "equation-guess": "a30bcdc48ba9244a9df2",
+  "fact-match": "4ae4d4919f72cd846a39",
+  "gap-graph": "56b2e329598de4e8e8df",
+  "graph-forecast": "558fa7f3b89c448e5e8d",
+  "number-line": "059cd11499a7d33b9ab8",
+  "one-star-landmarks": "cff8f017da020c9aaad4",
+  "order-of-magnitude": "1a98209568311bd13be1",
+  "plot-the-point": "b1aeda70ee52510aba28",
+  "price-check": "ffb7918f1ec5e7f37c7c",
+  "rough-guess": "ae91fd4a65038e106b1f",
+  "size-sense": "4d0a7d978871f559a664",
+  "trend-draw": "442830f1ed4ef672b904",
+  "year-guess": "6ebf7f9881faa0fa04e5",
+}
+`;
+
+exports[`finishes every estimation daily after reloads on day 789 1`] = `
+{
+  "aerial-eye": "11e801972c28827a584a",
+  "closest-call": "a09d1f7f81635237f0e7",
+  "clue-ladder": "9a688f36da05083c8f74",
+  "equation-guess": "21d7d80d1e53e657829b",
+  "fact-match": "5c474deded902cd5da51",
+  "gap-graph": "b727f4f374d1fd638bf1",
+  "graph-forecast": "5a0b93abc4da275f49da",
+  "number-line": "97f168057b2a90bb3112",
+  "one-star-landmarks": "8c3e47ca0180376eb56d",
+  "order-of-magnitude": "303aa7d73830902b4020",
+  "plot-the-point": "2b3962ced0245053dab1",
+  "price-check": "785b467eb84c63702bac",
+  "rough-guess": "4b65bb86497898a4c80f",
+  "size-sense": "a496360cd1d4df6f3059",
+  "trend-draw": "10db9be2a0469f583360",
+  "year-guess": "1d7d9fe5c29da20b6bf3",
 }
 `;

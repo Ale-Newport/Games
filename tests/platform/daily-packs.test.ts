@@ -223,7 +223,19 @@ function play<S extends { status: string }>(
     .slice(0, 20);
 }
 
-it.each([364, 365])('finishes every estimation daily after reloads on day %i', (day) => {
+// Epoch, both legacy USD console deals, pack switch, the following year-end
+// and 29 February 2028. Derive indices in UTC so local DST cannot shift a case.
+const sampleDates = [
+  '2026-01-01',
+  '2026-09-11',
+  '2026-10-26',
+  '2026-12-31',
+  '2027-01-01',
+  '2027-12-31',
+  '2028-02-29',
+];
+const sampleDays = sampleDates.map((date) => (Date.parse(date) - Date.UTC(2026, 0, 1)) / 86400000);
+it.each(sampleDays)('finishes every estimation daily after reloads on day %i', (day) => {
   const start = openings(day);
   const stats = wdi as unknown as StatsData;
   const sizes = objects as unknown as SizeData;
