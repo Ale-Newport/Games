@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTestServices } from '../../../core/game-engine/test-services';
-import { newRun, sheetById } from '../../shared/survey/engine';
+import { ALL_SHEETS, newRun, sheetById } from '../../shared/survey/engine';
 import { Game } from '../Game';
 
 afterEach(() => {
@@ -95,4 +95,36 @@ describe('Rare Answer Dive UI', () => {
     expect(screen.getByTestId('sv-end')).toBeTruthy();
     expect(calls.results).toHaveLength(0);
   });
+});
+
+it('finishes and rematches an invitation without displacing a live save', async () => {
+  vi.useFakeTimers();
+  const setup = createTestServices({ launchParams: { deal: '42' } });
+  const view = render(<Game services={setup.services} />);
+  await settle(0);
+  fireEvent.click(screen.getByTestId('sv-unlimited'));
+  const original = screen.getByTestId('sv-question').textContent;
+  view.unmount();
+  const invited = createTestServices(
+    { launchParams: { set: 'v1-en-1-0-1-2-3-4-5-6' } },
+    setup.getSaved(),
+  );
+  render(<Game services={invited.services} />);
+  await settle(0);
+  fireEvent.click(screen.getByTestId('sv-invite'));
+  for (let i = 0; i < 7; i++) {
+    await settle(3100);
+    answer(ALL_SHEETS[i]!.entries[0]!.name.en);
+    fireEvent.click(screen.getByTestId('sv-next'));
+  }
+  fireEvent.click(screen.getByTestId('sv-again'));
+  expect(ALL_SHEETS.slice(0, 7).map((q) => q.q.en)).not.toContain(
+    screen.getByTestId('sv-question').textContent,
+  );
+  fireEvent.click(screen.getByTestId('sv-menu-btn'));
+  expect(invited.calls.results).toHaveLength(0);
+  expect(invited.calls.saves).toHaveLength(0);
+  expect(invited.calls.achievements).toHaveLength(0);
+  fireEvent.click(screen.getByTestId('sv-resume'));
+  expect(screen.getByTestId('sv-question').textContent).toBe(original);
 });

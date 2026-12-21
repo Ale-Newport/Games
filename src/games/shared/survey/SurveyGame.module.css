@@ -341,13 +341,24 @@
 }
 
 .ranking li {
-  display: flex;
-  gap: var(--space-3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-strong);
 }
-
+.ranking span {
+  overflow-wrap: anywhere;
+}
 .ranking strong {
-  margin-left: auto;
+  color: var(--accent-2);
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.ranking small {
+  grid-column: 2;
+  text-align: right;
+  font-size: 0.95rem;
 }
 
 .partyRow {

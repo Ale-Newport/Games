@@ -61,7 +61,7 @@ interface Saved {
 }
 
 type Phase = 'pass' | 'preview' | 'answer' | 'reveal';
-type Mode = 'menu' | 'play' | 'watch';
+type Mode = 'menu' | 'play' | 'watch' | 'friend';
 
 export const todayKey = (d = new Date()) =>
   d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
@@ -181,7 +181,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
     setFeedback(null);
     setReveal(null);
     lastTick.current = -1;
-    if (s.players > 1 && m === 'play') {
+    if (s.players > 1 && m !== 'watch') {
       setPhase('pass');
       return;
     }
@@ -206,7 +206,12 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
         lang,
         kind,
         seed: fixedSeed ?? randomSeed() >>> 0,
-        history: fixedSeed !== null || m === 'watch' ? [] : savedRef.current.history,
+        history:
+          m === 'friend'
+            ? runRef.current?.prompts
+            : fixedSeed !== null || m === 'watch'
+              ? []
+              : savedRef.current.history,
         day: todayKey(),
         players,
       }),
@@ -387,11 +392,18 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
               type="button"
               className="btn btn-primary"
               data-testid="sv-invite"
-              onClick={() => start(invited, 'play')}
+              onClick={() => start(invited, 'friend')}
             >
               {locale === 'es' ? 'Jugar al reto compartido' : 'Play shared set'} ·{' '}
               {invited.lang.toUpperCase()} · {invited.players}P
             </button>
+          )}
+          {invited && (
+            <p className="muted">
+              {locale === 'es'
+                ? 'El reto y sus revanchas no cambian tu partida guardada ni tus récords.'
+                : 'Shared sets and rematches leave your saved run and records intact.'}
+            </p>
           )}
           {resumable && (
             <button
@@ -548,7 +560,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
                   {ranking.map((r) => (
                     <li key={r.p}>
                       <span>{playerNames[r.p]}</span>
-                      <strong>{r.score}</strong>
+                      <strong>{r.score} / 700</strong>
                       <small>
                         {tp('units', { value: progressUnits(polarity, r.score).toLocaleString() })}
                       </small>
@@ -570,7 +582,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
               </>
             )}
             <div className={shared.menuActions}>
-              {mode === 'play' && (
+              {mode !== 'watch' && (
                 <div data-testid="sv-share">
                   <ShareResult
                     gameId={gameId}
@@ -737,7 +749,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
                     <strong className={styles.points}>+0</strong>
                   </p>
                 )}
-                {mode === 'play' && (
+                {mode !== 'watch' && (
                   <button
                     type="button"
                     className="btn btn-primary"
