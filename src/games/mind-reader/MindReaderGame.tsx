@@ -117,14 +117,22 @@ export function MindReaderGame({ services }: GameProps) {
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (
+        e.repeat ||
+        document.querySelector('dialog[open]') ||
+        isTypingTarget(e.target) ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey
+      )
+        return;
       const s = sessionRef.current;
       if (!s) return;
       const k = e.key.toLowerCase();
       if (s.phase === 'asking' && KEYS[k]) {
         e.preventDefault();
         reply(KEYS[k]);
-      } else if (s.phase === 'asking' && e.key === 'Backspace') {
+      } else if ((s.phase === 'asking' || s.phase === 'guessing') && e.key === 'Backspace') {
         e.preventDefault();
         step(undo(s, learned));
       }
@@ -192,6 +200,47 @@ export function MindReaderGame({ services }: GameProps) {
         <Seer confidence={top} mood={mood} />
       </div>
       <div className={styles.panel}>
+        {session.answers.length > 0 &&
+          (session.phase === 'asking' || session.phase === 'guessing') && (
+            <details data-testid="mr-review">
+              <summary>
+                {locale === 'es' ? 'Revisar respuestas' : 'Review answers'} ·{' '}
+                {session.answers.length}
+              </summary>
+              <ol>
+                {session.answers.map(({ q, a }, i) => {
+                  const prompt = d.questions.find((item) => item.id === q)!;
+                  return (
+                    <li key={q}>
+                      {locale === 'es' ? prompt.es : prompt.en} <strong>{t('a.' + a)}</strong>{' '}
+                      <button
+                        type="button"
+                        className="btn btn-small"
+                        data-testid={'mr-edit-' + i}
+                        onClick={() => {
+                          step({
+                            ...session,
+                            answers: session.answers.slice(0, i),
+                            rejected: [],
+                            question: q,
+                            phase: 'asking',
+                            guess: null,
+                          });
+                        }}
+                      >
+                        {locale === 'es' ? 'Volver aquí' : 'Revisit'}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+              <p>
+                {locale === 'es'
+                  ? 'Volver elimina las respuestas posteriores y las predicciones descartadas.'
+                  : 'Revisiting clears later answers and rejected guesses.'}
+              </p>
+            </details>
+          )}
         {session.phase === 'asking' && question && (
           <>
             <div className={styles.bubble} data-testid="mr-question" aria-live="polite">

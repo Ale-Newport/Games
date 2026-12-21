@@ -47,6 +47,11 @@ describe('Endless Craft UI', () => {
     expect(screen.getByTestId('ec-list').textContent).toBe('⛰️Mountain');
     fireEvent.click(screen.getByTestId('ec-clear'));
     expect(screen.queryByTestId('ec-chip-mountain')).toBeNull();
+    fireEvent.click(screen.getByTestId('ec-undo'));
+    expect(screen.getByTestId('ec-chip-mountain')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('ec-undo'));
+    expect(screen.getAllByTestId('ec-chip-earth')).toHaveLength(2);
+    expect(screen.getByTestId('ec-count').textContent).toMatch(count(6));
     // Leaving records the session's discoveries.
     view.unmount();
     expect(calls.results.at(-1)).toMatchObject({ score: 6, mode: 'sandbox' });

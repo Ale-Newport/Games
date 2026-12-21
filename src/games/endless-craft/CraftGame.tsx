@@ -71,6 +71,7 @@ export function CraftGame({ services }: GameProps) {
     [services],
   );
   const [craft, setCraft] = useState<Craft>(newCraft);
+  const [history, setHistory] = useState<Craft['chips'][]>([]);
   const [loaded, setLoaded] = useState(false);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<'time' | 'name'>('time');
@@ -126,6 +127,7 @@ export function CraftGame({ services }: GameProps) {
 
   const apply = (next: Craft) => {
     const prev = craftRef.current;
+    if (next.chips !== prev.chips) setHistory((h) => [...h.slice(-29), prev.chips]);
     setCraft(next);
     if (next.last && next.last !== prev.last) {
       const l = next.last;
@@ -307,9 +309,23 @@ export function CraftGame({ services }: GameProps) {
     );
   };
 
+  const undoBoard = () => {
+    const chips = history.at(-1);
+    if (!chips) return;
+    setSelected(null);
+    setToast(null);
+    setPopUid(null);
+    setHistory((h) => h.slice(0, -1));
+    // Undo placement only. Discoveries, attempts and unique IDs are permanent.
+    setCraft((current) => ({ ...current, chips, last: null }));
+  };
   const reset = () => {
     if (!window.confirm(t('reset.confirm'))) return;
     setSelected(null);
+    setHistory([]);
+    setQuery('');
+    setToast(null);
+    startCount.current = newCraft().found.length;
     setCraft(newCraft());
   };
 
@@ -329,6 +345,15 @@ export function CraftGame({ services }: GameProps) {
           {t('found', { n: craft.found.length, total: ELEMENT_IDS.length })}
         </strong>
         <div className={styles.tools}>
+          <button
+            type="button"
+            className="btn"
+            disabled={!history.length || !!drag}
+            data-testid="ec-undo"
+            onClick={undoBoard}
+          >
+            {locale === 'es' ? 'Deshacer movimiento' : 'Undo move'}
+          </button>
           <button type="button" className="btn" onClick={hint} data-testid="ec-hint">
             <Lightbulb size={16} /> {t('hint')}
           </button>

@@ -30,6 +30,12 @@ describe('Mind Reader UI', () => {
     for (let i = 0; i < 60 && !screen.queryByTestId('mr-guess'); i++)
       fireEvent.click(screen.getByTestId(`mr-a-${honest('penguin')}`));
     expect(screen.getByTestId('mr-guess').textContent).toMatch(/Penguin/);
+    fireEvent.click(screen.getByTestId('mr-edit-0'));
+    expect(screen.getByTestId('mr-question').textContent).toBe(first);
+    expect(calls.results).toHaveLength(0);
+    for (let i = 0; i < 60 && !screen.queryByTestId('mr-guess'); i++)
+      fireEvent.click(screen.getByTestId('mr-a-' + honest('penguin')));
+    expect(screen.getByTestId('mr-guess').textContent).toMatch(/Penguin/);
     fireEvent.click(screen.getByTestId('mr-right'));
     expect(screen.getByTestId('mr-won')).toBeTruthy();
     expect(calls.results.at(-1)).toMatchObject({ outcome: 'loss', mode: 'animals' });
