@@ -50,7 +50,8 @@ export function dailyPuzzle(lang: 'en' | 'es', gameNo: number): StrandsPuzzle {
   // next cycle on the first new puzzle in each language.
   const original = lang === 'en' ? 12 : 8;
   if (gameNo < 365) return list[((gameNo % original) + original) % original]!;
-  return list[(original + gameNo - 365) % 24]!;
+  if (gameNo < 730) return list[(original + gameNo - 365) % 24]!;
+  return list[(24 + gameNo - 730) % 32]!;
 }
 
 export const letterAt = (p: StrandsPuzzle, cell: number) =>

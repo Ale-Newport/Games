@@ -120,3 +120,17 @@ test('hiding during a Watch trace pauses submission until visible again', async 
   await el('menu-btn').click();
   await expect(el('resume')).toHaveCount(0);
 });
+
+test('Spanish invitation 25 opens the first new grid and takes its spanning path', async ({
+  page,
+}) => {
+  await freshStart(page, '/game/theme-strands?board=es-25', 'es');
+  const puzzle = PUZZLES.find((p) => p.id === 'es-acuario')!;
+  const el = (id: string) => page.getByTestId('ts-' + id);
+  await el('invite').click();
+  await expect(el('clue')).toHaveText(puzzle.clue);
+  const path = puzzle.paths[puzzle.spangram]!;
+  for (const cell of [...path, path.at(-1)!]) await el('cell-' + cell).click();
+  await expect(el('count')).toContainText('1 de');
+  await expectNoHorizontalOverflow(page);
+});

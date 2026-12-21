@@ -133,15 +133,20 @@ it('keeps DFS action order after extras and solved words in both languages', () 
 });
 
 it('keeps the original calendar and cycles every new board before repeating', () => {
-  expect(new Set(PUZZLES.map((p) => p.id)).size).toBe(48);
+  expect(new Set(PUZZLES.map((p) => p.id)).size).toBe(64);
   for (const lang of ['en', 'es'] as const) {
     const list = puzzlesFor(lang);
-    expect(list.length).toBe(24);
+    expect(list.length).toBe(32);
     for (let day = 0; day < 365; day++)
       expect(dailyPuzzle(lang, day)).toBe(list[day % (lang === 'en' ? 12 : 8)]);
     const cycle = Array.from({ length: 24 }, (_, i) => dailyPuzzle(lang, 365 + i));
     expect(cycle[0]!.id).toBe(lang === 'en' ? 'en-airport' : 'es-aeropuerto');
-    expect(new Set(cycle)).toEqual(new Set(list));
+    expect(new Set(cycle)).toEqual(new Set(list.slice(0, 24)));
+    for (let i = 0; i < 365; i++) expect(dailyPuzzle(lang, 365 + i)).toBe(cycle[i % 24]);
+    const next = Array.from({ length: 32 }, (_, i) => dailyPuzzle(lang, 730 + i));
+    expect(next[0]).toBe(list[24]);
+    expect(new Set(next)).toEqual(new Set(list));
+    expect(dailyPuzzle(lang, 762)).toBe(next[0]);
   }
 });
 it('never crosses a diagonal in any generated solution', () => {
@@ -166,7 +171,7 @@ it('round trips every board without putting the answer in its URL', () => {
     expect(code).toMatch(/^(en|es)-[0-9]+$/);
     expect(sharedBoard(code)).toBe(puzzle);
   }
-  for (const invalid of ['en-0', 'es-25', 'en-0002', 'es-aeropuerto', 'de-1', undefined])
+  for (const invalid of ['en-0', 'es-33', 'en-0002', 'es-aeropuerto', 'de-1', undefined])
     expect(sharedBoard(invalid)).toBeUndefined();
 });
 
