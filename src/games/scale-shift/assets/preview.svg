@@ -1,0 +1,8 @@
+<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+<rect width="320" height="200" fill="#14102c"/>
+<g fill="none" stroke="#382461" stroke-width="2"><circle cx="160" cy="210" r="180"/><circle cx="160" cy="210" r="152"/><circle cx="160" cy="210" r="125"/></g>
+<path d="M37 154a128 128 0 0 1 246 0" fill="none" stroke="#20def2" stroke-width="16" stroke-dasharray="4 10"/>
+<path d="M140 151L225 74L174 169Z" fill="#ff428d"/>
+<circle cx="157" cy="156" r="22" fill="#ffcb44" stroke="#160e30" stroke-width="7"/>
+<text x="160" y="21" font-family="monospace" text-anchor="middle" fill="#ffcb44" font-size="16">1×</text>
+<g fill="#e9e1ff" font-family="monospace" font-size="14"><text x="20" y="180">÷10</text><text x="264" y="180">×10</text></g></svg>

@@ -340,6 +340,7 @@ const DEFINITIONS: Def[] = [
   [262, 'reef-dominion', 'Reef Dominion (Root-style)', 'tabletop'],
   [263, 'guild-ascendancy', 'Guild Ascendancy (Dune: Imperium-style)', 'tabletop'],
   [264, 'stellar-expanse', 'Stellar Expanse (Eclipse-style)', 'tabletop'],
+  [265, 'scale-shift', 'Scale Shift', 'estimation'],
 ];
 
 /**
@@ -2725,6 +2726,15 @@ const PROGRESS: Record<
     tests: 'done',
     ai: 'done',
     completed: '2026-11-28',
+  },
+  'scale-shift': {
+    status: 'COMPLETE',
+    engine: 'done',
+    graphics: 'done',
+    content: 'done',
+    tests: 'done',
+    ai: 'done',
+    completed: '2026-12-21',
   },
 };
 

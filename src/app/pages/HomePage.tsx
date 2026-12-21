@@ -107,7 +107,20 @@ export function HomePage() {
             {t('home.browseAll')} →
           </a>
         </div>
-        <GameGrid manifests={MANIFESTS.slice(0, 8)} />
+        <GameGrid
+          manifests={[
+            ...[
+              'tic-tac-toe',
+              'scale-shift',
+              'graph-forecast',
+              'word-groups',
+              'category-letters',
+              'aerial-eye',
+              'chess',
+              'draw-telephone',
+            ].map((id) => byId.get(id)!),
+          ]}
+        />
       </section>
 
       {recent.length > 0 && (
