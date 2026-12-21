@@ -4,6 +4,7 @@
  * fit. The mystery is resized by dragging it (or its handle), the mouse wheel or the keyboard;
  * after locking in, the real size appears over the guess.
  */
+import { landmarks } from './landmarks';
 import {
   useEffect,
   useRef,
@@ -257,7 +258,7 @@ export function Stage({
         {/* Reference */}
         <Silhouette
           family={reference.family}
-          ruler={archivedHeight(reference.id)}
+          ruler={archivedHeight(reference.id) || !!landmarks[reference.id]}
           x={ref.x}
           y={ref.y}
           width={ref.w}
@@ -277,7 +278,7 @@ export function Stage({
         </text>
         <Silhouette
           family={target.family}
-          ruler={archivedHeight(target.id)}
+          ruler={archivedHeight(target.id) || !!landmarks[target.id]}
           x={g.x}
           y={g.y}
           width={g.w}
@@ -289,7 +290,7 @@ export function Stage({
         {a && (
           <Silhouette
             family={target.family}
-            ruler={archivedHeight(target.id)}
+            ruler={archivedHeight(target.id) || !!landmarks[target.id]}
             x={a.x}
             y={a.y}
             width={a.w}

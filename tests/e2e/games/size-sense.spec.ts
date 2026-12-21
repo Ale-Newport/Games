@@ -129,3 +129,18 @@ test('keyboard stage announces sizes and resumes a maximum estimate', async ({ p
   await expect(el('stage')).toHaveRole('img');
   await expectNoHorizontalOverflow(page);
 });
+
+test('Spanish landmark notes distinguish the recorded score and catalogue measurement', async ({
+  page,
+}) => {
+  await freshStart(page, '/game/size-sense?challengeDate=2026-02-08&pack=1', 'es');
+  await page.getByTestId('ss-daily').click();
+  await expect(page.getByTestId('ss-scope').first()).toContainText('Louvre');
+  await expect(page.getByTestId('ss-source-note')).toHaveCount(0);
+  await page.getByTestId('ss-lock').click();
+  const note = page.getByTestId('ss-source-note').first();
+  await expect(note).toContainText('202 cm');
+  await expect(note).toContainText('204 cm');
+  await expect(note.getByRole('link')).toHaveAttribute('href', /cl010277627/);
+  await expectNoHorizontalOverflow(page);
+});

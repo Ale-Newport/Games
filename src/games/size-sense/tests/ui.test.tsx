@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createTestServices } from '../../../core/game-engine/test-services';
+import { DatedGame } from '../../shared/daily/Archive';
 import { Game } from '../Game';
 
 afterEach(cleanup);
@@ -147,3 +148,27 @@ it('announces the reference and the current estimate with units on both controls
   expect(result.getAttribute('role')).toBe('img');
   expect(result.getAttribute('aria-valuenow')).toBeNull();
 });
+
+it.each([
+  ['2026-02-08', 'Louvre', '204 cm'],
+  ['2026-01-05', 'nivel del mar', '67 m'],
+  ['2026-03-22', 'cruz', '136,57 m'],
+])(
+  'explains the height basis without revealing the measurement early on %s',
+  async (date, hint, answer) => {
+    const { services } = createTestServices({
+      locale: 'es',
+      launchParams: { challengeDate: date, pack: '1' },
+    });
+    render(<DatedGame id="size-sense" Game={Game} services={services} />);
+    fireEvent.click(await screen.findByTestId('ss-daily'));
+    expect(screen.getAllByTestId('ss-scope').some((el) => el.textContent?.includes(hint))).toBe(
+      true,
+    );
+    expect(screen.queryByTestId('ss-source-note')).toBeNull();
+    fireEvent.click(screen.getByTestId('ss-lock'));
+    expect(
+      screen.getAllByTestId('ss-source-note').some((el) => el.textContent?.includes(answer)),
+    ).toBe(true);
+  },
+);

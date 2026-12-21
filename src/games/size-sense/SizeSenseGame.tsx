@@ -1,3 +1,4 @@
+import { describeThing, landmarks } from './landmarks';
 import { runs, switchRun } from '../shared/daily/runs';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { useDraftCheckpoint } from '../shared/daily/useDraftCheckpoint';
@@ -262,7 +263,7 @@ export function SizeSenseGame({ services }: GameProps) {
           </p>
           <ol className={styles.roundList}>
             {session.rounds.map((r, i) => {
-              const th = thingAt(data, r.target);
+              const th = describeThing(thingAt(data, r.target));
               return (
                 <li key={i} data-grade={grade(r.score ?? 0)}>
                   <span>
@@ -311,8 +312,8 @@ export function SizeSenseGame({ services }: GameProps) {
     );
 
   const round = current(session);
-  const target = thingAt(data, round.target);
-  const reference = refThing(data, round.ref);
+  const target = describeThing(thingAt(data, round.target));
+  const reference = describeThing(refThing(data, round.ref));
   const range = guessRange(reference.metres);
   const revealed = round.guess !== null;
   const shownGuess = round.guess ?? guess;
@@ -414,6 +415,14 @@ export function SizeSenseGame({ services }: GameProps) {
             {t('archive.note')}
           </p>
         )}
+        {[target, reference].map(({ id, name }) => {
+          const note = landmarks[id];
+          return note ? (
+            <p key={id} className={styles.hint} data-testid="ss-scope">
+              <strong>{name[lang]}</strong> · {note.scope[lang]}
+            </p>
+          ) : null;
+        })}
         <Stage
           key={`${session.count}:${round.target}`}
           reference={reference}
@@ -508,6 +517,17 @@ export function SizeSenseGame({ services }: GameProps) {
             >
               {t('reveal.source', { id: target.id })}
             </a>
+            {[target, reference].map(({ id, name }) => {
+              const note = landmarks[id];
+              return note ? (
+                <p key={id} className={styles.hint} data-testid="ss-source-note">
+                  <strong>{name[lang]}</strong> · {note.after[lang]}{' '}
+                  <a className={styles.source} href={note.url} target="_blank" rel="noreferrer">
+                    {note.source}
+                  </a>
+                </p>
+              ) : null;
+            })}
             <div className={styles.actions}>
               <button
                 type="button"

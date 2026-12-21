@@ -1,3 +1,4 @@
+import { describeThing, landmarks } from '../landmarks';
 import { describe, expect, it } from 'vitest';
 import { describeAdapterContract } from '../../../ai/protocols/contract-suite';
 import { Rng } from '../../../core/game-engine/random';
@@ -244,4 +245,33 @@ it('retains the archived cave measurement only in the original calendar', () => 
   }
   const allOthers = new Set(pool(data, 'normal', 'all').filter((i) => i !== cave));
   expect(current(newEndless(data, 1, 'normal', 'all', allOthers)).target).not.toBe(cave);
+});
+
+it('keeps six annotated landmarks on their original values and avoids numerical hints', () => {
+  const values: Record<string, number> = {
+    Q1454363: 11,
+    Q179900: 5.17,
+    Q151952: 2.02,
+    Q216402: 2.45,
+    Q45178: 67,
+    Q12512: 136.6,
+  };
+  expect(Object.keys(landmarks).sort()).toEqual(Object.keys(values).sort());
+  for (const [id, metres] of Object.entries(values)) {
+    const original = thingAt(
+      data,
+      data.objects.findIndex((row) => row[0] === id),
+    );
+    const th = describeThing(original);
+    expect(th.id).toBe(id);
+    expect(th.metres).toBe(metres);
+    const note = landmarks[id]!;
+    expect(new URL(note.url).protocol).toBe('https:');
+    for (const lang of ['en', 'es'] as const) {
+      expect(note.scope[lang]).not.toMatch(/\d/);
+      expect(note.after[lang]).toMatch(/\d/);
+      if (id === 'Q1454363') expect(note.scope[lang]).toMatch(/Par[ií]s/);
+      if (id === 'Q179900') expect(th.name[lang]).toMatch(/Michelangelo|Miguel Ángel/);
+    }
+  }
 });
