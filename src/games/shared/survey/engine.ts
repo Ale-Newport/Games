@@ -218,8 +218,10 @@ export function dailyPrompts(day: number, polarity: Polarity): string[] {
   return order.slice(slot * PROMPTS_PER_RUN, slot * PROMPTS_PER_RUN + PROMPTS_PER_RUN);
 }
 
-export function randomPrompts(seed: number): string[] {
-  return new Rng(seed >>> 0).shuffle(ALL_SHEETS.map((s) => s.id)).slice(0, PROMPTS_PER_RUN);
+export function randomPrompts(seed: number, history: readonly string[] = []): string[] {
+  const order = new Rng(seed >>> 0).shuffle(ALL_SHEETS.map((s) => s.id));
+  const age = new Map(history.map((id, i) => [id, i]));
+  return order.sort((a, b) => (age.get(a) ?? -1) - (age.get(b) ?? -1)).slice(0, PROMPTS_PER_RUN);
 }
 
 export interface NewRun {
@@ -229,12 +231,13 @@ export interface NewRun {
   seed: number;
   day?: number;
   players?: number;
+  history?: readonly string[];
 }
 
 export function newRun(o: NewRun): SurveyState {
   const players = o.kind === 'party' ? Math.max(2, Math.min(MAX_PLAYERS, o.players ?? 2)) : 1;
   const day = o.kind === 'daily' ? (o.day ?? 19700101) : null;
-  const prompts = day !== null ? dailyPrompts(day, o.polarity) : randomPrompts(o.seed);
+  const prompts = day !== null ? dailyPrompts(day, o.polarity) : randomPrompts(o.seed, o.history);
   return {
     polarity: o.polarity,
     lang: o.lang,
@@ -371,4 +374,32 @@ export function isValidSurveyState(v: unknown): v is SurveyState {
     typeof v.seed === 'number' &&
     (v.status === 'playing' || v.status === 'done')
   );
+}
+
+// A code contains only a language, a seat count and seven sheet indices. Never
+// include the typed answers, the players' names or their daily eligibility.
+export function encodeRun(s: SurveyState): string {
+  return [
+    'v1',
+    s.lang,
+    s.players,
+    ...s.prompts.map((id) => ALL_SHEETS.findIndex((sh) => sh.id === id)),
+  ].join('-');
+}
+export function decodeRun(code: string | undefined, polarity: Polarity): SurveyState | null {
+  if (!code || !/^v1-(en|es)-[1-6](-\d{1,3}){7}$/.test(code)) return null;
+  const parts = code.split('-');
+  const players = Number(parts[2]);
+  const prompts = parts.slice(3).map((n) => ALL_SHEETS[Number(n)]?.id);
+  if (prompts.some((p) => !p) || new Set(prompts).size !== PROMPTS_PER_RUN) return null;
+  return {
+    ...newRun({
+      polarity,
+      lang: parts[1] as Lang,
+      players,
+      seed: 0,
+      kind: players > 1 ? 'party' : 'unlimited',
+    }),
+    prompts: prompts as string[],
+  };
 }

@@ -5,8 +5,10 @@
  * rejected answers, a reveal of each accepted answer's band and points, the gauge (ocean or sky)
  * and an end screen with the full answer sheets, prize facts and a spoiler-free share line.
  */
-import { Bot, CalendarDays, Copy, PartyPopper, Play, RotateCcw, Shuffle } from 'lucide-react';
+import { Bot, CalendarDays, PartyPopper, Play, RotateCcw, Shuffle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { ShareResult } from '../../../components/ShareResult';
+import { href } from '../../../app/router';
 import { Rng, randomSeed } from '../../../core/game-engine/random';
 import { useLatest } from '../../../core/game-engine/hooks';
 import type { GameServices } from '../../../core/game-engine/types';
@@ -20,6 +22,8 @@ import {
   CLIMB_TRIES,
   applyAction,
   currentSheet,
+  encodeRun,
+  decodeRun,
   isValidSurveyState,
   newRun,
   playerScore,
@@ -48,6 +52,7 @@ export interface SurveyDefinition {
 }
 
 interface Saved {
+  history?: string[];
   run: SurveyState | null;
   names: string[];
   /** Daily scores by YYYYMMDD key, per language. */
@@ -82,6 +87,8 @@ const isSaved = (d: unknown): d is Saved => {
   return (
     (s.run === null || isValidSurveyState(s.run)) &&
     (s.lastDaily === null || isValidSurveyState(s.lastDaily)) &&
+    (s.history === undefined ||
+      (Array.isArray(s.history) && s.history.every((id) => typeof id === 'string'))) &&
     Array.isArray(s.names) &&
     typeof s.daily === 'object' &&
     s.daily !== null
@@ -133,7 +140,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
     answer: Answer;
     match: Match | null;
   } | null>(null);
-  const [copied, setCopied] = useState(false);
+
   const runRef = useRef<SurveyState | null>(null);
   const setRun = (r: SurveyState | null) => {
     runRef.current = r;
@@ -187,7 +194,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
     setRun(s);
     setMode(m);
     setLang(s.lang);
-    setCopied(false);
+    if (s.players > 1) setPlayers(s.players);
     beginTurn(s, m);
     if (m === 'play') persist({ run: s });
   };
@@ -199,6 +206,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
         lang,
         kind,
         seed: fixedSeed ?? randomSeed() >>> 0,
+        history: fixedSeed !== null || m === 'watch' ? [] : savedRef.current.history,
         day: todayKey(),
         players,
       }),
@@ -224,7 +232,11 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
       daily = { ...daily, [dailyKey(s.day, s.lang)]: score };
       lastDaily = s;
     }
-    persist({ run: null, daily, lastDaily });
+    const history = [
+      ...(savedRef.current.history ?? []).filter((id) => !s.prompts.includes(id)),
+      ...s.prompts,
+    ];
+    persist({ run: null, daily, lastDaily, history });
     svc.recordResult({ outcome: 'complete', score, mode: s.kind });
     def.onFinish(s, (id) => svc.unlockAchievement(id), dailyStreak(daily, todayKey()));
   };
@@ -361,6 +373,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
   if (mode === 'menu' || !run) {
     const stats = services.getStats();
     const today = todayKey();
+    const invited = decodeRun(services.launchParams.set, polarity);
     const doneToday = saved.daily[dailyKey(today, lang)];
     const streak = dailyStreak(saved.daily, today);
     const resumable = saved.run && saved.run.status === 'playing' ? saved.run : null;
@@ -369,6 +382,17 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
         <div className={shared.menuCard}>
           <h2 className={shared.menuTitle}>{tp('title')}</h2>
           <p className="muted">{tp('subtitle')}</p>
+          {invited && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              data-testid="sv-invite"
+              onClick={() => start(invited, 'play')}
+            >
+              {locale === 'es' ? 'Jugar al reto compartido' : 'Play shared set'} ·{' '}
+              {invited.lang.toUpperCase()} · {invited.players}P
+            </button>
+          )}
           {resumable && (
             <button
               type="button"
@@ -503,17 +527,10 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
       p,
       score: playerScore(s, p),
     })).sort((a, b) => b.score - a.score);
-    const share = () => {
-      const lines = [
-        `${tp('title')}${s.day ? ` ${String(s.day).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3')}` : ''}`,
-        shareGlyphs(s),
-        `${tp('units', { value: value.toLocaleString() })} · ${t('end.score', { score: playerScore(s, 0) })}`,
-      ];
-      void navigator.clipboard?.writeText(lines.join('\n')).then(
-        () => setCopied(true),
-        () => setCopied(false),
-      );
-    };
+    const gameId = polarity === 'rare' ? 'rare-answer-dive' : 'crowd-answer-climb';
+    const resultLines = ranking.map(
+      (r) => 'P' + (r.p + 1) + ' · ' + r.score + '  ' + shareGlyphs(s, r.p),
+    );
     return (
       <div className={styles.layout} data-testid="sv-end">
         <Scene polarity={polarity} value={progressUnits(polarity, playerScore(s, 0))} t={t} />
@@ -553,10 +570,18 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
               </>
             )}
             <div className={shared.menuActions}>
-              {s.players === 1 && (
-                <button type="button" className="btn" onClick={share} data-testid="sv-share">
-                  <Copy size={16} /> {copied ? t('end.copied') : t('end.share')}
-                </button>
+              {mode === 'play' && (
+                <div data-testid="sv-share">
+                  <ShareResult
+                    title={tp('title') + (s.day ? ' · ' + s.day : '')}
+                    heading={ranking[0]!.score + '/700'}
+                    lines={resultLines}
+                    locale={locale}
+                    url={
+                      new URL(href('/game/' + gameId, { set: encodeRun(s) }), location.href).href
+                    }
+                  />
+                </div>
               )}
               <button
                 type="button"

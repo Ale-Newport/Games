@@ -3,6 +3,9 @@ import {
   ALL_SHEETS,
   PROMPTS_PER_RUN,
   applyAction,
+  encodeRun,
+  decodeRun,
+  randomPrompts,
   dailyPrompts,
   editDistance,
   isValidSurveyState,
@@ -142,4 +145,35 @@ describe('runs', () => {
     expect([...shareGlyphs(s)].length).toBeGreaterThanOrEqual(PROMPTS_PER_RUN);
     expect(isValidSurveyState({ ...s, players: 9 })).toBe(false);
   });
+});
+
+it('replays the same questions in both languages and keeps all answers private', () => {
+  for (const polarity of ['rare', 'common'] as const)
+    for (const lang of ['en', 'es'] as const)
+      for (const players of [1, 2, 3, 6]) {
+        let s = newRun({
+          kind: players === 1 ? 'unlimited' : 'party',
+          lang,
+          players,
+          polarity,
+          seed: 63,
+        });
+        const code = encodeRun(s);
+        for (let i = 0; i < players * 7; i++) s = applyAction(s, 'e:0', 'unnamed');
+        expect(s.status).toBe('done');
+        expect(encodeRun(s)).toBe(code);
+        expect(decodeRun(code, polarity)).toMatchObject({
+          players,
+          lang,
+          prompts: s.prompts,
+          status: 'playing',
+        });
+      }
+  for (const code of ['v1-en-7-0-1-2-3-4-5-6', 'v1-es-1-0-1-2-3-4-5-999', 'v1-en-2-1-1-1-1-1-1-1'])
+    expect(decodeRun(code, 'rare')).toBeNull();
+});
+it('exhausts the sheet pool before reusing completed prompts', () => {
+  const history: string[] = [];
+  while (history.length < ALL_SHEETS.length) history.push(...randomPrompts(99, history));
+  expect(new Set(history.slice(0, ALL_SHEETS.length)).size).toBe(ALL_SHEETS.length);
 });
