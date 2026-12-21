@@ -7,6 +7,7 @@
 import { Bot, Dices, Play, RotateCcw, Users } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { gameLink } from '../../app/router';
+import { Modal } from '../../components/Modal';
 import { ShareResult } from '../../components/ShareResult';
 import { encodeTable, readTable } from './invitation';
 import { Rng, randomSeed } from '../../core/game-engine/random';
@@ -55,6 +56,7 @@ interface Saved {
 }
 
 type Stage = 'roll' | 'pass' | 'fill' | 'review';
+type TableKind = 'local' | 'challenge' | 'practice';
 type Mode = 'menu' | 'play' | 'watch';
 
 const isSaved = (d: unknown): d is Saved => {
@@ -86,7 +88,15 @@ export function CategoryGame({
     [services],
   );
   const table = readTable(services.launchParams.table);
-  const [invited, setInvited] = useState(false);
+  const [kind, setKind] = useState<TableKind>('local');
+  const [loaded, setLoaded] = useState(false);
+  const [confirmStart, setConfirmStart] = useState(false);
+  const startButton = useRef<HTMLButtonElement>(null);
+  const cancelStart = () => {
+    setConfirmStart(false);
+    requestAnimationFrame(() => startButton.current?.focus());
+  };
+  const isolated = kind !== 'local';
   const asked = Number(services.launchParams.deal);
   const fixedSeed = Number.isInteger(asked) && asked > 0 ? asked : null;
 
@@ -124,7 +134,9 @@ export function CategoryGame({
   useEffect(() => {
     let cancelled = false;
     void slot.load().then((d) => {
-      if (cancelled || !d) return;
+      if (cancelled) return;
+      setLoaded(true);
+      if (!d) return;
       setSettings(d.settings);
       setNames(d.names);
       if (d.state && d.state.phase !== 'done') setResume(d);
@@ -139,7 +151,7 @@ export function CategoryGame({
     (i === 0 && services.profileName ? services.profileName : t('menu.player', { n: i + 1 }));
 
   const persist = (s: CLState | null, d: string[], remainingMs: number) => {
-    if (mode !== 'play' || invited) return;
+    if (mode !== 'play' || isolated) return;
     void slot.save({ state: s, draft: d, remainingMs, settings, names });
   };
 
@@ -192,9 +204,11 @@ export function CategoryGame({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, stage, mode]);
 
-  const start = (m: Mode, shared = false) => {
-    const invitation = shared ? table : null;
-    setInvited(!!invitation);
+  const start = (m: Mode, choice: TableKind = 'local') => {
+    const invitation = choice === 'challenge' ? table : null;
+    setConfirmStart(false);
+    setKind(choice);
+    pendingFill.current = null;
     const config = invitation?.settings ?? settings;
     const humans = m === 'watch' ? 1 : config.humans;
     const s = newGame(
@@ -205,7 +219,7 @@ export function CategoryGame({
     );
     setState(s);
     setMode(m);
-    if (m === 'play' && !invitation) {
+    if (m === 'play' && choice === 'local') {
       setResume(null);
       void slot.save({ state: s, draft: [], remainingMs: 0, settings, names });
     }
@@ -271,17 +285,17 @@ export function CategoryGame({
       checkpoint();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage, state, mode, invited]);
+  }, [stage, state, mode, isolated]);
 
   useEffect(() => {
-    if (stage !== 'fill' || mode !== 'play' || invited || !state) return;
+    if (stage !== 'fill' || mode !== 'play' || isolated || !state) return;
     const id = window.setTimeout(() => {
       if (stageRef.current === 'fill' && stateRef.current === state)
         persist(state, draft, Math.max(1, timeLeft()));
     }, 400);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draft, mode, stage, state, invited]);
+  }, [draft, mode, stage, state, isolated]);
 
   // Watch the AI fill its list, one answer at a time.
   useEffect(() => {
@@ -315,7 +329,7 @@ export function CategoryGame({
       const svc = servicesRef.current;
       svc.playSound(CL_SOUNDS.win);
       persist(null, [], 0);
-      if (mode === 'play' && !invited) {
+      if (mode === 'play' && !isolated) {
         const w = winners(next);
         const humans = humanIndexes(next);
         const humanWon = w.some((i) => humans.includes(i));
@@ -346,7 +360,7 @@ export function CategoryGame({
   }, [mode, stage, state?.phase, state?.rounds.length]);
 
   const toMenu = () => {
-    if (mode === 'play' && !invited && state && state.phase !== 'done') {
+    if (mode === 'play' && !isolated && state && state.phase !== 'done') {
       const saved = {
         state,
         draft: stage === 'fill' ? draft : [],
@@ -357,7 +371,7 @@ export function CategoryGame({
       setResume(saved);
       void slot.save(saved);
     }
-    setInvited(false);
+    setKind('local');
     go('roll');
     setMode('menu');
     setState(null);
@@ -365,13 +379,16 @@ export function CategoryGame({
 
   // ---------------------------------------------------------------- menu
   if (mode === 'menu' || !state) {
+    if (!loaded) return <div aria-busy="true" />;
     const set = (patch: Partial<Settings>) => {
       const next = { ...settings, ...patch };
       setSettings(next);
+      // A new configuration stays provisional while an unfinished table owns this slot.
+      if (resume) return;
       void slot.save({
-        state: resume?.state ?? null,
-        draft: resume?.draft ?? [],
-        remainingMs: resume?.remainingMs ?? 0,
+        state: null,
+        draft: [],
+        remainingMs: 0,
         settings: next,
         names,
       });
@@ -398,6 +415,40 @@ export function CategoryGame({
     const stats = services.getStats();
     return (
       <div className={shared.menu} data-testid="cl-menu">
+        {confirmStart && resume?.state && (
+          <Modal open onClose={cancelStart} title={t('menu.keep')} closeLabel={t('menu.cancel')}>
+            <p>
+              {t('menu.resumeHint', {
+                round: resume.state.rounds.length,
+                rounds: resume.state.settings.rounds,
+                letter: currentRound(resume.state).letter,
+              })}{' '}
+              · {t('lang.' + resume.state.settings.lang)}
+            </p>
+            <p>{t('menu.practiceHint')}</p>
+            <div className={shared.menuActions}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                data-testid="cl-practice"
+                onClick={() => start('play', 'practice')}
+              >
+                {t('menu.practice')}
+              </button>
+              <button
+                type="button"
+                className="btn"
+                data-testid="cl-replace"
+                onClick={() => start('play')}
+              >
+                {t('menu.replace')}
+              </button>
+              <button type="button" className="btn" data-testid="cl-cancel" onClick={cancelStart}>
+                {t('menu.cancel')}
+              </button>
+            </div>
+          </Modal>
+        )}
         <div className={shared.menuCard}>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
           <p className="muted">{t('menu.subtitle')}</p>
@@ -414,7 +465,7 @@ export function CategoryGame({
                 type="button"
                 className="btn btn-primary"
                 data-testid="cl-invite"
-                onClick={() => start('play', true)}
+                onClick={() => start('play', 'challenge')}
               >
                 <Dices size={16} /> {locale === 'es' ? 'Jugar reto' : 'Play challenge'} ·{' '}
                 {table.settings.lang.toUpperCase()} · {table.settings.rounds} ×{' '}
@@ -438,6 +489,7 @@ export function CategoryGame({
                 const s = resume.state!;
                 setState(s);
                 setSettings(s.settings);
+                setNames(resume.names);
                 setMode('play');
                 setResume(null);
                 if (s.phase === 'review') go('review');
@@ -537,7 +589,8 @@ export function CategoryGame({
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => start('play')}
+              onClick={() => (resume ? setConfirmStart(true) : start('play'))}
+              ref={startButton}
               data-testid="cl-start"
             >
               {settings.humans > 1 ? <Users size={16} /> : <Play size={16} />} {t('menu.start')}
@@ -574,6 +627,7 @@ export function CategoryGame({
         {die}
       </div>
       <div className={styles.headInfo}>
+        {isolated && <small>{t('menu.practice')}</small>}
         <span>{t('play.round', { n: s.rounds.length, of: s.settings.rounds })}</span>
         {stage === 'fill' && (
           <span
@@ -605,6 +659,7 @@ export function CategoryGame({
       <div className={styles.wrap} data-testid="cl-done">
         <div className={styles.card}>
           <h2>{t('end.title')}</h2>
+          {isolated && <p>{t('menu.practiceHint')}</p>}
           <p className={styles.big} data-testid="cl-winner">
             {w.length > 1
               ? t('end.tie', { names: w.map(playerName).join(' & ') })
@@ -649,7 +704,7 @@ export function CategoryGame({
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => start(mode === 'watch' ? 'watch' : 'play', invited)}
+              onClick={() => start(mode === 'watch' ? 'watch' : 'play', kind)}
               data-testid="cl-again"
             >
               <Dices size={16} /> {t('end.again')}

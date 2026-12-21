@@ -192,3 +192,55 @@ it('shields a resumed party draft, restores its clock and preserves review votes
   click('resume');
   expect(screen.getByTestId('cl-answer-0-0').getAttribute('data-verdict')).toBe(verdict);
 });
+
+it('protects the original draft through cancellation, practice, a rematch and explicit replacement', async () => {
+  vi.useFakeTimers();
+  const proto = HTMLDialogElement.prototype;
+  const orig = Object.getOwnPropertyDescriptor(proto, 'showModal');
+  Object.defineProperty(proto, 'showModal', {
+    configurable: true,
+    value(this: HTMLDialogElement) {
+      this.open = true;
+    },
+  });
+  try {
+    const { services, calls, getSaved } = createTestServices();
+    render(<Game services={services} />);
+    await settle(100);
+    const click = (id: string) => fireEvent.click(screen.getByTestId('cl-' + id));
+    click('start');
+    await settle(1000);
+    fireEvent.change(screen.getByTestId('cl-input-0'), { target: { value: 'My secret draft' } });
+    click('menu-btn');
+    const before = getSaved();
+    click('humans-2');
+    click('bots-0');
+    click('rounds-1');
+    click('start');
+    expect(screen.getByRole('dialog').textContent).not.toContain('secret draft');
+    click('cancel');
+    expect(getSaved()).toEqual(before);
+    click('start');
+    click('practice');
+    await settle(1000);
+    for (let i = 0; i < 2; i++) {
+      click('ready');
+      expect(screen.getByTestId('cl-input-0')).toHaveProperty('value', '');
+      click('done-btn');
+    }
+    click('next-round');
+    click('again');
+    await settle(1000);
+    click('ready');
+    click('menu-btn');
+    expect(getSaved()).toEqual(before);
+    expect(calls.results).toHaveLength(0);
+    expect(calls.achievements).toHaveLength(0);
+    click('start');
+    click('replace');
+    expect(getSaved()).toMatchObject({ state: { settings: { humans: 2, rounds: 1 } }, draft: [] });
+  } finally {
+    if (orig) Object.defineProperty(proto, 'showModal', orig);
+    else Reflect.deleteProperty(proto, 'showModal');
+  }
+});

@@ -86,3 +86,37 @@ test('a backgrounded Spanish table resumes the same private list, then passes to
   await el('done-btn').click();
   await expect(el('answer-0-3')).toHaveAttribute('data-verdict', 'known');
 });
+
+test('a saved table survives Escape, practice, changing the roster and a reload', async ({
+  page,
+}) => {
+  await freshStart(page, '/game/category-letters', 'es');
+  const el = (id: string) => page.getByTestId('cl-' + id);
+  await el('start').click();
+  await el('input-0').fill('respuesta privada');
+  await el('menu-btn').click();
+  await el('humans-3').click();
+  await el('start').click();
+  const dialog = page.getByRole('dialog', { name: /conservar la mesa/ });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).not.toContainText('respuesta privada');
+  await page.keyboard.press('Escape');
+  await expect(el('start')).toBeFocused();
+  await el('start').click();
+  await el('practice').click();
+  await el('ready').click();
+  await expect(el('input-0')).toHaveValue('');
+  await el('input-0').fill('otra mesa');
+  await el('menu-btn').click();
+  await page.reload();
+  await el('resume').click();
+  await expect(el('input-0')).toHaveValue('respuesta privada');
+  await el('menu-btn').click();
+  await el('humans-3').click();
+  await el('start').click();
+  await el('replace').click();
+  await expect(el('pass')).toBeVisible();
+  await el('ready').click();
+  await expect(el('input-0')).toHaveValue('');
+  await expectNoHorizontalOverflow(page);
+});
