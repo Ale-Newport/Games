@@ -90,3 +90,28 @@ test('Spanish archives distinguish the two battles of Poitiers before a guess', 
     await expectNoHorizontalOverflow(page);
   }
 });
+
+test('Spanish timed practice locks the latest year and leaves the daily draft alone', async ({
+  page,
+}) => {
+  await freshStart(page, '/game/year-guess', 'es');
+  const el = (id: string) => page.getByTestId('yg-' + id);
+  await el('daily').click();
+  await el('typed').fill('1880');
+  await el('pause').click();
+  await page.clock.install();
+  await el('timed').click();
+  await expect(el('clock')).toBeVisible();
+  await el('typed').fill('1812');
+  await expectNoHorizontalOverflow(page);
+  await page.clock.fastForward(21000);
+  await expect(el('timeout')).toContainText('1812');
+  await expect(el('reveal')).toBeVisible();
+  await el('next').click();
+  await expect(el('clock')).toBeVisible();
+  await el('end').click();
+  await page.reload();
+  await el('daily').click();
+  await expect(el('typed')).toHaveValue('1880');
+  await expect(el('clock')).toHaveCount(0);
+});

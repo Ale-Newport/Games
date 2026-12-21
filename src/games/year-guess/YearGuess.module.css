@@ -562,3 +562,23 @@
 .starKey {
   color: #ffd23f;
 }
+
+.clock {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.clock progress {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--ink);
+  height: 12px;
+}
+.clock[data-low='true'] progress {
+  accent-color: #c94c23;
+}
+.clock span {
+  min-width: 4ch;
+}

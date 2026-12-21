@@ -11,7 +11,15 @@ import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
  * tolerance, source) and results (a timeline of every guess against the truth).
  */
 import { copyResult } from '../../app/copy-result';
-import { BarChart3, CalendarDays, Copy, Infinity as InfinityIcon, Lock, Play } from 'lucide-react';
+import {
+  Timer,
+  BarChart3,
+  CalendarDays,
+  Copy,
+  Infinity as InfinityIcon,
+  Lock,
+  Play,
+} from 'lucide-react';
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
@@ -104,6 +112,40 @@ const grade = (n: number) => (n >= 90 ? 3 : n >= 60 ? 2 : n >= 30 ? 1 : 0);
 const NUDGES = [-100, -10, -1, 1, 10, 100];
 /** Where the marker starts: the middle of the timeline (around 1800). */
 const START = yearAt(0.5);
+const isTimedPractice = (s: Session) => s.mode === 'endless' && s.limit === 5;
+
+// Mounted once per unanswered practice round. Use elapsed foreground time
+// so throttled timers neither extend a visible round nor charge a hidden tab.
+function RoundClock({ expire, label }: { expire: () => void; label: string }) {
+  const onExpire = useLatest(expire);
+  const [seconds, setSeconds] = useState(20);
+  useEffect(() => {
+    let remaining = 20000;
+    let last = document.hidden ? null : performance.now();
+    const tick = () => {
+      if (remaining <= 0) return;
+      const now = performance.now();
+      if (last !== null) remaining -= now - last;
+      last = document.hidden ? null : now;
+      if (remaining <= 0) onExpire.current();
+      else setSeconds(Math.ceil(remaining / 1000));
+    };
+    const timer = window.setInterval(tick, 100);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [onExpire]);
+  return (
+    <div className={styles.clock} data-low={seconds <= 5}>
+      <progress max={20} value={seconds} aria-label={label} />
+      <span role="timer" data-testid="yg-clock">
+        {seconds} s
+      </span>
+    </div>
+  );
+}
 
 export function YearGuessGame({ services }: GameProps) {
   const { locale } = services;
@@ -122,6 +164,7 @@ export function YearGuessGame({ services }: GameProps) {
   const [session, setSession] = useState<Session | null>(null);
   const [draft, setDraft] = useState(START);
   const [typed, setTyped] = useState('');
+  const [expired, setExpired] = useState(false);
   const [invalid, setInvalid] = useState(false);
   const [comparison, setComparison] = useState<ComparisonCode | null>(null);
   const [copied, setCopied] = useState(false);
@@ -182,8 +225,9 @@ export function YearGuessGame({ services }: GameProps) {
     setTyped(r.guess === null && typeof entry?.typed === 'string' ? entry.typed : '');
     setInvalid(false);
     setCopied(false);
+    setExpired(false);
     setView('play');
-    persist({ session: run });
+    if (!isTimedPractice(s)) persist({ session: run });
   };
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
@@ -197,6 +241,10 @@ export function YearGuessGame({ services }: GameProps) {
       endlessRun(savedRef.current) ??
         newEndless(data, seedFor(), difficulty, era, topic, new Set(seen)),
     );
+  };
+  const startTimed = () => {
+    const { difficulty, era, topic, seen } = savedRef.current;
+    begin(newEndless(data, seedFor(), difficulty, era, topic, new Set(seen), 5));
   };
   const copy = (text: string) =>
     void copyResult(
@@ -242,12 +290,14 @@ export function YearGuessGame({ services }: GameProps) {
         }
         onDaily={startDaily}
         onEndless={startEndless}
+        onTimed={startTimed}
         onResume={begin}
         onPick={persist}
         onShare={copy}
       />
     );
 
+  const timed = isTimedPractice(session);
   if (view === 'results')
     return (
       <div className={shared.menu}>
@@ -255,7 +305,7 @@ export function YearGuessGame({ services }: GameProps) {
           <h2 className={shared.menuTitle}>
             {session.mode === 'daily'
               ? t('results.daily', { n: session.day + 1 })
-              : t('results.endless')}
+              : t(timed ? 'timed.title' : 'results.endless')}
           </h2>
           <p className={styles.bigTotal} data-testid="yg-final">
             {t('results.total', {
@@ -315,7 +365,9 @@ export function YearGuessGame({ services }: GameProps) {
             <button
               type="button"
               className="btn"
-              onClick={() => copy(shareText(session, t('title')))}
+              onClick={() =>
+                copy(shareText(session, timed ? t('title') + ' · ' + t('timed.title') : t('title')))
+              }
               data-testid="yg-share"
             >
               <Copy size={16} /> {copied ? t('menu.copied') : t('menu.share')}
@@ -323,10 +375,11 @@ export function YearGuessGame({ services }: GameProps) {
             <button
               type="button"
               className="btn btn-primary"
-              onClick={startEndless}
+              onClick={timed ? startTimed : startEndless}
               data-testid="yg-again"
             >
-              <InfinityIcon size={16} /> {t('results.again')}
+              {timed ? <Timer size={16} /> : <InfinityIcon size={16} />}{' '}
+              {t(timed ? 'timed.again' : 'results.again')}
             </button>
             <button
               type="button"
@@ -350,7 +403,7 @@ export function YearGuessGame({ services }: GameProps) {
   const description = e.description[lang];
 
   const setYear = (y: number) => {
-    checkpoint.queue({ ...session, entry: { draft: y, typed: '' } });
+    if (!timed) checkpoint.queue({ ...session, entry: { draft: y, typed: '' } });
     draftRef.current = y;
     setDraft(y);
     setTyped('');
@@ -360,23 +413,29 @@ export function YearGuessGame({ services }: GameProps) {
     const a = Math.min(astro(MAX_YEAR), Math.max(astro(MIN_YEAR), astro(draftRef.current) + n));
     setYear(fromAstro(a));
   };
-  const lockIn = () => {
+  const lockIn = (timeout = false) => {
     if (!awaiting(session)) return;
     let y = draftRef.current;
     if (typed.trim()) {
       const p = parseYear(typed);
-      if (p === null) {
+      if (p === null && !timeout) {
         setInvalid(true);
         return;
       }
-      y = p;
-      setYear(p);
+      if (p !== null) {
+        y = p;
+        setYear(p);
+      }
     }
     const s = guess(session, data, y);
     const nr = current(s);
     const svc = servicesRef.current;
     setSession(s);
     svc.playSound(nr.score! >= 90 ? SOUNDS.great! : nr.score! >= 50 ? SOUNDS.good! : SOUNDS.poor!);
+    if (timed) {
+      setExpired(timeout);
+      return;
+    }
     const rec = savedRef.current.record;
     const exact = nr.guess === e.year;
     const record: Tally = {
@@ -409,6 +468,7 @@ export function YearGuessGame({ services }: GameProps) {
     begin(next(session, data, new Set(savedRef.current.seen)));
   };
   const onEnd = () => {
+    if (timed) return setView('menu');
     checkpoint.cancel();
     const s = finish(session);
     if (s.count > 0)
@@ -433,13 +493,15 @@ export function YearGuessGame({ services }: GameProps) {
     <div className={styles.wrap} data-testid="yg-play">
       <div className={styles.bar}>
         <span>
-          {session.mode === 'daily'
-            ? t('play.daily', { n: session.day + 1 })
-            : t('play.endless', {
-                difficulty: t(`diff.${session.difficulty}`),
-                era: t(`era.${session.era}`),
-                topic: t(`topic.${session.topic}`),
-              })}
+          {timed
+            ? t('timed.title')
+            : session.mode === 'daily'
+              ? t('play.daily', { n: session.day + 1 })
+              : t('play.endless', {
+                  difficulty: t(`diff.${session.difficulty}`),
+                  era: t(`era.${session.era}`),
+                  topic: t(`topic.${session.topic}`),
+                })}
         </span>
         <span data-testid="yg-round">
           {session.limit
@@ -448,6 +510,14 @@ export function YearGuessGame({ services }: GameProps) {
         </span>
         <span data-testid="yg-total">{t('play.total', { n: session.total })}</span>
       </div>
+      {timed && !over && (
+        <RoundClock key={session.count} expire={() => lockIn(true)} label={t('timed.remaining')} />
+      )}
+      {expired && (
+        <p role="status" className={shared.hintText} data-testid="yg-timeout">
+          {t('timed.expired', { year: fmtYear(shown) })}
+        </p>
+      )}
       <div className={styles.card}>
         <div>
           <span className={styles.kind}>{t(`k.${e.kind}`)}</span>
@@ -513,7 +583,7 @@ export function YearGuessGame({ services }: GameProps) {
               >
                 {session.status === 'done' ? t('play.results') : t('play.next')}
               </button>
-              {session.status === 'playing' && (
+              {!timed && session.status === 'playing' && (
                 <button
                   type="button"
                   className="btn"
@@ -526,9 +596,9 @@ export function YearGuessGame({ services }: GameProps) {
                   {t('play.pause')}
                 </button>
               )}
-              {session.mode === 'endless' && (
+              {session.mode === 'endless' && (!timed || session.status !== 'done') && (
                 <button type="button" className="btn" onClick={onEnd} data-testid="yg-end">
-                  {t('play.end')}
+                  {t(timed ? 'timed.leave' : 'play.end')}
                 </button>
               )}
             </div>
@@ -556,10 +626,11 @@ export function YearGuessGame({ services }: GameProps) {
                 placeholder={t('play.typeHint')}
                 value={typed}
                 onChange={(ev) => {
-                  checkpoint.queue({
-                    ...session,
-                    entry: { typed: ev.target.value, draft: draftRef.current },
-                  });
+                  if (!timed)
+                    checkpoint.queue({
+                      ...session,
+                      entry: { typed: ev.target.value, draft: draftRef.current },
+                    });
                   setTyped(ev.target.value);
                   setInvalid(false);
                 }}
@@ -576,13 +647,13 @@ export function YearGuessGame({ services }: GameProps) {
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={lockIn}
+                onClick={() => lockIn()}
                 data-testid="yg-lock"
               >
                 <Lock size={16} /> {t('play.submit')} ·{' '}
                 {fmtYear(typed.trim() ? (parseYear(typed) ?? draft) : draft)}
               </button>
-              {session.status === 'playing' && (
+              {!timed && session.status === 'playing' && (
                 <button
                   type="button"
                   className="btn"
@@ -595,9 +666,9 @@ export function YearGuessGame({ services }: GameProps) {
                   {t('play.pause')}
                 </button>
               )}
-              {session.mode === 'endless' && (
+              {session.mode === 'endless' && (!timed || session.status !== 'done') && (
                 <button type="button" className="btn" onClick={onEnd} data-testid="yg-end">
-                  {t('play.end')}
+                  {t(timed ? 'timed.leave' : 'play.end')}
                 </button>
               )}
             </div>
@@ -615,6 +686,7 @@ function Menu({
   copied,
   onDaily,
   onEndless,
+  onTimed,
   onResume,
   comparisons,
   onPick,
@@ -626,6 +698,7 @@ function Menu({
   copied: boolean;
   onDaily: () => void;
   onEndless: () => void;
+  onTimed: () => void;
   onResume: (run: SavedRun) => void;
   comparisons: React.ReactNode;
   onPick: (p: Partial<Saved>) => void;
@@ -749,6 +822,17 @@ function Menu({
             data-testid="yg-endless"
           >
             <Play size={16} /> {t(endlessRun(saved) ? 'menu.resume' : 'menu.start')}
+          </button>
+        </section>
+        <section className={styles.modeCard}>
+          <h3>
+            <Timer size={18} />
+            {t('timed.title')}
+          </h3>
+          <p className={shared.hintText}>{t('timed.hint')}</p>
+          <button type="button" className="btn" onClick={onTimed} data-testid="yg-timed">
+            <Play size={16} />
+            {t('timed.start')}
           </button>
         </section>
         <section className={styles.modeCard} data-testid="yg-record">

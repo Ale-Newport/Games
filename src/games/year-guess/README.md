@@ -1,7 +1,6 @@
 # #239 Year Guess
 
-A year-guessing game (generic name; original design — no public game called “Time Clocker” could
-be found; similar daily games ask for the year of a photo or of a set of events). Each round is
+Year Guess uses its own event clues, timeline and scoring. Each round is
 one real dated event from Wikidata, and the player pins its year on a timeline from 3000 BC to 2025. Distinct from the other estimation games: the answer is a date, the scale is time
 compressed with age, and the tolerance grows with how long ago the event happened.
 
@@ -89,6 +88,12 @@ the timeline; nudges −100, −10, −1, +1, +10, +100; a typed year (“1815�
 “AD 33”, “-44”); keyboard on the focused timeline: ← → one year (Shift ten), Page Up / Down a
 hundred, Home / End, Enter locks in. The reveal shows the answer star on the timeline with the
 gap shaded, the error, the event's half-points tolerance and the Wikidata source.
+
+### Timed practice
+
+Select the difficulty, era and topic under Endless, then start the clock. Each of five events gets 20 seconds of visible play. When the clock runs out, a valid typed year takes priority over the marker. Incomplete or invalid input falls back to the marker. The reveal names the submitted year and waits for Next. A hidden tab pauses the countdown. Leaving or reloading discards this practice session. No records, achievements or saves change. The result text identifies the mode and omits the answers.
+
+The [Time Clocker rules published by PlayChainle](https://playchainle.com/timeclocker) describe a timed history game. This independent edition has a different range and scoring. See the [research notes](../../../docs/GAME_QUALITY_AUDIT.md#timing-and-ratio-feedback) for limitations.
 
 ### Saves, statistics, achievements
 

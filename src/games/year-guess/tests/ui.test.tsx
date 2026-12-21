@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTestServices } from '../../../core/game-engine/test-services';
 import { Game } from '../Game';
 
@@ -109,4 +109,66 @@ it('preserves typed years, timeline position and locked events when switching ga
   click('end');
   expect(second.calls.results.map((r) => r.mode)).toEqual(['daily', 'endless:normal']);
   expect(second.getSaved()).toMatchObject({ session: null, record: { rounds: 6 } });
+});
+
+it('times five foreground rounds without affecting an unfinished game or recording a result', async () => {
+  const { services, calls } = createTestServices();
+  render(<Game services={services} />);
+  const el = (id: string) => screen.getByTestId('yg-' + id);
+  const type = (value: string) => fireEvent.change(el('typed'), { target: { value } });
+  fireEvent.click(await screen.findByTestId('yg-endless', {}, { timeout: 15000 }));
+  type('1880');
+  fireEvent.click(el('pause'));
+  const saved = calls.saves.length;
+  vi.useFakeTimers();
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+  const advance = (ms: number) =>
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+  try {
+    fireEvent.click(el('timed'));
+    advance(12000);
+    expect(el('clock').textContent).toBe('8 s');
+    hidden.mockReturnValue(true);
+    fireEvent(document, new Event('visibilitychange'));
+    advance(30000);
+    expect(el('clock').textContent).toBe('8 s');
+    hidden.mockReturnValue(false);
+    fireEvent(document, new Event('visibilitychange'));
+    type('44 BC');
+    advance(8000);
+    expect(el('timeout').textContent).toContain('44 BC');
+    expect(screen.queryByTestId('yg-clock')).toBeNull();
+    advance(30000);
+    fireEvent.click(el('next'));
+    expect(el('clock').textContent).toBe('20 s');
+    fireEvent.keyDown(el('slider'), { key: 'End' });
+    type('0');
+    fireEvent.click(el('lock'));
+    expect(screen.getByRole('alert')).toBeTruthy();
+    advance(20000);
+    expect(el('timeout').textContent).toContain('2025');
+    for (let i = 3; i <= 5; i++) {
+      fireEvent.click(el('next'));
+      fireEvent.click(el('lock'));
+      expect(screen.queryByTestId('yg-timeout')).toBeNull();
+      expect(el('round').textContent).toBe('Event ' + i + ' / 5');
+    }
+    fireEvent.click(el('next'));
+    expect(el('final').textContent).toMatch(/500$/);
+    fireEvent.click(el('again'));
+    expect(el('clock')).toBeTruthy();
+    fireEvent.click(el('end'));
+    advance(21000);
+    expect(el('menu')).toBeTruthy();
+    expect(calls.results).toHaveLength(0);
+    expect(calls.saves).toHaveLength(saved);
+    expect(calls.achievements).toHaveLength(0);
+    fireEvent.click(el('endless'));
+    expect((el('typed') as HTMLInputElement).value).toBe('1880');
+  } finally {
+    hidden.mockRestore();
+    vi.useRealTimers();
+  }
 });

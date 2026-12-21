@@ -2,6 +2,14 @@ import type { Dictionary, Locale } from '../../core/i18n';
 
 export const STRINGS: Record<Locale, Dictionary> = {
   en: {
+    'timed.title': 'Timed practice',
+    'timed.hint':
+      'Five events with the settings above. After 20 seconds the game uses your typed year if valid, otherwise the timeline marker. No saves or records.',
+    'timed.start': 'Start the clock',
+    'timed.leave': 'Leave practice',
+    'timed.remaining': 'Seconds remaining',
+    'timed.expired': 'Time is up. Your guess was {year}.',
+    'timed.again': 'Try another five',
     'compare.battle': 'Which battle took place first?',
     'compare.war': 'Which conflict began first?',
     'compare.treaty': 'Which treaty was signed first?',
@@ -115,6 +123,14 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'results.again': 'Play endless',
   },
   es: {
+    'timed.title': 'Práctica contrarreloj',
+    'timed.hint':
+      'Cinco sucesos con los ajustes de arriba. Al pasar 20 segundos se toma el año escrito si es válido o, en su defecto, el del marcador. No se guarda ni cuenta para el récord.',
+    'timed.start': 'Iniciar el reloj',
+    'timed.leave': 'Salir de la práctica',
+    'timed.remaining': 'Segundos restantes',
+    'timed.expired': 'Se acabó el tiempo. Tu respuesta fue {year}.',
+    'timed.again': 'Probar otros cinco',
     'compare.battle': '¿Qué batalla se libró antes?',
     'compare.war': '¿Qué conflicto comenzó antes?',
     'compare.treaty': '¿Qué tratado se firmó antes?',
