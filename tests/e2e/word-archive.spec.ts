@@ -17,3 +17,28 @@ test('daily word and geography links select the requested challenge across langu
     await expectNoHorizontalOverflow(page);
   }
 });
+
+for (const [id, prefix, before, after] of [
+  ['word-groups', 'wg2', 'es-10', 'es-4'],
+  ['theme-strands', 'ts', 'es-5', 'es-9'],
+] as const) {
+  test(
+    id + ' refreshes an open Spanish menu at local New Year and keeps the previous board',
+    async ({ page }) => {
+      const start = await page.evaluate(() => new Date(2026, 11, 31, 23, 59, 0).getTime());
+      await page.clock.install({ time: new Date(start) });
+      await freshStart(page, '/game/' + id, 'es');
+      const el = (name: string) => page.getByTestId(prefix + '-' + name);
+      await expect(el('daily')).toHaveAttribute('data-board', before);
+      await el('daily').click();
+      await el('menu-btn').click();
+      await page.clock.fastForward(65000);
+      await expect(el('daily')).toHaveAttribute('data-board', after);
+      await expect(el('resume')).toContainText(new RegExp(before, 'i'));
+      await el('daily').click();
+      await el('menu-btn').click();
+      await expect(el('resume')).toContainText(new RegExp(after, 'i'));
+      await expectNoHorizontalOverflow(page);
+    },
+  );
+}

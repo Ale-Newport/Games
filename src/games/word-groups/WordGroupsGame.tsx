@@ -22,7 +22,6 @@ import {
   MAX_MISTAKES,
   dailyPuzzle,
   deselectAll,
-  gameNumber,
   isValidState,
   newGame,
   puzzleById,
@@ -39,6 +38,7 @@ import { STRINGS } from './i18n';
 import { GROUP_SOUNDS } from './sounds';
 import styles from './WordGroups.module.css';
 
+import { useLocalDay } from '../shared/daily/useLocalDay';
 import { useBoardSaves } from '../shared/daily/useBoardSaves';
 
 export function WordGroupsGame({
@@ -53,6 +53,7 @@ export function WordGroupsGame({
   ) => void;
 }) {
   const { locale } = services;
+  const day = useLocalDay();
   const t = useMemo(() => createTranslator(STRINGS, locale), [locale]);
   const servicesRef = useLatest(services);
   const { saved, ready, draft, persist } = useBoardSaves<GroupsState, 'won' | 'lost'>(
@@ -99,7 +100,7 @@ export function WordGroupsGame({
 
   useEffect(() => {
     if (mode === 'watch' && !state) {
-      const id = window.setTimeout(() => start(dailyPuzzle('en', gameNumber()).id, 'watch'), 0);
+      const id = window.setTimeout(() => start(dailyPuzzle(lang, day).id, 'watch'), 0);
       return () => window.clearTimeout(id);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -205,7 +206,7 @@ export function WordGroupsGame({
     const invited = [...puzzlesFor('en'), ...puzzlesFor('es')].find(
       (x) => x.id === services.launchParams.board,
     );
-    const today = dailyPuzzle(lang, gameNumber());
+    const today = dailyPuzzle(lang, day);
     const resume = saved.state && saved.state.status === 'playing' ? saved.state : null;
     return (
       <div className={shared.menu} data-testid="wg2-menu">
@@ -265,8 +266,9 @@ export function WordGroupsGame({
               className="btn btn-primary"
               onClick={() => start(today.id, 'play')}
               data-testid="wg2-daily"
+              data-board={today.id}
             >
-              <CalendarDays size={16} /> {t('menu.daily')}
+              <CalendarDays size={16} /> {t('menu.daily')} · {today.id.toUpperCase()}
             </button>
             <button
               type="button"

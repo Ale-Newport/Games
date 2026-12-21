@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ComponentType } from 'react';
+import { useLocalDay } from './useLocalDay';
+import { createContext, useContext, useMemo, useState, type ComponentType } from 'react';
 import { CalendarDays } from 'lucide-react';
 import type { GameProps } from '../../../core/game-engine/types';
 import { href, navigate } from '../../../app/router';
@@ -20,25 +21,8 @@ export function DatedGame({
 }: GameProps & { id: string; Game: ComponentType<GameProps> }) {
   // An in-progress run must keep the original save slot when midnight passes.
   const [opened] = useState(() => localDay());
-  const [now, setNow] = useState(opened);
+  const now = useLocalDay();
   const day = readDate(services.launchParams.challengeDate, opened);
-  useEffect(() => {
-    let timer: number;
-    const refresh = () => {
-      window.clearTimeout(timer);
-      const current = new Date();
-      setNow(localDay(current));
-      const midnight = new Date(current.getFullYear(), current.getMonth(), current.getDate() + 1);
-      timer = window.setTimeout(refresh, Math.max(1, midnight.getTime() - current.getTime()));
-    };
-    refresh();
-    document.addEventListener('visibilitychange', refresh);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener('visibilitychange', refresh);
-    };
-  }, []);
-
   const es = services.locale === 'es';
   const practice = day !== null && day < opened;
   const active = useMemo(() => {
