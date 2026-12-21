@@ -79,8 +79,14 @@ See [legacy fixtures](../../../tests/platform/category-deals.test.ts) for five-r
 
 ### Version 3 tables
 
-New whole-alphabet games use 83 topics. [The 16 extra topics](alphabet.ts) give each English and Spanish initial at least 12 eligible categories with an example. Version 3 invitations require the whole-alphabet option. A fixed `deal` or an existing invitation keeps its own version. Check [the engine tests](tests/game.test.ts) before changing any pool.
+Version 3 whole-alphabet games use 83 topics. [The 16 extra topics](alphabet.ts) give each English and Spanish initial at least 12 eligible categories with an example. Version 3 invitations require the whole-alphabet option. A fixed `deal` or an existing invitation keeps its own version. Check [the engine tests](tests/game.test.ts) before changing any pool.
 
 After all lists are handed in, expand a category during review to see up to three examples for its letter. At a table with three or four humans, each other person can cast, revise or withdraw an open vote on a disputed answer. A majority of votes cast decides. A tie keeps the initial ruling, including older saved decisions. The device does not authenticate voters.
 
 If a table is unfinished, starting another offers cancel, practice or replace. Practice and its rematches leave the saved table and profile results alone. Changing menu settings alone also preserves the unfinished table.
+
+### Version 4 tables
+
+New whole-alphabet tables retain the 83-topic v3 deal. After a round is dealt, if bots have taken every listed answer to a prompt, they leave one normalized answer unused. A prompt with a single listed answer can therefore have no bot entries. This reduces difficulty on rare letters. Human duplicates still cancel, players can suggest unlisted answers and voting still applies. The adjustment uses separate randomness so subsequent topics stay stable. Existing v1–3 links and saves retain their old bot behavior. Exercise the same seed across versions in `tests/game.test.ts` before revising this rule.
+
+Run `node --import tsx tools/check-category-bots.ts` to sample 100 matching seeds per initial. Each JSON line reports the number of prompts with one answer, prompts fully covered by bots, and total bot entries. A sharp decrease in entries indicates fewer opportunities for competition. See the [content ledger](../../../docs/GAME_CONTENT_EXPANSION.md) for the v3 and v4 measurements.
