@@ -566,7 +566,7 @@ export const PUZZLES: Puzzle[] = [
   p(
     'es-31',
     'es',
-    'Deportes de equipo|RUGBI,HOCKEY,BALONMANO,VOLEIBOL',
+    'Deportes de equipo|BÉISBOL,HOCKEY,BALONMANO,VOLEIBOL',
     'En una piscina|CORCHERA,TRAMPOLÍN,GORRO,ESCALERA',
     'Partes del cuerpo con otro uso|BRAZO,BOCA,OJO,PIE|El brazo de un sillón, la boca del metro, el ojo de una aguja y el pie de una lámpara.',
     'Verbo más sustantivo plural|SACACORCHOS,ABRELATAS,PARARRAYOS,LAVAPLATOS|Saca corchos, abre latas, para rayos y lava platos.',
