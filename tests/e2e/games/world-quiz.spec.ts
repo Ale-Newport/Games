@@ -1,3 +1,4 @@
+import { NAMES } from '../../../src/games/shared/world/names';
 import { expect, test } from '@playwright/test';
 import { expectNoHorizontalOverflow, freshStart, screenshot } from '../helpers';
 
@@ -60,4 +61,39 @@ test('Spanish type-in keeps longer answers accessible and accepts a shorter one 
   await input.pressSequentially('Guinea-Bissau');
   await expect(el('score')).toContainText('3/');
   await expectNoHorizontalOverflow(page);
+});
+
+test('Spanish map supports zoom, keyboard selection and a clean return to the whole region', async ({
+  page,
+}) => {
+  await freshStart(page, '/game/world-quiz?challenge=click-eu&language=es&order=34', 'es');
+  const el = (id: string) => page.getByTestId('qz-' + id);
+  await el('challenge').click();
+  await expect(el('map')).toBeVisible();
+  const target = await el('prompt').innerText();
+  await el('locate').click();
+  const slider = el('position');
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveValue('1');
+  await slider.press('Home');
+  await el('zoom-in').click();
+  await el('zoom-in').click();
+  await expect(el('zoom-in')).toBeDisabled();
+  await expect(el('viewport')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  const active = el('map').locator('path[data-tone="active"]');
+  for (let i = 0; i < 46; i++) {
+    const id = await active.getAttribute('data-iso');
+    if (target.toLowerCase().includes(NAMES[id!]![1].toLowerCase())) break;
+    await slider.press('ArrowRight');
+  }
+  await slider.press('Enter');
+  await expect(el('score')).toContainText('1/');
+  await expect(slider).toBeFocused();
+  await expect(slider).toHaveAttribute('max', '44');
+  await el('zoom-out').click();
+  await el('zoom-out').click();
+  await expect(el('zoom-out')).toBeDisabled();
+  await expectNoHorizontalOverflow(page);
+  await screenshot(page, 'world-quiz-map-controls');
 });

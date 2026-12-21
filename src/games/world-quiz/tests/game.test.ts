@@ -1,3 +1,4 @@
+import { positions } from '../../shared/quiz/QuizMap';
 import { describe, expect, it } from 'vitest';
 import { describeAdapterContract } from '../../../ai/protocols/contract-suite';
 import {
@@ -147,4 +148,26 @@ it('covers every flag in regional play and accepts both languages for all new sl
       ],
     ]
   `);
+});
+
+it('has a selectable coordinate for each remaining country across all four click maps', () => {
+  const maps = QUIZZES.filter((q) => q.format === 'map-click');
+  expect(maps).toHaveLength(4);
+  for (const q of maps) {
+    const points = positions(q);
+    expect(new Set(points.map((p) => p.id)).size).toBe(total(q));
+    expect(
+      points.every(
+        ({ lon, lat }, i) =>
+          Number.isFinite(lat) && Number.isFinite(lon) && (!i || points[i - 1]!.lon <= lon),
+      ),
+    ).toBe(true);
+    let s = newAttempt(q, 'es', 34);
+    while (s.status === 'playing') {
+      const id = q.items[currentItem(q, s)!]!.iso2;
+      const point = points.find((p) => p.id === id)!;
+      s = clickCountry(q, s, point.id).state;
+    }
+    expect(s.status).toBe('won');
+  }
 });

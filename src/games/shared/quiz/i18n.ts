@@ -3,6 +3,13 @@ import type { Dictionary, Locale } from '../../../core/i18n';
 /** Strings shared by every quiz game; each game adds `title` and `menu.subtitle`. */
 export const QUIZ_STRINGS: Record<Locale, Dictionary> = {
   en: {
+    'map.retry': 'Try another country.',
+    'map.out': 'Zoom out',
+    'map.in': 'Zoom in',
+    'map.locate': 'Coordinates',
+    'map.position': '{n} of {total}',
+    'map.browse': 'Browse remaining countries from west to east',
+    'map.select': 'Choose point',
     'menu.lang': 'Quiz language',
     'menu.daily': 'Quiz of the day: {title}',
     'menu.watch': 'Watch the AI',
@@ -30,6 +37,13 @@ export const QUIZ_STRINGS: Record<Locale, Dictionary> = {
     'end.menu': 'All quizzes',
   },
   es: {
+    'map.retry': 'Prueba con otro país.',
+    'map.out': 'Alejar',
+    'map.in': 'Acercar',
+    'map.locate': 'Coordenadas',
+    'map.position': '{n} de {total}',
+    'map.browse': 'Recorre los países pendientes de oeste a este',
+    'map.select': 'Elegir punto',
     'menu.lang': 'Idioma del test',
     'menu.daily': 'Test del día: {title}',
     'menu.watch': 'Ver a la IA',

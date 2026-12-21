@@ -58,7 +58,7 @@
   width: 100%;
   max-width: 980px;
   margin: 0 auto;
-  padding-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-3) var(--space-4);
 }
 
 .play > p {
@@ -254,4 +254,60 @@
   aspect-ratio: 960 / 520;
   display: grid;
   place-items: center;
+}
+
+.atlas {
+  width: 100%;
+  min-width: 0;
+}
+.viewport {
+  width: 100%;
+  aspect-ratio: 960 / 520;
+  overflow: auto;
+  border-radius: var(--radius-md);
+  background: #12305a;
+}
+.viewport svg {
+  box-shadow: none;
+}
+.mapTools,
+.mapChooser {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.mapTools {
+  margin-bottom: var(--space-2);
+}
+.mapTools button,
+.mapChooser button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.mapChooser {
+  margin-top: var(--space-2);
+}
+.mapChooser label {
+  display: grid;
+  flex: 1 1 16rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.mapChooser input {
+  height: 44px;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent-2);
+}
+@media (max-width: 520px) {
+  .stats {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .mapTools button,
+  .mapChooser button {
+    padding-inline: var(--space-2);
+  }
 }

@@ -43,7 +43,7 @@ import { QUIZ_STRINGS } from './i18n';
 import styles from './QuizGame.module.css';
 import { QUIZ_SOUNDS } from './sounds';
 
-const WorldMap = lazy(() => import('../world/WorldMap').then((m) => ({ default: m.WorldMap })));
+const QuizMap = lazy(() => import('./QuizMap').then((m) => ({ default: m.QuizMap })));
 
 type AttemptMode = 'play' | 'watch' | 'practice' | 'friend';
 export interface QuizGameDef {
@@ -609,17 +609,19 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
         {q.format === 'map-type' ? (
           input
         ) : (
-          <p className={styles.prompt} data-testid="qz-prompt">
+          <p className={styles.prompt} data-testid="qz-prompt" aria-live="polite">
             {cur !== null ? t('play.clickCountry', { name: shown(cur) }) : ''}
           </p>
         )}
         <Suspense fallback={<div className={styles.mapLoading}>…</div>}>
-          <WorldMap
-            region={q.region}
+          <QuizMap
+            key={q.id}
+            quiz={q}
+            locale={locale}
+            t={t}
             tones={tones}
             onPick={q.format === 'map-click' && !over && mode !== 'watch' ? onMap : undefined}
             label={pickText(q.title, s.lang)}
-            testId="qz-map"
           />
         </Suspense>
         {q.format === 'map-type' && over && (
