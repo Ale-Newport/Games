@@ -6,7 +6,7 @@
  * stopping when the similarity drops.
  */
 import { lookup, similarity, type Vectors } from '../shared/semantic/semantic';
-import { clueProblem, type CodeState, type Team } from './engine';
+import { clueValidator, type CodeState, type Team } from './engine';
 
 export interface SpymasterSkill {
   /** Candidate clue words scanned (most frequent first). */
@@ -22,6 +22,30 @@ export const SKILLS: Record<'easy' | 'normal' | 'hard', SpymasterSkill> = {
   hard: { vocabulary: 15000, margin: 0.04, maxNumber: 4 },
 };
 
+// Keep just the latest board per dictionary (at most 25 × 15,000 doubles for hard).
+// Double precision preserves scores and tie order. Reveals, roles and clue legality
+// are evaluated again on each turn and never enter the similarity table.
+const boards = new WeakMap<Vectors, { words: string[]; scores: Float64Array[] }>();
+
+function boardScores(v: Vectors, words: string[], count: number) {
+  const cached = boards.get(v);
+  if (
+    cached &&
+    cached.words.length === words.length &&
+    cached.words.every((w, i) => w === words[i]) &&
+    cached.scores[0]!.length >= count
+  )
+    return cached.scores;
+  const scores = words.map((word) => {
+    const row = lookup(v, word);
+    const values = new Float64Array(count);
+    if (row !== null) for (let c = 0; c < count; c++) values[c] = similarity(v, c, row);
+    return values;
+  });
+  boards.set(v, { words: [...words], scores });
+  return scores;
+}
+
 export function spymasterClue(
   v: Vectors,
   s: CodeState,
@@ -29,18 +53,16 @@ export function spymasterClue(
   skill: SpymasterSkill,
 ): { word: string; number: number; targets: number[] } {
   const open = s.words.map((_, i) => i).filter((i) => !s.revealed[i]);
-  const rows = new Map(open.map((i) => [i, lookup(v, s.words[i]!)]));
+  const count = Math.min(skill.vocabulary, v.words.length);
+  const scores = boardScores(v, s.words, count);
   const own = open.filter((i) => s.roles[i] === team);
   const avoid = open.filter((i) => s.roles[i] !== team);
   let best = { word: '', number: 0, targets: [] as number[], score: -Infinity };
-  const isWord = (w: string) => v.index.has(w);
-  for (let c = 0; c < Math.min(skill.vocabulary, v.words.length); c++) {
+  const problem = clueValidator(s, (w) => v.index.has(w));
+  for (let c = 0; c < count; c++) {
     const cw = v.words[c]!;
-    if (cw.length < 3 || clueProblem(s, cw, 1, isWord)) continue;
-    const sim = (i: number) => {
-      const r = rows.get(i);
-      return r === null || r === undefined ? 0 : similarity(v, c, r);
-    };
+    if (cw.length < 3 || problem(cw, 1)) continue;
+    const sim = (i: number) => scores[i]![c]!;
     // The danger line: the closest word to avoid, with the assassin weighted heavier.
     let danger = -1;
     for (const i of avoid)
@@ -48,8 +70,11 @@ export function spymasterClue(
         danger,
         sim(i) + (s.roles[i] === 'assassin' ? 0.08 : s.roles[i] === 'bystander' ? -0.02 : 0),
       );
-    const ranked = own.map((i) => [i, sim(i)] as const).sort((a, b) => b[1] - a[1]);
-    const targets = ranked.filter(([, x]) => x > danger + skill.margin).slice(0, skill.maxNumber);
+    const targets = own
+      .filter((i) => sim(i) > danger + skill.margin)
+      .map((i) => [i, sim(i)] as const)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, skill.maxNumber);
     if (!targets.length) continue;
     const weakest = targets.at(-1)![1];
     const score = targets.length * 10 + (weakest - danger) * 5 + weakest;
@@ -60,7 +85,7 @@ export function spymasterClue(
     // Nothing safe: point at the single closest own word with the best word that is legal.
     return {
       word:
-        v.words.find((w) => w.length >= 3 && !clueProblem(s, w, 1, isWord)) ??
+        v.words.find((w) => w.length >= 3 && !problem(w, 1)) ??
         (v.lang === 'es' ? 'cosa' : 'thing'),
       number: 1,
       targets: own.slice(0, 1),

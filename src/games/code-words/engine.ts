@@ -105,21 +105,22 @@ export function clueProblem(
   number: number,
   isWord: (w: string) => boolean,
 ): ClueProblem {
+  return clueValidator(s, isWord)(word, number);
+}
+
+/** Prepare the unrevealed words once per turn, even for thousands of candidate clues. */
+export function clueValidator(s: CodeState, isWord: (w: string) => boolean) {
   const lang = langOf(s);
-  const w = word.trim().toLowerCase();
   const letters = lang === 'es' ? /^[a-záéíóúüñ]{2,}$/ : /^[a-z]{2,}$/;
-  if (!letters.test(w) || !isWord(w)) return 'not-a-word';
-  // Compared without accents: "arbol" may not hint at "árbol".
-  const k = fold(w, lang);
-  if (
-    s.words.some((b, i) => {
-      const f = fold(b, lang);
-      return !s.revealed[i] && (f === k || f.includes(k) || k.includes(f));
-    })
-  )
-    return 'on-board';
-  if (!Number.isInteger(number) || number < 1 || number > 9) return 'number';
-  return null;
+  const open = s.words.filter((_, i) => !s.revealed[i]).map((b) => fold(b, lang));
+  return (word: string, number: number): ClueProblem => {
+    const w = word.trim().toLowerCase();
+    if (!letters.test(w) || !isWord(w)) return 'not-a-word';
+    const k = fold(w, lang);
+    if (open.some((f) => f.includes(k) || k.includes(f))) return 'on-board';
+    if (!Number.isInteger(number) || number < 1 || number > 9) return 'number';
+    return null;
+  };
 }
 
 export function giveClue(s: CodeState, word: string, number: number): CodeState {

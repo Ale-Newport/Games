@@ -1,0 +1,81 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`preserves en clue choices as cards are uncovered and skill changes 1`] = `
+[
+  {
+    "number": 2,
+    "targets": [
+      2,
+      21,
+    ],
+    "word": "science",
+  },
+  {
+    "number": 3,
+    "targets": [
+      20,
+      10,
+      7,
+    ],
+    "word": "police",
+  },
+  {
+    "number": 4,
+    "targets": [
+      21,
+      15,
+      13,
+      24,
+    ],
+    "word": "viking",
+  },
+  {
+    "number": 2,
+    "targets": [
+      20,
+      14,
+    ],
+    "word": "traveling",
+  },
+]
+`;
+
+exports[`preserves es clue choices as cards are uncovered and skill changes 1`] = `
+[
+  {
+    "number": 2,
+    "targets": [
+      2,
+      23,
+    ],
+    "word": "oficina",
+  },
+  {
+    "number": 3,
+    "targets": [
+      12,
+      10,
+      5,
+    ],
+    "word": "pop",
+  },
+  {
+    "number": 4,
+    "targets": [
+      23,
+      13,
+      9,
+      20,
+    ],
+    "word": "faena",
+  },
+  {
+    "number": 2,
+    "targets": [
+      12,
+      22,
+    ],
+    "word": "horno",
+  },
+]
+`;
