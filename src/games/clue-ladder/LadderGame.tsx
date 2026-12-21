@@ -27,7 +27,7 @@ import { randomSeed } from '../../core/game-engine/random';
 import type { GameProps } from '../../core/game-engine/types';
 import { createTranslator, type Translator } from '../../core/i18n';
 
-import { domain, question, type Question } from '../rough-guess/engine';
+import { domain, question, rememberFact, type Question } from '../rough-guess/engine';
 import { formatValue, unitLabel, temperature, parseEstimate } from '../rough-guess/format';
 import { CountUp, dailyStreak } from '../shared/daily/daily';
 import shared from '../shared/sudoku/SudokuGame.module.css';
@@ -299,7 +299,7 @@ export function LadderGame({ services }: GameProps) {
     if (nr.kept === 0 && nr.score! >= 85) svc.unlockAchievement('no-clues');
     if (nr.kept === RUNGS - 1 && nr.score! >= 25) svc.unlockAchievement('top-rung');
     if (record.first >= 20) svc.unlockAchievement('confident');
-    const seen = [...savedRef.current.seen.filter((k) => k !== nr.key), nr.key].slice(-2500);
+    const seen = rememberFact(savedRef.current.seen, nr.key);
     let daily = savedRef.current.daily;
     if (s.status === 'done') {
       svc.recordResult({

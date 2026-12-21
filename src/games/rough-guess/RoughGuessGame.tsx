@@ -35,6 +35,7 @@ import {
   next,
   question,
   scoreRange,
+  rememberFact,
   shareText,
   TOPICS,
   type Bank,
@@ -64,7 +65,7 @@ interface Saved {
   topic: Topic;
   record: Tally;
 }
-const SEEN_MAX = 2500;
+
 const EMPTY: Saved = {
   session: null,
   daily: {},
@@ -302,7 +303,7 @@ export function RoughGuessGame({ services }: GameProps) {
     )
       svc.unlockAchievement('calibrated');
     if (q.kind === 'price' && r.score! >= 80) svc.unlockAchievement('trader');
-    const seen = [...savedRef.current.seen.filter((k) => k !== r.key), r.key].slice(-SEEN_MAX);
+    const seen = rememberFact(savedRef.current.seen, r.key);
     let daily = savedRef.current.daily;
     if (s.status === 'done') {
       svc.recordResult({

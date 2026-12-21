@@ -6,6 +6,7 @@
  * then keep it — scoring accuracy × the rung's value — or climb for the next clue. The fifth
  * rung's guess is final. Sessions: a five-question daily challenge or an endless run.
  */
+import { ambiguousRows } from '../order-of-magnitude/engine';
 import { Rng, type RngState } from '../../core/game-engine/random';
 import {
   domain,
@@ -77,8 +78,9 @@ function family(
       .filter((e, i) => i !== Number(a) && (e[col] as number) > 0)
       .map((e) => ({ subject: { en: e[1], es: e[2] }, value: e[col] as number, year: 0 }));
   }
+  const excluded = ambiguousRows(bank.mag);
   return bank.mag.questions
-    .filter((m, i) => i !== Number(a) && m[1] === q.kind)
+    .filter((m, i) => i !== Number(a) && m[1] === q.kind && !excluded.has(i))
     .map((m) => ({ subject: { en: m[3], es: m[4] }, value: m[2], year: m[6] }));
 }
 

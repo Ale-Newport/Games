@@ -76,7 +76,7 @@ interface Saved {
   topic: Topic;
   record: Tally;
 }
-const SEEN_MAX = 2000;
+
 const EMPTY: Saved = {
   session: null,
   daily: {},
@@ -320,7 +320,7 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
     if (exact && r.guesses.length === 1) svc.unlockAchievement('first-try');
     if (tally.exact >= 25) svc.unlockAchievement('calibrated');
     if (q.kind === 'gdp' && exact) svc.unlockAchievement('economist');
-    const seen = [...savedRef.current.seen.filter((x) => x !== r.q), r.q].slice(-SEEN_MAX);
+    const seen = [...savedRef.current.seen.filter((x) => x !== r.q), r.q];
     let daily = savedRef.current.daily;
     if (s.status === 'done') {
       svc.recordResult({

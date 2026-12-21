@@ -6,7 +6,11 @@
  * ten-question daily challenge or an endless run. See README.md.
  */
 import { Rng, type RngState } from '../../core/game-engine/random';
-import type { Kind as MagKind, MagnitudeData } from '../order-of-magnitude/engine';
+import {
+  ambiguousRows,
+  type Kind as MagKind,
+  type MagnitudeData,
+} from '../order-of-magnitude/engine';
 
 export interface RoughData {
   source: string;
@@ -198,7 +202,9 @@ export function listKeys(bank: Bank, d: Difficulty): QKey[] {
   bank.rough.elements.forEach((e, i) => {
     for (const p of ELEMENT_PROPS) if (e[ELEMENT_COL[p]]) out.push(`e:${i}:${p}`);
   });
+  const excluded = ambiguousRows(bank.mag);
   bank.mag.questions.forEach((q, i) => {
+    if (excluded.has(i)) return;
     if (MAG_KINDS.includes(q[1]) && q[5] >= min) out.push(`m:${i}`);
   });
   const keep = out.filter((k) => question(bank, k).fame >= min);
@@ -215,7 +221,22 @@ export function citiesFor(bank: Bank, d: Difficulty): number[] {
   return out;
 }
 
-const kindOfKey = (bank: Bank, k: QKey): Kind => question(bank, k).kind;
+const groups = new WeakMap<Bank, Map<Difficulty, Map<Kind, QKey[]>>>();
+function questionGroups(bank: Bank, d: Difficulty) {
+  let cache = groups.get(bank);
+  if (!cache) groups.set(bank, (cache = new Map()));
+  const hit = cache.get(d);
+  if (hit) return hit;
+  const result = new Map<Kind, QKey[]>();
+  for (const key of listKeys(bank, d)) {
+    const kind = question(bank, key).kind;
+    const list = result.get(kind) ?? [];
+    list.push(key);
+    result.set(kind, list);
+  }
+  cache.set(d, result);
+  return result;
+}
 
 /** Picks a question: kind first (prices, distances, elements and world facts all get turns). */
 export function pickQuestion(
@@ -226,20 +247,13 @@ export function pickQuestion(
   avoid: ReadonlySet<QKey> = new Set(),
   avoidKind: Kind | null = null,
 ): QKey {
-  const kindsByTopic = new Map<Kind, QKey[]>();
-  for (const k of listKeys(bank, d)) {
-    const kind = kindOfKey(bank, k);
-    if (topic !== 'all' && topicOf(kind) !== topic) continue;
-    const l = kindsByTopic.get(kind);
-    if (l) l.push(k);
-    else kindsByTopic.set(kind, [k]);
-  }
+  const kindsByTopic = questionGroups(bank, d);
   const cityIds = citiesFor(bank, d);
-  const kinds: Kind[] = [...kindsByTopic.keys()];
+  const kinds = [...kindsByTopic.keys()].filter((k) => topic === 'all' || topicOf(k) === topic);
   if (topic === 'all' || topic === 'distances') kinds.push('distance');
   let choices = kinds.length > 1 && avoidKind ? kinds.filter((k) => k !== avoidKind) : kinds;
   if (!choices.length) choices = kinds;
-  for (let attempt = 0; ; attempt++) {
+  for (let attempt = 0; attempt < 40; attempt++) {
     const kind = rng.pick(choices);
     let key: QKey;
     if (kind === 'distance') {
@@ -247,11 +261,68 @@ export function pickQuestion(
       const b = rng.pick(cityIds);
       if (a === b) continue;
       // Different countries make better questions (and avoid near-zero distances).
-      if (bank.rough.cities[a]![5] === bank.rough.cities[b]![5] && attempt < 20) continue;
+      if (bank.rough.cities[a]![5] === bank.rough.cities[b]![5]) continue;
       key = `d:${Math.min(a, b)}:${Math.max(a, b)}`;
     } else key = rng.pick(kindsByTopic.get(kind)!);
-    if (!avoid.has(key) || attempt > 40) return key;
+    if (!avoid.has(key)) return key;
   }
+  // Near exhaustion, sampling with replacement can miss the only unused
+  // question. Scan even the previous kind before recycling any key.
+  const available = new Map<Kind, QKey>();
+  for (const kind of kinds) {
+    if (kind === 'distance') {
+      outer: for (let x = 0; x < cityIds.length; x++) {
+        const a = cityIds[x]!;
+        for (let y = x + 1; y < cityIds.length; y++) {
+          const b = cityIds[y]!;
+          if (bank.rough.cities[a]![5] === bank.rough.cities[b]![5]) continue;
+          const key = 'd:' + a + ':' + b;
+          if (!avoid.has(key)) {
+            available.set(kind, key);
+            break outer;
+          }
+        }
+      }
+    } else {
+      const fresh = kindsByTopic.get(kind)!.filter((k) => !avoid.has(k));
+      if (fresh.length) available.set(kind, rng.pick(fresh));
+    }
+  }
+  if (available.size) {
+    const preferred = choices.filter((k) => available.has(k));
+    return available.get(rng.pick(preferred.length ? preferred : [...available.keys()]))!;
+  }
+  // Callers supply completed keys in least-recently-used order.
+  const eligible = new Set(kinds.flatMap((k) => kindsByTopic.get(k) ?? []));
+  const cities = new Set(cityIds);
+  for (const key of avoid) {
+    if (eligible.has(key)) return key;
+    if (kinds.includes('distance') && key.startsWith('d:')) {
+      const [, a, b] = key.split(':').map(Number);
+      if (
+        a !== undefined &&
+        b !== undefined &&
+        a < b &&
+        cities.has(a) &&
+        cities.has(b) &&
+        bank.rough.cities[a]![5] !== bank.rough.cities[b]![5]
+      )
+        return key;
+    }
+  }
+  throw new Error('Empty question pool');
+}
+
+// All finite facts fit in the history. Keep a separate moving window for the
+// much larger set of generated city pairs, without evicting other subjects.
+export function rememberFact(history: readonly QKey[], key: QKey) {
+  const next = history.filter((k) => typeof k === 'string' && k !== key);
+  next.push(key);
+  let pairs = 0;
+  return next
+    .reverse()
+    .filter((k) => !k.startsWith('d:') || ++pairs <= 2500)
+    .reverse();
 }
 
 /* ---------- ranges and scoring ---------- */

@@ -242,3 +242,31 @@ describeAdapterContract(env, {
     ]);
   },
 });
+
+it('uses even the final fresh fact before recycling and excludes ambiguous bilingual prompts', () => {
+  const seen = [new Set<string>(), new Set<string>()];
+  const ids = listKeys(BANK, 'hard');
+  for (const id of ids) {
+    const q = question(BANK, id);
+    for (const [i, name] of [q.subject.en, q.subject.es].entries()) {
+      const label = [q.kind, q.year, name.trim().toLowerCase()].join('|');
+      if (seen[i]!.has(label)) throw Error(label);
+      seen[i]!.add(label);
+    }
+  }
+  const prices = ids.filter((id) => id.startsWith('p:'));
+  const history = new Set(prices.slice(0, -1));
+  expect(pickQuestion(BANK, new Rng(1), 'hard', 'prices', history)).toBe(prices.at(-1));
+  expect(pickQuestion(BANK, new Rng(2), 'hard', 'prices', new Set(prices))).toBe(prices[0]);
+  const remaining = ids.find((k) => question(BANK, k).kind === 'country-pop')!;
+  expect(
+    pickQuestion(
+      BANK,
+      new Rng(3),
+      'hard',
+      'world',
+      new Set(ids.filter((k) => k !== remaining)),
+      'country-pop',
+    ),
+  ).toBe(remaining);
+});

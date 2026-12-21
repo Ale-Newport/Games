@@ -168,6 +168,32 @@ export const roundScore = (guess: number, actual: number, tries: number) =>
 
 /* ---------- pools ---------- */
 
+// A stable source index may be reused by existing saves. Exclude ambiguous
+// prompts from new draws without deleting or renumbering source rows.
+const blocked = new WeakMap<MagnitudeData, Set<number>>();
+export function ambiguousRows(data: MagnitudeData): ReadonlySet<number> {
+  const cached = blocked.get(data);
+  if (cached) return cached;
+  const first = new Map<string, number>(),
+    bad = new Set<number>();
+  data.questions.forEach(([, kind, , en, es, , year], index) => {
+    for (const [locale, name] of [
+      ['en', en],
+      ['es', es],
+    ] as const) {
+      const key = [kind, year, locale, name.normalize('NFKC').trim().toLowerCase()].join(':');
+      const duplicate = first.get(key);
+      if (duplicate === undefined) first.set(key, index);
+      else {
+        bad.add(duplicate);
+        bad.add(index);
+      }
+    }
+  });
+  blocked.set(data, bad);
+  return bad;
+}
+
 const poolCache = new WeakMap<MagnitudeData, Map<string, number[]>>();
 export function pool(data: MagnitudeData, difficulty: Difficulty, topic: Topic): number[] {
   let c = poolCache.get(data);
@@ -192,7 +218,8 @@ export function pickQuestion(
   avoid: ReadonlySet<number> = new Set(),
   avoidKind: Kind | null = null,
 ): number {
-  let ids = pool(data, difficulty, topic);
+  const excluded = ambiguousRows(data);
+  let ids = pool(data, difficulty, topic).filter((i) => !excluded.has(i));
   const fresh = avoid.size ? ids.filter((i) => !avoid.has(i)) : ids;
   if (fresh.length) ids = fresh;
   const byKind = new Map<Kind, number[]>();
