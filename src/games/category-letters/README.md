@@ -20,7 +20,7 @@ answers nobody else wrote score.
 - **Letter die**: English A–W without Q, U, V, X, Y, Z (20 faces, like the classic die); Spanish
   without K, Ñ, Q, U, W, X, Y, Z. "Whole alphabet" adds every letter (Ñ in Spanish). A letter is
   not repeated within a game while fresh letters remain.
-- **List**: 6, 9 or 12 categories drawn from 67 in new tables (the 51 survey categories of
+- **List**: 6, 9 or 12 categories drawn from 67 in ordinary new tables (the 51 survey categories of
   #201/#202 plus 16 classics: names, cities, countries, things that fly, verbs, adjectives…).
 - **Timer**: 1:00, 1:30, 2:00 or 3:00. Lists are handed in when it ends or with "I'm done".
 - **Key letter**: accents folded (Ñ kept), leading articles ("the/a/an", "el/la/los/las/un/una…")
@@ -66,7 +66,7 @@ with the timer, watch mode), `tests/e2e/games/category-letters.spec.ts`.
 
 ### Version 1.1
 
-The classic die now deals categories with a known answer for the rolled letter. Unused supported categories have priority. Full alphabet play can still require free responses and table votes for sparse letters. Previous saves retain their deal algorithm. Share a new table from its results screen to replay the same seed and options without sending player names or typed answers. Watching or joining an invitation leaves your saved table alone.
+The classic die now deals categories with a known answer for the rolled letter. Unused supported categories have priority. Older full alphabet deals can still require free responses and table votes for sparse letters. Previous saves retain their deal algorithm. Share a new table from its results screen to replay the same seed and options without sending player names or typed answers. Watching or joining an invitation leaves your saved table alone.
 
 ### Version 2 tables
 
@@ -76,3 +76,11 @@ Version 1 invitations, fixed `deal` links and the AI adapter retain 57 topics an
 Older saves without a version use the original shuffle. Versions are stored in the save and the
 `table` link. Unknown versions are rejected. Keep the pool order and weighted answers stable.
 See [legacy fixtures](../../../tests/platform/category-deals.test.ts) for five-round examples.
+
+### Version 3 tables
+
+New whole-alphabet games use 83 topics. [The 16 extra topics](alphabet.ts) give each English and Spanish initial at least 12 eligible categories with an example. Version 3 invitations require the whole-alphabet option. A fixed `deal` or an existing invitation keeps its own version. Check [the engine tests](tests/game.test.ts) before changing any pool.
+
+After all lists are handed in, expand a category during review to see up to three examples for its letter. At a table with three or four humans, each other person can cast, revise or withdraw an open vote on a disputed answer. A majority of votes cast decides. A tie keeps the initial ruling, including older saved decisions. The device does not authenticate voters.
+
+If a table is unfinished, starting another offers cancel, practice or replace. Practice and its rematches leave the saved table and profile results alone. Changing menu settings alone also preserves the unfinished table.

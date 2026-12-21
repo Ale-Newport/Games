@@ -20,6 +20,9 @@ The production build generates 210 English guides and 210 Spanish guides, plus a
 
 ### More challenges to try locally
 
+- For One-Star Landmarks, try `#/game/one-star-landmarks?trip=1-37-0`. After five stops, share the total and the five lines of guess marks. The link replays the same stops in the recipient’s language. The next three trips cover the other 15 stops.
+- For Category Letters, try `#/game/category-letters?table=v3-31-es-12-120-1-1-0-normal-0-1` for twelve prompts with Ñ. Share the deal after review. Keep player names, guesses and votes off the link.
+- For Price Check, try `#/game/price-check?launch=g1-37-0`. Compare six accessory estimates. A friend can open the same set without seeing product names or prices in the copied result.
 - For Price Check, open `#/game/price-check?launch=p1-37-0` to play the first six portable devices. The second set uses the remaining six. Copy the score and open the link in another profile to verify that both players see the same configurations. The link leaves the original mixed deck unchanged.
 - For Word Groups, open `#/game/word-groups?board=es-32`. The invitation selects a Spanish puzzle even with English menus. The explanation appears after the group is revealed. Keep word lists and explanations out of captions and cards.
 - For Theme Strands, open `#/game/theme-strands?board=es-8`. Share the number and hint count without revealing the theme or traced letters. The receiving player can return to their own unfinished boards from the picker.

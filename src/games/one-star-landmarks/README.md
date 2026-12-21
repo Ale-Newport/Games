@@ -8,6 +8,7 @@ answer, like a map-hunting game, so text reading and geography combine.
 
 | File                          | Role                                                                   |
 | ----------------------------- | ---------------------------------------------------------------------- |
+| `tours.ts`                    | 20 additional bilingual reviews and four seeded practice routes        |
 | `reviews.ts`                  | 137 places with 165 three-line reviews in English and Spanish          |
 | `engine.ts`                   | Pure rules: places, distance, bearing, rounds, pools, sessions, search |
 | `OneStarGame.tsx`             | Menu, record, review card, name search, hints, reveal, results         |
@@ -32,8 +33,8 @@ Each review has three lines per language, from vague (a grumble about the visit)
 expectations, never about people or faith, and never naming the place, its city or its country
 (a test checks every distinctive word of both names and the countries). The country on the
 reveal is written with the review (Wikidata's country statement is wrong or partial for border
-landmarks and ancient sites). Every factual claim in the reviews was reviewed line by line after
-writing; a handful were corrected before release (see `docs/GAME_EXPANSION_TESTS.md`).
+landmarks and ancient sites). The original review set received a line-by-line fact check
+and several corrections before release (see `docs/GAME_EXPANSION_TESTS.md`).
 
 Names, coordinates (preferred-rank statement), sitelinks and the English description come from
 Wikidata (CC0) through QLever's Wikidata endpoint, with common-name overrides for eight formal
@@ -51,15 +52,19 @@ labels (“Sagrada Família”, “Champs-Élysées”…). The build stops if a
 ### Modes, interface, controls
 
 Daily (five Normal places, never two in a row from one region, 500 max, share grid) and Endless
-(difficulty: the most-linked 40 %, 75 % or all; region; the last 100 places avoided; End run).
+(difficulty: the most-linked 40 %, 75 % or all; region; unseen places first; End run).
 The review card has an invented reviewer (first names only), one star of five and the lines so
 far; hints list each miss with an arrow, distance and a closeness bar; the map frames the guesses
 and, after the round, the answer star with dashed lines from each guess. Keyboard: type, ↑ ↓ to
 choose, Enter to guess, Esc to clear; mouse / touch: tap a suggestion.
 
+### Practice trips
+
+The menu offers four trips of five places each. A link such as `?trip=1-37-0` selects trip zero of version 1 with seed 37. The recipient plays the same stops in their own language. Each trip covers all four regions. After the fourth trip you can reshuffle all 20 stops. The copied result includes a total, guess marks and the link. Practice skips profile saves, records, seen places and achievements. Returning to the menu ends practice. A malformed link leaves ordinary play available.
+
 ### Saves, statistics, achievements
 
-Versioned slot with the session (resumable mid-round), daily totals, seen places, difficulty,
+Schema 1 keeps the latest unfinished run in `session` and optional additional runs in `paused`. You can resume today’s daily, yesterday’s daily or one endless run per difficulty and region. Pausing preserves submitted guesses and scored reveals. Unsubmitted search text is temporary. Ending one run leaves the others available. The slot also holds daily totals, seen places, difficulty,
 region and the record (places, found, found first time, daily streak). Achievements: Found It,
 Seasoned Traveller (first-line find), Last Stop (fifth-guess find), Globetrotter (50 finds),
 Frequent Flyer (7-day streak).

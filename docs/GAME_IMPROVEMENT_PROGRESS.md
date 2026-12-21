@@ -8,7 +8,7 @@ Use the [audit](GAME_QUALITY_AUDIT.md) and [content ledger](GAME_CONTENT_EXPANSI
 | ------------------ | ------------------- | ------------------------------ | --------------------------------------- | ------------------------ | ------------- | -------------- | ----------- |
 | rare-answer-dive   | Partial             | Timed draft recovery           | +10 sheets, +425 answers                | Private handover         | Challenge     | Unit + browser | IN PROGRESS |
 | crowd-answer-climb | Partial             | Timed draft recovery           | Same 10 shared sheets                   | Private handover         | Challenge     | Unit + browser | IN PROGRESS |
-| category-letters   | Partial             | Paused timers and recovery     | +10 bilingual topics                    | Private drafts and votes | Challenge     | Unit + browser | IN PROGRESS |
+| category-letters   | Partial             | Timers, draft guard and voting | +26 topics in full alphabet             | Examples and open voting | v1–3 tables   | Unit + browser | IN PROGRESS |
 | quiz-arcade        | Partial             | Timer, retries                 | +6 quizzes, +134 items                  | Missed items only        | Challenge     | Unit + browser | IN PROGRESS |
 | world-quiz         | Partial             | Timer, retries                 | +9 quizzes, +297 items                  | Missed items only        | Challenge     | Unit + browser | IN PROGRESS |
 | word-rank          | No                  | Bounded lookups, Ñ input       | Archive and full secret replay checks   | Record and date          | Dated         | Unit + browser | IN PROGRESS |
@@ -42,10 +42,10 @@ Use the [audit](GAME_QUALITY_AUDIT.md) and [content ledger](GAME_CONTENT_EXPANSI
 | rough-guess        | No                  | Parsing, rotation              | Filtered pool                           | Risk and miss            | Dated         | Unit + browser | IN PROGRESS |
 | closest-call       | No                  | Temperature units              | Filtered pool                           | Unit labels              | Dated         | Unit + browser | IN PROGRESS |
 | plot-the-point     | No                  | Resume partial plots           | +10 pairs                               | Overlap and comparison   | Dated         | Unit + browser | IN PROGRESS |
-| price-check        | No                  | Cents, sources and territories | +711 ES descriptions, 36 configurations | Two launch collections   | Dated + set   | Unit + browser | IN PROGRESS |
+| price-check        | No                  | Cents and source context       | +711 ES descriptions, 48 configurations | Independent drafts       | Dated + sets  | Unit + browser | IN PROGRESS |
 | clue-ladder        | No                  | Temperature units              | Filtered pool                           | Cost per clue            | Dated         | Unit + browser | IN PROGRESS |
 | year-guess         | No                  | Distinct dated prompts         | 34 EN/ES clues                          | Timeline input           | Dated         | Unit + browser | IN PROGRESS |
-| one-star-landmarks | No                  | Regional rotation              | +28 reviews                             | Calendar                 | Dated         | Unit + browser | IN PROGRESS |
+| one-star-landmarks | No                  | Regional rotation and saves    | +48 bilingual reviews                   | Four practice trips      | Dated + trip  | Unit + browser | IN PROGRESS |
 | fact-match         | No                  | Solvable families              | Rotation                                | Calendar                 | Dated         | Unit + browser | IN PROGRESS |
 | aerial-eye         | No                  | Distinct photo rotation        | Rotation                                | Calendar and credits     | Dated         | Unit + browser | IN PROGRESS |
 | number-line        | No                  | Indicator selection            | Rotation                                | Drag ownership           | Dated         | Unit + browser | IN PROGRESS |

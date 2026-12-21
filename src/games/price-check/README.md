@@ -51,13 +51,15 @@ properly licensed data).
 
 ### Launch price challenges
 
-[launch.ts](launch.ts) lists 36 bilingual US configurations across 21 manufacturer announcements. The original `1` seed order still gives four sets of six from 24 configurations. The `p1` portable collection independently shuffles 12 configurations into two sets of six. The end screen shares the set
+[launch.ts](launch.ts) lists 48 bilingual US configurations across 27 manufacturer announcements. The original `1` seed order still gives four sets of six from 24 configurations. The `p1` portable and `g1` accessory collections each shuffle their own 12 configurations into two sets of six. The end screen shares the set
 without storing a new score or replacing a live game. Each reveal links the announcement.
-Keep these values separate from the historical Wikidata scores. Four legacy questions explicitly ask for the recorded value. Two distinguish price discrepancies and two explain territory and date differences. The latter omit the US inflation estimate.
+Keep these values separate from the historical Wikidata scores. Nine legacy questions explicitly ask for the recorded value. Four omit the US inflation estimate because the cited dates do not align.
 See the [source ledger](../../../docs/GAME_CONTENT_EXPANSION.md) for the comparisons.
 Run `node --import tsx tools/check-photo-credits.ts` to recheck the 277 Commons photo credits.
 
 ### Interface and controls
+
+The category illustration stays visible while a photo loads. If the photo module or JPEG fails to load, the illustration remains and the question is still playable.
 
 Item card (photo or illustration, category, name, description, year, currency, the rule), price
 box (value in the item's currency via `Intl`, ÷/×1.5 buttons, log slider, type-in field with
@@ -66,7 +68,7 @@ today's money, Wikidata link and photo credit.
 
 ### Saves, statistics, achievements
 
-Versioned slot (session, daily totals, seen items, rule, difficulty, category, record).
+Schema 1 keeps the latest unfinished run in `session` and any others in the optional `paused` list, alongside daily totals, seen items, settings and records. You can resume today’s daily, yesterday’s daily and one endless run per combination of rule, difficulty and category. Draft estimates and locked reveals survive a normal pause and reload. The input field uses the saved locale to handle typed decimals. Practice sets skip these saves.
 Achievements: Window Shopper, Price Is Right (within 2 %), Auctioneer (≥ 70 on art), Just Under
 (≥ 90 under don't-go-over), Regular Shopper (7-day streak).
 

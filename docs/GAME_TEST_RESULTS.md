@@ -107,6 +107,32 @@ CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{word-rank,
 CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/{catalogue,platform}.spec.ts --project=desktop --workers=2 --timeout=90000 --retries=0
 ```
 
+## Sixth pass after 93025da
+
+### Engine and interface
+
+- The repository-wide run with four workers passed 5,465 tests in 634 files in 351 seconds. It began before the last two hardware notes and finished before the photo fallback. The jsdom canvas warnings remain. Repository lint and format checks passed, followed by checks on the final edited files. The production build type-checked the application and verified 420 guide pages and 265 launch targets. Large chunks still trigger a build warning.
+- Through 3797586 the 47-game selection, platform tests and shared modules passed 1,202 tests in 124 files with four workers and a 120-second default timeout. Roadmap validation passed all nine checks. The two additional Price Check comparisons passed in a separate 54-test game run and all 20 desktop and mobile Price Check checks passed at e234ed7. These figures overlap.
+- After the photo fallback the targeted run passed 1,205 tests in 124 files, including 55 Price Check tests. A screenshot had shown a blank area while the JPEG was pending. The new interface test failed before the change, then passed with the illustration visible during loading, replaced on success and restored after a simulated error.
+- Price Check tests caught missing historical source context in English and Spanish. The accessory set initially reused two source keys, which TypeScript rejected. The corrected configuration links and both prior deck orders are covered. The new Mega Sg and Evercade VS tests failed before the notes were added. Their recorded amounts still score 100. We checked the Mega Sg PDF on page 17 and verified the Evercade channel via the video metadata.
+- Category Letters tests cover 53 initials, supported 12-topic lists and five-round recovery. Voting tests include a tied ballot, a revised decision, invalid voters and saved results. The unfinished-table test initially found no replacement prompt. Cancel, practice and replacement are now separate choices.
+- One-Star Landmarks checks four disjoint trips for each of three seeds including the 32-bit endpoints. The review tests exercise original, second-visit and trip text in both languages. A practice round with a miss and four first-guess wins scored 475/500 without save, achievement or result writes. The initial regional recovery test failed at the missing pause control. It now restores the correct reveal, keeps the other region available and counts each completed round once.
+
+### Production Chromium
+
+The run through 3797586 passed all 46 cases with two workers and no retries. It covers English and Spanish, desktop and emulated mobile Chromium, all 16 archive menus, local midnight in Price Check, separate regional guesses, review voting, keyboard cancellation, a full Ñ list and copied results without extra URL parameters. In an earlier run two Price Check checks compared rendered uppercase names with the original text. Both passed after comparing DOM text consistently. A separate desktop sweep passed 14/14 catalogue and platform tests including smoke checks for the 265 launch targets.
+
+The final production build at 16add42 passed 22/22 Price Check cases without retries, including a deliberately invalid JPEG on desktop and emulated mobile. The illustration stayed visible and locking an answer still worked. We also inspected the normal photo on both layouts. The browser runs overlap.
+
+```sh
+npm run build
+CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{price-check,category-letters,one-star-landmarks}.spec.ts tests/e2e/archive.spec.ts --workers=2 --retries=0 --timeout=90000 --reporter=list
+CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/{catalogue,platform}.spec.ts --project=desktop --workers=2 --retries=0 --timeout=90000 --reporter=list
+CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/price-check.spec.ts --workers=2 --retries=0 --timeout=90000 --reporter=list
+```
+
+See the [continuation commands](GAME_CONTINUATION.md#reproduction-from-the-repository-root) for the full selection. Emulated phone checks do not establish device performance. Shared-device voting relies on the people present. The pause tests cover normal navigation and do not simulate abrupt power loss.
+
 ## Open verification work
 
 The entire Playwright collection for non-target games, every accessibility and localisation path, long-session memory and render budgets, physical devices, VoiceOver, Safari, Firefox, native OS share delivery, concurrent tabs and deployed Pages behaviour remain unverified. Local counters were tested with synthetic actions. They provide no public traffic or conversion figures.

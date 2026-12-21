@@ -1,4 +1,4 @@
-# ASTRA 6.3 continuation through the fifth pass
+# ASTRA 6.3 continuation through the sixth pass
 
 This is an implementation checkpoint on main. Nothing was pushed, deployed, submitted to directories or posted. Keep the existing app and IDs. Start with the [matrix](GAME_IMPROVEMENT_PROGRESS.md), [baseline](GAME_QUALITY_AUDIT.md), [content ledger](GAME_CONTENT_EXPANSION.md), [tests](GAME_TEST_RESULTS.md) and [distribution plan](VIRAL_GROWTH_PLAN.md).
 
@@ -123,6 +123,25 @@ The changes below are local on main. Use `git diff --stat 4398dce..98f3ae0` for 
 
 Game paths in this table are under `src/games/`. For a full path list including the tests, run `git diff --name-only 016a0e5 a7f7aa1`.
 
+## Sixth pass after 93025da
+
+| Commit           | Scope                                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| 7b89c1b          | Price Check distinguishes three more Wikidata records from advertised offers.                                 |
+| 8d24b70, 25c816d | Twelve accessory configurations in two sets, with six distinct source links.                                  |
+| f3c2bfe          | Category Letters protects unfinished tables on start, settings changes and rematches.                         |
+| 2461e8c          | Whole-alphabet v3 deals with 83 topics and support for 12 prompts on all 53 language and letter combinations. |
+| e09bb81, 8830dab | Optional post-round examples, open individual ballots and recovery on larger tables.                          |
+| a129f6a          | Price Check keeps separate daily and endless drafts, sliders and locked prices.                               |
+| c598ed4          | One-Star Landmarks adds 20 bilingual practice reviews in four shareable trips.                                |
+| aeb8806, 3797586 | Shared run selection and independent daily and regional saves in One-Star Landmarks.                          |
+| e234ed7          | Two additional manufacturer comparisons and an explicit flag for records with mismatched dates.               |
+| 16add42          | Price Check retains the illustration until the photo loads and recovers from damaged JPEGs.                   |
+
+Implementation and tests are under [Price Check](../src/games/price-check), [Category Letters](../src/games/category-letters), [One-Star Landmarks](../src/games/one-star-landmarks), [shared daily saves](../src/games/shared/daily/runs.ts) and the [matching browser specs](../tests/e2e/games). Use `git diff --name-only 93025da HEAD` for the file list. Source links are in the [content ledger](GAME_CONTENT_EXPANSION.md#sixth-pass-after-93025da). Local commits only.
+
+Price Check and One-Star Landmarks use the existing schema 1 session field and optional paused runs. The menu exposes today’s and yesterday’s daily, plus one endless run per settings combination. Starting the same combination resumes it. A new combination leaves other saves intact. Practice remains separate. These slots do not synchronize concurrent tabs or devices. In Category Letters the local group sees each vote. Ties among votes cast keep the initial ruling.
+
 ## Test and release state
 
 At 7a2f142 the local build, lint, type checks, 1,043 targeted tests and all 420 guide pages passed. The broad desktop and phone run passed 179 cases with seven intentional skips. On the rebuilt application a cold guide launch timed out once. Both layouts passed after waiting for the actual game content. No remaining failure was observed in the focused rechecks. See [test details and remaining coverage](GAME_TEST_RESULTS.md). The second pass below supersedes that local verification checkpoint. No public deployment has been performed.
@@ -135,12 +154,14 @@ The fourth pass through 98f3ae0 passed 1,151 tests across 122 files. Three overl
 
 The fifth pass through a7f7aa1 passed 1,180 targeted tests in 123 files. A repository-wide Vitest run passed 5,441 cases before the final semantic changes. The overlapping production Chromium batches passed 14, 28, 30, 42 and 32 cases respectively. The latest build checked 420 guide pages and 265 launch targets. All 14 desktop catalogue and platform checks passed. Lint, formatting, type checks and nine roadmap tests passed. See [fifth-pass results](GAME_TEST_RESULTS.md#fifth-pass-after-016a0e5) for verification scope, outstanding checks and limitations. All commits are local.
 
+In the sixth pass, a repository-wide Vitest run passed 5,465 tests in 634 files. It began before the last two hardware notes and the photo fallback. At 16add42 the final targeted suite passed 1,205 tests in 124 files and all 22 Price Check browser cases passed. The focused production runs through 3797586 passed all 46 desktop and mobile cases plus 14 desktop catalogue and platform checks. Lint, formatting, roadmap validation and the production build passed. See the [verification log](GAME_TEST_RESULTS.md#sixth-pass-after-93025da) for overlapping reruns and scope. The large-chunk warning remains. No public release was attempted.
+
 ## Remaining games and next steps
 
 The first implementation pass now covers all 46 originals and the new game. No original title has finished the entire quality brief. The matrix and audit identify individual research, content, design and verification gaps. Continue in this order.
 
-1. In #231–246 continue source and language review. Calendar fixtures now play all 16 across seven dates. Expand rendered bilingual checks before refreshing datasets. Continue historical Price Check territory and model checks beyond the four documented exceptions. Keep old deals stable. The launch set has its own sources and prices. Inspect photo rights and crops individually after the metadata pass. Review dense Plot the Point labels with players, calibrate chart scoring, check year controls using VoiceOver and verify touch editing on physical devices.
-2. In #201–205 review survey aliases and estimated bands with players. Check the survey save prompt with assistive technology and verify mid-turn recovery after OS suspension. New Category Letters v2 tables have 67 topics. Keep v1 and fixed seed links on 57. Test more full-alphabet cases, several human voters and actual device tab switches. Check map selection, accuracy and language alternatives in the expanded quizzes.
+1. In #231–246 continue source and language review. Calendar fixtures now play all 16 across seven dates. Expand rendered bilingual checks before refreshing datasets. Continue historical Price Check territory and model checks beyond the nine documented exceptions. Keep old deals stable. The launch set has its own sources and prices. Inspect photo rights and crops individually after the metadata pass. Review dense Plot the Point labels with players, calibrate chart scoring, check year controls using VoiceOver and verify touch editing on physical devices.
+2. In #201–205 review survey aliases and estimated bands with players. Check the survey save prompt with assistive technology and verify mid-turn recovery after OS suspension. Preserve the Category Letters pools of 57, 67 and 83 topics for v1–3. Test rare-letter duplicates and open voting with real players across device tab switches. Check map selection, accuracy and language alternatives in the expanded quizzes.
 3. In #206–212 review the exported hint pairs and the new wordplay boards with players, expand authored vocabulary, and verify two profiles, a mismatched device language, unfinished dailies and multiple tabs across midnight. Menus refresh at midnight and on visibility changes. Dated launches retain their original save scope. In #213–230 exercise all-human party rounds, bot fairness, copied summaries, real mobile tab switches, held controls, touch aim on devices and reloads. Profile both 3D games on physical phones. Expand prompts and classifiers after provenance review. There is no live matchmaking or synchronized play.
 4. For #265 review a sample of each source and broaden the 18 models. Freeze v1 identifiers, daily deals and wording before refreshing. Test two tabs, midnight transitions, keyboard readers and actual OS sharing. Daily locks depend on a single local profile and tab. Archive dates from 2026-12-01 were generated retrospectively. See [implementation](FERMI_IMPLEMENTATION.md).
 5. Recheck all 33 groups with player feedback. Cover more filter combinations, saved favourites, focus and browser back. Review [catalogue decisions](GAME_VARIANT_CONSOLIDATION.md). Extend guide content, per-game preview images and discovery ranking. Follow the [growth plan](VIRAL_GROWTH_PLAN.md) for unmeasured events and launch preparation.
@@ -148,8 +169,9 @@ The first implementation pass now covers all 46 originals and the new game. No o
 
 ### First checks for the next pass
 
-- Start in Guessing & Daily with the historical bank in `src/games/price-check/items.json`. Find additional USD hardware rows with mismatched launch territories or ambiguous bundles. Verify the advertised model with a primary source, write a failing dated EN/ES test and preserve IDs, prices and both existing launch orders. Look for an authoritative package source for Q172742. The Nintendo timeline confirms dates only.
-- Exercise Category Letters with multiple local human voters. Start one table, leave a partially filled turn and try opening an unrelated ordinary table. Check whether `CategoryGame.tsx` needs the survey save guard before overwriting. Retest v1/v2 links, hidden roll, draft privacy and review votes. For #201–202 test hard-kill recovery and assistive announcements on devices. The latest asynchronous write may still be pending at termination.
+- Start in Guessing & Daily. Inspect switching between active daily and endless sessions in `src/games/year-guess` and `src/games/size-sense`. Write a failing test that switches after entering an estimate, returns after midnight, then finishes a different run. Reuse `shared/daily/runs.ts` where session types fit. Preserve calendar seeds, archived practice isolation, old schema validation and score counts. Test the same cases across two profiles and a clock rollback.
+- Continue Price Check research with Sega Astro City Mini V (Q114713194) and Super Nintendo (Q183259). Match territory, offer, date and package before changing any wording. The NES (Q172742) and Evercade VS (Q106764042) entries do not identify their bundles. Keep historical scores and the three launch deck orders stable. Inspect the new landmark clues for difficulty and translation with players before adding another version.
+- On #203 use `?table=v3-31-es-12-120-1-1-0-normal-0-1` for Ñ. Measure unavoidable collisions against strong bots on scarce letters. Try three or four people, disagreements and screen-reader access to ballots. On #201–202 test hard-kill recovery and assistive announcements on devices. The latest asynchronous write can still be pending at termination.
 - Run `node --import tsx tools/check-semantic-games.ts --review > /tmp/astra-review.jsonl` for #206–207. Review early hints, compounds and different meanings separately. Keep the output private because it contains solutions. For #208 and #210 verify picker focus, concurrent tabs and the new save list on two profiles. Try the wordplay boards with native speakers. Review the Spanish hint pool on partially solved grids.
 - Continue the outstanding party, arcade, Scale Shift and discovery items above. The matrix remains IN PROGRESS across the broader brief. No source refresh, public posting or deployment is pending in the working tree.
 
