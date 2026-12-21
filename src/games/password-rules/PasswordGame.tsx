@@ -130,6 +130,7 @@ export function PasswordGame({ services }: GameProps) {
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
   const [pw, setPw] = useState<Pw>(() => newPw(seedFor(), clockOf(new Date())));
+  const [saveDraft, setSaveDraft] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [asking, setAsking] = useState(false);
   const [retype, setRetype] = useState('');
@@ -144,7 +145,10 @@ export function PasswordGame({ services }: GameProps) {
     let cancelled = false;
     void slot.load().then((d) => {
       if (cancelled) return;
-      if (d && !d.won && !d.lost) setPw(d);
+      if (d && !d.won && !d.lost) {
+        setPw(d);
+        setSaveDraft(true);
+      }
       setLoaded(true);
     });
     return () => {
@@ -153,8 +157,8 @@ export function PasswordGame({ services }: GameProps) {
   }, [slot]);
 
   useEffect(() => {
-    if (loaded) void slot.save(pw);
-  }, [pw, loaded, slot]);
+    if (loaded && saveDraft && !pw.won && !pw.lost) void slot.save(pw);
+  }, [pw, loaded, slot, saveDraft]);
 
   const update = (next: Pw) => {
     const prev = pwRef.current;
@@ -187,6 +191,7 @@ export function PasswordGame({ services }: GameProps) {
 
   // One second at a time: the fire spreads, Paul gets hungry, the clock moves.
   useEffect(() => {
+    if (!loaded) return;
     const id = setInterval(() => {
       const p = pwRef.current;
       if (p.lost || p.won) return;
@@ -194,11 +199,14 @@ export function PasswordGame({ services }: GameProps) {
     }, 1000);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [loaded]);
 
   const restart = () => {
     setAsking(false);
     setRetype('');
+    setMismatch(false);
+    setSaveDraft(false);
+    if (saveDraft) void slot.clear();
     update(newPw(seedFor(), clockOf(new Date())));
   };
 
@@ -274,6 +282,28 @@ export function PasswordGame({ services }: GameProps) {
         <h2>{t('intro')}</h2>
         <span data-testid="pw-met">{t('met', { n: metCount(pw), m: pw.shown })}</span>
       </div>
+      <p className="muted">
+        {services.locale === 'es'
+          ? 'Inventa una contraseña para el juego. Nunca uses una real.'
+          : 'Make up a password for the game. Never use a real one.'}
+      </p>
+      {!over && (
+        <label>
+          <input
+            type="checkbox"
+            data-testid="pw-save"
+            checked={saveDraft}
+            disabled={!loaded}
+            onChange={(e) => {
+              setSaveDraft(e.target.checked);
+              if (!e.target.checked) void slot.clear();
+            }}
+          />
+          {services.locale === 'es'
+            ? 'Guardar este borrador en el dispositivo. Desmarca para borrar la copia.'
+            : 'Save this draft on this device. Uncheck to erase the saved copy.'}
+        </label>
+      )}
       <div className={styles.toolbar}>
         <button
           type="button"
@@ -349,7 +379,7 @@ export function PasswordGame({ services }: GameProps) {
         <RichEditor
           chars={pw.chars}
           onChange={(chars) => update(edit(pwRef.current, chars))}
-          disabled={over}
+          disabled={!loaded || over}
           label={t('field')}
           apiRef={editor}
         />

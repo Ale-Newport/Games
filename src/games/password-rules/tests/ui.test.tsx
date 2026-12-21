@@ -43,3 +43,17 @@ describe('Password Rules UI', () => {
     expect(screen.getByTestId('pw-length').textContent).toBe('11');
   });
 });
+
+it('keeps new puzzles in memory until chosen and erases saved copies on opt-out', async () => {
+  const { services, getSaved, calls } = createTestServices();
+  render(<Game services={services} />);
+  await act(async () => {});
+  type('fiction1');
+  expect(calls.saves).toHaveLength(0);
+  fireEvent.click(screen.getByTestId('pw-save'));
+  expect(getSaved()).toBeTruthy();
+  fireEvent.click(screen.getByTestId('pw-save'));
+  type('fiction2');
+  expect(getSaved()).toBeNull();
+  expect(screen.getByTestId('pw-length').textContent).toBe('8');
+});
