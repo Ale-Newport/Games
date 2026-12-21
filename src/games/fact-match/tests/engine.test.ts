@@ -26,6 +26,7 @@ import {
   placeIn,
   shareText,
   unplace,
+  type Bank,
   type Board,
   type Session,
 } from '../engine';
@@ -241,4 +242,43 @@ describeAdapterContract(env, {
     ]);
     expect(o).not.toHaveProperty('answer');
   },
+});
+
+it('excludes clustered families and recovers a tight seven even if every random order fails', () => {
+  // Starting with 104 blocks both 100 and 108. Only the sorted pass finds all seven.
+  const prices: Bank['rough']['prices'] = [];
+  for (const [ci, rows] of [
+    [104, 100, 108, 116, 124, 132, 140, 149],
+    [100, 101, 102, 103, 104, 105, 106],
+  ].entries()) {
+    rows.forEach((v, i) => prices.push([ci, 2000 + i, v]));
+  }
+  const bank: Bank = {
+    ...BANK,
+    rough: {
+      ...BANK.rough,
+      prices,
+      commodities: [
+        ['a', 'A', 'A', 'kg', 500],
+        ['b', 'B', 'B', 'kg', 500],
+      ],
+    },
+  };
+  const fams = families(bank, 'normal');
+  expect(fams.has('p:1')).toBe(false);
+  const rng = new Rng(8);
+  rng.shuffle = (items) => [...items];
+  const b = makeBoard(bank, rng, 'p:0', fams.get('p:0')!)!;
+  expect(b.values).toEqual([100, 108, 116, 124, 132, 140, 149]);
+  expect(check(solve(b)).score).toBe(100);
+  expect(current(newEndless(bank, 19, 'normal', 'prices', new Set(['p:0']))).family).toBe('p:0');
+});
+it('every retained family at every level can deal a solvable board', () => {
+  const rng = new Rng(73);
+  for (const d of ['easy', 'normal', 'hard'] as const) {
+    for (const [family, keys] of families(BANK, d)) {
+      const b = makeBoard(BANK, rng, family, keys)!;
+      expect(check(solve(b)).score).toBe(100);
+    }
+  }
 });

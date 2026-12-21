@@ -61,7 +61,7 @@ export function families(bank: Bank, d: Difficulty): Map<Family, QKey[]> {
   for (const o of origins)
     for (const j of cities)
       if (j !== o && c0[j]![5] !== c0[o]![5]) add(`d:${o}`, o < j ? `d:${o}:${j}` : `d:${j}:${o}`);
-  for (const [f, keys] of out) if (keys.length < NUMBERS) out.delete(f);
+  for (const [f, keys] of out) if (keys.length < NUMBERS || !spacedSeven(bank, keys)) out.delete(f);
   c.set(d, out);
   return out;
 }
@@ -96,26 +96,55 @@ export interface Board {
   score: number | null;
 }
 
-/** Picks seven family members whose values are all at least MIN_GAP apart (or null). */
-function pickSeven(bank: Bank, rng: Rng, keys: QKey[]): QKey[] | null {
-  for (let attempt = 0; attempt < 30; attempt++) {
-    const order = rng.shuffle(keys);
-    const out: QKey[] = [];
-    const vals: number[] = [];
-    for (const k of order) {
-      const v = question(bank, k).value;
-      if (vals.every((w) => Math.max(v, w) / Math.min(v, w) >= MIN_GAP)) {
-        out.push(k);
-        vals.push(v);
-        if (out.length === NUMBERS) return out;
-      }
+function greedySeven(bank: Bank, keys: QKey[]): QKey[] | null {
+  const out: QKey[] = [];
+  const vals: number[] = [];
+  for (const k of keys) {
+    const v = question(bank, k).value;
+    if (
+      v > 0 &&
+      Number.isFinite(v) &&
+      vals.every((w) => Math.max(v, w) / Math.min(v, w) >= MIN_GAP)
+    ) {
+      out.push(k);
+      vals.push(v);
+      if (out.length === NUMBERS) return out;
     }
   }
   return null;
 }
 
-export function makeBoard(bank: Bank, rng: Rng, family: Family, keys: QKey[]): Board | null {
-  const seven = pickSeven(bank, rng, keys);
+// Taking the smallest eligible positive value leaves the widest possible interval
+// for the next pick. If this ordered pass fails, no seven can fit.
+function spacedSeven(bank: Bank, keys: QKey[]) {
+  const quick = greedySeven(bank, keys);
+  if (quick) return quick;
+  const sorted = keys.map((k) => ({ k, v: question(bank, k).value })).sort((a, b) => a.v - b.v);
+  return greedySeven(
+    bank,
+    sorted.map((x) => x.k),
+  );
+}
+
+function pickSeven(bank: Bank, rng: Rng, keys: QKey[], daily: boolean) {
+  // Preserve the original retry sequence for archived dailies.
+  for (let attempt = 0; attempt < (daily ? 30 : 4); attempt++) {
+    const drawn = greedySeven(bank, rng.shuffle(keys));
+    if (drawn) return drawn;
+  }
+  if (daily) return null;
+  const fallback = spacedSeven(bank, keys);
+  return fallback && rng.shuffle(fallback);
+}
+
+export function makeBoard(
+  bank: Bank,
+  rng: Rng,
+  family: Family,
+  keys: QKey[],
+  daily = false,
+): Board | null {
+  const seven = pickSeven(bank, rng, keys, daily);
   if (!seven) return null;
   const facts = seven.slice(0, FACTS);
   // Facts in a natural reading order: by year for prices, else as drawn.
@@ -238,9 +267,10 @@ function addBoard(s: Session, bank: Bank, avoid: ReadonlySet<Family>): Session {
   if (topics.length > 1 && lastTopic && !wanted) topics = topics.filter((t) => t !== lastTopic);
   ids = byTopic.get(rng.pick(topics))!;
 
-  for (let attempt = 0; attempt < 40; attempt++) {
+  const daily = s.mode === 'daily';
+  for (let attempt = 0; attempt <= (daily ? 40 : 0); attempt++) {
     const family = rng.pick(attempt < 20 ? ids : eligible);
-    const b = makeBoard(bank, rng, family, fams.get(family)!);
+    const b = makeBoard(bank, rng, family, fams.get(family)!, daily && attempt < 40);
     if (b) {
       const boards = [...s.boards, b];
       return {
