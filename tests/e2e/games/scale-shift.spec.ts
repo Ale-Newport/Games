@@ -113,3 +113,44 @@ test('two daily tabs cannot replace the first locked estimate or a free trio', a
   await expectNoHorizontalOverflow(tab);
   await tab.close();
 });
+
+test('resource planning resumes and shares an answer-free v2 trio in both languages', async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  await freshStart(page, '/game/scale-shift');
+  await page.getByLabel('Scenarios').selectOption('v2');
+  await page.getByLabel('Topic', { exact: true }).selectOption('engineering');
+  await page.getByRole('button', { name: 'New trio' }).click();
+  const first = await page.getByTestId('ss-subject').textContent();
+  const prompts = new Set<string>();
+  for (let i = 0; i < 3; i++) {
+    await expect(page.getByTestId('ss-resources')).toBeVisible();
+    prompts.add((await page.getByTestId('game-stage').locator('h2[tabindex="-1"]').textContent())!);
+    await page.locator('#estimate').fill('12345');
+    await page.locator('#estimate').press('Enter');
+    await expect(page.getByTestId('ss-locked')).toBeVisible();
+    if (!i) {
+      await page.reload();
+      await page.getByRole('button', { name: 'Resume', exact: true }).click();
+    } else
+      await page.getByRole('button', { name: i === 2 ? 'Results' : 'Next', exact: true }).click();
+  }
+  expect(prompts.size).toBe(3);
+  await page.getByRole('button', { name: 'Copy challenge' }).click();
+  const result = await page.getByLabel('Result', { exact: true }).inputValue();
+  const url = result.split('\n').at(-1)!;
+  expect(url).toMatch(/#\/game\/scale-shift\?trio=v2-\d+-\d+-\d+$/);
+  expect(result).not.toContain(first);
+  await expectNoHorizontalOverflow(page);
+  const tab = await context.newPage();
+  await freshStart(tab, new URL(url).hash.slice(1), 'es');
+  await tab.getByRole('button', { name: 'Jugar al reto compartido' }).click();
+  await expect(tab.getByTestId('ss-resources')).toContainText('Planificación de recursos');
+  await expect(tab.locator('#estimate')).toHaveValue('');
+  await expectNoHorizontalOverflow(tab);
+  await tab.close();
+});

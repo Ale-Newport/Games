@@ -21,6 +21,9 @@ import {
   iso,
   score,
   submit,
+  type Pack,
+  packOf,
+  trioCode,
   type Run,
   type Saved,
 } from './engine';
@@ -60,6 +63,7 @@ export function Game({ services }: GameProps) {
     return () => clearTimeout(timer);
   }, [challenge]);
   const [level, setLevel] = useState<Difficulty>('normal');
+  const [pack, setPack] = useState<Pack>('v1');
   const [topic, setTopic] = useState<Topic>('all');
   const [date, setDate] = useState(() => iso(today - 1));
   const [reveal, setReveal] = useState(false);
@@ -120,7 +124,7 @@ export function Game({ services }: GameProps) {
     mode: Mode,
     day = today,
     run = mode === 'free'
-      ? deal(randomSeed(), topic, level, saved.history)
+      ? deal(randomSeed(), topic, level, saved.history, pack)
       : (saved.days[day] ?? daily(day)),
   ) => {
     if (saving) return;
@@ -129,6 +133,7 @@ export function Game({ services }: GameProps) {
       setSaved(await update((current) => ({ ...current, free: run })));
     }
     if (mode === 'friend') count('challengeStart', 'scale-shift');
+    if (mode === 'free' || mode === 'friend') setPack(packOf(run));
     setMatch({ mode, day, run });
     setGuess('');
     setCalc(false);
@@ -225,6 +230,15 @@ export function Game({ services }: GameProps) {
         <div className={styles.row}>
           <select
             className="select"
+            aria-label={t('Scenarios', 'Escenarios')}
+            value={pack}
+            onChange={(e) => setPack(e.target.value as Pack)}
+          >
+            <option value="v1">{t('Classic', 'Clásicos')}</option>
+            <option value="v2">{t('Resource planning', 'Planificación de recursos')}</option>
+          </select>
+          <select
+            className="select"
             aria-label={t('Topic', 'Tema')}
             value={topic}
             onChange={(e) => setTopic(e.target.value as Topic)}
@@ -291,10 +305,7 @@ export function Game({ services }: GameProps) {
       : t('Unlimited', 'Sin límite');
   const n = run.guesses.length;
   if (n === 3 && !reveal) {
-    const link = gameLink(
-      'scale-shift',
-      dated ? { day: String(day) } : { trio: 'v1-' + run.ids.join('-') },
-    );
+    const link = gameLink('scale-shift', dated ? { day: String(day) } : { trio: trioCode(run) });
     const scores = factors(run);
     return (
       <div className={styles.shell} aria-busy={saving}>
@@ -399,6 +410,14 @@ export function Game({ services }: GameProps) {
       <h2 ref={focus} tabIndex={-1}>
         {prompt}
       </h2>
+      {packOf(run) === 'v2' && (
+        <small data-testid="ss-resources">
+          {t(
+            'Resource planning · Use fractional units. Round only at the end.',
+            'Planificación de recursos · Admite fracciones. Redondea solo al final.',
+          )}
+        </small>
+      )}
       {reveal ? (
         <section className={styles.answer} aria-live="polite">
           <div className={styles.top}>

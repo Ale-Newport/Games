@@ -1,10 +1,11 @@
+import { resourceModel } from './resources';
 import raw from '../order-of-magnitude/questions.json' with { type: 'json' };
 import { TOPIC_OF, type Kind, type MagnitudeData } from '../order-of-magnitude/engine';
 import type { Locale } from '../../core/i18n';
 
 // Each challenge specifies a hypothetical model. The only measured number
 // comes from the dated magnitude snapshot. Keep fractional units throughout.
-type Model = [string, string, string, string, string, string, number, string];
+export type Model = [string, string, string, string, string, string, number, string];
 const models: Record<Kind, Model> = {
   'city-pop': [
     'If each city resident filled two 750 mL bottles, how much water would that take?',
@@ -202,7 +203,7 @@ const names = new Map<string, number>();
 for (const [, k, , en, es] of rows)
   for (const key of [k + 'en' + en, k + 'es' + es]) names.set(key, (names.get(key) ?? 0) + 1);
 // Keep only unambiguous labels in both languages.
-export const bank = rows.flatMap(([id, kind, base, en, es, fame, year]) => {
+const original = rows.flatMap(([id, kind, base, en, es, fame, year]) => {
   if (names.get(kind + 'en' + en) !== 1 || names.get(kind + 'es' + es) !== 1) return [];
   const number = Number(id.split(':')[0]!.slice(1));
   const variant =
@@ -232,9 +233,24 @@ export const bank = rows.flatMap(([id, kind, base, en, es, fame, year]) => {
     },
   ];
 });
+// The public index in each version is relative to the same frozen source order.
+export const PACK_SIZE = original.length;
+export const bank = [
+  ...original,
+  ...original.map((q, i) => {
+    const variant = (q.kind === 'city-pop' || q.kind === 'star-diameter') && i % 2 === 1 ? -3 : -2;
+    return {
+      ...q,
+      id: 'resources:' + q.id,
+      variant,
+      answer: q.base * resourceModel(q.kind, variant)[6],
+    };
+  }),
+];
 export type Question = (typeof bank)[number];
 export function describeQuestion(q: Question, locale: Locale) {
-  const [en, es, u, v, a, b, , expression] = extra[q.variant] ?? models[q.kind];
+  const [en, es, u, v, a, b, , expression] =
+    q.variant <= -2 ? resourceModel(q.kind, q.variant) : (extra[q.variant] ?? models[q.kind]);
   const spanish = locale === 'es';
   return {
     title: q.subject[locale] + (q.year ? ' · ' + q.year : ''),
