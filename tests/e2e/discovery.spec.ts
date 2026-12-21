@@ -25,7 +25,17 @@ test('consent, direct share with no launch parameters, guide and deletion', asyn
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   await expectNoHorizontalOverflow(page);
   await page.locator('a[href$="/game/chess960"]').click();
-  await expect(page.getByTestId('game-stage')).toBeVisible();
+  await expect(page).toHaveURL(/#\/game\/chess960$/);
+  // A static guide starts a new document and cold-loads the game bundle.
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chess960', {
+    timeout: 15000,
+  });
+  await expect(
+    page
+      .getByTestId('game-stage')
+      .locator(':scope > div:not([aria-busy]):not([role="alert"])')
+      .first(),
+  ).toBeVisible({ timeout: 15000 });
   await page.goto('./#/profile');
   await page.getByText('Optional local activity').click();
   await page.getByLabel('Enable counters').uncheck();

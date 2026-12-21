@@ -34,7 +34,10 @@ test('Graph Forecast: a full daily challenge drawn with the pointer', async ({ p
     await expect(page.getByTestId('gf-round')).toHaveText(`Graph ${round} / 5`);
     await drawForecast(page, round * 4);
     await expect(page.getByTestId('gf-chart')).toHaveAttribute('data-complete', 'true');
-    if (round === 2) await screenshot(page, 'graph-forecast-drawn');
+    if (round === 2) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await screenshot(page, 'graph-forecast-drawn');
+    }
     await page.getByTestId('gf-submit').click();
     await expect(page.getByTestId('gf-reveal')).toBeVisible();
     await expect(page.getByTestId('gf-actual-line')).toBeVisible();
@@ -46,6 +49,7 @@ test('Graph Forecast: a full daily challenge drawn with the pointer', async ({ p
     }
     if (round === 2) {
       await page.waitForTimeout(1500);
+      await page.evaluate(() => window.scrollTo(0, 0));
       await screenshot(page, 'graph-forecast-reveal');
     }
     await page.getByTestId('gf-next').click();
