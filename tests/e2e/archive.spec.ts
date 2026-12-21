@@ -62,3 +62,14 @@ test('all sixteen calendar menus expose the chosen day in Spanish', async ({ pag
     });
   }
 });
+
+test('the open menu switches to a new daily at local midnight', async ({ page }) => {
+  const start = await page.evaluate(() => new Date(2026, 0, 31, 23, 58).getTime());
+  await page.clock.install({ time: start });
+  await freshStart(page, '/game/year-guess');
+  await expect(page.getByRole('heading', { name: /#31$/ })).toBeVisible({ timeout: 15000 });
+  await page.clock.fastForward(125000);
+  await expect(page.getByRole('heading', { name: /#32$/ })).toBeVisible();
+  await page.getByText('Practice a past daily').click();
+  await expect(page.getByLabel('Challenge date')).toHaveValue('2026-01-31');
+});

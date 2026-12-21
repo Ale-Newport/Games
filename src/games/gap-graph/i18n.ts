@@ -19,7 +19,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'diff.normal.hint': 'Most indicators.',
     'diff.hard.hint': 'Every indicator and country.',
     'menu.daily': 'Daily #{n}',
-    'menu.dailyHint': 'Five charts — lines and bars in turn — the same for everyone today.',
+    'menu.dailyHint': 'Five charts — lines and bars in turn — the same for everyone on this date.',
     'menu.dailyDone': 'Today: {score} / 500',
     'menu.endless': 'Endless',
     'menu.endlessHint': 'Chart after chart; recent ones are skipped.',
@@ -81,7 +81,8 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'diff.normal.hint': 'Casi todos los indicadores.',
     'diff.hard.hint': 'Todos los indicadores y países.',
     'menu.daily': 'Diario n.º {n}',
-    'menu.dailyHint': 'Cinco gráficas —líneas y barras por turnos—, las mismas para todos hoy.',
+    'menu.dailyHint':
+      'Cinco gráficas —líneas y barras por turnos—, las mismas para todos en esta fecha.',
     'menu.dailyDone': 'Hoy: {score} / 500',
     'menu.endless': 'Sin fin',
     'menu.endlessHint': 'Una gráfica tras otra; se saltan las recientes.',

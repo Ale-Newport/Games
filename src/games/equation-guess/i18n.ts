@@ -13,7 +13,8 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'size.classic.hint': '8 characters, 6 tries.',
     'size.hard.hint': '8 characters, only 5 tries.',
     'menu.daily': 'Daily #{n}',
-    'menu.dailyHint': 'Three equations — Mini, Classic and Hard — the same for everyone today.',
+    'menu.dailyHint':
+      'Three equations — Mini, Classic and Hard — the same for everyone on this date.',
     'menu.dailyDone': 'Today: {score} / 300',
     'menu.endless': 'Endless',
     'menu.endlessHint': 'Equation after equation of one size.',
@@ -80,7 +81,8 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'size.classic.hint': '8 caracteres, 6 intentos.',
     'size.hard.hint': '8 caracteres, solo 5 intentos.',
     'menu.daily': 'Diario n.º {n}',
-    'menu.dailyHint': 'Tres ecuaciones —Mini, Clásica y Difícil—, las mismas para todos hoy.',
+    'menu.dailyHint':
+      'Tres ecuaciones —Mini, Clásica y Difícil—, las mismas para todos en esta fecha.',
     'menu.dailyDone': 'Hoy: {score} / 300',
     'menu.endless': 'Sin fin',
     'menu.endlessHint': 'Una ecuación tras otra, de un tamaño.',

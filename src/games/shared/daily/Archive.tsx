@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState, type ComponentType } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { CalendarDays } from 'lucide-react';
 import type { GameProps } from '../../../core/game-engine/types';
 import { href, navigate } from '../../../app/router';
@@ -9,17 +9,37 @@ const Calendar = createContext<{ id: string; es: boolean; now: number; day: numb
   null,
 );
 export function useDailyNumber(today: number) {
-  return useContext(Calendar)?.day ?? today;
+  const c = useContext(Calendar);
+  return c?.day ?? c?.now ?? today;
 }
 export function DatedGame({
   id,
   Game,
   services,
 }: GameProps & { id: string; Game: ComponentType<GameProps> }) {
-  const [now] = useState(() => localDay());
-  const day = readDate(services.launchParams.challengeDate, now);
+  // An in-progress run must keep the original save slot when midnight passes.
+  const [opened] = useState(() => localDay());
+  const [now, setNow] = useState(opened);
+  const day = readDate(services.launchParams.challengeDate, opened);
+  useEffect(() => {
+    let timer: number;
+    const refresh = () => {
+      window.clearTimeout(timer);
+      const current = new Date();
+      setNow(localDay(current));
+      const midnight = new Date(current.getFullYear(), current.getMonth(), current.getDate() + 1);
+      timer = window.setTimeout(refresh, Math.max(1, midnight.getTime() - current.getTime()));
+    };
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+
   const es = services.locale === 'es';
-  const practice = day !== null && day < now;
+  const practice = day !== null && day < opened;
   const active = useMemo(() => {
     if (!practice) return services;
     const active = practiceServices(services);
@@ -32,16 +52,28 @@ export function DatedGame({
       {day !== null && (
         <div className={styles.banner} data-testid="challenge-date">
           <strong>
-            {practice ? (es ? 'Archivo' : 'Archive') : es ? 'Reto de hoy' : 'Today’s challenge'} ·{' '}
-            {dateOf(day)}
+            {practice
+              ? es
+                ? 'Archivo'
+                : 'Archive'
+              : day !== now
+                ? es
+                  ? 'Reto en curso'
+                  : 'Open challenge'
+                : es
+                  ? 'Reto de hoy'
+                  : 'Today’s challenge'}{' '}
+            · {dateOf(day)}
           </strong>
-          {practice && (
+          {day !== now && (
             <>
-              <span>
-                {es
-                  ? 'Práctica sin guardado, récords ni rachas.'
-                  : 'Practice only. No saves, records or streaks.'}
-              </span>
+              {practice && (
+                <span>
+                  {es
+                    ? 'Práctica sin guardado, récords ni rachas.'
+                    : 'Practice only. No saves, records or streaks.'}
+                </span>
+              )}
               <a href={href('/game/' + id)}>{es ? 'Volver a hoy' : 'Back to today'}</a>
             </>
           )}
@@ -57,9 +89,8 @@ export function ArchivePicker({
   lang,
 }: { history?: Record<string, number>; lang?: 'en' | 'es' } = {}) {
   const context = useContext(Calendar);
-  const [date, setDate] = useState(() =>
-    dateOf(Math.max(0, (context?.day ?? context?.now ?? 1) - 1)),
-  );
+  const [chosen, setDate] = useState<string>();
+  const date = chosen ?? dateOf(Math.max(0, (context?.day ?? context?.now ?? 1) - 1));
   if (!context || context.now < 1) return null;
   const { es, now, id } = context;
   const target = readDate(date, now - 1);

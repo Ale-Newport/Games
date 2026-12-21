@@ -40,7 +40,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'what.world': 'places',
     'menu.daily': 'Daily #{n}',
     'menu.dailyHint':
-      'Three boards — a price, a science or distance board, a world board — the same for everyone today.',
+      'Three boards — a price, a science or distance board, a world board — the same for everyone on this date.',
     'menu.dailyDone': 'Today: {score} / 300',
     'menu.endless': 'Endless',
     'menu.endlessHint': 'Board after board; recent families are skipped.',
@@ -121,7 +121,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'what.world': 'lugares',
     'menu.daily': 'Diario n.º {n}',
     'menu.dailyHint':
-      'Tres tableros —un precio, uno de ciencia o distancias y uno del mundo—, los mismos para todos hoy.',
+      'Tres tableros —un precio, uno de ciencia o distancias y uno del mundo—, los mismos para todos en esta fecha.',
     'menu.dailyDone': 'Hoy: {score} / 300',
     'menu.endless': 'Sin fin',
     'menu.endlessHint': 'Un tablero tras otro; se saltan las familias recientes.',
