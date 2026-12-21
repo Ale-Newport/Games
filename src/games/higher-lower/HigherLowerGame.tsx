@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SoundSpec } from '../../core/audio/audio-engine';
 import { useLatest } from '../../core/game-engine/hooks';
-import { randomSeed } from '../../core/game-engine/random';
+import { useChallenge, readOptions } from '../shared/arcade/Challenge';
 import type { GameProps } from '../../core/game-engine/types';
 import { createTranslator, type Translator } from '../../core/i18n';
 import { flagUrl } from '../shared/world/world';
@@ -118,13 +118,16 @@ export function HigherLowerGame({ services }: GameProps) {
     [services],
   );
   const [bests, setBests] = useState<Bests>({ best: {} });
-  const [mode, setMode] = useState<Mode>('population');
+  const choices = [{ id: 'category', values: MODES, initial: 'population' }];
+  const { seedFor, invite } = useChallenge('higher-lower', services, choices);
+  const [mode, setMode] = useState<Mode>(
+    () => readOptions(choices, services.launchParams).category as Mode,
+  );
+  const [deal, setDeal] = useState(0);
   const [run, setRun] = useState<Run | null>(null);
   const [reveal, setReveal] = useState<{ g: Guess; right: boolean; next: Run } | null>(null);
   const servicesRef = useLatest(services);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const seedFor = () =>
-    (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
   const name = (i: Item) => (locale === 'es' ? i.es : i.en);
 
   useEffect(() => {
@@ -182,6 +185,8 @@ export function HigherLowerGame({ services }: GameProps) {
   useEffect(() => {
     if (!run) return;
     const down = (e: KeyboardEvent) => {
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]'))
+        return;
       if (e.key === 'ArrowUp' || e.key === 'h' || e.key === 'H') {
         e.preventDefault();
         choose('higher');
@@ -197,7 +202,9 @@ export function HigherLowerGame({ services }: GameProps) {
   const start = (m: Mode) => {
     if (timer.current) clearTimeout(timer.current);
     setReveal(null);
-    setRun(newRun(seedFor(), m));
+    const seed = seedFor();
+    setDeal(seed);
+    setRun(newRun(seed, m));
   };
 
   if (!run)
@@ -205,6 +212,7 @@ export function HigherLowerGame({ services }: GameProps) {
       <div className={styles.menu} data-testid="hl-menu">
         <h2>{t('title')}</h2>
         <p className="muted">{t('subtitle')}</p>
+        {invite({ category: mode })}
         <div className={styles.modes}>
           {MODES.map((m) => (
             <button
@@ -296,6 +304,14 @@ export function HigherLowerGame({ services }: GameProps) {
           <div className={styles.over} data-testid="hl-over">
             <div>{t('over.title')}</div>
             <strong data-testid="hl-final">{run.score}</strong>
+            <small>
+              {name(a)} · {aValue} {aUnit} {a.value > b.value ? '>' : '<'} {name(b)} ·{' '}
+              {format(b, b.value, locale, t).join(' ')}
+            </small>
+            {invite(
+              { category: run.mode },
+              { seed: deal, score: t('title') + ' · ' + t('mode.' + run.mode) + ' · ' + run.score },
+            )}
             <div className={styles.actions}>
               <button
                 type="button"

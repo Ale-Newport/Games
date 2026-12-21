@@ -34,6 +34,11 @@ describe('When & Where UI', () => {
       expect(screen.getByTestId('ww-pin')).toBeTruthy();
       fireEvent.change(screen.getByTestId('ww-year-range'), { target: { value: '1960' } });
       expect(screen.getByTestId('ww-year').textContent).toBe('1960');
+      fireEvent.click(screen.getByTestId('turn-hide'));
+      expect(screen.queryByTestId('ww-pin')).toBeNull();
+      fireEvent.click(screen.getByTestId('turn-resume'));
+      expect(screen.getByTestId('ww-year').textContent).toBe('1960');
+      expect(screen.getByTestId('ww-pin')).toBeTruthy();
       fireEvent.click(screen.getByTestId('ww-guess'));
       expect(screen.getByTestId('ww-reveal').textContent).toMatch(/km away/);
       expect(screen.getByTestId('ww-truth')).toBeTruthy();

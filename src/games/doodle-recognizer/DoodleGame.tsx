@@ -1,8 +1,9 @@
+import { useIntermission } from '../shared/party/Intermission';
 import { Mic, MicOff } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SoundSpec } from '../../core/audio/audio-engine';
 import { useLatest } from '../../core/game-engine/hooks';
-import { randomSeed } from '../../core/game-engine/random';
+import { useChallenge } from '../shared/arcade/Challenge';
 import type { GameProps } from '../../core/game-engine/types';
 import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
@@ -60,6 +61,18 @@ export function DoodleGame({ services }: GameProps) {
   const [left, setLeft] = useState(SECONDS);
   const [flash, setFlash] = useState<'got' | 'miss' | null>(null);
   const startedAt = useRef(0);
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (flashTimer.current) clearTimeout(flashTimer.current);
+    },
+    [],
+  );
+  const { seedFor, invite } = useChallenge('doodle-recognizer', services, []);
+  const { paused, control, cover } = useIntermission(phase === 'drawing', locale, (ms) => {
+    startedAt.current += ms;
+  });
+
   const servicesRef = useLatest(services);
   const gameRef = useLatest(game);
   const strokesRef = useLatest(strokes);
@@ -91,7 +104,7 @@ export function DoodleGame({ services }: GameProps) {
     servicesRef.current.playSound(kind === 'got' ? SOUNDS.got! : SOUNDS.miss!);
     const word = g.rounds[g.rounds.length - 1]!.word;
     say(kind === 'got' ? t('got', { w: name(word) }) : t('miss'));
-    setTimeout(() => {
+    flashTimer.current = setTimeout(() => {
       if (over(g)) {
         setPhase('summary');
         const svc = servicesRef.current;
@@ -105,7 +118,7 @@ export function DoodleGame({ services }: GameProps) {
 
   // While drawing: recognize every few hundred milliseconds and run the clock.
   useEffect(() => {
-    if (phase !== 'drawing' || !model) return;
+    if (paused || phase !== 'drawing' || !model) return;
     const id = setInterval(() => {
       const g = gameRef.current;
       if (!g) return;
@@ -128,11 +141,10 @@ export function DoodleGame({ services }: GameProps) {
     }, 400);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, model]);
+  }, [phase, model, paused]);
 
   const begin = () => {
-    const seed =
-      (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
+    const seed = seedFor();
     setGame(newGame(seed));
     setPhase('card');
   };
@@ -167,12 +179,14 @@ export function DoodleGame({ services }: GameProps) {
     </button>
   );
 
+  if (cover) return cover;
   if (phase === 'intro' || !game)
     return (
       <div className={styles.wrap} data-testid="dr-intro">
         <div className={styles.card}>
           <h2>{t('title')}</h2>
           <p>{t('intro')}</p>
+          {invite({})}
           <div className={styles.row}>
             <button
               type="button"
@@ -193,6 +207,7 @@ export function DoodleGame({ services }: GameProps) {
   if (phase === 'summary')
     return (
       <div className={styles.wrap} data-testid="dr-summary">
+        {invite({}, { seed: game.seed, score: t('title') + ' · ' + score(game) + '/' + ROUNDS })}
         <h2>{t('summary', { n: score(game), m: ROUNDS })}</h2>
         <div className={styles.grid}>
           {game.rounds.map((r, i) => (
@@ -258,6 +273,7 @@ export function DoodleGame({ services }: GameProps) {
 
   return (
     <div className={styles.wrap} data-testid="dr-play">
+      {control}
       <div className={styles.top}>
         <span className={styles.prompt}>
           {t('draw')}: <strong>{name(word)}</strong>

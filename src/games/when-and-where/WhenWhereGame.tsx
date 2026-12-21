@@ -1,7 +1,8 @@
+import { useIntermission } from '../shared/party/Intermission';
 import { useEffect, useMemo, useState } from 'react';
 import type { SoundSpec } from '../../core/audio/audio-engine';
 import { useLatest } from '../../core/game-engine/hooks';
-import { randomSeed } from '../../core/game-engine/random';
+import { useChallenge, readOptions } from '../shared/arcade/Challenge';
 import type { GameProps } from '../../core/game-engine/types';
 import { createTranslator } from '../../core/i18n';
 import {
@@ -34,7 +35,12 @@ const SOUNDS: Record<string, SoundSpec> = {
 export function WhenWhereGame({ services }: GameProps) {
   const { locale } = services;
   const t = useMemo(() => createTranslator(STRINGS, locale), [locale]);
-  const [limit, setLimit] = useState(120);
+  const choices = [{ id: 'seconds', values: ['0', '60', '120'], initial: '120' }];
+  const { seedFor, invite } = useChallenge('when-and-where', services, choices);
+  const [limit, setLimit] = useState(() =>
+    Number(readOptions(choices, services.launchParams).seconds),
+  );
+
   const [play, setPlay] = useState<Play | null>(null);
   const [pin, setPin] = useState<[number, number] | null>(null);
   const [year, setYear] = useState(1950);
@@ -47,6 +53,10 @@ export function WhenWhereGame({ services }: GameProps) {
   const best = services.getStats()?.bestScore;
   const nf = new Intl.NumberFormat(locale);
 
+  const { paused, control, cover } = useIntermission(
+    !!play && !revealed && !finished(play),
+    locale,
+  );
   const guess = () => {
     const p = playRef.current;
     if (!p || revealed) return;
@@ -77,27 +87,23 @@ export function WhenWhereGame({ services }: GameProps) {
     }
   };
 
-  // The round clock.
+  // Keep the timeout cancellable, including the final tick, and avoid side effects in state updaters.
   useEffect(() => {
-    if (!play || revealed || !play.limit || finished(play)) return;
-    const id = setInterval(() => {
-      setLeft((l) => {
-        if (l <= 1) {
-          clearInterval(id);
-          setTimeout(guess, 0);
-          return 0;
-        }
-        if (l <= 11) servicesRef.current.playSound(SOUNDS.tick!);
-        return l - 1;
-      });
+    if (paused || !play || revealed || !play.limit || finished(play) || left <= 0) return;
+    const id = setTimeout(() => {
+      if (left === 1) {
+        guess();
+        return;
+      }
+      if (left <= 11) servicesRef.current.playSound(SOUNDS.tick!);
+      setLeft(left - 1);
     }, 1000);
-    return () => clearInterval(id);
+    return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [play?.results.length, revealed]);
+  }, [paused, play, revealed, left]);
 
   const start = () => {
-    const seed =
-      (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
+    const seed = seedFor();
     setPlay(newPlay(seed, limit));
     setPin(null);
     setYear(1950);
@@ -112,6 +118,7 @@ export function WhenWhereGame({ services }: GameProps) {
     setLeft(limit);
   };
 
+  if (cover) return cover;
   if (!play)
     return (
       <div className={styles.menu} data-testid="ww-menu">
@@ -132,6 +139,7 @@ export function WhenWhereGame({ services }: GameProps) {
             </button>
           ))}
         </fieldset>
+        {invite({ seconds: String(limit) })}
         {best !== undefined && <p className="muted">{t('best', { n: nf.format(best) })}</p>}
         <button type="button" className="btn btn-primary" onClick={start} data-testid="ww-start">
           {t('start')}
@@ -142,6 +150,14 @@ export function WhenWhereGame({ services }: GameProps) {
   if (finished(play) && !revealed)
     return (
       <div className={styles.wrap} data-testid="ww-summary">
+        {invite(
+          { seconds: String(limit) },
+          {
+            seed: play.seed,
+            score:
+              t('title') + ' · ' + nf.format(total(play)) + '/' + nf.format(ROUNDS * MAX_PART * 2),
+          },
+        )}
         <h2>{t('total', { n: nf.format(total(play)), m: nf.format(ROUNDS * 2 * MAX_PART) })}</h2>
         <table className={styles.table}>
           <thead>
@@ -190,6 +206,7 @@ export function WhenWhereGame({ services }: GameProps) {
 
   return (
     <div className={styles.wrap} data-testid="ww-play">
+      {control}
       <div className={styles.bar}>
         <span>{t('round', { n: roundNo, m: ROUNDS })}</span>
         <span data-testid="ww-total">{t('score', { n: nf.format(total(play)) })}</span>

@@ -9,6 +9,9 @@ import type { ArcadeOption } from './types';
 type Choices = readonly Pick<ArcadeOption, 'id' | 'initial' | 'values'>[];
 type Params = Readonly<Record<string, string>>;
 const supported = new Set([
+  'higher-lower',
+  'doodle-recognizer',
+  'when-and-where',
   'disc-soccer',
   'stack-duel',
   'snake-arena',
@@ -43,12 +46,13 @@ export function useChallenge(id: string, services: GameServices, choices: Choice
   const [copied, setCopied] = useState('');
   const es = services.locale === 'es';
   const seedFor = () => fixed ?? (randomSeed() >>> 0 || 1);
-  const invite = (opts: Params) => {
+  const invite = (opts: Params, result?: { seed: number; score: string }) => {
     if (!supported.has(id)) return null;
-    const link = (seed: number) => gameLink(id, challengeParams(choices, opts, seed));
+    const link = (seed: number) =>
+      (result ? result.score + '\n' : '') + gameLink(id, challengeParams(choices, opts, seed));
     const copy = async () => {
-      const seed = seedFor();
-      setFixed(seed);
+      const seed = result?.seed ?? seedFor();
+      if (!result) setFixed(seed);
       const url = link(seed);
       count('shareClick', id);
       try {
@@ -69,7 +73,7 @@ export function useChallenge(id: string, services: GameServices, choices: Choice
           onClick={() => void copy()}
         >
           <Link2 size={16} />{' '}
-          {fixed && copied === link(fixed)
+          {(result || fixed) && copied === link(result?.seed ?? fixed!)
             ? es
               ? 'Enlace copiado'
               : 'Link copied'
@@ -77,7 +81,7 @@ export function useChallenge(id: string, services: GameServices, choices: Choice
               ? 'Copiar reto'
               : 'Copy challenge'}
         </button>
-        {fixed && (
+        {!result && fixed && (
           <p data-testid="arena-deal">
             {es ? 'Reto' : 'Challenge'} #{fixed} ·{' '}
             {es
