@@ -7,6 +7,8 @@ import {
   ROWS,
   adjacent,
   answers,
+  dailyPuzzle,
+  puzzlesFor,
   letterAt,
   newGame,
   puzzleById,
@@ -123,6 +125,34 @@ it('keeps DFS action order after extras and solved words in both languages', () 
         legal.map((path) => 'p:' + path.join(',')),
       );
       s = submitPath(s, p.paths[w]!, (x) => dict.has(x)).state;
+    }
+  }
+});
+
+it('keeps the original calendar and cycles every new board before repeating', () => {
+  expect(new Set(PUZZLES.map((p) => p.id)).size).toBe(48);
+  for (const lang of ['en', 'es'] as const) {
+    const list = puzzlesFor(lang);
+    expect(list.length).toBe(24);
+    for (let day = 0; day < 365; day++)
+      expect(dailyPuzzle(lang, day)).toBe(list[day % (lang === 'en' ? 12 : 8)]);
+    const cycle = Array.from({ length: 24 }, (_, i) => dailyPuzzle(lang, 365 + i));
+    expect(cycle[0]!.id).toBe(lang === 'en' ? 'en-airport' : 'es-aeropuerto');
+    expect(new Set(cycle)).toEqual(new Set(list));
+  }
+});
+it('never crosses a diagonal in any generated solution', () => {
+  for (const p of PUZZLES) {
+    const diagonals = new Set<string>();
+    for (const path of Object.values(p.paths)) {
+      for (let i = 1; i < path.length; i++) {
+        const a = path[i - 1]!,
+          b = path[i]!;
+        if (Math.abs(a - b) === 1 || Math.abs(a - b) === COLS) continue;
+        const key = Math.min(a % COLS, b % COLS) + ':' + Math.floor(Math.min(a, b) / COLS);
+        expect(diagonals.has(key), p.id).toBe(false);
+        diagonals.add(key);
+      }
     }
   }
 });

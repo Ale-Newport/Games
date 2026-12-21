@@ -6,7 +6,7 @@ name; original themes, generated grids, own look).
 | File                        | Role                                                                |
 | --------------------------- | ------------------------------------------------------------------- |
 | `tools/generate-strands.ts` | Offline grid generator (themes, word pools, path covering)          |
-| `puzzles.ts`                | 12 English and 8 Spanish generated puzzles (generated file)         |
+| `puzzles.ts`                | 24 English and 24 Spanish generated puzzles (generated file)        |
 | `engine.ts`                 | Pure rules: traces, answers, hint words, hints, share line          |
 | `dictionary.ts`             | Words that count toward hints (English and Spanish)                 |
 | `ai.ts`, `ai-adapter.ts`    | Trie-guided path search; `GameEnvironment`; word-finder agent       |
@@ -44,7 +44,7 @@ words count toward hints.
 Today's puzzle per language, the puzzle picker, Watch the AI. Save: `{ state, results }`
 (schema 1). Environment config `{ puzzle?, lang? }`; actions `p:<cells>` (any path spelling a
 dictionary word or an answer) and `hint`; reward 1 − 0.1 per hint. Agents: random and the word
-finder (trie-guided search, longest words first, hints when ready), which completes all 20 puzzles
+finder (trie-guided search, longest words first, hints when ready), which completes all 48 puzzles
 in tests.
 
 ### Tests

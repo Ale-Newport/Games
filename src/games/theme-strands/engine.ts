@@ -46,7 +46,11 @@ export function gameNumber(date = new Date()): number {
 
 export function dailyPuzzle(lang: 'en' | 'es', gameNo: number): StrandsPuzzle {
   const list = puzzlesFor(lang);
-  return list[((gameNo % list.length) + list.length) % list.length]!;
+  // The original daily cycle stays fixed through the end of 2026. Start the
+  // next cycle on the first new puzzle in each language.
+  const original = lang === 'en' ? 12 : 8;
+  if (gameNo < 365) return list[((gameNo % original) + original) % original]!;
+  return list[(original + gameNo - 365) % 24]!;
 }
 
 export const letterAt = (p: StrandsPuzzle, cell: number) =>
