@@ -116,13 +116,17 @@ function pickLine(
   const rank = new Map(byPopulation(data).map((e, i) => [e, i]));
   const pool = ids.filter((i) => rank.get(data.series[i]![1])! < POPULOUS[d]);
   const list = pool.length ? pool : ids;
+  const candidates = list.filter((i) => {
+    const [indicator, entity] = data.series[i]!;
+    return !avoid.has(`line:${data.indicators[indicator]}:${entity}`);
+  });
+  if (!candidates.length) return null;
   for (let attempt = 0; attempt < 40; attempt++) {
-    const s = seriesAt(data, rng.pick(list));
+    const s = seriesAt(data, rng.pick(candidates));
     const len = Math.min(s.values.length, 12 + rng.int(9));
     const from = rng.int(s.values.length - len + 1);
     const vals = s.values.slice(from, from + len);
-    const key = `line:${s.indicator.code}:${s.entity.iso3}`;
-    if (avoid.has(key)) continue;
+
     const [lo, hi] = axis(vals, !!s.indicator.signed, s.indicator.max);
     if (!(hi > lo)) continue;
     // The year that strays most from a straight line, plus two other inner years, at least 2 apart.
@@ -203,6 +207,7 @@ export function pickChart(
   const pick = kind === 'line' ? pickLine : pickBars;
   const c =
     pick(data, rng, d, topic, avoid) ??
+    pick(data, rng, d, topic, new Set()) ??
     pick(data, rng, d, 'all', avoid) ??
     pick(data, rng, d, 'all', new Set());
   if (!c) throw new Error('No chart could be picked');

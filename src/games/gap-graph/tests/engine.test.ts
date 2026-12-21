@@ -210,3 +210,11 @@ describeAdapterContract(env, {
     ]);
   },
 });
+
+it('compares line histories using the saved entity index', () => {
+  const draw = (seen: Set<string>) =>
+    chartKey(pickChart(DATA, new Rng(8), 'line', 'normal', 'all', seen));
+  const seen = new Set<string>();
+  for (let i = 0; i < 30; i++) seen.add(draw(seen));
+  expect(seen.size).toBe(30);
+});

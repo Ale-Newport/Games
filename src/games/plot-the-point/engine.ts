@@ -180,8 +180,14 @@ export function pickChart(
   d: Difficulty,
   avoid: ReadonlySet<string> = new Set(),
 ): Chart {
-  for (let attempt = 0; ; attempt++) {
-    const p = rng.int(PAIRS.length);
+  const recentPairs = new Set(
+    Array.from(avoid)
+      .slice(-Math.max(0, PAIRS.length - 1))
+      .map((k) => Number(k.split(':')[0])),
+  );
+  const fresh = PAIRS.map((_, i) => i).filter((i) => !recentPairs.has(i));
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const p = attempt < 10 && fresh.length ? rng.pick(fresh) : rng.int(PAIRS.length);
     const years = yearsFor(data, p);
     if (!years.length) continue;
     const year = rng.pick(years);
@@ -198,6 +204,7 @@ export function pickChart(
     if (attempt < 50 && avoid.has(chartKey(c))) continue;
     return c;
   }
+  throw new Error('No suitable scatter chart');
 }
 
 export const chartKey = (c: Chart) => `${c.pair}:${c.year}:${c.targets.join(',')}`;

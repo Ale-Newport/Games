@@ -264,3 +264,8 @@ describeAdapterContract(env, {
     expect(Object.values(o)).not.toContain(answerOf(s));
   },
 });
+
+it('rejects conflicting eras', () => {
+  expect(parseYear('AD 44 BC')).toBeNull();
+  expect(parseYear('AD -44')).toBeNull();
+});

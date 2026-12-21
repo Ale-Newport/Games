@@ -326,7 +326,7 @@ export function PriceGame({ services }: GameProps) {
     if (r.score === 100) svc.unlockAchievement('spot-on');
     if (it.category === 'art' && r.score! >= 70) svc.unlockAchievement('auctioneer');
     if (s.rule === 'under' && r.score! >= 90) svc.unlockAchievement('just-under');
-    const seen = [...savedRef.current.seen.filter((x) => x !== r.item), r.item].slice(-800);
+    const seen = [...savedRef.current.seen.filter((x) => x !== r.item), r.item];
     let daily = savedRef.current.daily;
     if (s.status === 'done') {
       svc.recordResult({

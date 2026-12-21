@@ -1,3 +1,4 @@
+import { unseenFirst } from '../shared/daily/rotation';
 /**
  * Order of Magnitude rules (pure). Each question asks for a real quantity; the player answers in
  * scientific notation (a leading figure 1.0–9.9 times a power of ten) and gets up to three
@@ -220,8 +221,7 @@ export function pickQuestion(
 ): number {
   const excluded = ambiguousRows(data);
   let ids = pool(data, difficulty, topic).filter((i) => !excluded.has(i));
-  const fresh = avoid.size ? ids.filter((i) => !avoid.has(i)) : ids;
-  if (fresh.length) ids = fresh;
+  ids = unseenFirst(ids, avoid);
   const byKind = new Map<Kind, number[]>();
   for (const i of ids) {
     const k = data.questions[i]![1];

@@ -1,3 +1,4 @@
+import { unseenFirst } from '../shared/daily/rotation';
 /**
  * Aerial Eye rules (pure). Each round shows an aerial photograph of a real place — an airport, a
  * racing circuit, a city, a castle, a volcano, an island… — zoomed in on its centre, and six
@@ -147,6 +148,15 @@ function addRound(s: Session, d: readonly PlaceRow[], avoid: ReadonlySet<number>
   const rng = new Rng(s.rng);
   const usedCats = new Set(s.rounds.map((r) => d[r.target]![1]));
   let cats: Category[] = s.category === 'all' ? [...CATEGORIES] : [s.category];
+  // The daily is the same for everyone: a player's history never changes it.
+  const used = new Set([...(s.mode === 'daily' ? [] : avoid), ...s.rounds.map((r) => r.target)]);
+  const available = new Set(
+    unseenFirst(
+      cats.flatMap((c) => pool(d, s.difficulty, c)),
+      used,
+    ),
+  );
+  cats = cats.filter((c) => pool(d, s.difficulty, c).some((id) => available.has(id)));
   if (s.category === 'all') {
     const fresh = cats.filter((c) => !usedCats.has(c));
     if (fresh.length) cats = fresh;
@@ -155,10 +165,7 @@ function addRound(s: Session, d: readonly PlaceRow[], avoid: ReadonlySet<number>
   }
   const cat = rng.pick(cats);
   const ids = pool(d, s.difficulty, cat);
-  // The daily is the same for everyone: a player's history never changes it.
-  const used = new Set([...(s.mode === 'daily' ? [] : avoid), ...s.rounds.map((r) => r.target)]);
-  const fresh = ids.filter((i) => !used.has(i));
-  const target = rng.pick(fresh.length ? fresh : ids);
+  const target = rng.pick(ids.filter((i) => available.has(i)));
   const others = rng.shuffle(ids.filter((i) => i !== target)).slice(0, OPTIONS - 1);
   const options = rng.shuffle([target, ...others]);
   const rounds = [

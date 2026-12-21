@@ -182,3 +182,12 @@ describeAdapterContract(env, {
     ]);
   },
 });
+
+it('uses the last available target across categories and then the oldest', () => {
+  const ids = CATEGORIES.flatMap((c) => pool(DATA, 'normal', c));
+  const remaining = ids.pop()!;
+  expect(newEndless(DATA, 3, 'normal', 'all', new Set(ids)).rounds[0]!.target).toBe(remaining);
+  expect(newEndless(DATA, 3, 'normal', 'all', new Set([...ids, remaining])).rounds[0]!.target).toBe(
+    ids[0],
+  );
+});

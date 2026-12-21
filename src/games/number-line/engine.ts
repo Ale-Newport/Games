@@ -1,3 +1,4 @@
+import { unseenFirst } from '../shared/daily/rotation';
 /**
  * Number Line rules (pure). A board is one World Bank indicator in one year drawn as a line —
  * logarithmic for money and counts, linear otherwise — with three reference countries already in
@@ -134,13 +135,20 @@ export function choices(data: StatsData): [string, number, number[]][] {
   return out;
 }
 
-export function makeBoard(data: StatsData, rng: Rng, diff: Difficulty, topic: Topic): Board {
+export function makeBoard(
+  data: StatsData,
+  rng: Rng,
+  diff: Difficulty,
+  topic: Topic,
+  recent: ReadonlySet<string> = new Set(),
+): Board {
   const all = choices(data).filter(
     ([code]) => topic === 'all' || INDICATOR_BY_CODE.get(code)!.topic === topic,
   );
   // Indicator first (years would otherwise favour long series), then a year.
   const codes = [...new Set(all.map((c) => c[0]))];
-  const code = rng.pick(codes);
+  const initial = rng.pick(codes);
+  const code = recent.has(initial) ? rng.pick(unseenFirst(codes, recent)) : initial;
   const [, year, have] = rng.pick(all.filter((c) => c[0] === code));
   const ind = INDICATOR_BY_CODE.get(code)!;
   const value = (e: number) => valueOf(data, code, e, year)!;
@@ -221,8 +229,7 @@ function addBoard(s: Session, data: StatsData, avoid: ReadonlySet<string>): Sess
   let topic = s.topic;
   // The daily walks through the topics (economy, people, health, environment, technology / society).
   if (s.mode === 'daily') topic = STAT_TOPICS[s.boards.length % STAT_TOPICS.length]!;
-  let b = makeBoard(data, rng, s.difficulty, topic);
-  for (let k = 0; k < 8 && recent.has(b.code); k++) b = makeBoard(data, rng, s.difficulty, topic);
+  const b = makeBoard(data, rng, s.difficulty, topic, recent);
   const boards = [...s.boards, b];
   return { ...s, rng: rng.state, boards: s.mode === 'daily' ? boards : boards.slice(-KEEP_BOARDS) };
 }

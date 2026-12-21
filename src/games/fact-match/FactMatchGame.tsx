@@ -350,7 +350,7 @@ export function FactMatchGame({ services }: GameProps) {
     svc.unlockAchievement('first-board');
     if (perfect) svc.unlockAchievement('perfect');
     if (nb.locked.every((l) => l > 0) && nb.checks === CHECKS) svc.unlockAchievement('close-call');
-    const seen = [...savedRef.current.seen.filter((k) => k !== nb.family), nb.family].slice(-40);
+    const seen = [...savedRef.current.seen.filter((k) => k !== nb.family), nb.family];
     let daily = savedRef.current.daily;
     if (s.status === 'done') {
       svc.recordResult({

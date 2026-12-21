@@ -164,7 +164,7 @@ export function EquationGame({ services }: GameProps) {
     if (won && p.guesses.length <= 2) svc.unlockAchievement('lightning');
     if (won && p.size === 'hard') svc.unlockAchievement('hard-solve');
     if (record.solved >= 25) svc.unlockAchievement('mathematician');
-    const seen = [...savedRef.current.seen.filter((x) => x !== p.answer), p.answer].slice(-500);
+    const seen = [...savedRef.current.seen.filter((x) => x !== p.answer), p.answer];
     let daily = savedRef.current.daily;
     if (s.status === 'done') {
       svc.recordResult({

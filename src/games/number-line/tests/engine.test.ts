@@ -223,3 +223,12 @@ describeAdapterContract(env, {
     ]);
   },
 });
+
+it('finds the final unused indicator without retries', () => {
+  const ids = [...new Set(choices(DATA).map((c) => c[0]))];
+  const remaining = ids.pop()!;
+  expect(newEndless(DATA, 3, 'normal', 'all', new Set(ids)).boards[0]!.code).toBe(remaining);
+  expect(newEndless(DATA, 3, 'normal', 'all', new Set([...ids, remaining])).boards[0]!.code).toBe(
+    ids[0],
+  );
+});

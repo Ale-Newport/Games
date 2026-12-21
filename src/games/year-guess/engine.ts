@@ -1,3 +1,4 @@
+import { unseenFirst } from '../shared/daily/rotation';
 /**
  * Year Guess rules (pure). Each round shows a real dated event — a battle, treaty, discovery,
  * film, painting, opening… from Wikidata — and the player guesses its year on a timeline that is
@@ -216,8 +217,7 @@ function addRound(s: Session, d: EventData, avoid: ReadonlySet<number>): Session
     if (!ids.length) ids = pool(d, 'hard', s.era, s.topic);
     if (!ids.length) ids = pool(d, 'hard', 'all', s.topic);
   }
-  const fresh = ids.filter((i) => !used.has(i));
-  if (fresh.length) ids = fresh;
+  ids = unseenFirst(ids, used);
   // Kind first (films and battles would otherwise crowd the rest out), never twice in a row.
   const byKind = new Map<number, number[]>();
   for (const i of ids) byKind.set(d.events[i]![0], [...(byKind.get(d.events[i]![0]) ?? []), i]);
@@ -358,7 +358,7 @@ export function parseYear(text: string): number | null {
   if (!Number.isInteger(n) || n === 0) return null;
   const era = (m[5] ?? '').replace(/[\s.]/g, '');
   const bc = m[2] === '-' || era === 'bc' || era === 'bce' || era === 'ac' || era === 'adec';
-  if (m[2] === '-' && era) return null;
+  if ((m[1] && (m[2] || era)) || (m[2] === '-' && era)) return null;
   const y = bc ? -n : n;
   return isYear(y) ? y : null;
 }

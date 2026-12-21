@@ -1,3 +1,4 @@
+import { unseenFirst } from '../shared/daily/rotation';
 /**
  * Equation Guess rules (pure). Find a hidden arithmetic equation — 6 or 8 characters over the
  * digits, + − × ÷ and = — in a few tries. Every guess must itself be a true equation; each
@@ -145,8 +146,7 @@ function addPuzzle(s: Session, d: EquationData, avoid: ReadonlySet<string>): Ses
   const pool = answersFor(d, size);
   // The daily is the same for everyone: a player's history never changes it.
   const used = new Set([...(s.mode === 'daily' ? [] : avoid), ...s.puzzles.map((p) => p.answer)]);
-  const fresh = pool.filter((a) => !used.has(a));
-  const answer = rng.pick(fresh.length ? fresh : pool);
+  const answer = rng.pick(unseenFirst(pool, used));
   const puzzles = [
     ...s.puzzles,
     { size, answer, guesses: [], status: 'playing' as const, score: null },

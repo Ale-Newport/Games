@@ -1,3 +1,4 @@
+import { unseenFirst } from '../shared/daily/rotation';
 /**
  * Price Check rules (pure). Each round shows a real product, artwork or collectible with its
  * year and description; the player guesses what it cost then (in the currency of the record).
@@ -193,8 +194,7 @@ function addRound(s: Session, d: PriceData, avoid: ReadonlySet<number>): Session
   const used = new Set([...(s.mode === 'daily' ? [] : avoid), ...s.rounds.map((r) => r.item)]);
   let ids = pool(d, s.difficulty, s.topic);
   if (!ids.length) ids = pool(d, 'hard', s.topic);
-  const fresh = ids.filter((i) => !used.has(i));
-  if (fresh.length) ids = fresh;
+  ids = unseenFirst(ids, used);
   // Category first (books would otherwise crowd the rest out), then the item.
   const byCat = new Map<Category, number[]>();
   for (const i of ids) {

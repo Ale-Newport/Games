@@ -331,7 +331,7 @@ export function AerialGame({ services }: GameProps) {
     };
     if (won) svc.unlockAchievement('first-spot');
     if (record.first >= 10) svc.unlockAchievement('eagle-eye');
-    const seen = [...savedRef.current.seen.filter((k) => k !== nr.target), nr.target].slice(-150);
+    const seen = [...savedRef.current.seen.filter((k) => k !== nr.target), nr.target];
     let daily = savedRef.current.daily;
     if (s.status === 'done') {
       svc.recordResult({

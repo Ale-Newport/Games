@@ -65,7 +65,7 @@ interface Saved {
   units: Units;
   record: Tally;
 }
-const SEEN_MAX = 1500;
+
 const EMPTY: Saved = {
   session: null,
   daily: {},
@@ -287,9 +287,7 @@ export function SizeSenseGame({ services }: GameProps) {
     if (record.close >= 25) svc.unlockAchievement('tape-measure');
     if (target.family === 'planet' || target.family === 'star')
       if (r.score! >= 80) svc.unlockAchievement('astronomer');
-    const seen = [...savedRef.current.seen.filter((x) => x !== r.target), r.target].slice(
-      -SEEN_MAX,
-    );
+    const seen = [...savedRef.current.seen.filter((x) => x !== r.target), r.target];
     let daily = savedRef.current.daily;
     if (s.status === 'done') {
       svc.recordResult({

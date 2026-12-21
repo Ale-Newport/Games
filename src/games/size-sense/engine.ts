@@ -1,3 +1,4 @@
+import { unseenFirst } from '../shared/daily/rotation';
 /**
  * Size Sense rules (pure). Each round shows a mystery object (name, kind and the dimension asked)
  * next to a reference drawn at true scale; the player resizes the mystery silhouette and locks the
@@ -270,8 +271,7 @@ export function pickTarget(
   avoid: ReadonlySet<number> = new Set(),
 ): number {
   let ids = pool(data, difficulty, topic);
-  const fresh = avoid.size ? ids.filter((i) => !avoid.has(i)) : ids;
-  if (fresh.length) ids = fresh;
+  ids = unseenFirst(ids, avoid);
   const groups = [...byFamily(data, ids).values()];
   return rng.pick(rng.pick(groups));
 }

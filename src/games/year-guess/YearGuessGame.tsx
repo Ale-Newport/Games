@@ -338,7 +338,7 @@ export function YearGuessGame({ services }: GameProps) {
     svc.unlockAchievement('first-year');
     if (exact) svc.unlockAchievement('exact');
     if (eraOf(e.year) === 'ancient' && nr.score! >= 80) svc.unlockAchievement('antiquarian');
-    const seen = [...savedRef.current.seen.filter((k) => k !== e.index), e.index].slice(-1500);
+    const seen = [...savedRef.current.seen.filter((k) => k !== e.index), e.index];
     let daily = savedRef.current.daily;
     if (s.status === 'done') {
       svc.recordResult({

@@ -287,7 +287,7 @@ export function NumberLineGame({ services }: GameProps) {
     svc.unlockAchievement('first-line');
     if (nb.points!.every((p) => p >= 90)) svc.unlockAchievement('bullseye');
     if (record.sharp >= 25) svc.unlockAchievement('sharpshooter');
-    const seen = [...savedRef.current.seen.filter((k) => k !== nb.code), nb.code].slice(-20);
+    const seen = [...savedRef.current.seen.filter((k) => k !== nb.code), nb.code];
     let daily = savedRef.current.daily;
     if (s.status === 'done') {
       svc.recordResult({

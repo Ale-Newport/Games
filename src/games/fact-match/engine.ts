@@ -1,3 +1,4 @@
+import { unseenFirst } from '../shared/daily/rotation';
 /**
  * Fact Match rules (pure). A board shows five facts of one family — five years of one commodity's
  * price, five distances from one city, one property of five chemical elements, or one kind of
@@ -218,6 +219,8 @@ function addBoard(s: Session, bank: Bank, avoid: ReadonlySet<Family>): Session {
     const t = familyTopic(bank, f, fams.get(f)![0]!);
     return wanted ? wanted.includes(t) : s.topic === 'all' || t === s.topic;
   });
+  const eligible = ids;
+  ids = unseenFirst(ids, recent);
   // Topic first (distance origins would otherwise crowd the rest out), then the family.
   const byTopic = new Map<string, Family[]>();
   for (const f of ids) {
@@ -234,10 +237,9 @@ function addBoard(s: Session, bank: Bank, avoid: ReadonlySet<Family>): Session {
   let topics = [...byTopic.keys()];
   if (topics.length > 1 && lastTopic && !wanted) topics = topics.filter((t) => t !== lastTopic);
   ids = byTopic.get(rng.pick(topics))!;
-  const fresh = ids.filter((f) => !recent.has(f));
-  if (fresh.length) ids = fresh;
+
   for (let attempt = 0; attempt < 40; attempt++) {
-    const family = rng.pick(ids);
+    const family = rng.pick(attempt < 20 ? ids : eligible);
     const b = makeBoard(bank, rng, family, fams.get(family)!);
     if (b) {
       const boards = [...s.boards, b];

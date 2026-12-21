@@ -209,3 +209,9 @@ describeAdapterContract(env, {
     ]);
   },
 });
+
+it('prefers a different pair of axes across rematches', () => {
+  const first = pickChart(data, new Rng(7), 'normal');
+  const second = pickChart(data, new Rng(7), 'normal', new Set([first.pair + ':2000:1']));
+  expect(second.pair).not.toBe(first.pair);
+});
