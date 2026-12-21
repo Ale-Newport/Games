@@ -24,6 +24,7 @@ import {
   type Run,
   type Saved,
 } from './engine';
+import { advance } from './progress';
 import styles from './game.module.css';
 
 export function Rules({ locale }: { locale: Locale }) {
@@ -48,6 +49,8 @@ export function Game({ services }: GameProps) {
   const [today, setToday] = useState(() => Math.max(0, dayNumber()));
   const [slot] = useState(() => services.saveSlot<Saved>({ schema: 1, validate: isSaved }));
   const [saved, setSaved] = useState<Saved | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [synced, setSynced] = useState(false);
   const [failed, setFailed] = useState(false);
   const challenge = !!invitation(launchParams.trio);
   const [match, setMatch] = useState<Match | null>(null);
@@ -96,17 +99,35 @@ export function Game({ services }: GameProps) {
     }
   }, [match, reveal]);
   if (!saved) return <p role="status">…</p>;
-  const persist = (next: Saved) => {
-    setSaved(next);
-    void slot.save(next).catch(() => setFailed(true));
+  // The slot binds a single profile. Only the transaction that appends the
+  // estimate may report a completed run to the platform.
+  const update = async (change: (current: Saved) => Saved): Promise<Saved> => {
+    setSaving(true);
+    try {
+      if (failed) return change(saved);
+      if (slot.update) return await slot.update((data) => change(data ?? empty));
+      const data = change(saved);
+      await slot.save(data);
+      return data;
+    } catch {
+      setFailed(true);
+      return change(saved);
+    } finally {
+      setSaving(false);
+    }
   };
-  const start = (
+  const start = async (
     mode: Mode,
     day = today,
     run = mode === 'free'
       ? deal(randomSeed(), topic, level, saved.history)
       : (saved.days[day] ?? daily(day)),
   ) => {
+    if (saving) return;
+    setSynced(false);
+    if (mode === 'free' && run !== saved.free) {
+      setSaved(await update((current) => ({ ...current, free: run })));
+    }
     if (mode === 'friend') count('challengeStart', 'scale-shift');
     setMatch({ mode, day, run });
     setGuess('');
@@ -114,7 +135,6 @@ export function Game({ services }: GameProps) {
     setError(false);
     setReveal(false);
     busy.current = false;
-    if (mode === 'free') persist({ ...saved, free: run });
   };
   const archiveDay = dayNumber(Date.parse(date));
   const title = t('Scale Shift', 'Cambio de escala');
@@ -122,7 +142,14 @@ export function Game({ services }: GameProps) {
     <div className={styles.top}>
       <span>{title}</span>
       {match ? (
-        <button className="btn btn-ghost" onClick={() => setMatch(null)}>
+        <button
+          className="btn btn-ghost"
+          disabled={saving}
+          onClick={() => {
+            setSynced(false);
+            setMatch(null);
+          }}
+        >
           {t('Menu', 'Menú')}
         </button>
       ) : (
@@ -132,13 +159,22 @@ export function Game({ services }: GameProps) {
       )}
     </div>
   );
-  const notice = failed && (
-    <p role="alert">
+  const notice = synced ? (
+    <p role="status" data-testid="ss-synced">
       {t(
-        'Storage unavailable. Progress may be lost.',
-        'No se puede guardar. Podrías perder tu progreso.',
+        'Progress changed in another tab. Your new estimate was not applied.',
+        'El progreso cambió en otra pestaña. Tu nueva estimación no se aplicó.',
       )}
     </p>
+  ) : (
+    failed && (
+      <p role="alert">
+        {t(
+          'Storage unavailable. Progress may be lost.',
+          'No se puede guardar. Podrías perder tu progreso.',
+        )}
+      </p>
+    )
   );
   const sharedDay =
     Number.isInteger(requested) &&
@@ -147,7 +183,7 @@ export function Game({ services }: GameProps) {
     launchParams.day !== undefined;
   if (!match)
     return (
-      <div className={styles.shell}>
+      <div className={styles.shell} aria-busy={saving}>
         {top}
         {notice}
         {(friend || sharedDay) && (
@@ -261,7 +297,7 @@ export function Game({ services }: GameProps) {
     );
     const scores = factors(run);
     return (
-      <div className={styles.shell}>
+      <div className={styles.shell} aria-busy={saving}>
         {top}
         {notice}
         <section className={styles.hero}>
@@ -303,37 +339,49 @@ export function Game({ services }: GameProps) {
   const { prompt, unit, title: subject, method } = describeQuestion(q, locale);
   const value = calculate(guess);
   const locked = run.guesses[i]!;
-  const lock = () => {
+  const lock = async () => {
     if (value === null) {
       setError(true);
       return;
     }
-    if (busy.current) return;
+    if (busy.current || saving) return;
     busy.current = true;
     const next = submit(run, i, value);
-    const data = { ...saved };
-    if (dated) data.days = { ...saved.days, [day]: next };
-    if (mode === 'free') {
-      data.free = next.guesses.length === 3 ? null : next;
-      data.history = [...saved.history.filter((id) => id !== run.ids[i]), run.ids[i]!];
+    if (mode === 'friend') {
+      if (next.guesses.length === 3) count('challengeFinish', 'scale-shift');
+    } else {
+      const submittedDay = dayNumber();
+      let accepted = false;
+      const data = await update((current) => {
+        const result = advance(current, mode, day, run, value, submittedDay);
+        accepted = result !== current;
+        return result;
+      });
+      setSaved(data);
+      if (!accepted) {
+        const latest = dated ? data.days[day] : data.free;
+        setMatch(latest ? { ...match, run: latest } : null);
+        setSynced(true);
+        setReveal(!!latest?.guesses.length);
+        setGuess('');
+        setError(false);
+        setCalc(false);
+        busy.current = false;
+        return;
+      }
+      if (
+        next.guesses.length === 3 &&
+        (mode === 'free' || (mode === 'daily' && day === submittedDay))
+      ) {
+        services.recordResult({ outcome: 'complete', score: Number(score(next).toFixed(4)), mode });
+        if (factors(next).every((v) => v <= 2)) services.unlockAchievement('close');
+      }
     }
-    if (
-      next.guesses.length === 3 &&
-      (mode === 'free' || (mode === 'daily' && day === dayNumber()))
-    ) {
-      const result = score(next);
-      if (mode === 'daily') data.dailyScores = { ...saved.dailyScores, [day]: result };
-      data.best = Math.min(result, saved.best ?? Infinity);
-      services.recordResult({ outcome: 'complete', score: Number(result.toFixed(4)), mode });
-      if (factors(next).every((v) => v <= 2)) services.unlockAchievement('close');
-    }
-    if (mode !== 'friend') persist(data);
-    else if (next.guesses.length === 3) count('challengeFinish', 'scale-shift');
     setMatch({ ...match, run: next });
     setReveal(true);
   };
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} aria-busy={saving}>
       {top}
       {notice}
       <div className={styles.top}>
@@ -355,7 +403,7 @@ export function Game({ services }: GameProps) {
         <section className={styles.answer} aria-live="polite">
           <div className={styles.top}>
             <span>{t('Your estimate', 'Tu estimación')}</span>
-            <strong>
+            <strong data-testid="ss-locked">
               {fmt(locked)} {unit}
             </strong>
           </div>
@@ -382,6 +430,7 @@ export function Game({ services }: GameProps) {
           <button
             className="btn btn-primary"
             onClick={() => {
+              setSynced(false);
               busy.current = false;
               setReveal(false);
               setGuess('');
@@ -396,7 +445,7 @@ export function Game({ services }: GameProps) {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            lock();
+            void lock();
           }}
         >
           <label htmlFor="estimate">
@@ -404,6 +453,7 @@ export function Game({ services }: GameProps) {
           </label>
           <div className={styles.row}>
             <input
+              readOnly={saving}
               id="estimate"
               autoComplete="off"
               className="input"
@@ -483,7 +533,7 @@ export function Game({ services }: GameProps) {
           ) : (
             <output>{value === null ? '—' : fmt(value) + ' ' + unit}</output>
           )}
-          <button type="submit" className="btn btn-primary">
+          <button type="submit" disabled={saving} className="btn btn-primary">
             {t('Lock estimate', 'Confirmar estimación')}
           </button>
         </form>

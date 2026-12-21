@@ -79,3 +79,37 @@ test('Spanish invitations, archive, unlimited and rematch', async ({ page }) => 
   await expect(page.getByTestId('ss-subject')).not.toHaveText(first!);
   await expectNoHorizontalOverflow(page);
 });
+
+test('two daily tabs cannot replace the first locked estimate or a free trio', async ({
+  page,
+  context,
+}) => {
+  const when = new Date('2026-12-21T12:00:00Z');
+  await page.clock.setFixedTime(when);
+  await freshStart(page, '/game/scale-shift');
+  await page.getByTestId('ss-daily').click();
+  const tab = await context.newPage();
+  await tab.clock.setFixedTime(when);
+  await tab.goto(page.url());
+  await tab.getByTestId('ss-daily').click();
+  const estimate = page.locator('#estimate');
+  await estimate.fill('123');
+  await estimate.press('Enter');
+  await expect(page.getByText('Reference', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await page.getByRole('button', { name: 'New trio' }).click();
+  await waitForStored(page, (v) => !!(v as { free?: unknown })?.free);
+  await tab.locator('#estimate').fill('456');
+  await tab.locator('#estimate').press('Enter');
+  await expect(tab.getByTestId('ss-synced')).toContainText('another tab');
+  await expect(tab.getByTestId('ss-locked')).toContainText('123');
+  await tab.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(tab.getByText('2 / 3')).toBeVisible();
+  const day = dayNumber(when.getTime());
+  await waitForStored(page, (v) => {
+    const saved = v as { days?: Record<number, { guesses: number[] }>; free?: unknown };
+    return saved?.days?.[day]?.guesses.join() === '123' && !!saved.free;
+  });
+  await expectNoHorizontalOverflow(tab);
+  await tab.close();
+});
