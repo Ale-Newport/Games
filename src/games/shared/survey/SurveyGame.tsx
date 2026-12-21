@@ -318,7 +318,20 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
   // The clock: preview → answer → timeout.
   useEffect(() => {
     if (!run || run.status !== 'playing' || (phase !== 'preview' && phase !== 'answer')) return;
+    let hiddenAt = document.hidden ? Date.now() : null;
+    const visibilityChanged = () => {
+      if (document.hidden) {
+        hiddenAt ??= Date.now();
+      } else if (hiddenAt !== null) {
+        const resumedAt = Date.now();
+        setDeadline(deadlineRef.current + Math.max(0, resumedAt - hiddenAt));
+        setNow(resumedAt);
+        hiddenAt = null;
+      }
+    };
+    document.addEventListener('visibilitychange', visibilityChanged);
     const id = window.setInterval(() => {
+      if (hiddenAt !== null || document.hidden) return;
       const nowMs = Date.now();
       setNow(nowMs);
       const s = runRef.current;
@@ -341,7 +354,10 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
         servicesRef.current.playSound(SURVEY_SOUNDS.tick);
       }
     }, 100);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', visibilityChanged);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run, phase]);
 
@@ -349,8 +365,13 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
   useEffect(() => {
     if (mode !== 'watch' || !run) return;
     if (phase === 'reveal') {
-      const id = window.setTimeout(next, 2600);
-      return () => window.clearTimeout(id);
+      let ticks = 0;
+      const id = window.setInterval(() => {
+        if (document.hidden || ++ticks < 26) return;
+        window.clearInterval(id);
+        if (runRef.current === run && phaseRef.current === 'reveal') next();
+      }, 100);
+      return () => window.clearInterval(id);
     }
     if (phase === 'answer' && run.status === 'playing') {
       const rng = new Rng((run.seed ^ (run.prompt * 7919)) >>> 0);
@@ -359,23 +380,21 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
         action === 'timeout'
           ? ''
           : currentSheet(run).entries[Number(action.slice(2))]!.name[run.lang];
-      let i = 0;
+      // Keep the post-typing delay on this same cancellable timer. A pending
+      // answer must never be applied to a different run at the same prompt.
+      let ticks = 0;
       const id = window.setInterval(() => {
-        i++;
-        setTyped(name.slice(0, i));
-        if (i >= name.length) {
-          window.clearInterval(id);
-          window.setTimeout(() => {
-            const s = runRef.current;
-            if (!s || s.prompt !== run.prompt) return;
-            if (action === 'timeout') commit(applyAction(s, 'timeout'), null);
-            else
-              commit(applyAction(s, action, name), {
-                entry: Number(action.slice(2)),
-                fuzzy: false,
-              });
-          }, 350);
-        }
+        if (document.hidden || runRef.current !== run || phaseRef.current !== 'answer') return;
+        ticks++;
+        if (ticks <= name.length) setTyped(name.slice(0, ticks));
+        if (ticks < Math.max(1, name.length) + 4) return;
+        window.clearInterval(id);
+        if (action === 'timeout') commit(applyAction(run, 'timeout'), null);
+        else
+          commit(applyAction(run, action, name), {
+            entry: Number(action.slice(2)),
+            fuzzy: false,
+          });
       }, 90);
       return () => window.clearInterval(id);
     }

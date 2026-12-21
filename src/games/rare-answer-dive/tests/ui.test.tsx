@@ -199,3 +199,56 @@ it('protects the original run on cancel and practice until replacement is explic
     else Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
   }
 });
+
+it('freezes the preview and answer budget while hidden, including a partial answer', async () => {
+  vi.useFakeTimers();
+  const { services } = createTestServices();
+  render(<Game services={services} />);
+  await settle(0);
+  fireEvent.click(screen.getByTestId('sv-unlimited'));
+  const hidden = vi.spyOn(document, 'hidden', 'get');
+  const hideForAMinute = async () => {
+    hidden.mockReturnValue(true);
+    fireEvent(document, new Event('visibilitychange'));
+    await settle(60000);
+    hidden.mockReturnValue(false);
+    fireEvent(document, new Event('visibilitychange'));
+  };
+  try {
+    await settle(2000);
+    await hideForAMinute();
+    expect(screen.getByTestId('sv-input')).toHaveProperty('disabled', true);
+    await settle(1100);
+    fireEvent.change(screen.getByTestId('sv-input'), { target: { value: 'draft' } });
+    await settle(23000);
+    await hideForAMinute();
+    expect(screen.getByTestId('sv-input')).toHaveProperty('value', 'draft');
+    await settle(2000);
+    expect(screen.getByTestId('sv-timeout')).toBeTruthy();
+  } finally {
+    hidden.mockRestore();
+  }
+});
+
+it('cancels the bot answer when switching to a new run at the same prompt', async () => {
+  vi.useFakeTimers();
+  const { services } = createTestServices({ launchParams: { deal: '42' } });
+  render(<Game services={services} />);
+  await settle(0);
+  const click = (id: string) => fireEvent.click(screen.getByTestId('sv-' + id));
+  click('watch');
+  await settle(3100);
+  const field = screen.getByTestId('sv-input') as HTMLInputElement;
+  let previous = '';
+  for (let i = 0; i < 60; i++) {
+    await settle(90);
+    if (previous && previous === field.value) break;
+    previous = field.value;
+  }
+  expect(previous).not.toBe('');
+  click('menu-btn');
+  click('unlimited');
+  await settle(500);
+  expect(screen.queryByTestId('sv-reveal')).toBeNull();
+  expect(screen.getByTestId('sv-input')).toHaveProperty('disabled', true);
+});
