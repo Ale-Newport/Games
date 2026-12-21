@@ -1,0 +1,43 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`finishes every estimation daily after reloads on day 364 1`] = `
+{
+  "aerial-eye": "8d584ca20f5a25fc7a0e",
+  "closest-call": "eb22011a5bd8b1954320",
+  "clue-ladder": "7fbf13138e8b8a3eaff2",
+  "equation-guess": "e7cb4abd9b199cfa8cb1",
+  "fact-match": "90dde5891706c792554b",
+  "gap-graph": "d093a970371b477ce4be",
+  "graph-forecast": "78a59a04567afc447d8f",
+  "number-line": "21d8df9eef2673198451",
+  "one-star-landmarks": "dbec0923e3eead5d28a8",
+  "order-of-magnitude": "61e5f551ecfa523a67c5",
+  "plot-the-point": "446154f7422ef5e2a92f",
+  "price-check": "fdd89c2260abb4c5d3d6",
+  "rough-guess": "c5f6b3b4aca5e63a800a",
+  "size-sense": "bc26d04c68b79b960601",
+  "trend-draw": "9ad00926a8409c7bc13c",
+  "year-guess": "2e169bc80e5976cb66c7",
+}
+`;
+
+exports[`finishes every estimation daily after reloads on day 365 1`] = `
+{
+  "aerial-eye": "f65d2d110a6dc439c2ef",
+  "closest-call": "dc212ad48ac9a36fa2a6",
+  "clue-ladder": "53e35e896fb973ae4b44",
+  "equation-guess": "a14f89252b35be6ecef4",
+  "fact-match": "642b3d1eab0304440617",
+  "gap-graph": "0c34345c61036499d772",
+  "graph-forecast": "b1b410cba5caaed77d1c",
+  "number-line": "d3e77114e636b020d382",
+  "one-star-landmarks": "4ea6e70ee9e717e27006",
+  "order-of-magnitude": "76369b016a6e3d2e67cb",
+  "plot-the-point": "afcfb301e673ec437aab",
+  "price-check": "e1c00aec5856dfe4a0f4",
+  "rough-guess": "2997ca0d39b17161bb81",
+  "size-sense": "459bad3f6ea3e3cf3662",
+  "trend-draw": "818c182262a2d23d32ab",
+  "year-guess": "df9c51d33c57d30e2cb9",
+}
+`;
