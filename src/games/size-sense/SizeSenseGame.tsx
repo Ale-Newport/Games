@@ -1,6 +1,9 @@
 import { runs, switchRun } from '../shared/daily/runs';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { useDraftCheckpoint } from '../shared/daily/useDraftCheckpoint';
+import { ComparisonStart, ComparisonPractice } from '../shared/daily/ComparisonPractice';
+import { comparisonCode, type ComparisonCode } from '../shared/daily/comparisons';
+import { sizePairs } from './comparisons';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Size Sense screens: menu (daily, endless with difficulty and category, units, resume, record),
@@ -118,6 +121,7 @@ export function SizeSenseGame({ services }: GameProps) {
   const [view, setView] = useState<'menu' | 'play' | 'results'>('menu');
   const [session, setSession] = useState<Session | null>(null);
   const [guess, setGuess] = useState(1);
+  const [comparison, setComparison] = useState<ComparisonCode | null>(null);
   const [copied, setCopied] = useState(false);
   const today = useDailyNumber(dayNumber());
   const savedRef = useLatest(saved);
@@ -196,6 +200,30 @@ export function SizeSenseGame({ services }: GameProps) {
       () => setCopied(false),
     );
 
+  const nf = new Intl.NumberFormat(locale === 'es' ? 'es-ES' : 'en-US', {
+    maximumFractionDigits: 1,
+  });
+
+  if (comparison)
+    return (
+      <ComparisonPractice
+        key={comparisonCode(comparison)}
+        data={data}
+        deal={sizePairs}
+        id="size-sense"
+        title={t('title')}
+        locale={locale}
+        code={comparison}
+        start={setComparison}
+        exit={() => setComparison(null)}
+        question={(group) => t('compare.' + group)}
+        format={(value) => formatLength(value, saved.units, locale)}
+        gap={(pair) =>
+          t('compare.gap', { n: nf.format(ratioOf(pair.left.value, pair.right.value)) })
+        }
+        onAnswer={(ok) => services.playSound(ok ? SOUNDS.good! : SOUNDS.poor!)}
+      />
+    );
   if (view === 'menu' || !session)
     return (
       <Menu
@@ -203,6 +231,13 @@ export function SizeSenseGame({ services }: GameProps) {
         saved={saved}
         today={today}
         copied={copied}
+        comparisons={
+          <ComparisonStart
+            locale={locale}
+            raw={services.launchParams.compare}
+            start={setComparison}
+          />
+        }
         onDaily={startDaily}
         onEndless={startEndless}
         onResume={begin}
@@ -348,10 +383,6 @@ export function SizeSenseGame({ services }: GameProps) {
 
   const g = revealed ? grade(round.score!) : 0;
   const ratio = revealed ? ratioOf(round.guess!, target.metres) : 1;
-  const nf = new Intl.NumberFormat(locale === 'es' ? 'es-ES' : 'en-US', {
-    maximumFractionDigits: 1,
-  });
-
   return (
     <div className={styles.wrap} data-testid="ss-play">
       <div className={styles.bar}>
@@ -515,6 +546,7 @@ function Menu({
   onDaily,
   onEndless,
   onResume,
+  comparisons,
   onPick,
   onShare,
 }: {
@@ -525,6 +557,7 @@ function Menu({
   onDaily: () => void;
   onEndless: () => void;
   onResume: (run: SavedRun) => void;
+  comparisons: React.ReactNode;
   onPick: (p: Partial<Saved>) => void;
   onShare: (text: string) => void;
 }) {
@@ -538,6 +571,7 @@ function Menu({
           <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
+        {comparisons}
         <ResumeRuns<SavedRun>
           t={t}
           prefix="ss"

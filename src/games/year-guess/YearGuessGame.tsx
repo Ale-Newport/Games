@@ -1,6 +1,9 @@
 import { runs, switchRun } from '../shared/daily/runs';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { useDraftCheckpoint } from '../shared/daily/useDraftCheckpoint';
+import { ComparisonStart, ComparisonPractice } from '../shared/daily/ComparisonPractice';
+import { comparisonCode, type ComparisonCode } from '../shared/daily/comparisons';
+import { yearPairs } from './comparisons';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Year Guess screens: menu (daily, endless with difficulty, era and topic, resume, record), play
@@ -120,6 +123,7 @@ export function YearGuessGame({ services }: GameProps) {
   const [draft, setDraft] = useState(START);
   const [typed, setTyped] = useState('');
   const [invalid, setInvalid] = useState(false);
+  const [comparison, setComparison] = useState<ComparisonCode | null>(null);
   const [copied, setCopied] = useState(false);
   const savedRef = useLatest(saved);
   const draftRef = useLatest(draft);
@@ -204,6 +208,24 @@ export function YearGuessGame({ services }: GameProps) {
       () => setCopied(false),
     );
 
+  if (comparison)
+    return (
+      <ComparisonPractice
+        key={comparisonCode(comparison)}
+        data={data}
+        deal={yearPairs}
+        id="year-guess"
+        title={t('title')}
+        locale={locale}
+        code={comparison}
+        start={setComparison}
+        exit={() => setComparison(null)}
+        question={(group) => t('compare.' + group)}
+        format={fmtYear}
+        gap={(pair) => t('compare.gap', { n: yearsApart(pair.left.value, pair.right.value) })}
+        onAnswer={(ok) => services.playSound(ok ? SOUNDS.good! : SOUNDS.poor!)}
+      />
+    );
   if (view === 'menu' || !session)
     return (
       <Menu
@@ -211,6 +233,13 @@ export function YearGuessGame({ services }: GameProps) {
         saved={saved}
         today={today}
         copied={copied}
+        comparisons={
+          <ComparisonStart
+            locale={locale}
+            raw={services.launchParams.compare}
+            start={setComparison}
+          />
+        }
         onDaily={startDaily}
         onEndless={startEndless}
         onResume={begin}
@@ -587,6 +616,7 @@ function Menu({
   onDaily,
   onEndless,
   onResume,
+  comparisons,
   onPick,
   onShare,
 }: {
@@ -597,6 +627,7 @@ function Menu({
   onDaily: () => void;
   onEndless: () => void;
   onResume: (run: SavedRun) => void;
+  comparisons: React.ReactNode;
   onPick: (p: Partial<Saved>) => void;
   onShare: (text: string) => void;
 }) {
@@ -610,6 +641,7 @@ function Menu({
           <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
+        {comparisons}
         <ResumeRuns<SavedRun>
           t={t}
           prefix="yg"
