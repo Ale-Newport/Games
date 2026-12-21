@@ -66,7 +66,7 @@ player's answer and the full answer sheet by band. Reduced motion stops the anim
 ### Save format
 
 `saveSlot` schema 1: `{ run, names, daily: { "YYYYMMDD:lang": score }, lastDaily }`, validated by
-`isValidSurveyState`. An unfinished run resumes from the menu.
+`isValidSurveyState`. An optional `turn` checkpoint holds the current preview or answer, player, prompt, remaining time and unsubmitted draft. Resume restores the run when the checkpoint is absent or invalid. A handover screen protects party drafts.
 
 ### AI interface
 

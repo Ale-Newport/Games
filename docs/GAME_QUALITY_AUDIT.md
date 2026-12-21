@@ -78,3 +78,11 @@ The table above remains the original inventory. The [progress matrix](GAME_IMPRO
 - A six-bot Caption Battle could draw from four authored lines. An automatic six-second gallery transition also limited reading time in human play. Testers can now run a full three-round two-person game against six bots, pause a draft and copy an anonymous result.
 - Password Rules previously wrote puzzle text back to storage through a save effect after the result handler had cleared it. New drafts require explicit local storage selection. This is a fictional puzzle. Avoid entering genuine account information.
 - On the emulated phone the Higher or Lower badge partly covered the second flag because cards had different heights. A test now checks the actual bounding rectangles. Desktop and emulated mobile runs do not establish frame rates or touch quality on physical hardware.
+
+## Follow-up evidence from the fifth pass
+
+- The archived PSP and NES rows attach US dollar amounts to earlier years without enough territory context. See [the price evidence and remaining uncertainty](GAME_CONTENT_EXPANSION.md#fifth-pass-after-016a0e5).
+- Switching ordinary boards erased earlier progress in Word Groups and Theme Strands. Both regressions were reproduced with the original schema. The picker now restores each board separately. Unfinished games on other devices or in concurrent tabs are still outside this guarantee.
+- The Spanish vocabulary lookup mapped 360 of 30,000 words to the wrong row or no row when supplied in decomposed Unicode. All now map to their original indices. Category Letters and Theme Strands also preserve decomposed Ñ.
+- Word Rank and Word Warmth held a full rank or similarity array for every visited secret. Both now retain eight per vector table. On 30,000-row tables that caps the score arrays at 960,000 bytes per game and vocabulary, plus maps and lists. This bound excludes vectors, application state and arrays kept alive by callers. It is not a device memory measurement.
+- Nine consecutive hints for every Word Rank secret returned 5,841 valid guesses without revealing the exact target. Automatic prefix comparisons found 62 English and 29 Spanish hint pairs where either string begins with the other. Some pairs make sense, including compounds. Other associations reflect differing meanings or inflections. Review before changing the rank rule.

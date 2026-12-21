@@ -51,11 +51,9 @@ properly licensed data).
 
 ### Launch price challenges
 
-[launch.ts](launch.ts) has 24 bilingual US configurations from 11 manufacturer announcements.
-Version 1 shuffles the list by seed and assigns four sets of six. The end screen shares the set
+[launch.ts](launch.ts) lists 36 bilingual US configurations across 21 manufacturer announcements. The original `1` seed order still gives four sets of six from 24 configurations. The `p1` portable collection independently shuffles 12 configurations into two sets of six. The end screen shares the set
 without storing a new score or replacing a live game. Each reveal links the announcement.
-Keep these values separate from the historical Wikidata scores. Two legacy questions explicitly
-ask for the recorded value and explain the launch discrepancy after the guess.
+Keep these values separate from the historical Wikidata scores. Four legacy questions explicitly ask for the recorded value. Two distinguish price discrepancies and two explain territory and date differences. The latter omit the US inflation estimate.
 See the [source ledger](../../../docs/GAME_CONTENT_EXPANSION.md) for the comparisons.
 Run `node --import tsx tools/check-photo-credits.ts` to recheck the 277 Commons photo credits.
 

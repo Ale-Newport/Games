@@ -74,6 +74,39 @@ CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/survey-saves.spec
 CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/category-letters.spec.ts --workers=2 --retries=0 --timeout=90000 --reporter=list
 ```
 
+## Fifth pass after 016a0e5
+
+### Engine, interface and data checks
+
+- The repository-wide run passed 5,441 Vitest tests in 633 files in 290.06 seconds with four workers and a 180-second test limit. It started before the semantic cache and Unicode edits. The final selection including all 47 target games, platform tests and eight shared directories passed 1,180 tests in 123 files with four workers and a 120-second limit. The earlier selection passed 1,174 in 122 files. These counts overlap. jsdom warned about unavailable canvas contexts. Rendering was checked separately in Chromium.
+- The production build and type checks passed. All 420 guide pages linked to their assets and the 265 game launch targets. The roadmap passed nine tests. Repository lint and formatting passed. Vite still warns about large chunks. The ineffective WDI dynamic import warning is gone.
+- All 16 estimation games ran to completion at seven dates each. Fixtures include bilingual source data and intermediate states for 1 January, 11 September, 26 October and 31 December 2026, 1 January and 31 December 2027, and leap day 2028. The original snapshots were preserved.
+- Before the fixes, the Category Letters clock and survey draft regressions failed. The combined #201–203 checks passed 103 tests after recovery was added. Both lost-board tests also failed before the per-board change. Reopening an older slot, restoring Spanish and English boards and completing one while retaining another now pass.
+- The Spanish bonus test found at least 19 newly credited words on every starting grid. All 260 words were playable on at least one board. A second trace of the same word gave no additional credit.
+- Both semantic cache tests failed before bounding retention. Recomputed results now match precisely. All 30,000 Spanish rows resolve after decomposing the Unicode, including 360 previously mismatched rows. The semantic checker verified 649 rank secrets, 5,841 successive hints and 520 warmth secrets. It checked the first, tenth and thousandth neighbours and a win for each warmth secret. These checks cover arithmetic and answer accessibility. Semantic quality remains a player review task.
+
+### Production Chromium batches
+
+Each row is a separate run with two workers and zero retries. The first five include desktop and emulated mobile. The last row is desktop only. Repeated specs overlap.
+
+| Cases passed | Coverage                                                                                                                                                                                        |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 14/14        | Price Check, historical PSP and NES in both languages, original mixed deck and Spanish portable set including 600/600 and the next six                                                          |
+| 28/28        | Five chart games with reloads and pointer or keyboard input, plus shared network loading                                                                                                        |
+| 30/30        | Category Letters and both surveys, handovers, simulated hidden tabs, Spanish draft reload and remaining time                                                                                    |
+| 42/42        | Word Groups and Theme Strands, archive menus, local New Year, shared stats, keyboard selection, hidden Watch pause, rejected word list request and successful retry, board saves across reloads |
+| 32/32        | Rebuilt app after semantic changes. Both semantic games with pasted decomposed Ñ, Category Letters, Theme Strands and the word archive                                                          |
+| 14/14        | All 265 routes in seven catalogue batches plus seven platform cases including preferences, search and an AI worker evaluation. Route checks cover registration, loading and teardown only       |
+
+Before the chart change, the home page and Price Check requested no WDI resource. Opening the first chart requested a 44-byte wrapper and a 2,026,340-byte data module by decoded size. Afterwards only one WDI resource appeared across all five menus and none before them. See [the resource test](../tests/e2e/stats-loading.spec.ts). This measures one browser flow, excluding the separate worker and other large assets.
+
+The [continuation commands](GAME_CONTINUATION.md#reproduction-from-the-repository-root) cover the suites. For the two final production checks after building, run these from zsh.
+
+```sh
+CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{word-rank,word-warmth,category-letters,theme-strands}.spec.ts tests/e2e/word-archive.spec.ts --workers=2 --timeout=90000 --retries=0
+CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/{catalogue,platform}.spec.ts --project=desktop --workers=2 --timeout=90000 --retries=0
+```
+
 ## Open verification work
 
 The entire Playwright collection for non-target games, every accessibility and localisation path, long-session memory and render budgets, physical devices, VoiceOver, Safari, Firefox, native OS share delivery, concurrent tabs and deployed Pages behaviour remain unverified. Local counters were tested with synthetic actions. They provide no public traffic or conversion figures.

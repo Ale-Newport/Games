@@ -49,7 +49,7 @@ the time left.
 ### Save format
 
 `saveSlot` schema 1: `{ state, draft, remainingMs, settings, names }`; `state` validated by
-`isValidState`.
+`isValidState`. Hiding the page pauses the roll and the clock. Leaving a timed turn saves the draft and unused milliseconds. In a party the returning player must first confirm the handover. Review votes survive a return to the menu.
 
 ### AI interface
 

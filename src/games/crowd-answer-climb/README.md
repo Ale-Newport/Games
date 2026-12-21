@@ -36,7 +36,7 @@ countdown ticks, end fanfare, spoiler-free share line and the full answer sheets
 
 ### Save format, AI interface and tests
 
-As #201 (schema 1, `{ run, names, daily, lastDaily }`). Agents: random, first thought (scores best
+As #201 (schema 1, `{ run, names, daily, lastDaily, turn? }`). A valid turn restores the remaining clock and private answer draft. Agents: random, first thought (scores best
 here), casual and trivia buff. Tests: `tests/game.test.ts` (achievements, first-thought average
 above 550 points, adapter contract), `tests/ui.test.tsx` (three tries, daily climb recorded,
 menu shows today's score), `tests/e2e/games/crowd-answer-climb.spec.ts`.

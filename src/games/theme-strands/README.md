@@ -36,13 +36,11 @@ check, seeded). Tests check full coverage, spelling, adjacency and the spangram'
 
 English: the shared 30,000-word vocabulary and the 12,600 five-letter words of #120 (Webster's
 Second, public domain). Spanish: the project's Spanish word data (five-letter words, survey and
-category answers). **Simplification:** the Spanish list is smaller, so fewer Spanish non-theme
-words count toward hints.
+category answers) and 260 reviewed additions in rules 1.1.0, for 4,519 distinct eligible spellings after folding. The extra words are tested against real paths. Spanish remains a smaller dictionary. If the English download fails, Retry loads the list again while theme answers remain playable.
 
 ### Modes, saves, AI
 
-Today's puzzle per language, the puzzle picker, Watch the AI. Save: `{ state, results }`
-(schema 1). Environment config `{ puzzle?, lang? }`; actions `p:<cells>` (any path spelling a
+Each menu shows today's puzzle with a language and number. Resume opens the most recent unfinished board. The picker restores the found words and hints of other unfinished boards. Schema 1 adds an optional `paused` list alongside `state` and `results`. Shared boards and Watch leave saves untouched. Environment config `{ puzzle?, lang? }`; actions `p:<cells>` (any path spelling a
 dictionary word or an answer) and `hint`; reward 1 − 0.1 per hint. Agents: random and the word
 finder (trie-guided search, longest words first, hints when ready), which completes all 48 puzzles
 in tests.

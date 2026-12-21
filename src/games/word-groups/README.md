@@ -5,7 +5,7 @@ every puzzle is original to this project, in English and in Spanish).
 
 | File                       | Role                                                              |
 | -------------------------- | ----------------------------------------------------------------- |
-| `puzzles.ts`               | 28 English and 24 Spanish puzzles (four groups, levels 0–3)       |
+| `puzzles.ts`               | 36 English and 36 Spanish puzzles (four groups, levels 0–3)       |
 | `engine.ts`                | Pure rules: select, submit, one away, mistakes, shuffle, share    |
 | `ai.ts`, `ai-adapter.ts`   | Meaning clusterer (shared word vectors); `GameEnvironment`        |
 | `WordGroupsGame.tsx` + CSS | Menu with every puzzle, grid, coloured bars, controls, end reveal |
@@ -32,12 +32,11 @@ distinct words, labels).
 
 ### Modes
 
-Today's puzzle per language (a fixed shuffled order, one per day from 1 January 2026), any puzzle
-from the picker (solved ones green, missed ones red), Watch the AI. Unfinished puzzles resume.
+The picker offers every board now. Green marks a solve, red a miss and a pause marker a saved board. The 2026 daily order stays fixed. On 1 January 2027 the menu starts a shuffled 36-day cycle per language. The first 52 boards remain the default seeded AI pool. Explicit IDs can select any puzzle. Watch follows the puzzle language. Some wordplay groups explain the link after the reveal.
 
 ### Save format
 
-`saveSlot` schema 1: `{ state, results: { puzzleId: 'won' | 'lost' } }`.
+Schema 1 keeps `state` and `results` and adds optional `paused` boards. Resume returns to the most recent unfinished puzzle. Selecting a board restores its own progress, including the tile order and selections. Shared boards and Watch never replace these saves.
 
 ### AI interface
 

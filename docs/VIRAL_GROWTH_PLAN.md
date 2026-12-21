@@ -18,6 +18,12 @@ The five party games #213–217 copy anonymous scores, counts or team outcomes o
 
 The production build generates 210 English guides and 210 Spanish guides, plus a sitemap with the root. Each guide has an independent URL, alternate language links, article artwork, play links, related games, canonical metadata, Open Graph tags and VideoGame JSON-LD. Use the guide URL for previews. A fragment-only game URL shares the site's root metadata. This follows the motivation in [Google's JavaScript SEO guidance](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics). Search placement and indexing are unverified. Most guides still use the site-wide preview and manifest descriptions. Expand distinctive rules, strategy, FAQs and screenshots game by game.
 
+### More challenges to try locally
+
+- For Price Check, open `#/game/price-check?launch=p1-37-0` to play the first six portable devices. The second set uses the remaining six. Copy the score and open the link in another profile to verify that both players see the same configurations. The link leaves the original mixed deck unchanged.
+- For Word Groups, open `#/game/word-groups?board=es-32`. The invitation selects a Spanish puzzle even with English menus. The explanation appears after the group is revealed. Keep word lists and explanations out of captions and cards.
+- For Theme Strands, open `#/game/theme-strands?board=es-8`. Share the number and hint count without revealing the theme or traced letters. The receiving player can return to their own unfinished boards from the picker.
+
 ## Launch sequence after publication
 
 1. **Check the live Pages subpath first.** Open a guide in each language, try its play links in a clean browser, confirm the sitemap and social preview, and complete one real daily challenge. Verify that answers remain hidden in a default share. No deployment or submission has been made in this pass.
