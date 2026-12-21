@@ -266,13 +266,13 @@ export function CaptionGame({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paused, ready, deadline, state?.phase]);
 
-  // Watch mode and results screens move on by themselves.
+  // Give local parties as much time as they need to read the gallery.
   useEffect(() => {
-    if (!state || state.phase !== 'results') return;
-    const id = window.setTimeout(() => settle(nextRound(stateRef.current!)), watch ? 3500 : 6000);
+    if (!watch || !state || state.phase !== 'results') return;
+    const id = window.setTimeout(() => settle(nextRound(stateRef.current!)), 3500);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state?.phase, state?.history.length]);
+  }, [watch, state?.phase, state?.history.length]);
 
   // ---------------------------------------------------------------- lobby
   if (cover) return cover;
