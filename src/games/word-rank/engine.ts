@@ -4,6 +4,7 @@
  * the secret is #1, its closest word #2, and so on. Hints reveal a word halfway to the secret.
  * Games are in English or Spanish (`lang`), each with its own vocabulary and secret list.
  */
+import { cacheSecrets } from '../shared/semantic/secretCache';
 import { Rng } from '../../core/game-engine/random';
 import { lookup, rankAll, type SemanticLang, type Vectors } from '../shared/semantic/semantic';
 import { secretsFor } from './secrets';
@@ -35,17 +36,7 @@ export const langOf = (s: RankState): SemanticLang => s.lang ?? 'en';
 
 export type Rejection = 'unknown' | 'repeat' | null;
 
-const rankCache = new Map<string, Int32Array>();
-
-export function ranksFor(v: Vectors, secret: string): Int32Array {
-  const key = `${v.lang}:${secret}`;
-  let r = rankCache.get(key);
-  if (!r) {
-    r = rankAll(v, v.index.get(secret)!);
-    rankCache.set(key, r);
-  }
-  return r;
-}
+export const ranksFor = cacheSecrets((v, secret) => rankAll(v, v.index.get(secret)!));
 
 /** The daily secret: a fixed shuffle of the list, one word per day since the epoch. */
 export function dailySecret(gameNo: number, lang: SemanticLang = 'en'): string {

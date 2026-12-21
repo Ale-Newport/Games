@@ -3,6 +3,7 @@
  * similar in meaning each guess is. A guess shows its similarity × 100 (cosine of word vectors)
  * and, when it is among the secret's 1,000 nearest words, its place in that list ("742/1000").
  */
+import { cacheSecrets } from '../shared/semantic/secretCache';
 import { Rng } from '../../core/game-engine/random';
 import {
   lookup,
@@ -48,13 +49,9 @@ export interface SecretInfo {
   nearestList: number[];
 }
 
-const cache = new Map<string, SecretInfo>();
 const round2 = (x: number) => Math.round(x * 10000) / 100;
 
-export function secretInfo(v: Vectors, secret: string): SecretInfo {
-  const key = `${v.lang}:${secret}`;
-  let info = cache.get(key);
-  if (info) return info;
+export const secretInfo = cacheSecrets<SecretInfo>((v, secret) => {
   const target = v.index.get(secret)!;
   const sims = similaritiesTo(v, target);
   const order = Array.from({ length: v.words.length }, (_, i) => i)
@@ -62,7 +59,7 @@ export function secretInfo(v: Vectors, secret: string): SecretInfo {
     .sort((a, b) => sims[b]! - sims[a]!)
     .slice(0, NEAREST);
   const near = new Map(order.map((w, i) => [w, NEAREST - i]));
-  info = {
+  return {
     sims,
     near,
     top1: round2(sims[order[0]!]!),
@@ -70,9 +67,7 @@ export function secretInfo(v: Vectors, secret: string): SecretInfo {
     top1000: round2(sims[order[NEAREST - 1]!]!),
     nearestList: order,
   };
-  cache.set(key, info);
-  return info;
-}
+});
 
 export function dailySecret(gameNo: number, lang: SemanticLang = 'en'): string {
   const order = new Rng(lang === 'es' ? 20260708 : 20260707).shuffle(secretsFor(lang));

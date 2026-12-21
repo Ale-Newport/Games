@@ -82,3 +82,16 @@ describe('Word Rank in Spanish', () => {
     expect(Math.min(...s.guesses.map((g) => g.rank))).toBeLessThan(300);
   });
 });
+
+it('bounds secret tables per vocabulary while keeping frequently used entries and exact results', () => {
+  const first = ranksFor(es, SECRETS_ES[0]!);
+  const keep = ranksFor(es, SECRETS_ES[1]!);
+  for (const word of SECRETS_ES.slice(2, 12)) {
+    ranksFor(es, word);
+    expect(ranksFor(es, SECRETS_ES[1]!)).toBe(keep);
+  }
+  const restored = ranksFor(es, SECRETS_ES[0]!);
+  expect(restored).not.toBe(first);
+  expect(restored).toEqual(first);
+  expect(ranksFor({ ...es }, SECRETS_ES[0]!)).not.toBe(restored);
+});

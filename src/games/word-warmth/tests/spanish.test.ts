@@ -71,3 +71,16 @@ describe('Word Warmth in Spanish', () => {
     expect(Math.max(...s.guesses.map((g) => g.score))).toBeGreaterThan(25);
   });
 });
+
+it('bounds secret tables per vocabulary while keeping frequently used entries and exact results', () => {
+  const first = secretInfo(es, SECRETS_ES[0]!);
+  const keep = secretInfo(es, SECRETS_ES[1]!);
+  for (const word of SECRETS_ES.slice(2, 12)) {
+    secretInfo(es, word);
+    expect(secretInfo(es, SECRETS_ES[1]!)).toBe(keep);
+  }
+  const restored = secretInfo(es, SECRETS_ES[0]!);
+  expect(restored).not.toBe(first);
+  expect(restored).toEqual(first);
+  expect(secretInfo({ ...es }, SECRETS_ES[0]!)).not.toBe(restored);
+});
