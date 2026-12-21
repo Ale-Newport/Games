@@ -258,14 +258,22 @@ export function HigherLowerGame({ services }: GameProps) {
       </div>
       <div className={styles.board}>
         <section className={styles.card} style={card(a)} data-testid="hl-a">
-          {a.flag ? <Flag iso2={a.flag} /> : <span className={styles.icon}>{a.emoji}</span>}
+          {a.flag ? (
+            <Flag key={a.flag} iso2={a.flag} />
+          ) : (
+            <span className={styles.icon}>{a.emoji}</span>
+          )}
           <h3>{name(a)}</h3>
           <div>{t(a.cat === 'mountains' || a.cat === 'rivers' ? 'is' : 'has')}</div>
           <div className={styles.value}>{aValue}</div>
           <div className={styles.unit}>{aUnit}</div>
         </section>
         <section className={styles.card} style={card(b)} data-testid="hl-b">
-          {b.flag ? <Flag iso2={b.flag} /> : <span className={styles.icon}>{b.emoji}</span>}
+          {b.flag ? (
+            <Flag key={b.flag} iso2={b.flag} />
+          ) : (
+            <span className={styles.icon}>{b.emoji}</span>
+          )}
           <h3 data-testid="hl-b-name">{name(b)}</h3>
           <div>{t(b.cat === 'mountains' || b.cat === 'rivers' ? 'is' : 'has')}</div>
           {reveal ? (
@@ -295,6 +303,7 @@ export function HigherLowerGame({ services }: GameProps) {
           )}
         </section>
         <div
+          data-testid="hl-divider"
           className={`${styles.vs} ${reveal ? (reveal.right ? styles.right : styles.wrong) : ''}`}
           aria-hidden="true"
         >
