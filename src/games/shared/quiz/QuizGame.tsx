@@ -24,6 +24,7 @@ import {
   clickCountry,
   currentItem,
   foundCount,
+  forSeed,
   featuredQuiz,
   giveUp,
   isValidAttempt,
@@ -198,7 +199,17 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
   }, [slot, byId]);
 
   const [practiceQuiz, setPracticeQuiz] = useState<Quiz | null>(null);
-  const quiz = mode === 'practice' ? practiceQuiz : state ? byId.get(state.quizId)! : null;
+  const currentId = state?.quizId;
+  const seed = state?.seed;
+  const quiz = useMemo(
+    () =>
+      mode === 'practice'
+        ? practiceQuiz
+        : currentId && seed !== undefined
+          ? forSeed(byId.get(currentId)!, seed)
+          : null,
+    [byId, currentId, mode, practiceQuiz, seed],
+  );
 
   const persist = (patch: Partial<Saved>) => {
     const next = { ...savedRef.current, ...patch };
@@ -522,6 +533,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
       ref={inputRef}
       className={`input ${styles.answer}`}
       value={typed}
+      inputMode={q.wholeNumbers ? 'numeric' : undefined}
       onChange={(e) => onType(e.target.value, true)}
       onKeyDown={(e) => {
         if (pending && e.key === 'Enter' && !e.nativeEvent.isComposing) {
@@ -639,7 +651,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
         {it?.picture?.kind === 'flag' && <FlagImage iso2={it.picture.iso2} />}
         {it?.picture?.kind === 'polygon' && <Polygon sides={it.picture.sides} />}
         {it?.hint && (
-          <p className={styles.bigHint} data-testid="qz-prompt">
+          <p className={q.wholeNumbers ? styles.problem : styles.bigHint} data-testid="qz-prompt">
             {pickText(it.hint, s.lang)}
           </p>
         )}
@@ -661,11 +673,22 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
           </div>
         )}
         {over && (
-          <ul className={styles.blanks}>
+          <ul className={q.wholeNumbers ? styles.workings : styles.blanks}>
             {targets(q).map((i) => (
               <li key={i} data-state={cellState(i)}>
-                {q.items[i]!.hint ? `${pickText(q.items[i]!.hint!, s.lang)} → ` : ''}
-                {shown(i)}
+                {q.items[i]!.working ? (
+                  <>
+                    {q.items[i]!.hint?.[s.lang]}
+                    <strong data-testid="qz-working">
+                      {q.items[i]!.working!.replaceAll('*', '×').replaceAll('/', '÷')} = {shown(i)}
+                    </strong>
+                  </>
+                ) : (
+                  <>
+                    {q.items[i]!.hint ? `${pickText(q.items[i]!.hint!, s.lang)} → ` : ''}
+                    {shown(i)}
+                  </>
+                )}
               </li>
             ))}
           </ul>

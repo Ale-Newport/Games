@@ -311,3 +311,32 @@
     padding-inline: var(--space-2);
   }
 }
+
+.problem {
+  font-size: clamp(1.15rem, 3vw, 1.55rem);
+  max-width: 36em;
+  line-height: 1.45;
+  text-align: center;
+  margin: 0;
+  font-weight: 700;
+}
+.workings {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  max-width: 42rem;
+}
+.workings li {
+  padding: var(--space-3);
+  border-inline-start: 4px solid var(--danger);
+  background: var(--surface);
+}
+.workings li[data-state='found'] {
+  border-color: var(--success);
+}
+.workings strong {
+  display: block;
+  margin-top: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}

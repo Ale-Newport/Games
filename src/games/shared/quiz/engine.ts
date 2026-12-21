@@ -38,6 +38,8 @@ export type Lang = 'en' | 'es';
 export type Format = 'type' | 'slideshow' | 'click' | 'pick' | 'map-type' | 'map-click';
 
 export interface QuizItem {
+  /** Calculation shown with the answer after play. */
+  working?: string;
   /** What a found item shows. */
   display: LocalizedText;
   /** Normalized accepted answers per language. */
@@ -52,6 +54,10 @@ export interface QuizItem {
 }
 
 export interface Quiz {
+  /** Generated slideshows have a fixed number of prompts and a versioned ID.
+   * items holds a sample for the menu. The attempt seed selects the values. */
+  generate?: (seed: number) => QuizItem[];
+  wholeNumbers?: boolean;
   /** First YYYYMMDD for the daily recommendation. Direct links work immediately. */
   featuredFrom?: number;
   id: string;
@@ -67,6 +73,13 @@ export interface Quiz {
   /** Map view for map quizzes: region filter on continents. */
   region?: string[];
   category: string;
+}
+
+// A materialized quiz may be reduced for practice. Never deal it again.
+export function forSeed(q: Quiz, seed: number): Quiz {
+  if (!q.generate) return q;
+  const { generate, ...fixed } = q;
+  return { ...fixed, items: generate(seed) };
 }
 
 export type Status = 'playing' | 'won' | 'gave-up' | 'timeout';
@@ -203,6 +216,8 @@ export function typeAnswer(
   text: string,
 ): { state: QuizState; hit: number | null } {
   if (s.status !== 'playing') return { state: s, hit: null };
+  if (q.wholeNumbers && !/^\d+$/.test(text.trim())) return { state: s, hit: null };
+  q = forSeed(q, s.seed);
   const key = normalize(text);
   if (!key) return { state: s, hit: null };
   if (q.format === 'slideshow') {

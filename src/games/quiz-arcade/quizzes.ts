@@ -2,6 +2,7 @@
  * The #204 Quiz Arcade bank: original quizzes in the formats of the big quiz sites (type-in lists,
  * hint tables, click grids, pick-all and picture slideshows), in English and Spanish.
  */
+import { SCENARIOS } from './scenarios';
 import { item, type Quiz, type QuizItem } from '../shared/quiz/engine';
 
 const L = (en: string, es: string) => ({ en, es });
@@ -753,4 +754,5 @@ export const QUIZZES: Quiz[] = [
       ['Cook in hot oil', 'Cocina en aceite caliente', 'fry|freír'],
     ]),
   },
+  ...SCENARIOS,
 ];

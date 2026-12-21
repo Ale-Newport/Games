@@ -20,6 +20,7 @@ import {
   giveUp,
   isValidAttempt,
   newAttempt,
+  forSeed,
   percent,
   sequential,
   skip,
@@ -58,6 +59,7 @@ export function quizActions(q: Quiz, s: QuizState): QuizAction[] {
 
 export function applyQuiz(q: Quiz, s: QuizState, a: QuizAction): QuizState {
   if (!quizActions(q, s).includes(a)) throw new IllegalActionError(`Illegal action ${String(a)}`);
+  q = forSeed(q, s.seed);
   let next: QuizState;
   if (a === 'give-up') return giveUp(s);
   if (a === 'skip') next = skip(q, s);

@@ -1,3 +1,5 @@
+import { calculate } from '../../scale-shift/engine';
+import { SCENARIOS } from '../scenarios';
 import { describe, expect, it } from 'vitest';
 import { describeAdapterContract } from '../../../ai/protocols/contract-suite';
 import { Rng } from '../../../core/game-engine/random';
@@ -5,6 +7,7 @@ import {
   click,
   currentItem,
   foundCount,
+  forSeed,
   featuredQuiz,
   giveUp,
   newAttempt,
@@ -22,9 +25,9 @@ import { QUIZZES, toRoman } from '../quizzes';
 const quiz = (id: string) => QUIZZES.find((q) => q.id === id)!;
 
 describe('Quiz Arcade bank', () => {
-  it('has 24 bilingual quizzes with unique ids and answers for every item', () => {
-    expect(QUIZZES).toHaveLength(24);
-    expect(new Set(QUIZZES.map((q) => q.id)).size).toBe(24);
+  it('has 26 bilingual quizzes with unique ids and answers for every item', () => {
+    expect(QUIZZES).toHaveLength(26);
+    expect(new Set(QUIZZES.map((q) => q.id)).size).toBe(26);
     expect(quiz('elements').items).toHaveLength(118);
     for (const q of QUIZZES)
       for (const it of q.items) {
@@ -137,7 +140,8 @@ describeAdapterContract(env, {
 it('keeps the original daily selections and checks new items in both languages', () => {
   expect(featuredQuiz(QUIZZES, 20260101).id).toBe('world-cup');
   expect(featuredQuiz(QUIZZES, 20261231).id).toBe('element-symbols-click');
-  for (const q of QUIZZES.filter((q) => q.featuredFrom)) {
+  for (const template of QUIZZES.filter((q) => q.featuredFrom)) {
+    const q = forSeed(template, 42);
     for (const lang of ['en', 'es'] as const) {
       let s = newAttempt(q, lang, 42);
       if (q.format === 'pick') {
@@ -156,6 +160,45 @@ it('keeps the original daily selections and checks new items in both languages',
         }
       }
       expect(s.status, q.id).toBe('won');
+    }
+  }
+});
+
+it('replays generated slides, preserves older recommendations and verifies worked arithmetic', () => {
+  const old = QUIZZES.filter((q) => !q.generate);
+  for (let i = 0; i < 730; i++) {
+    const date = Number(
+      new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10).replaceAll('-', ''),
+    );
+    expect(featuredQuiz(QUIZZES, date).id).toBe(featuredQuiz(old, date).id);
+  }
+  for (const template of SCENARIOS) {
+    const deals = new Set<string>();
+    for (let seed = 0; seed < 256; seed++) {
+      const q = forSeed(template, seed);
+      expect(q.items).toHaveLength(8);
+      expect(forSeed(q, seed + 1)).toBe(q);
+      deals.add(JSON.stringify(q.items));
+      for (const slide of q.items) {
+        const answer = Number(slide.display.en);
+        expect(slide.display.es).toBe(String(answer));
+        expect(Number.isInteger(answer) && answer > 0).toBe(true);
+        expect(calculate(slide.working!.replaceAll(' ', '')), slide.working).toBe(answer);
+      }
+    }
+    expect(deals.size).toBe(256);
+    for (const lang of ['en', 'es'] as const) {
+      let s = env.createInitialState({ quiz: template.id, lang }, 4294967295);
+      const q = forSeed(template, s.seed);
+      for (let i = 0; i < 8; i++) {
+        const cur = currentItem(q, s)!;
+        const word = q.items[cur]!.display[lang];
+        expect(typeAnswer(template, s, '-' + word).hit).toBeNull();
+        expect(typeAnswer(template, s, word).hit).toBe(cur);
+        s = env.applyAction(s, `a:${cur}`);
+        s = env.deserializeState(env.serializeState(s));
+      }
+      expect(s.status).toBe('won');
     }
   }
 });
