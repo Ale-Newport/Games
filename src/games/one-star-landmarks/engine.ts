@@ -8,6 +8,7 @@
 import { Rng, type RngState } from '../../core/game-engine/random';
 import { greatCircleKm } from '../rough-guess/engine';
 import { packFor } from '../shared/daily/packs';
+import { itinerary, type Tour } from './tours';
 import { ORIGINAL_VISITS, REVIEWS, SECOND_VISITS, type Review } from './reviews';
 
 export type Region = 'europe' | 'americas' | 'asia' | 'africa-oceania';
@@ -113,6 +114,7 @@ export interface Round {
   score: number | null;
 }
 export interface Session {
+  tour?: Tour;
   mode: 'daily' | 'endless';
   day: number;
   difficulty: Difficulty;
@@ -136,6 +138,12 @@ export function dayNumber(date = new Date()): number {
 const dailySeed = (day: number) => (Math.imul(day + 97, 2246822507) ^ 0x1a2b_57a2) >>> 0;
 
 function addRound(s: Session, d: readonly PlaceRow[], avoid: ReadonlySet<number>): Session {
+  if (s.tour) {
+    const id = itinerary(s.tour)[s.count];
+    const target = d.findIndex((p) => p[0] === id);
+    if (target < 0) throw new Error('Trip stop missing: ' + id);
+    return { ...s, rounds: [...s.rounds, { target, guesses: [], score: null, status: 'playing' }] };
+  }
   const rng = new Rng(s.rng);
   // The daily is the same for everyone: a player's history never changes it.
   const used = new Set([...(s.mode === 'daily' ? [] : avoid), ...s.rounds.map((r) => r.target)]);
@@ -192,6 +200,8 @@ function base(
     status: 'playing',
   };
 }
+export const newTour = (d: readonly PlaceRow[], tour: Tour) =>
+  addRound({ ...base('endless', -1, 'hard', 'all', 5, tour.seed), tour }, d, new Set());
 export const newDaily = (d: readonly PlaceRow[], day: number) =>
   addRound(base('daily', day, 'normal', 'all', DAILY_ROUNDS, dailySeed(day)), d, new Set());
 export const newEndless = (

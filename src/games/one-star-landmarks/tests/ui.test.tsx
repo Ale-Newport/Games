@@ -84,3 +84,35 @@ describe('One-Star Landmarks UI', () => {
     expect(again.calls.results[0]).toMatchObject({ mode: 'endless:normal', score: 0 });
   });
 });
+
+it('keeps every practice guess, result and replay out of normal records', async () => {
+  const { services, calls } = createTestServices({ launchParams: { trip: '1-37-0' } });
+  render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('os-tour'));
+  const get = (id: string) => screen.getByTestId('os-' + id);
+  const first = get('line-0').textContent;
+  const { itinerary, TOUR_REVIEWS } = await import('../tours');
+  const ids = itinerary({ seed: 37, set: 0 });
+  for (const id of ids) {
+    const review = TOUR_REVIEWS.get(id)!;
+    expect(get('line-0').textContent).toBe(review.en[0]);
+    const choose = (row: (typeof DATA)[number]) => {
+      fireEvent.change(get('input'), { target: { value: row[1] } });
+      fireEvent.click(get('option-0'));
+    };
+    if (id === ids[0]) {
+      choose(DATA.find((p) => p[0] !== id)!);
+      expect(get('line-1').textContent).toBe(review.en[1]);
+    }
+    choose(DATA.find((p) => p[0] === id)!);
+    fireEvent.click(get('next'));
+  }
+  expect(get('final').textContent).toBe('475 / 500');
+  fireEvent.click(get('again'));
+  expect(get('line-0').textContent).not.toBe(first);
+  fireEvent.click(get('end'));
+  expect(get('menu')).toBeTruthy();
+  expect(calls.results).toEqual([]);
+  expect(calls.achievements).toEqual([]);
+  expect(calls.saves).toEqual([]);
+});

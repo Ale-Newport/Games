@@ -17,6 +17,9 @@ import {
   Star,
 } from 'lucide-react';
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react';
+import { gameLink } from '../../app/router';
+import { ShareResult } from '../../components/ShareResult';
+import { readTour, tourCode, TOUR_REVIEWS } from './tours';
 import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
 import { useLatest } from '../../core/game-engine/hooks';
@@ -39,6 +42,7 @@ import {
   MAX_GUESSES,
   newDaily,
   newEndless,
+  newTour,
   next,
   placeAt,
   reviewFor,
@@ -81,7 +85,7 @@ const isSaved = (d: unknown): d is Saved => {
   if (typeof d !== 'object' || d === null) return false;
   const s = d as Saved;
   return (
-    (s.session === null || isSession(s.session)) &&
+    (s.session === null || (isSession(s.session) && !s.session.tour)) &&
     typeof s.daily === 'object' &&
     Array.isArray(s.seen) &&
     DIFFICULTIES.includes(s.difficulty) &&
@@ -151,10 +155,11 @@ export function OneStarGame({ services }: GameProps) {
     setWarn(false);
     setCopied(false);
     setView('play');
-    persist({ session: s });
+    if (!s.tour) persist({ session: s });
   };
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
+  const invitation = readTour(services.launchParams.trip);
   const startDaily = () => {
     const r = saved.session;
     if (r && r.mode === 'daily' && r.day === today && r.status === 'playing') return begin(r);
@@ -182,6 +187,9 @@ export function OneStarGame({ services }: GameProps) {
         saved={saved}
         today={today}
         copied={copied}
+        invited={invitation !== null}
+        badLink={services.launchParams.trip !== undefined && !invitation}
+        onTrip={() => begin(newTour(data, invitation ?? { seed: randomSeed() >>> 0, set: 0 }))}
         onDaily={startDaily}
         onEndless={startEndless}
         onResume={() => saved.session && begin(saved.session)}
@@ -190,14 +198,18 @@ export function OneStarGame({ services }: GameProps) {
       />
     );
 
+  const tour = session.tour;
+  const tripTitle = tour ? t('tour.progress', { n: tour.set + 1 }) : '';
   if (view === 'results')
     return (
       <div className={shared.menu}>
         <div className={shared.menuCard} data-testid="os-results">
           <h2 className={shared.menuTitle}>
-            {session.mode === 'daily'
-              ? t('results.daily', { n: session.day + 1 })
-              : t('results.endless')}
+            {tour
+              ? tripTitle
+              : session.mode === 'daily'
+                ? t('results.daily', { n: session.day + 1 })
+                : t('results.endless')}
           </h2>
           <p className={styles.bigTotal} data-testid="os-final">
             {t('results.total', {
@@ -228,28 +240,58 @@ export function OneStarGame({ services }: GameProps) {
                 </li>
               ))}
           </ol>
+          {tour && (
+            <ShareResult
+              gameId="one-star-landmarks"
+              title={t('title') + ' · ' + tripTitle}
+              heading={t('results.total', { total: session.total, max: session.limit * 100 })}
+              lines={shareText(session, '').split('\n').slice(1)}
+              url={gameLink('one-star-landmarks', { trip: tourCode(tour) })}
+              locale={locale}
+            />
+          )}
           <div className={shared.menuActions}>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => copy(shareText(session, t('title')))}
-              data-testid="os-share"
-            >
-              <Copy size={16} /> {copied ? t('menu.copied') : t('menu.share')}
-            </button>
+            {!tour && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => copy(shareText(session, t('title')))}
+                data-testid="os-share"
+              >
+                <Copy size={16} /> {copied ? t('menu.copied') : t('menu.share')}
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-primary"
-              onClick={startEndless}
+              onClick={
+                tour
+                  ? () =>
+                      begin(
+                        newTour(
+                          data,
+                          tour.set === 3
+                            ? { seed: randomSeed() >>> 0, set: 0 }
+                            : { ...tour, set: tour.set + 1 },
+                        ),
+                      )
+                  : startEndless
+              }
               data-testid="os-again"
             >
-              <InfinityIcon size={16} /> {t('results.again')}
+              {tour ? (
+                t(tour.set === 3 ? 'tour.shuffle' : 'tour.next')
+              ) : (
+                <>
+                  <InfinityIcon size={16} /> {t('results.again')}
+                </>
+              )}
             </button>
             <button
               type="button"
               className="btn"
               onClick={() => {
-                persist({ session: null });
+                if (!tour) persist({ session: null });
                 setView('menu');
               }}
               data-testid="os-menu-btn"
@@ -265,7 +307,7 @@ export function OneStarGame({ services }: GameProps) {
   const p = placeAt(data, r.target);
   const over = r.status !== 'playing';
   const misses = r.guesses.filter((g) => g !== r.target);
-  const lines = reviewFor(p, r)[lang];
+  const lines = (tour ? TOUR_REVIEWS.get(p.qid)! : reviewFor(p, r))[lang];
   const shown = over ? 3 : linesShown(misses.length);
   const hints = misses.map((g) => hintFor(data, g, r.target));
   const results = over ? [] : search(data, text, new Set(r.guesses));
@@ -277,6 +319,7 @@ export function OneStarGame({ services }: GameProps) {
     svc.playSound(
       nr.status === 'won' ? (nr.guesses.length === 1 ? SOUNDS.great! : SOUNDS.good!) : SOUNDS.poor!,
     );
+    if (s.tour) return;
     const rec = savedRef.current.record;
     const won = nr.status === 'won';
     const record: Tally = {
@@ -311,7 +354,7 @@ export function OneStarGame({ services }: GameProps) {
     if (current(s).status !== 'playing') settle(s);
     else {
       servicesRef.current.playSound(SOUNDS.miss!);
-      persist({ session: s });
+      if (!s.tour) persist({ session: s });
     }
   };
   const tryPlace = (i: number | undefined) => {
@@ -335,6 +378,7 @@ export function OneStarGame({ services }: GameProps) {
     begin(next(session, data, new Set(savedRef.current.seen)));
   };
   const onEnd = () => {
+    if (tour) return setView('menu');
     const s = finish(session);
     if (s.count > 0)
       servicesRef.current.recordResult({
@@ -351,12 +395,14 @@ export function OneStarGame({ services }: GameProps) {
     <div className={styles.wrap} data-testid="os-play">
       <div className={styles.bar}>
         <span>
-          {session.mode === 'daily'
-            ? t('play.daily', { n: session.day + 1 })
-            : t('play.endless', {
-                difficulty: t(`diff.${session.difficulty}`),
-                region: t(`region.${session.region}`),
-              })}
+          {tour
+            ? tripTitle
+            : session.mode === 'daily'
+              ? t('play.daily', { n: session.day + 1 })
+              : t('play.endless', {
+                  difficulty: t(`diff.${session.difficulty}`),
+                  region: t(`region.${session.region}`),
+                })}
         </span>
         <span data-testid="os-round">
           {session.limit
@@ -455,7 +501,7 @@ export function OneStarGame({ services }: GameProps) {
             </button>
             {session.mode === 'endless' && (
               <button type="button" className="btn" onClick={onEnd} data-testid="os-end">
-                {t('play.end')}
+                {t(tour ? 'play.menu' : 'play.end')}
               </button>
             )}
           </div>
@@ -544,7 +590,7 @@ export function OneStarGame({ services }: GameProps) {
             </button>
             {session.mode === 'endless' && (
               <button type="button" className="btn" onClick={onEnd} data-testid="os-end">
-                {t('play.end')}
+                {t(tour ? 'play.menu' : 'play.end')}
               </button>
             )}
           </div>
@@ -571,6 +617,9 @@ function Menu({
   saved,
   today,
   copied,
+  invited,
+  badLink,
+  onTrip,
   onDaily,
   onEndless,
   onResume,
@@ -581,6 +630,9 @@ function Menu({
   saved: Saved;
   today: number;
   copied: boolean;
+  invited: boolean;
+  badLink: boolean;
+  onTrip: () => void;
   onDaily: () => void;
   onEndless: () => void;
   onResume: () => void;
@@ -599,6 +651,18 @@ function Menu({
           <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
+        <section className={styles.modeCard}>
+          {badLink && <p role="status">{t('tour.invalid')}</p>}
+          <p className={shared.hintText}>{t('tour.hint')}</p>
+          <button
+            type="button"
+            className={invited ? 'btn btn-primary' : 'btn'}
+            onClick={onTrip}
+            data-testid="os-tour"
+          >
+            {t(invited ? 'tour.invite' : 'tour.start')}
+          </button>
+        </section>
         {resumable && (
           <button
             type="button"

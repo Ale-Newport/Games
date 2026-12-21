@@ -73,3 +73,45 @@ test('One-Star Landmarks: keyboard picking, hints, resume after a reload', async
   await page.getByTestId('os-end').click();
   await expect(page.getByTestId('os-final')).toHaveText('0 / 100');
 });
+
+test('shared Spanish trip keeps a daily intact and copies only a replay code and score', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  await freshStart(page, '/game/one-star-landmarks?trip=1-37-0&extra=private', 'es');
+  const el = (id: string) => page.getByTestId('os-' + id);
+  await el('daily').click();
+  const saved = await el('line-0').textContent();
+  await waitForStored(
+    page,
+    (v) => (v as { session?: { mode?: string } })?.session?.mode === 'daily',
+  );
+  await page.reload();
+  await expect(el('tour')).toHaveText('Jugar el viaje compartido');
+  await el('tour').click();
+  await expect(el('play')).toContainText('Viaje 1 de 4');
+  const first = await el('line-0').textContent();
+  const answers = [];
+  for (let i = 0; i < 5; i++) {
+    await el('give-up').click();
+    answers.push(await el('answer').textContent());
+    await expectNoHorizontalOverflow(page);
+    await el('next').click();
+  }
+  await expect(el('final')).toHaveText('0 / 500');
+  await page.getByRole('button', { name: 'Copiar reto' }).click();
+  const result = await page.getByLabel('Resultado', { exact: true }).inputValue();
+  expect(result).toContain('?trip=1-37-0');
+  for (const spoiler of ['private', first, ...answers]) expect(result).not.toContain(spoiler);
+  await expectNoHorizontalOverflow(page);
+  await el('again').click();
+  await expect(el('play')).toContainText('Viaje 2 de 4');
+  await el('end').click();
+  await el('tour').click();
+  await expect(el('line-0')).toHaveText(first!);
+  await el('end').click();
+  await el('resume').click();
+  await expect(el('line-0')).toHaveText(saved!);
+});

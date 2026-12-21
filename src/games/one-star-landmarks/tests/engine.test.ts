@@ -19,6 +19,7 @@ import {
   MAX_GUESSES,
   newDaily,
   newEndless,
+  newTour,
   next,
   placeAt,
   pool,
@@ -29,6 +30,7 @@ import {
   shareText,
   type Session,
 } from '../engine';
+import { itinerary, readTour, tourCode, TOUR_REVIEWS } from '../tours';
 import { REVIEWS, SECOND_VISITS } from '../reviews';
 
 const idx = (en: string) => DATA.findIndex((r) => r[1] === en);
@@ -56,6 +58,7 @@ describe('data and reviews', () => {
     for (const [qid, en, es] of DATA) {
       for (const r of [
         REVIEWS[qid]!,
+        ...(TOUR_REVIEWS.has(qid) ? [{ ...REVIEWS[qid]!, ...TOUR_REVIEWS.get(qid)! }] : []),
         ...(SECOND_VISITS[qid] ? [{ ...REVIEWS[qid]!, ...SECOND_VISITS[qid]! }] : []),
       ]) {
         for (const line of [...r.en, ...r.es]) {
@@ -291,3 +294,40 @@ it.each([364, 365])(
     expect(deal).toMatchSnapshot();
   },
 );
+
+describe('four practice trips', () => {
+  it.each([0, 37, 0xffffffff])(
+    'covers 20 unique reviews in balanced trips with seed %i',
+    (seed) => {
+      const visited = new Set<string>();
+      for (let set = 0; set < 4; set++) {
+        const tour = { seed, set };
+        expect(readTour(tourCode(tour))).toEqual(tour);
+        const places = itinerary(tour);
+        let s = newTour(DATA, tour);
+        const regions = new Set();
+        for (const id of places) {
+          const i = current(s).target;
+          const p = placeAt(DATA, i);
+          expect(p.qid).toBe(id);
+          expect(TOUR_REVIEWS.has(id)).toBe(true);
+          visited.add(id);
+          regions.add(DATA[i]![5]);
+          s = guess(s, DATA, (i + 1) % DATA.length);
+          s = guess(s, DATA, i);
+          if (s.status === 'playing') s = next(s, DATA, new Set(DATA.map((_, j) => j)));
+        }
+        expect(s.total).toBe(375);
+        expect(s.status).toBe('done');
+        expect(shareText(s, '').split('\n').slice(1)).toEqual(Array(5).fill('🟥🟩'));
+        expect(regions.size).toBe(4);
+      }
+      expect(visited.size).toBe(20);
+      expect(TOUR_REVIEWS.size).toBe(20);
+    },
+  );
+  it('rejects invalid packs, seeds, sets and extra fields', () => {
+    for (const bad of ['', '2-4-1', '1-4294967296-2', '1-01-1', '1-6-4', '1-7-0-x', '1-8-0\n'])
+      expect(readTour(bad)).toBeNull();
+  });
+});
