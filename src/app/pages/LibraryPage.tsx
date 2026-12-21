@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
-import { GameCard } from '../../components/GameCard';
+import { GameCard, GameGrid } from '../../components/GameCard';
 import gridStyles from '../../components/GameCard.module.css';
 import { pickText } from '../../core/i18n';
 import type { GameManifest } from '../../core/game-engine/types';
-import { familyOf, type GameFamily } from '../../data/families';
+import { FAMILIES, familyOf, type GameFamily } from '../../data/families';
 import type { CategoryId } from '../../data/roadmap';
 import { MANIFESTS } from '../../games/registry';
 import { useLocale, useProfile, useT } from '../platform';
-import { navigate, type Route } from '../router';
+import { href, navigate, type Route } from '../router';
 import styles from './pages.module.css';
 
 const CATEGORIES: CategoryId[] = [
@@ -37,8 +37,7 @@ type LibraryItem =
 
 /**
  * Collapses the (already sorted and filtered) list so that every family appears once, at the
- * position of its first visible member, with all its visible members together. A family with a
- * single visible member is shown as a plain card.
+ * position of its first visible member, with all its visible members together. A single match still leads to the family, with the match first.
  */
 export function groupByFamily(list: readonly GameManifest[]): LibraryItem[] {
   const byFamily = new Map<string, GameManifest[]>();
@@ -54,7 +53,7 @@ export function groupByFamily(list: readonly GameManifest[]): LibraryItem[] {
   for (const m of list) {
     const f = familyOf(m.id);
     const games = f ? byFamily.get(f.id) : undefined;
-    if (!f || !games || games.length < 2) {
+    if (!f || !games) {
       items.push({ kind: 'game', manifest: m });
       continue;
     }
@@ -73,7 +72,7 @@ export function LibraryPage({ route }: { route: Route }) {
   const category = (route.query.get('category') as CategoryId | null) ?? null;
   const sort = (route.query.get('sort') as Sort | null) ?? 'number';
   const filter = (route.query.get('players') as PlayerFilter | null) ?? null;
-  const grouped = route.query.get('group') !== 'off';
+  const selected = FAMILIES.find((f) => f.id === route.segments[1]);
 
   const update = (patch: Record<string, string | undefined>) => {
     const next = {
@@ -81,7 +80,7 @@ export function LibraryPage({ route }: { route: Route }) {
       category: category ?? undefined,
       sort: sort === 'number' ? undefined : sort,
       players: filter ?? undefined,
-      group: grouped ? undefined : 'off',
+
       ...patch,
     };
     navigate('/library', next, true);
@@ -97,6 +96,9 @@ export function LibraryPage({ route }: { route: Route }) {
       if (!needle) return true;
       const haystack = normalizeSearch(
         [
+          m.id,
+          familyOf(m.id)?.name.en,
+          familyOf(m.id)?.name.es,
           m.title.en,
           m.title.es,
           m.tagline.en,
@@ -118,14 +120,22 @@ export function LibraryPage({ route }: { route: Route }) {
     });
   }, [q, category, filter, sort, locale, profile.recent]);
 
-  const items = useMemo<LibraryItem[]>(
-    () =>
-      grouped
-        ? groupByFamily(results)
-        : results.map((manifest) => ({ kind: 'game' as const, manifest })),
-    [grouped, results],
-  );
-
+  const items = useMemo(() => groupByFamily(results), [results]);
+  const query = Object.fromEntries(route.query);
+  if (selected) {
+    const variants = selected.members.map((id) => MANIFESTS.find((m) => m.id === id)!);
+    const matches = new Set(results.map((m) => m.id));
+    variants.sort((a, b) => Number(matches.has(b.id)) - Number(matches.has(a.id)));
+    return (
+      <div className="page">
+        <a className="btn btn-ghost" href={href('/library', query)}>
+          ← {t('game.back')}
+        </a>
+        <h1 className="page-title">{pickText(selected.name, locale)}</h1>
+        <GameGrid manifests={variants} showVariants />
+      </div>
+    );
+  }
   return (
     <div className="page">
       <h1 className="page-title">{t('library.title')}</h1>
@@ -157,14 +167,6 @@ export function LibraryPage({ route }: { route: Route }) {
           <option value="name">{t('library.sort.name')}</option>
           <option value="recent">{t('library.sort.recent')}</option>
         </select>
-        <button
-          type="button"
-          className="chip"
-          aria-pressed={grouped}
-          onClick={() => update({ group: grouped ? 'off' : undefined })}
-        >
-          {t('library.group')}
-        </button>
       </div>
       <div className={styles.chips} role="group" aria-label={t('home.categories')}>
         <button
@@ -201,7 +203,7 @@ export function LibraryPage({ route }: { route: Route }) {
         ))}
       </div>
       <p className="muted" style={{ marginBottom: 'var(--space-4)' }} aria-live="polite">
-        {t('library.results', { count: results.length })}
+        {t('library.results', { count: items.length })}
       </p>
       {results.length > 0 ? (
         <div className={gridStyles.grid}>
@@ -209,24 +211,12 @@ export function LibraryPage({ route }: { route: Route }) {
             item.kind === 'game' ? (
               <GameCard key={item.manifest.id} manifest={item.manifest} />
             ) : (
-              <section
-                key={`family-${item.family.id}`}
-                className={styles.family}
-                aria-labelledby={`family-${item.family.id}`}
-                data-family={item.family.id}
-              >
-                <h2 id={`family-${item.family.id}`} className={styles.familyTitle}>
-                  {pickText(item.family.name, locale)}
-                  <span className={styles.familyCount}>
-                    {t('library.variants', { count: item.games.length })}
-                  </span>
-                </h2>
-                <div className={gridStyles.grid}>
-                  {item.games.map((m) => (
-                    <GameCard key={m.id} manifest={m} />
-                  ))}
-                </div>
-              </section>
+              <GameCard
+                key={item.family.id}
+                family={item.family}
+                manifest={item.games[0]!}
+                query={query}
+              />
             ),
           )}
         </div>

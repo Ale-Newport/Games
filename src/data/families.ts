@@ -25,7 +25,7 @@ export const FAMILIES: readonly GameFamily[] = [
   {
     id: 'five-in-a-row',
     name: { en: 'Five in a Row', es: 'Cinco en línea' },
-    members: ['gomoku', 'renju', 'pente'],
+    members: ['gomoku', 'renju'],
   },
   {
     id: 'reversi',
@@ -55,11 +55,6 @@ export const FAMILIES: readonly GameFamily[] = [
     members: ['shogi', 'dobutsu-shogi'],
   },
   {
-    id: 'xiangqi',
-    name: { en: 'Xiangqi & Janggi', es: 'Xiangqi y Janggi' },
-    members: ['xiangqi', 'janggi'],
-  },
-  {
     id: 'go',
     name: { en: 'Go', es: 'Go' },
     members: ['go-9x9', 'go-13x13', 'go-19x19'],
@@ -76,33 +71,13 @@ export const FAMILIES: readonly GameFamily[] = [
   },
   {
     id: 'nim',
-    name: { en: 'Nim & Take-Away Games', es: 'Nim y juegos de sustracción' },
-    members: ['nim', 'misere-nim', 'wythoff', 'subtraction-game'],
-  },
-  {
-    id: 'domino-tiling',
-    name: { en: 'Domino Placement', es: 'Colocación de dominós' },
-    members: ['domineering', 'cram'],
-  },
-  {
-    id: 'clobber',
-    name: { en: 'Capture-Jump Games', es: 'Juegos de salto y captura' },
-    members: ['clobber', 'konane'],
+    name: { en: 'Nim', es: 'Nim' },
+    members: ['nim', 'misere-nim'],
   },
   {
     id: 'tafl',
     name: { en: 'Tafl', es: 'Tafl' },
     members: ['hnefatafl', 'tablut'],
-  },
-  {
-    id: 'hunt',
-    name: { en: 'Hunt Games', es: 'Juegos de caza' },
-    members: ['fox-and-geese', 'bagh-chal'],
-  },
-  {
-    id: 'mancala',
-    name: { en: 'Mancala', es: 'Mancala' },
-    members: ['kalah', 'oware', 'bao', 'congkak'],
   },
   {
     id: 'halma',
@@ -150,14 +125,9 @@ export const FAMILIES: readonly GameFamily[] = [
     members: ['minesweeper', 'minesweeper-no-guess'],
   },
   {
-    id: 'code-breaking',
-    name: { en: 'Code Breaking', es: 'Descifrar códigos' },
-    members: ['code-breaker', 'bulls-and-cows'],
-  },
-  {
     id: 'sliding',
-    name: { en: 'Sliding Puzzles', es: 'Puzles deslizantes' },
-    members: ['eight-puzzle', 'fifteen-puzzle', 'klotski', 'traffic-jam'],
+    name: { en: 'Sliding Numbers', es: 'Números deslizantes' },
+    members: ['eight-puzzle', 'fifteen-puzzle'],
   },
   {
     id: 'sorting',
@@ -171,18 +141,13 @@ export const FAMILIES: readonly GameFamily[] = [
   },
   {
     id: 'merge',
-    name: { en: 'Number Merging', es: 'Fusionar números' },
-    members: ['game-2048', 'threes', 'fibonacci-2048'],
+    name: { en: '2048', es: '2048' },
+    members: ['game-2048', 'fibonacci-2048'],
   },
   {
     id: 'backgammon',
     name: { en: 'Backgammon', es: 'Backgammon' },
     members: ['backgammon', 'narde'],
-  },
-  {
-    id: 'ancient-race',
-    name: { en: 'Ancient Race Games', es: 'Juegos de carreras antiguos' },
-    members: ['royal-game-of-ur', 'senet'],
   },
   {
     id: 'cross-and-circle',
@@ -200,11 +165,6 @@ export const FAMILIES: readonly GameFamily[] = [
     members: ['block-dominoes', 'draw-dominoes', 'all-fives-dominoes'],
   },
   {
-    id: 'mahjong',
-    name: { en: 'Mahjong', es: 'Mahjong' },
-    members: ['mahjong-solitaire', 'riichi-mahjong'],
-  },
-  {
     id: 'rock-paper-scissors',
     name: { en: 'Rock Paper Scissors', es: 'Piedra, papel o tijera' },
     members: ['rock-paper-scissors', 'rpsls'],
@@ -213,11 +173,6 @@ export const FAMILIES: readonly GameFamily[] = [
     id: 'bricks',
     name: { en: 'Brick Breakers', es: 'Rompeladrillos' },
     members: ['breakout', 'brick-breaker'],
-  },
-  {
-    id: 'invaders',
-    name: { en: 'Fixed Shooters', es: 'Matamarcianos' },
-    members: ['invaders', 'diving-swarm'],
   },
   {
     id: 'snake',
@@ -240,34 +195,9 @@ export const FAMILIES: readonly GameFamily[] = [
     members: ['crossing', 'endless-crossing'],
   },
   {
-    id: 'platformer',
-    name: { en: 'Platformers', es: 'Plataformas' },
-    members: ['platformer', 'precision-platformer'],
-  },
-  {
     id: 'survey',
     name: { en: 'Survey Trivia', es: 'Trivia de encuestas' },
     members: ['rare-answer-dive', 'crowd-answer-climb'],
-  },
-  {
-    id: 'quiz',
-    name: { en: 'Timed Quizzes', es: 'Tests contrarreloj' },
-    members: ['quiz-arcade', 'world-quiz'],
-  },
-  {
-    id: 'semantic',
-    name: { en: 'Meaning Games', es: 'Juegos de significado' },
-    members: ['word-rank', 'word-warmth'],
-  },
-  {
-    id: 'geo-guess',
-    name: { en: 'Country Guessers', es: 'Adivina el país' },
-    members: ['country-shape', 'flag-reveal', 'globe-hot-cold'],
-  },
-  {
-    id: 'drawing',
-    name: { en: 'Drawing Games', es: 'Juegos de dibujo' },
-    members: ['sketch-guess', 'draw-telephone'],
   },
 ];
 

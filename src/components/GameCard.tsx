@@ -1,4 +1,5 @@
 import { Bot, Heart, Play, RotateCcw, Users } from 'lucide-react';
+import { familyOf, type GameFamily } from '../data/families';
 import { href } from '../app/router';
 import { useLocale, usePlatform, useProfile, useT } from '../app/platform';
 import { pickText } from '../core/i18n';
@@ -11,7 +12,17 @@ export function playersLabel(t: ReturnType<typeof useT>, players: GameManifest['
   return t('card.players', { min: players.min, max: players.max });
 }
 
-export function GameCard({ manifest }: { manifest: GameManifest }) {
+export function GameCard({
+  manifest,
+  family,
+  query,
+  variant,
+}: {
+  manifest: GameManifest;
+  family?: GameFamily;
+  query?: Record<string, string>;
+  variant?: boolean;
+}) {
   const t = useT();
   const locale = useLocale();
   const profile = useProfile();
@@ -19,8 +30,9 @@ export function GameCard({ manifest }: { manifest: GameManifest }) {
   const stats = profile.stats[manifest.id];
   const favorite = profile.favorites.includes(manifest.id);
   const hasSave = manifest.id in profile.saves;
-  const title = pickText(manifest.title, locale);
-  const gameHref = href(`/game/${manifest.id}`);
+  const title = pickText(family?.name ?? manifest.title, locale);
+  const variants = family && t('library.variants', { count: family.members.length });
+  const gameHref = family ? href(`/library/${family.id}`, query) : href(`/game/${manifest.id}`);
 
   let record: string | null = null;
   if (stats && manifest.scoring && stats.bestScore !== undefined) {
@@ -30,7 +42,11 @@ export function GameCard({ manifest }: { manifest: GameManifest }) {
   }
 
   return (
-    <article className={styles.card} data-testid={`game-card-${manifest.id}`}>
+    <article
+      data-family={family?.id}
+      className={styles.card}
+      data-testid={`game-card-${manifest.id}`}
+    >
       <a href={gameHref} className={styles.previewLink} tabIndex={-1} aria-hidden="true">
         <img
           className={styles.preview}
@@ -40,11 +56,14 @@ export function GameCard({ manifest }: { manifest: GameManifest }) {
           width={320}
           height={200}
         />
-        <span className={styles.number}>#{String(manifest.number).padStart(3, '0')}</span>
+        <span className={styles.number}>
+          {variants ?? '#' + String(manifest.number).padStart(3, '0')}
+        </span>
       </a>
       <button
         type="button"
         className={`${styles.favorite} ${favorite ? styles.favoriteOn : ''}`}
+        title={pickText(manifest.title, locale)}
         aria-pressed={favorite}
         aria-label={favorite ? t('card.unfavorite') : t('card.favorite')}
         onClick={() => profiles.toggleFavorite(manifest.id)}
@@ -60,6 +79,7 @@ export function GameCard({ manifest }: { manifest: GameManifest }) {
         </h3>
         <p className={styles.tagline}>{pickText(manifest.tagline, locale)}</p>
         <ul className={styles.meta}>
+          {variant && <li>{manifest.sessionMinutes} min</li>}
           <li>
             <Users size={14} aria-hidden="true" /> {playersLabel(t, manifest.players)}
           </li>
@@ -89,10 +109,10 @@ export function GameCard({ manifest }: { manifest: GameManifest }) {
           <a
             href={gameHref}
             className="btn btn-primary"
-            aria-label={`${t(hasSave ? 'card.continue' : 'card.play')}: ${title}`}
+            aria-label={`${variants ?? t(hasSave ? 'card.continue' : 'card.play')}: ${title}`}
           >
             {hasSave ? <RotateCcw size={16} /> : <Play size={16} />}
-            {t(hasSave ? 'card.continue' : 'card.play')}
+            {variants ?? t(hasSave ? 'card.continue' : 'card.play')}
           </a>
         </div>
       </div>
@@ -100,11 +120,30 @@ export function GameCard({ manifest }: { manifest: GameManifest }) {
   );
 }
 
-export function GameGrid({ manifests }: { manifests: readonly GameManifest[] }) {
+export function GameGrid({
+  manifests,
+  showVariants = false,
+}: {
+  manifests: readonly GameManifest[];
+  showVariants?: boolean;
+}) {
+  const seen = new Set<string>();
+  const entries = manifests.filter((m) => {
+    const f = familyOf(m.id);
+    if (!f || showVariants) return true;
+    if (seen.has(f.id)) return false;
+    seen.add(f.id);
+    return true;
+  });
   return (
     <div className={styles.grid}>
-      {manifests.map((m) => (
-        <GameCard key={m.id} manifest={m} />
+      {entries.map((m) => (
+        <GameCard
+          key={m.id}
+          manifest={m}
+          variant={showVariants}
+          family={showVariants ? undefined : familyOf(m.id)}
+        />
       ))}
     </div>
   );

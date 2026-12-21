@@ -38,9 +38,22 @@ describe('game families', () => {
     for (const i of items) if (i.kind === 'game') expect(familyOf(i.manifest.id)).toBeUndefined();
   });
 
-  it('shows a family with a single visible member as a plain card', () => {
+  it('shows a family with a single visible member as a family card', () => {
     const only = MANIFESTS.filter((m) => m.id === 'chess960' || m.id === 'tic-tac-toe');
     const items = groupByFamily(only);
-    expect(items.every((i) => i.kind === 'game')).toBe(true);
+    expect(items.every((i) => i.kind === 'family')).toBe(true);
   });
+});
+
+it('keeps distinct games separate even when they share assets or a genre', () => {
+  for (const id of [
+    'draw-telephone',
+    'sketch-guess',
+    'globe-hot-cold',
+    'threes',
+    'mahjong-solitaire',
+    'senet',
+    'traffic-jam',
+  ])
+    expect(familyOf(id)).toBeUndefined();
 });
