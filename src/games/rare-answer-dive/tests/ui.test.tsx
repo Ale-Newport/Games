@@ -252,3 +252,34 @@ it('cancels the bot answer when switching to a new run at the same prompt', asyn
   expect(screen.queryByTestId('sv-reveal')).toBeNull();
   expect(screen.getByTestId('sv-input')).toHaveProperty('disabled', true);
 });
+
+it('resumes a partial preview and safely ignores a mismatched player checkpoint', async () => {
+  vi.useFakeTimers();
+  const setup = createTestServices({ launchParams: { deal: '42' } });
+  const view = render(<Game services={setup.services} />);
+  await settle(0);
+  fireEvent.click(screen.getByTestId('sv-unlimited'));
+  const q = screen.getByTestId('sv-question').textContent;
+  await settle(1900);
+  fireEvent.click(screen.getByTestId('sv-menu-btn'));
+  const saved = setup.getSaved() as { turn: unknown };
+  fireEvent.click(screen.getByTestId('sv-resume'));
+  await settle(1000);
+  expect(screen.getByTestId('sv-input')).toHaveProperty('disabled', true);
+  await settle(100);
+  expect(screen.getByTestId('sv-input')).toHaveProperty('disabled', false);
+  view.unmount();
+  const again = createTestServices(
+    {},
+    {
+      ...saved,
+      turn: { phase: 'answer', player: 1, prompt: 0, remainingMs: 1000, draft: 'wrong player' },
+    },
+  );
+  render(<Game services={again.services} />);
+  await settle(0);
+  fireEvent.click(screen.getByTestId('sv-resume'));
+  expect(screen.getByTestId('sv-question').textContent).toBe(q);
+  expect(screen.getByTestId('sv-input')).toHaveProperty('value', '');
+  expect(screen.getByTestId('sv-input')).toHaveProperty('disabled', true);
+});

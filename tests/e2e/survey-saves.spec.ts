@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { freshStart, expectNoHorizontalOverflow } from './helpers';
+import { freshStart, expectNoHorizontalOverflow, waitForStored } from './helpers';
 
 for (const game of ['rare-answer-dive', 'crowd-answer-climb']) {
   test(
@@ -27,6 +27,36 @@ for (const game of ['rare-answer-dive', 'crowd-answer-climb']) {
       await page.reload();
       await el('resume').click();
       await expect(el('pass')).toBeVisible();
+    },
+  );
+}
+
+for (const game of ['rare-answer-dive', 'crowd-answer-climb']) {
+  test(
+    game + ' restores a live Spanish draft and the remaining answer time after a reload',
+    async ({ page }) => {
+      await page.clock.install();
+      await freshStart(page, '/game/' + game + '?deal=42', 'es');
+      const el = (id: string) => page.getByTestId('sv-' + id);
+      await el('unlimited').click();
+      const question = await el('question').innerText();
+      await page.clock.fastForward(3400);
+      await expect(el('input')).toBeEnabled();
+      await page.clock.fastForward(9500);
+      await el('input').fill('árbol');
+      await waitForStored(
+        page,
+        (v) => !!v && typeof v === 'object' && 'draft' in v && v.draft === 'árbol',
+      );
+      await page.reload();
+      await el('resume').click();
+      await expect(el('question')).toHaveText(question, { useInnerText: true });
+      await expect(el('input')).toHaveValue('árbol');
+      await expect(el('input')).toBeEnabled();
+      await page.clock.fastForward(16500);
+      await expect(el('timeout')).toBeVisible();
+      await el('next').click();
+      await expect(el('input')).toHaveValue('');
     },
   );
 }

@@ -52,3 +52,57 @@ describe('Crowd Answer Climb UI', () => {
     expect(screen.getByTestId('sv-daily-done').textContent).toContain('600');
   });
 });
+
+it('resumes a daily after two misses with the partial answer and only the unspent time', async () => {
+  vi.useFakeTimers();
+  const setup = createTestServices();
+  const view = render(<Game services={setup.services} />);
+  await settle(0);
+  fireEvent.click(screen.getByTestId('sv-daily'));
+  await settle(3000);
+  answer('zzz qqq');
+  answer('zzz vvv');
+  await settle(8400);
+  fireEvent.change(screen.getByTestId('sv-input'), { target: { value: 'appl' } });
+  fireEvent(window, new Event('pagehide'));
+  view.unmount();
+  await settle(60000);
+  const again = createTestServices({}, setup.getSaved());
+  render(<Game services={again.services} />);
+  await settle(0);
+  fireEvent.click(screen.getByTestId('sv-daily'));
+  expect(screen.getByTestId('sv-input')).toHaveProperty('value', 'appl');
+  expect(screen.getByTestId('sv-feedback').textContent).toContain('Last try');
+  expect(screen.getByRole('timer').getAttribute('aria-label')).toBe('17 s');
+  await settle(16500);
+  expect(screen.queryByTestId('sv-timeout')).toBeNull();
+  await settle(100);
+  expect(screen.getByTestId('sv-timeout')).toBeTruthy();
+  expect(again.getSaved()).toMatchObject({ run: { prompt: 1 } });
+  expect(again.getSaved()).not.toHaveProperty('turn.draft');
+});
+
+it('keeps restored party answers behind the handoff and clears them for the next player', async () => {
+  vi.useFakeTimers();
+  const { services } = createTestServices();
+  render(<Game services={services} />);
+  await settle(0);
+  const click = (id: string) => fireEvent.click(screen.getByTestId('sv-' + id));
+  click('party');
+  click('ready');
+  await settle(5000);
+  fireEvent.change(screen.getByTestId('sv-input'), { target: { value: 'private' } });
+  click('menu-btn');
+  click('resume');
+  expect(screen.getByTestId('sv-pass')).toBeTruthy();
+  expect(screen.queryByDisplayValue('private')).toBeNull();
+  await settle(30000);
+  click('ready');
+  expect(screen.getByTestId('sv-input')).toHaveProperty('value', 'private');
+  expect(screen.getByRole('timer').getAttribute('aria-label')).toBe('23 s');
+  await settle(23100);
+  click('next');
+  click('ready');
+  expect(screen.getByTestId('sv-input')).toHaveProperty('value', '');
+  expect(screen.getByTestId('sv-input')).toHaveProperty('disabled', true);
+});

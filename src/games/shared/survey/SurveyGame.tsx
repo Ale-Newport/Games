@@ -52,7 +52,33 @@ export interface SurveyDefinition {
   onFinish: (s: SurveyState, unlock: (id: string) => void, streak: number) => void;
 }
 
+interface Turn {
+  prompt: number;
+  player: number;
+  phase: 'preview' | 'answer';
+  remainingMs: number;
+  draft: string;
+}
+
+// Ignore a stale or damaged optional checkpoint without dropping prior scores.
+function restoreTurn(s: SurveyState, turn?: Turn): Turn | undefined {
+  if (
+    !turn ||
+    turn.player !== s.player ||
+    turn.prompt !== s.prompt ||
+    (turn.phase !== 'preview' && turn.phase !== 'answer') ||
+    typeof turn.draft !== 'string' ||
+    turn.draft.length > 40 ||
+    !Number.isFinite(turn.remainingMs) ||
+    turn.remainingMs < 0 ||
+    turn.remainingMs > (turn.phase === 'preview' ? PREVIEW_SECONDS : SECONDS_PER_PROMPT) * 1000
+  )
+    return;
+  return turn;
+}
+
 interface Saved {
+  turn?: Turn;
   history?: string[];
   run: SurveyState | null;
   names: string[];
@@ -138,6 +164,8 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
   };
   const [now, setNow] = useState(() => Date.now());
   const [typed, setTyped] = useState('');
+  const typedRef = useLatest(typed);
+  const hiddenAt = useRef<number | null>(null);
   const [feedback, setFeedback] = useState<{ text: string; bad: boolean } | null>(null);
   const [shake, setShake] = useState(0);
   const [reveal, setReveal] = useState<{
@@ -185,6 +213,44 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
     void slot.save(next);
   };
 
+  const missText = (misses: number) => {
+    const left = CLIMB_TRIES - misses;
+    return polarity === 'rare'
+      ? tp('miss')
+      : left === 1
+        ? t('common.missLast')
+        : t('common.miss', { left });
+  };
+
+  const checkpoint = (s: SurveyState, draft: string) => {
+    const phase = phaseRef.current;
+    if (mode !== 'play' || s.status !== 'playing' || (phase !== 'answer' && phase !== 'preview'))
+      return;
+    const remainingMs = Math.max(0, deadlineRef.current - (hiddenAt.current ?? Date.now()));
+    persist({
+      run: s,
+      turn: {
+        prompt: s.prompt,
+        player: s.player,
+        phase,
+        remainingMs,
+        draft: phase === 'answer' ? draft : '',
+      },
+    });
+  };
+
+  const showPrompt = (s: SurveyState, m: Mode) => {
+    const prior = savedRef.current;
+    const turn = m === 'play' && prior.run === s ? restoreTurn(s, prior.turn) : undefined;
+    const now = Date.now();
+    const phase = turn?.phase ?? 'preview';
+    setPhase(phase);
+    setTyped(phase === 'answer' ? (turn?.draft ?? '') : '');
+    if (phase === 'answer' && s.misses) setFeedback({ bad: true, text: missText(s.misses) });
+    setDeadline(now + (turn?.remainingMs ?? PREVIEW_SECONDS * 1000));
+    setNow(now);
+  };
+
   const beginTurn = (s: SurveyState, m: Mode) => {
     setTyped('');
     setFeedback(null);
@@ -194,9 +260,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
       setPhase('pass');
       return;
     }
-    setPhase('preview');
-    setDeadline(Date.now() + PREVIEW_SECONDS * 1000);
-    setNow(Date.now());
+    showPrompt(s, m);
   };
 
   const start = (s: SurveyState, m: Mode) => {
@@ -208,7 +272,19 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
     if (m === 'play') {
       const prior = savedRef.current;
       const partyNames = s === prior.run && prior.partyNames ? prior.partyNames : names(s.players);
-      persist({ run: s, partyNames: s.kind === 'party' ? partyNames : [] });
+      const turn =
+        s === prior.run
+          ? restoreTurn(s, prior.turn)
+          : s.players > 1
+            ? undefined
+            : {
+                phase: 'preview' as const,
+                prompt: s.prompt,
+                player: s.player,
+                draft: '',
+                remainingMs: PREVIEW_SECONDS * 1000,
+              };
+      persist({ run: s, turn, partyNames: s.kind === 'party' ? partyNames : [] });
     }
   };
 
@@ -255,7 +331,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
       ...(savedRef.current.history ?? []).filter((id) => !s.prompts.includes(id)),
       ...s.prompts,
     ];
-    persist({ run: null, daily, lastDaily, history });
+    persist({ run: null, turn: undefined, daily, lastDaily, history });
     svc.recordResult({ outcome: 'complete', score, mode: s.kind });
     def.onFinish(s, (id) => svc.unlockAchievement(id), dailyStreak(daily, todayKey()));
   };
@@ -273,7 +349,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
     setPhase('reveal');
     setFeedback(null);
     if (next.status === 'done') finishRun(next);
-    else if (mode === 'play') persist({ run: next });
+    else if (mode === 'play') persist({ run: next, turn: undefined });
   };
 
   const submit = (text: string) => {
@@ -292,17 +368,8 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
       return;
     }
     setRun(state);
-    const left = CLIMB_TRIES - state.misses;
-    setFeedback({
-      bad: true,
-      text:
-        polarity === 'rare'
-          ? tp('miss')
-          : left === 1
-            ? t('common.missLast')
-            : t('common.miss', { left }),
-    });
-    if (mode === 'play') persist({ run: state });
+    setFeedback({ bad: true, text: missText(state.misses) });
+    checkpoint(state, '');
   };
 
   const next = () => {
@@ -318,20 +385,25 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
   // The clock: preview → answer → timeout.
   useEffect(() => {
     if (!run || run.status !== 'playing' || (phase !== 'preview' && phase !== 'answer')) return;
-    let hiddenAt = document.hidden ? Date.now() : null;
+    hiddenAt.current = document.hidden ? Date.now() : null;
+    const saveTurn = () => {
+      if (runRef.current === run && phaseRef.current === phase) checkpoint(run, typedRef.current);
+    };
     const visibilityChanged = () => {
       if (document.hidden) {
-        hiddenAt ??= Date.now();
-      } else if (hiddenAt !== null) {
+        hiddenAt.current ??= Date.now();
+        saveTurn();
+      } else if (hiddenAt.current !== null) {
         const resumedAt = Date.now();
-        setDeadline(deadlineRef.current + Math.max(0, resumedAt - hiddenAt));
+        setDeadline(deadlineRef.current + Math.max(0, resumedAt - hiddenAt.current));
         setNow(resumedAt);
-        hiddenAt = null;
+        hiddenAt.current = null;
       }
     };
+    window.addEventListener('pagehide', saveTurn);
     document.addEventListener('visibilitychange', visibilityChanged);
     const id = window.setInterval(() => {
-      if (hiddenAt !== null || document.hidden) return;
+      if (hiddenAt.current !== null || document.hidden) return;
       const nowMs = Date.now();
       setNow(nowMs);
       const s = runRef.current;
@@ -341,7 +413,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
         if (ph === 'preview') {
           setPhase('answer');
           setDeadline(nowMs + SECONDS_PER_PROMPT * 1000);
-          window.setTimeout(() => inputRef.current?.focus(), 0);
+          checkpoint(s, '');
         } else {
           setFeedback(null);
           commit(applyAction(s, 'timeout'), null);
@@ -357,9 +429,15 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
     return () => {
       window.clearInterval(id);
       document.removeEventListener('visibilitychange', visibilityChanged);
+      window.removeEventListener('pagehide', saveTurn);
+      saveTurn();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [run, phase]);
+  }, [run, phase, mode]);
+
+  useEffect(() => {
+    if (phase === 'answer' && mode !== 'watch') inputRef.current?.focus();
+  }, [phase, mode, shake]);
 
   // Watch the AI: it "types" its answer a moment into the clock.
   useEffect(() => {
@@ -402,6 +480,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
   }, [mode, run?.prompt, run?.player, run?.status, phase]);
 
   const toMenu = () => {
+    if (run) checkpoint(run, typed);
     setMode('menu');
     setRun(null);
     setReveal(null);
@@ -780,11 +859,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => {
-                setPhase('preview');
-                setDeadline(Date.now() + PREVIEW_SECONDS * 1000);
-                setNow(Date.now());
-              }}
+              onClick={() => showPrompt(s, mode)}
               data-testid="sv-ready"
             >
               {t('play.imReady')}
@@ -868,7 +943,10 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
                   key={shake}
                   className={`input ${styles.answerInput} ${shake ? styles.shake : ''}`}
                   value={typed}
-                  onChange={(e) => setTyped(e.target.value)}
+                  onChange={(e) => {
+                    setTyped(e.target.value);
+                    checkpoint(s, e.target.value);
+                  }}
                   placeholder={t('play.placeholder')}
                   disabled={phase !== 'answer' || mode === 'watch'}
                   autoComplete="off"
