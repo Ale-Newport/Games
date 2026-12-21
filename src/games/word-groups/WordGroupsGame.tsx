@@ -4,8 +4,10 @@
  * mistakes left as dots, shuffle / deselect / submit, feedback toasts, and the end reveal with a
  * share grid. Keyboard: arrows move, Space/Enter toggles a tile, S submits, D deselects.
  */
-import { Bot, CalendarDays, Copy, RotateCcw, Shuffle as ShuffleIcon } from 'lucide-react';
+import { Bot, CalendarDays, RotateCcw, Shuffle as ShuffleIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ShareResult } from '../../components/ShareResult';
+import { href } from '../../app/router';
 import { randomSeed } from '../../core/game-engine/random';
 import { useLatest } from '../../core/game-engine/hooks';
 import type { GameServices } from '../../core/game-engine/types';
@@ -77,7 +79,7 @@ export function WordGroupsGame({
   const [toast, setToast] = useState<Feedback | null>(null);
   const [shake, setShake] = useState(0);
   const [focus, setFocus] = useState(0);
-  const [copied, setCopied] = useState(false);
+
   const stateRef = useRef<GroupsState | null>(null);
   // The watching AI reads the puzzle's own language (Spanish puzzles with Spanish vectors).
   const aiLang = state ? puzzleById(state.puzzleId).lang : lang;
@@ -111,7 +113,7 @@ export function WordGroupsGame({
     setState(s);
     setMode(m);
     setToast(null);
-    setCopied(false);
+
     setFocus(0);
     if (m === 'play') persist({ state: s });
   };
@@ -216,6 +218,9 @@ export function WordGroupsGame({
 
   // ---------------------------------------------------------------- menu
   if (mode === 'menu' || !state) {
+    const invited = [...puzzlesFor('en'), ...puzzlesFor('es')].find(
+      (x) => x.id === services.launchParams.board,
+    );
     const today = dailyPuzzle(lang, gameNumber());
     const resume = saved.state && saved.state.status === 'playing' ? saved.state : null;
     return (
@@ -223,6 +228,18 @@ export function WordGroupsGame({
         <div className={shared.menuCard}>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
           <p className="muted">{t('menu.subtitle')}</p>
+          {invited && (
+            <button
+              className="btn btn-primary"
+              data-testid="wg2-invite"
+              onClick={() => {
+                setLang(invited.lang);
+                start(invited.id, 'play');
+              }}
+            >
+              {locale === 'es' ? 'Jugar al reto compartido' : 'Play shared puzzle'} · {invited.id}
+            </button>
+          )}
           {resume && (
             <button
               type="button"
@@ -295,14 +312,6 @@ export function WordGroupsGame({
   const p = puzzleById(s.puzzleId);
   const over = s.status !== 'playing';
   const bars = over ? revealOrder(s) : s.solved;
-  const share = () => {
-    const text = `${t('title')} · ${p.id}\n${shareGrid(s)}`;
-    void navigator.clipboard?.writeText(text).then(
-      () => setCopied(true),
-      () => setCopied(false),
-    );
-  };
-
   return (
     <div className={styles.wrap} data-testid="wg2-play">
       <p className={styles.instructions}>{t('play.instructions')}</p>
@@ -402,16 +411,27 @@ export function WordGroupsGame({
             {shareGrid(s)}
           </pre>
           <div className={shared.menuActions}>
-            <button type="button" className="btn" onClick={share} data-testid="wg2-share">
-              <Copy size={16} /> {copied ? t('end.copied') : t('end.share')}
-            </button>
+            {mode === 'play' && (
+              <div data-testid="wg2-share">
+                <ShareResult
+                  title={t('title') + ' · ' + p.id}
+                  heading={s.solved.length + '/4'}
+                  lines={shareGrid(s).split('\n')}
+                  url={new URL(href('/game/word-groups', { board: p.id }), location.href).href}
+                  locale={locale}
+                />
+              </div>
+            )}
             <button
               type="button"
               className="btn btn-primary"
               onClick={() => {
                 const list = puzzlesFor(p.lang);
                 start(
-                  list[(list.indexOf(p) + 1) % list.length]!.id,
+                  (
+                    (mode === 'play' && list.find((x) => x.id !== p.id && !saved.results[x.id])) ||
+                    list[(list.indexOf(p) + 1) % list.length]!
+                  ).id,
                   mode === 'watch' ? 'watch' : 'play',
                 );
               }}

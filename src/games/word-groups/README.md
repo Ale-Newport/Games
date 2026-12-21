@@ -5,7 +5,7 @@ every puzzle is original to this project, in English and in Spanish).
 
 | File                       | Role                                                              |
 | -------------------------- | ----------------------------------------------------------------- |
-| `puzzles.ts`               | 16 English and 12 Spanish puzzles (four groups, levels 0–3)       |
+| `puzzles.ts`               | 28 English and 24 Spanish puzzles (four groups, levels 0–3)       |
 | `engine.ts`                | Pure rules: select, submit, one away, mistakes, shuffle, share    |
 | `ai.ts`, `ai-adapter.ts`   | Meaning clusterer (shared word vectors); `GameEnvironment`        |
 | `WordGroupsGame.tsx` + CSS | Menu with every puzzle, grid, coloured bars, controls, end reveal |
@@ -44,10 +44,9 @@ from the picker (solved ones green, missed ones red), Watch the AI. Unfinished p
 Config `{ puzzle?, lang? }`; actions `g:A+B+C+D` (four remaining words, sorted, not tried
 before). Reward 1 − 0.2 × mistakes on a solve, 0 on a loss. Agents: random and the meaning
 clusterer, which submits the four words with the highest average pairwise vector similarity
-(the puzzle's language: GloVe vectors for English, fastText vectors for Spanish). It finds about
-one group per English puzzle (16 groups over the 16 English puzzles in tests) and about two per
-Spanish puzzle (25 over 12; it found none when it read Spanish words with English vectors), and
-rarely solves wordplay — a fair picture of plain semantic baselines.
+(the puzzle's language: GloVe vectors for English, fastText vectors for Spanish). It can find semantic links but struggles with wordplay.
+
+Share a solved or missed board with its board ID and a spoiler-free grid. Next selects the first unplayed board in that language, then cycles through the list.
 
 ### Tests
 
