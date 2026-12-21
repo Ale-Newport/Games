@@ -7,6 +7,13 @@ import { decide } from '../ai';
 import { type Action, type Fading } from '../engine';
 import { Game } from '../Game';
 
+// The deal fixes the board, but the AI has an independent random stream.
+// Pin that stream too so the scripted player always gets a placement turn.
+vi.mock('../../../core/game-engine/random', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../core/game-engine/random')>()),
+  randomSeed: () => 6,
+}));
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
