@@ -58,5 +58,5 @@ test('expanded Spanish invitations resolve the new IDs without overwriting an ac
   await expect(el('question')).toHaveText('Nombra algo que se use para jugar a un juego de mesa');
   await el('menu-btn').click();
   await el('resume').click();
-  await expect(el('question')).toHaveText(saved);
+  await expect(el('question')).toHaveText(saved, { useInnerText: true });
 });
