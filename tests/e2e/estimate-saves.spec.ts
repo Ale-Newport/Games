@@ -190,3 +190,60 @@ for (const [game, prefix] of [
     },
   );
 }
+
+test('Equation Guess keeps separate incomplete rows for two sizes and a daily', async ({
+  page,
+}) => {
+  await freshStart(page, '/game/equation-guess', 'es');
+  const el = (id: string) => page.getByTestId('eq-' + id);
+  await el('daily').click();
+  await page.keyboard.type('12+');
+  await el('pause').click();
+  for (const [size, text] of [
+    ['mini', '4+'],
+    ['hard', '15+'],
+  ] as const) {
+    await el('size-' + size).click();
+    await el('endless').click();
+    await page.keyboard.type(text);
+    await el('pause').click();
+  }
+  await waitForStored(page, (v) => (v as { paused?: unknown[] })?.paused?.length === 2);
+  await page.reload();
+  await el('resume').click();
+  await expect(el('row-0')).toHaveText('15+');
+  await el('end').click();
+  await el('size-mini').click();
+  await el('endless').click();
+  await expect(el('row-0')).toHaveText('4+');
+  await el('pause').click();
+  await el('daily').click();
+  await expect(el('row-0')).toHaveText('12+');
+  await expectNoHorizontalOverflow(page);
+});
+
+test('Aerial Eye keeps a daily photo and its first pick across difficulty changes', async ({
+  page,
+}) => {
+  await freshStart(page, '/game/aerial-eye', 'es');
+  const el = (id: string) => page.getByTestId('ae-' + id);
+  await el('daily').click();
+  await expect(el('photo')).toBeVisible();
+  await el('option-0').click();
+  const correct = await el('reveal').isVisible();
+  const option = await el('option-0').textContent();
+  await el('pause').click();
+  for (const difficulty of ['easy', 'hard']) {
+    await el('diff-' + difficulty).click();
+    await el('endless').click();
+    await el('pause').click();
+  }
+  await waitForStored(page, (v) => (v as { paused?: unknown[] })?.paused?.length === 2);
+  await page.reload();
+  await el('saved').locator('summary').click();
+  await expect(el('saved').getByRole('button')).toHaveCount(3);
+  await el('daily').click();
+  await expect(el('option-0')).toHaveText(option!);
+  await expect(el(correct ? 'reveal' : 'wrong')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+});

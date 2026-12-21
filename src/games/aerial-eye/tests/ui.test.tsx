@@ -79,3 +79,35 @@ describe('Aerial Eye UI', () => {
     await waitFor(() => expect(screen.getByTestId(/^ae-(results|menu)$/)).toBeTruthy());
   });
 });
+
+it('restores daily progress independently of endless play', async () => {
+  const { services, calls } = createTestServices();
+  const el = (key: string) => screen.getByTestId('ae-' + key);
+  const open = async () => {
+    const view = render(<Game services={services} />);
+    await screen.findByTestId('ae-menu', {}, { timeout: 15000 });
+    return view;
+  };
+  const first = await open();
+  fireEvent.click(el('daily'));
+  const round = dailyRounds()[0]!;
+  const index = round.options.findIndex((o) => o !== round.target);
+  fireEvent.click(el('option-' + index));
+  const read = () => (el('option-' + index) as HTMLButtonElement).disabled;
+  const pending = read();
+  expect(pending).toBe(true);
+  first.unmount();
+  const second = await open();
+  fireEvent.click(el('endless'));
+  second.unmount();
+  await open();
+  fireEvent.click(el('daily'));
+  expect(read()).toEqual(pending);
+  fireEvent.click(el('pause'));
+  expect(el('saved')).toBeTruthy();
+  fireEvent.click(el('endless'));
+  fireEvent.click(el('end'));
+  fireEvent.click(el('resume'));
+  expect(read()).toEqual(pending);
+  expect(calls.results).toHaveLength(0);
+});

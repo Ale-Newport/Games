@@ -100,6 +100,7 @@ describe('Equation Guess UI', () => {
     render(<Game services={again.services} />);
     fireEvent.click(await screen.findByTestId('eq-resume', {}, { timeout: 20_000 }));
     expect(rowText(0)).toBe(answerShown);
+    expect(rowText(1)).toBe('');
     // Five more wrong guesses lose the puzzle and show the answer.
     const answer = current((again.getSaved() as { session: Session }).session).answer;
     const wrong = DATA.six.filter((a) => a !== answer && a !== guess).slice(0, 5);
@@ -147,4 +148,34 @@ it('counts only equations matching the visible marks and restores Seven in anoth
   fireEvent.keyDown(window, { key: 'Enter' });
   expect(screen.getByTestId('eq-reveal')).toBeTruthy();
   expect(screen.queryByTestId('eq-candidates')).toBeNull();
+});
+
+it('restores daily progress independently of endless play', async () => {
+  const { services, calls } = createTestServices();
+  const el = (key: string) => screen.getByTestId('eq-' + key);
+  const open = async () => {
+    const view = render(<Game services={services} />);
+    await screen.findByTestId('eq-menu', {}, { timeout: 15000 });
+    return view;
+  };
+  const first = await open();
+  fireEvent.click(el('daily'));
+  typeKeys('12+');
+  const read = () => rowText(0);
+  const pending = read();
+  expect(pending).toBe('12+');
+  first.unmount();
+  const second = await open();
+  fireEvent.click(el('endless'));
+  second.unmount();
+  await open();
+  fireEvent.click(el('daily'));
+  expect(read()).toEqual(pending);
+  fireEvent.click(el('pause'));
+  expect(el('saved')).toBeTruthy();
+  fireEvent.click(el('endless'));
+  fireEvent.click(el('end'));
+  fireEvent.click(el('resume'));
+  expect(read()).toEqual(pending);
+  expect(calls.results).toHaveLength(0);
 });

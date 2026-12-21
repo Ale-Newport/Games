@@ -4,16 +4,21 @@ import type { SaveSlot } from '../../../core/game-engine/types';
 import { runs, switchRun, type TimedRun } from './runs';
 import { useDraftCheckpoint } from './useDraftCheckpoint';
 
-interface Selection {
-  difficulty: string;
-  topic: string;
-}
-interface NumericSave<T> extends Selection {
+type Selection =
+  | { difficulty: string; topic: string }
+  | { difficulty: string; category: string }
+  | { size: string };
+type NumericSave<T> = Selection & {
   session: T | null;
   paused?: T[];
+};
+function matches(a: Selection, b: Selection) {
+  if ('size' in a || 'size' in b) return 'size' in a && 'size' in b && a.size === b.size;
+  if (a.difficulty !== b.difficulty) return false;
+  if ('category' in a || 'category' in b)
+    return 'category' in a && 'category' in b && a.category === b.category;
+  return a.topic === b.topic;
 }
-const matches = (a: Selection, b: Selection) =>
-  a.difficulty === b.difficulty && a.topic === b.topic;
 
 export function useNumericSaves<T extends TimedRun & Selection, S extends NumericSave<T>>(
   slot: SaveSlot<S>,

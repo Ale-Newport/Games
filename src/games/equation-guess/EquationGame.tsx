@@ -1,3 +1,5 @@
+import { useNumericSaves } from '../shared/daily/useNumericSaves';
+import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Equation Guess screens: menu (daily, endless by size, resume, record), the board (rows of
@@ -12,7 +14,6 @@ import {
   Delete,
   Infinity as InfinityIcon,
   Play,
-  RotateCcw,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LoadError } from '../../components/LoadError';
@@ -58,8 +59,10 @@ interface Tally {
   solved: number;
   tries: number;
 }
+type SavedRun = Session & { draft?: string };
 interface Saved {
-  session: Session | null;
+  session: SavedRun | null;
+  paused?: SavedRun[];
   daily: { [day: string]: number };
   seen: string[];
   size: Size;
@@ -97,38 +100,20 @@ export function EquationGame({ services }: GameProps) {
     () => services.saveSlot<Saved>({ schema: 1, validate: isSaved }),
     [services],
   );
-  const [saved, setSaved] = useState<Saved>(EMPTY);
-  const [loaded, setLoaded] = useState(false);
   const [view, setView] = useState<'menu' | 'play' | 'results'>('menu');
   const [session, setSession] = useState<Session | null>(null);
   const [typed, setTyped] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const savedRef = useLatest(saved);
   const sessionRef = useLatest(session);
   const typedRef = useLatest(typed);
   const nextRef = useRef<HTMLButtonElement>(null);
   const today = useDailyNumber(dayNumber());
 
-  useEffect(() => {
-    let alive = true;
-    void slot.load().then((d) => {
-      if (!alive) return;
-      if (d) setSaved(d);
-      setLoaded(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [slot]);
-
-  const persist = (patch: Partial<Saved>) => {
-    const n = { ...savedRef.current, ...patch };
-    savedRef.current = n;
-    setSaved(n);
-    void slot.save(n);
-  };
-
+  const { saved, savedRef, loaded, persist, checkpoint, daily, endless } = useNumericSaves<
+    SavedRun,
+    Saved
+  >(slot, EMPTY, today, isSession);
   const onGuess = () => {
     const s0 = sessionRef.current!;
     const p0 = current(s0);
@@ -141,9 +126,14 @@ export function EquationGame({ services }: GameProps) {
       return;
     }
     if (p0.guesses.includes(g)) {
+      // The submitted duplicate is already on the board. Leave it editable here,
+      // but never restore it as the player's next unsubmitted row.
+      checkpoint.cancel();
+      persist({ session: s0 });
       setError(t('error.repeat'));
       return;
     }
+    checkpoint.cancel();
     const s = submit(s0, g);
     const p = current(s);
     typedRef.current = '';
@@ -193,10 +183,12 @@ export function EquationGame({ services }: GameProps) {
     if (k === 'Backspace') {
       typedRef.current = cur.slice(0, -1);
       setTyped(typedRef.current);
+      checkpoint.queue({ session: { ...s, draft: typedRef.current } });
     } else if (k === 'Enter') onGuess();
     else if (KEYS.includes(k) && cur.length < len) {
       typedRef.current = cur + k;
       setTyped(typedRef.current);
+      checkpoint.queue({ session: { ...s, draft: typedRef.current } });
     }
   };
   const pressRef = useLatest(press);
@@ -226,26 +218,34 @@ export function EquationGame({ services }: GameProps) {
       </p>
     );
 
-  const begin = (s: Session) => {
+  const begin = (run: SavedRun) => {
+    checkpoint.cancel();
+    const { draft, ...s } = run;
     setSession(s);
     sessionRef.current = s;
-    typedRef.current = '';
-    setTyped('');
+    const value =
+      awaiting(s) &&
+      typeof draft === 'string' &&
+      draft.length <= LENGTH[current(s).size] &&
+      [...draft].every((k) => KEYS.includes(k))
+        ? draft
+        : '';
+    typedRef.current = value;
+    setTyped(value);
     setError(null);
     setCopied(false);
     setView('play');
-    persist({ session: s });
+    persist({ session: run });
   };
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
   const startDaily = () => {
-    const r = saved.session;
-    if (r && r.mode === 'daily' && r.day === today && r.status === 'playing') return begin(r);
+    if (daily) return begin(daily);
     begin(newDaily(data, today));
   };
   const startEndless = () => {
     const { size, seen } = savedRef.current;
-    begin(newEndless(data, seedFor(), size, new Set(seen)));
+    begin(endless ?? newEndless(data, seedFor(), size, new Set(seen)));
   };
   const copy = (text: string) =>
     void copyResult(
@@ -266,7 +266,9 @@ export function EquationGame({ services }: GameProps) {
         copied={copied}
         onDaily={startDaily}
         onEndless={startEndless}
-        onResume={() => saved.session && begin(saved.session)}
+        onResume={begin}
+        hasDaily={!!daily}
+        hasEndless={!!endless}
         onPick={persist}
         onShare={copy}
       />
@@ -326,7 +328,6 @@ export function EquationGame({ services }: GameProps) {
               type="button"
               className="btn"
               onClick={() => {
-                persist({ session: null });
                 setView('menu');
               }}
               data-testid="eq-menu-btn"
@@ -356,6 +357,7 @@ export function EquationGame({ services }: GameProps) {
     begin(next(session, data, new Set(savedRef.current.seen)));
   };
   const onEnd = () => {
+    checkpoint.cancel();
     const s = finish(session);
     if (s.count > 0)
       servicesRef.current.recordResult({
@@ -364,7 +366,7 @@ export function EquationGame({ services }: GameProps) {
         mode: `endless:${s.size}`,
       });
     setSession(s);
-    persist({ session: null });
+    persist({ session: s });
     setView(s.count > 0 ? 'results' : 'menu');
   };
 
@@ -382,6 +384,19 @@ export function EquationGame({ services }: GameProps) {
             : t('play.roundN', { n: session.count + (over ? 0 : 1) })}
         </span>
         <span data-testid="eq-total">{t('play.total', { n: session.total })}</span>
+        {session.status === 'playing' && (
+          <button
+            type="button"
+            className="btn"
+            data-testid="eq-pause"
+            onClick={() => {
+              checkpoint.flush();
+              setView('menu');
+            }}
+          >
+            {t('play.pause')}
+          </button>
+        )}
       </div>
       <div className={styles.card}>
         <p className={styles.sizeLine} data-testid="eq-size">
@@ -537,6 +552,8 @@ function Menu({
   onDaily,
   onEndless,
   onResume,
+  hasDaily,
+  hasEndless,
   onPick,
   onShare,
 }: {
@@ -546,14 +563,14 @@ function Menu({
   copied: boolean;
   onDaily: () => void;
   onEndless: () => void;
-  onResume: () => void;
+  onResume: (run: SavedRun) => void;
+  hasDaily: boolean;
+  hasEndless: boolean;
   onPick: (p: Partial<Saved>) => void;
   onShare: (text: string) => void;
 }) {
   const r = saved.record;
   const done = saved.daily[today];
-  const s = saved.session;
-  const resumable = s?.status === 'playing' && !(s.mode === 'daily' && s.day !== today) ? s : null;
   return (
     <div className={shared.menu}>
       <div className={shared.menuCard} data-testid="eq-menu">
@@ -562,28 +579,19 @@ function Menu({
           <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
-        {resumable && (
-          <button
-            type="button"
-            className={`btn ${shared.resume}`}
-            onClick={onResume}
-            data-testid="eq-resume"
-          >
-            <RotateCcw size={16} />
-            <span>
-              {t('menu.resume')}
-              <small>
-                {t('menu.resumeHint', {
-                  mode:
-                    resumable.mode === 'daily'
-                      ? t('play.daily', { n: resumable.day + 1 })
-                      : t(`size.${resumable.size}`),
-                  n: resumable.count + 1,
-                })}
-              </small>
-            </span>
-          </button>
-        )}
+        <ResumeRuns<SavedRun>
+          prefix="eq"
+          saved={saved}
+          today={today}
+          t={t}
+          onResume={onResume}
+          describe={(s) =>
+            s.mode === 'daily'
+              ? t('play.daily', { n: s.day + 1 })
+              : t('play.endless', { size: t('size.' + s.size) })
+          }
+          awaiting={awaiting}
+        />
         <section className={styles.modeCard}>
           <h3>
             <CalendarDays size={18} /> {t('menu.daily', { n: today + 1 })}
@@ -607,7 +615,7 @@ function Menu({
               onClick={onDaily}
               data-testid="eq-daily"
             >
-              <Play size={16} /> {t('menu.start')}
+              <Play size={16} /> {t(hasDaily ? 'menu.resume' : 'menu.start')}
             </button>
           )}
         </section>
@@ -639,7 +647,7 @@ function Menu({
             onClick={onEndless}
             data-testid="eq-endless"
           >
-            <Play size={16} /> {t('menu.start')}
+            <Play size={16} /> {t(hasEndless ? 'menu.resume' : 'menu.start')}
           </button>
         </section>
         <section className={styles.modeCard} data-testid="eq-record">
