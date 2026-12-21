@@ -117,3 +117,34 @@ it('keeps distractors but allows unlimited practice mistakes and shrinks repeate
   expect(tile(4)).toBeTruthy();
   expect(calls.results).toHaveLength(1);
 });
+
+it('charges partial visible intervals but pauses while the tab is hidden', async () => {
+  vi.useFakeTimers();
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+  try {
+    const { services, calls, getSaved } = createTestServices();
+    render(<Game services={services} />);
+    await settle(0);
+    fireEvent.click(screen.getByTestId('qz-start-rainbow'));
+    const elapsed = () => (getSaved() as { attempt: { elapsedMs: number } }).attempt.elapsedMs;
+    await settle(625);
+    const toggle = (v: boolean) => {
+      hidden.mockReturnValue(v);
+      fireEvent(document, new Event('visibilitychange'));
+    };
+    toggle(true);
+    expect(elapsed()).toBe(625);
+    const saves = calls.saves.length;
+    await settle(120000);
+    expect(calls.saves).toHaveLength(saves);
+    expect(calls.results).toHaveLength(0);
+    toggle(false);
+    await settle(1375);
+    expect(elapsed()).toBe(2000);
+    await settle(60000);
+    expect(calls.results).toHaveLength(1);
+    expect(screen.getByTestId('qz-result').getAttribute('data-status')).toBe('timeout');
+  } finally {
+    hidden.mockRestore();
+  }
+});

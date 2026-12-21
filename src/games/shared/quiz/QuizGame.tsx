@@ -245,12 +245,22 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
   // Countdown.
   useEffect(() => {
     if (mode === 'practice' || !state || state.status !== 'playing') return;
-    const id = window.setInterval(() => {
+    // Timers can be throttled while backgrounded. Charge elapsed visible time
+    // and reset the baseline when the page becomes visible again.
+    let last = document.hidden ? null : Math.floor(performance.now());
+    const update = () => {
+      const now = Math.floor(performance.now());
+      const elapsed = last === null ? 0 : now - last;
+      last = document.hidden ? null : now;
       const s = stateRef.current;
-      if (!s || s.status !== 'playing') return;
-      apply(tick(byId.get(s.quizId)!, s, 250));
-    }, 250);
-    return () => window.clearInterval(id);
+      if (elapsed > 0 && s?.status === 'playing') apply(tick(byId.get(s.quizId)!, s, elapsed));
+    };
+    document.addEventListener('visibilitychange', update);
+    const id = window.setInterval(update, 250);
+    return () => {
+      document.removeEventListener('visibilitychange', update);
+      window.clearInterval(id);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, state?.status, state?.quizId]);
 
@@ -293,7 +303,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     const rng = new Rng(state.seed);
     const id = window.setInterval(() => {
       const s = stateRef.current!;
-      if (s.status !== 'playing') return;
+      if (document.hidden || s.status !== 'playing') return;
       if (quiz.format === 'pick') {
         const open = quiz.items.flatMap((it, i) =>
           !s.found[i] && (it.correct !== false || rng.chance(0.05)) ? [i] : [],
@@ -642,7 +652,13 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
           )}
         </div>
       </div>
-      <p className="muted">{pickText(q.description, s.lang)}</p>
+      <p className="muted">
+        {mode === 'practice'
+          ? locale === 'es'
+            ? 'Completa las respuestas pendientes.'
+            : 'Complete the remaining answers.'
+          : pickText(q.description, s.lang)}
+      </p>
       {(mode === 'practice' || mode === 'friend') && (
         <p className="muted">
           {locale === 'es'
