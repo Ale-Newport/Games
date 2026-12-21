@@ -231,3 +231,20 @@ test('new hardware comparisons retain the recorded USD scores and show the manuf
     await expectNoHorizontalOverflow(page);
   }
 });
+
+test('a broken photo keeps the category illustration and the item playable', async ({ page }) => {
+  await page.route('**/*.jpg', (route) =>
+    route.fulfill({ contentType: 'image/jpeg', body: 'invalid' }),
+  );
+  await freshStart(page, '/game/price-check?deal=7');
+  const el = (id: string) => page.getByTestId('pc-' + id);
+  await el('diff-easy').click();
+  const image = page.waitForResponse((r) => r.url().endsWith('.jpg'));
+  await el('endless').click();
+  await image;
+  await expect(el('photo')).toHaveCount(0);
+  await expect(page.locator('svg[role="img"][viewBox="0 0 120 120"]')).toBeVisible();
+  await el('lock').click();
+  await expect(el('price')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+});

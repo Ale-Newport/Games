@@ -127,19 +127,38 @@ export function money(v: number, currency: Currency, locale: string): string {
 
 function Photo({ id, fallback }: { id: string; fallback: ReactNode }) {
   const [url, setUrl] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     const load = IMAGES[`./images/${id}.jpg`];
     if (!load) return;
     let alive = true;
-    void load().then((u) => alive && setUrl(u));
+    void load().then(
+      (u) => {
+        if (alive) setUrl(u);
+      },
+      () => {
+        if (alive) setUrl(null);
+      },
+    );
     return () => {
       alive = false;
     };
   }, [id]);
-  return url ? (
-    <img src={url} alt="" className={styles.photo} data-testid="pc-photo" />
-  ) : (
-    <>{fallback}</>
+  return (
+    <>
+      {(!ready || !url) && fallback}
+      {url && (
+        <img
+          src={url}
+          alt=""
+          hidden={!ready}
+          onLoad={() => setReady(true)}
+          onError={() => setUrl(null)}
+          className={styles.photo}
+          data-testid="pc-photo"
+        />
+      )}
+    </>
   );
 }
 

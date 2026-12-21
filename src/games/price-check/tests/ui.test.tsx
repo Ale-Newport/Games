@@ -258,3 +258,20 @@ it.each(['en', 'es'] as const)(
     }
   },
 );
+
+it('keeps the illustration until the photo loads and restores it on failure', async () => {
+  const { services } = createTestServices({ launchParams: { deal: '7' } });
+  render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('pc-diff-easy'));
+  fireEvent.click(screen.getByTestId('pc-endless'));
+  const img = await screen.findByTestId('pc-photo');
+  const card = img.parentElement!;
+  expect(card.querySelector('svg[role="img"]')).toBeTruthy();
+  expect(img.hidden).toBe(true);
+  fireEvent.load(img);
+  expect(card.querySelector('svg')).toBeNull();
+  expect(img.hidden).toBe(false);
+  fireEvent.error(img);
+  expect(card.querySelector('svg[role="img"]')).toBeTruthy();
+  expect(screen.queryByTestId('pc-photo')).toBeNull();
+});
