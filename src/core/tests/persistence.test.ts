@@ -121,3 +121,38 @@ describe('ProfileStore', () => {
     );
   });
 });
+
+describe('atomic game progress', () => {
+  it('serializes read-modify-write across independent IndexedDB connections', async () => {
+    const db = 'tabs-' + Math.random();
+    const a = new IndexedDbStore(db);
+    const b = new IndexedDbStore(db);
+    await a.set('turn', 0);
+    await Promise.all(
+      Array.from({ length: 35 }, (_, i) => (i % 2 ? a : b).update('turn', (v) => Number(v) + 1)),
+    );
+    expect(await b.get('turn')).toBe(35);
+    await expect(
+      a.update('turn', () => {
+        throw new Error('Rejected');
+      }),
+    ).rejects.toThrow('Rejected');
+    expect(await b.get('turn')).toBe(35);
+  });
+  it('merges profile saves, isolates players and never downgrades a newer save', async () => {
+    const kv = new MemoryStore();
+    const store = await ProfileStore.open(kv);
+    const add = () =>
+      store.updateSave('g', spec, (old) => ({ name: 'A', level: (old?.level ?? 0) + 1 }));
+    await Promise.all([add(), add(), add()]);
+    expect(unwrap(spec, await store.readSave('g'))).toMatchObject({ ok: true, data: { level: 3 } });
+    const owner = store.getProfile().id;
+    await store.createProfile('B');
+    expect(await add()).toEqual({ name: 'A', level: 1 });
+    await store.writeSave('g', { schema: 7, data: 42 });
+    await expect(add()).rejects.toThrow(/newer/);
+    expect(await store.readSave('g')).toEqual({ schema: 7, data: 42 });
+    await store.switchProfile(owner);
+    expect(await add()).toEqual({ name: 'A', level: 4 });
+  });
+});

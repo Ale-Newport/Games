@@ -169,6 +169,7 @@ function LoadedGamePage({
           return decoded.ok ? decoded.data : null;
         },
         save: (data) => profiles.writeSave(id, wrap(spec, data)),
+        update: (change) => profiles.updateSave(id, spec, change),
         clear: () => profiles.clearSave(id),
       }),
     };

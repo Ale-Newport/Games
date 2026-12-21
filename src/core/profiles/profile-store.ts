@@ -249,9 +249,33 @@ export class ProfileStore {
     return true;
   }
 
+  private indexSave(owner: string, gameId: string) {
+    if (this.profile.id === owner)
+      this.commit({ ...this.profile, saves: { ...this.profile.saves, [gameId]: this.now() } });
+  }
+
   async writeSave(gameId: string, envelope: unknown): Promise<void> {
-    await this.kv.set(saveKey(this.profile.id, gameId), envelope);
-    this.commit({ ...this.profile, saves: { ...this.profile.saves, [gameId]: this.now() } });
+    const owner = this.profile.id;
+    await this.kv.set(saveKey(owner, gameId), envelope);
+    this.indexSave(owner, gameId);
+  }
+
+  async updateSave<T>(
+    gameId: string,
+    spec: VersionedSpec<T>,
+    change: (current: T | null) => T,
+  ): Promise<T> {
+    const owner = this.profile.id;
+    const envelope = await this.kv.update(saveKey(owner, gameId), (raw) => {
+      const current = unwrap(spec, raw);
+      if (!current.ok && current.reason === 'future-schema')
+        throw new Error('Save uses a newer schema');
+      const next = change(current.ok ? current.data : null);
+      if (!spec.validate(next)) throw new Error('Invalid save update');
+      return wrap(spec, next, this.now());
+    });
+    this.indexSave(owner, gameId);
+    return envelope.data;
   }
 
   readSave(gameId: string): Promise<unknown> {
@@ -259,8 +283,9 @@ export class ProfileStore {
   }
 
   async clearSave(gameId: string): Promise<void> {
-    await this.kv.delete(saveKey(this.profile.id, gameId));
-    if (gameId in this.profile.saves) {
+    const owner = this.profile.id;
+    await this.kv.delete(saveKey(owner, gameId));
+    if (owner === this.profile.id && gameId in this.profile.saves) {
       const saves = { ...this.profile.saves };
       delete saves[gameId];
       this.commit({ ...this.profile, saves });

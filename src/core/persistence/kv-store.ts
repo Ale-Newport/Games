@@ -2,6 +2,8 @@
 export interface KeyValueStore {
   get<T = unknown>(key: string): Promise<T | undefined>;
   set(key: string, value: unknown): Promise<void>;
+  /** Read and replace a single record atomically. The transform must be synchronous. */
+  update<T>(key: string, transform: (old: unknown) => T): Promise<T>;
   delete(key: string): Promise<void>;
   keys(prefix?: string): Promise<string[]>;
 }
@@ -16,6 +18,12 @@ export class MemoryStore implements KeyValueStore {
 
   async set(key: string, value: unknown): Promise<void> {
     this.data.set(key, structuredClone(value));
+  }
+
+  async update<T>(key: string, transform: (old: unknown) => T): Promise<T> {
+    const value = transform(structuredClone(this.data.get(key)));
+    this.data.set(key, structuredClone(value));
+    return value;
   }
 
   async delete(key: string): Promise<void> {
@@ -67,6 +75,28 @@ export class IndexedDbStore implements KeyValueStore {
 
   async set(key: string, value: unknown): Promise<void> {
     await this.run('readwrite', (store) => store.put(value, key));
+  }
+
+  async update<T>(key: string, transform: (old: unknown) => T): Promise<T> {
+    const db = await this.db;
+    return new Promise<T>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      let value: T;
+      const read = store.get(key);
+      read.onsuccess = () => {
+        // Keep both requests in the same transaction, including across tabs.
+        try {
+          value = transform(read.result);
+          store.put(value, key);
+        } catch (error) {
+          reject(error);
+          tx.abort();
+        }
+      };
+      tx.oncomplete = () => resolve(value);
+      tx.onabort = () => reject(tx.error ?? new Error('IndexedDB update aborted'));
+    });
   }
 
   async delete(key: string): Promise<void> {

@@ -45,6 +45,8 @@ export interface GameManifest {
 export interface SaveSlot<T> {
   load(): Promise<T | null>;
   save(data: T): Promise<void>;
+  /** Merge a change against the latest committed version where storage supports it. */
+  update?(change: (current: T | null) => T): Promise<T>;
   clear(): Promise<void>;
 }
 
