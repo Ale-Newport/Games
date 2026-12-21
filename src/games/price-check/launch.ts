@@ -17,6 +17,16 @@ const sources = {
   watch: 'https://blog.google/products-and-platforms/devices/pixel/google-pixel-watch/',
   pixel: 'https://blog.google/products-and-platforms/devices/pixel/pixel-7-pixel-7-pro/',
 };
+// Older challenges must still score against the published snapshot. Explain known
+// differences after the guess, with links to the US announcements.
+export const historicalNotes: Partial<Record<string, { usd: number; url: string }>> = {
+  Q8079: {
+    usd: 249.99,
+    url: 'https://www.nintendoworldreport.com/pr/12050/official-wii-launch-details',
+  },
+  Q96219224: { usd: 399.99, url: sources.ps },
+};
+
 type RecordRow = [keyof typeof sources, Category, number, number, string, string, string];
 const rows: RecordRow[] = [
   [

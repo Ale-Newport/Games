@@ -2,6 +2,11 @@ import type { Dictionary, Locale } from '../../core/i18n';
 
 export const STRINGS: Record<Locale, Dictionary> = {
   en: {
+    'launch.invalid':
+      'This link is invalid or uses an unsupported version. Start a new set or ask for another link.',
+    'play.recorded': 'What price did Wikidata record for {year}?',
+    'reveal.note':
+      'Your score uses the historical Wikidata entry. The announced US launch price was {price}.',
     'launch.title': 'Launch prices',
     'launch.hint':
       'Guess six US launch prices. Four sets cover 24 products. This practice challenge leaves your saved run and records intact.',
@@ -85,6 +90,11 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'results.again': 'Play endless',
   },
   es: {
+    'launch.invalid':
+      'El enlace no es válido o usa una versión incompatible. Empieza otra serie o pide un enlace nuevo.',
+    'play.recorded': '¿Qué precio registró Wikidata para {year}?',
+    'reveal.note':
+      'La puntuación usa el dato histórico de Wikidata. El precio de lanzamiento anunciado en EE. UU. fue de {price}.',
     'launch.title': 'Precios de lanzamiento',
     'launch.hint':
       'Adivina seis precios de lanzamiento en EE. UU. Cuatro series cubren 24 productos. Este reto de práctica conserva tu partida y tus récords.',

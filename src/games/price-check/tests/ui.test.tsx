@@ -112,3 +112,34 @@ it('plays an invited set and another set without overwriting a live daily', asyn
   fireEvent.click(screen.getByTestId('pc-resume'));
   expect(screen.getByTestId('pc-name').textContent).toBe(original);
 });
+
+it.each([
+  ['20', 'consoles', '249.99', '279.99', 'nintendoworldreport.com'],
+  ['10', 'tech', '399.99', '399', 'blog.playstation.com'],
+])(
+  'distinguishes the dated record from advertised prices on deal %s',
+  async (deal, topic, msrp, record, host) => {
+    const { services } = createTestServices({ launchParams: { deal } });
+    render(<Game services={services} />);
+    fireEvent.click(await screen.findByTestId('pc-topic-' + topic));
+    fireEvent.click(screen.getByTestId('pc-endless'));
+    expect(screen.getByTestId('pc-question').textContent).toContain('Wikidata');
+    expect(screen.queryByTestId('pc-note')).toBeNull();
+    fireEvent.click(screen.getByTestId('pc-lock'));
+    expect(screen.getByTestId('pc-price').textContent).toContain(record);
+    const note = screen.getByTestId('pc-note');
+    expect(note.textContent).toContain(msrp);
+    expect(note.querySelector('a')?.href).toContain(host);
+  },
+);
+
+it('flags an unsupported invitation before offering a fresh set', async () => {
+  const { services, calls } = createTestServices({
+    locale: 'es',
+    launchParams: { launch: '2-37-0' },
+  });
+  render(<Game services={services} />);
+  expect((await screen.findByRole('alert')).textContent).toContain('versión incompatible');
+  expect(screen.getByTestId('pc-launch').textContent).toContain('Empezar serie');
+  expect(calls.saves).toHaveLength(0);
+});

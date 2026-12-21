@@ -6,7 +6,7 @@ import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
  */
 import { gameLink } from '../../app/router';
 import { ShareResult } from '../../components/ShareResult';
-import { launchDeck, readLaunch, SETS } from './launch';
+import { historicalNotes, launchDeck, readLaunch, SETS } from './launch';
 import { copyResult } from '../../app/copy-result';
 import {
   BarChart3,
@@ -230,7 +230,7 @@ export function PriceGame({ services }: GameProps) {
         saved={saved}
         today={today}
         copied={copied}
-        invited={!!invite}
+        invited={invite ? 'valid' : services.launchParams.launch === undefined ? 'none' : 'invalid'}
         onLaunch={() => startLaunch(invite?.seed, invite?.set)}
         onDaily={startDaily}
         onEndless={startEndless}
@@ -332,6 +332,7 @@ export function PriceGame({ services }: GameProps) {
 
   const round = current(session);
   const it = itemAt(data, round.item);
+  const note = historicalNotes[it.id];
   const sc = scale(data, it);
   const revealed = round.guess !== null;
   const parsed = typed.trim() ? parsePrice(typed, it.currency, locale) : null;
@@ -453,7 +454,9 @@ export function PriceGame({ services }: GameProps) {
             </h3>
             {it.description[lang] && <p className={styles.desc}>{it.description[lang]}</p>}
             <p className={styles.question} data-testid="pc-question">
-              {t(launch ? 'launch.question' : 'play.question', { year: it.year })}
+              {t(launch ? 'launch.question' : note ? 'play.recorded' : 'play.question', {
+                year: it.year,
+              })}
             </p>
             <p className={styles.unit}>
               {t('play.currency', { currency: it.currency })}
@@ -584,6 +587,14 @@ export function PriceGame({ services }: GameProps) {
                 )}
               </div>
             </div>
+            {note && (
+              <p className={styles.source} data-testid="pc-note">
+                {t('reveal.note', { price: money(note.usd, 'USD', locale) })}{' '}
+                <a href={note.url} target="_blank" rel="noreferrer">
+                  {t('launch.source')}
+                </a>
+              </p>
+            )}
             <p className={styles.source}>
               {launch ? (
                 <a
@@ -646,7 +657,7 @@ function Menu({
   saved: Saved;
   today: number;
   copied: boolean;
-  invited: boolean;
+  invited: 'valid' | 'invalid' | 'none';
   onLaunch: () => void;
   onDaily: () => void;
   onEndless: () => void;
@@ -671,14 +682,15 @@ function Menu({
         </div>
         <section className={styles.modeCard}>
           <h3>{t('launch.title')}</h3>
+          {invited === 'invalid' && <p role="alert">{t('launch.invalid')}</p>}
           <p className={shared.hintText}>{t('launch.hint')}</p>
           <button
             type="button"
-            className={invited ? 'btn btn-primary' : 'btn'}
+            className={invited === 'valid' ? 'btn btn-primary' : 'btn'}
             onClick={onLaunch}
             data-testid="pc-launch"
           >
-            <Play size={16} /> {t(invited ? 'launch.invite' : 'launch.start')}
+            <Play size={16} /> {t(invited === 'valid' ? 'launch.invite' : 'launch.start')}
           </button>
         </section>
         {resumable && (
