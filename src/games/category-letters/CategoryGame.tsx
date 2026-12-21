@@ -219,7 +219,7 @@ export function CategoryGame({
       { ...config, humans },
       invitation?.seed ?? fixedSeed ?? randomSeed() >>> 0,
       m === 'watch' ? ['AI'] : Array.from({ length: humans }, (_, i) => humanName(i)),
-      invitation?.version ?? (fixedSeed !== null ? 1 : config.allLetters ? 4 : 2),
+      invitation?.version ?? (fixedSeed !== null ? 1 : 5),
     );
     setState(s);
     setMode(m);
@@ -766,7 +766,7 @@ export function CategoryGame({
               <li key={id} className={styles.item}>
                 <label htmlFor={`cl-in-${i}`}>
                   <span className={styles.num}>{i + 1}.</span>{' '}
-                  {categoryById(id).name[s.settings.lang]}
+                  {categoryById(id, s.dealVersion).name[s.settings.lang]}
                 </label>
                 <input
                   id={`cl-in-${i}`}
@@ -816,7 +816,7 @@ export function CategoryGame({
     if (!humans.some((i) => scored[i]![c]!.verdict !== 'known')) return [];
     return [
       ...new Set(
-        candidates(categoryById(id), s.settings.lang, round.letter)
+        candidates(categoryById(id, s.dealVersion), s.settings.lang, round.letter)
           .filter((k) => k.key)
           .map((k) => k.name),
       ),
@@ -835,7 +835,7 @@ export function CategoryGame({
         {round.categories.map((id, c) => (
           <li key={id} className={styles.card}>
             <h3>
-              {c + 1}. {categoryById(id).name[s.settings.lang]}
+              {c + 1}. {categoryById(id, s.dealVersion).name[s.settings.lang]}
             </h3>
             <ul className={styles.answers}>
               {s.players.map((p, i) => {
@@ -845,7 +845,7 @@ export function CategoryGame({
                   sc.verdict === 'accepted' ||
                   sc.verdict === 'rejected' ||
                   (sc.verdict === 'duplicate' &&
-                    !isKnown(categoryById(id), s.settings.lang, answer));
+                    !isKnown(categoryById(id, s.dealVersion), s.settings.lang, answer));
                 const canVote = unknown && mode === 'play' && humansCanVote(s, i);
                 const ruling = canVote ? ballot(s, round, i, c) : null;
                 const poll = humans.length >= 3 ? ruling : null;

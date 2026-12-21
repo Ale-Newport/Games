@@ -1,0 +1,68 @@
+// Append revisions as a new deal version. These are sample answers, never a closed dictionary.
+// Source checks for corrections and regional vocabulary are in GAME_CONTENT_EXPANSION.md.
+export const corrections: Record<string, string[]> = {
+  element: ['water', 'agua', 'kryptonite', 'kriptonita', 'criptonita'],
+  insect: ['spider', 'araña', 'scorpion', 'escorpión', 'alacrán'],
+  'south-american-country': [
+    'Mexico',
+    'French Guiana',
+    'Guayana Francesa',
+    'Falkland Islands',
+    'Islas Malvinas',
+    'Malvinas',
+    'South Georgia',
+    'Georgia del Sur',
+  ],
+  city: ['Yucatán'],
+  'sea-creature': ['mermaid', 'sirena', 'kraken'],
+  weather: ['sharknado'],
+};
+
+// Lists are independent for each language. Deliberately include answers beyond the survey's
+// original audience, and simple examples for people playing in their second language.
+export const additions: Record<string, { en?: string[]; es?: string[] }> = {
+  bird: { en: ['yellowhammer'], es: ['ñacurutú', 'ñandú petiso'] },
+  fruit: { en: ['white grape', 'wild strawberry'], es: ['ñangapirí', 'yuzu'] },
+  'kitchen-tool': { en: ['wooden spoon', 'wok'] },
+  'winter-clothing': { en: ['wool hat', 'winter coat'] },
+  instrument: { en: ['xiao'], es: ['xiao'] },
+  sport: { es: ['windsurf'] },
+  job: { en: ['welder', 'writer', 'yoga instructor'], es: ['yesero'] },
+  'body-part': { en: ['waist', 'windpipe'] },
+  color: { en: ['wine red', 'yellow ochre'] },
+  flower: { en: ['water lily', 'wild rose'] },
+  dessert: { en: ['walnut brownie', 'white chocolate mousse'] },
+  mammal: { es: ['walabí'] },
+  transport: { en: ['yellow cab'] },
+  drink: { en: ['yogurt drink'], es: ['yogur líquido'] },
+  tree: { en: ['yellow birch'], es: ['ñangapirí'] },
+  language: { en: ['Wolof', 'Yiddish', 'Xhosa'], es: ['yidis', 'xhosa'] },
+  breakfast: { en: ['wheat toast', 'yolk'], es: ['yema de huevo'] },
+  painter: { en: ['Whistler'], es: ['Whistler'] },
+  element: { en: ['yttrium', 'ytterbium'] },
+  'boy-name': {
+    en: ['Xander', 'Xerxes', 'Yusuf', 'Yuri'],
+    es: ['Xabier', 'Ximeno', 'Yuri', 'Youssef'],
+  },
+  'girl-name': { en: ['Xandra', 'Ximena'], es: ['Xiomara', 'Xenia', 'Yasmina'] },
+  city: {
+    en: ['Xiamen', 'Xalapa', 'Wuhan'],
+    es: ['Xi’an', 'Xiamen', 'Wellington', 'Wuhan', 'York', 'Yokohama'],
+  },
+  'round-things': { en: ['yarn ball'], es: ['yema de huevo'] },
+  'cold-things': { en: ['winter wind', 'yogurt ice cream'], es: ['yogur helado'] },
+  'school-things': { en: ['workbook', 'wall clock'] },
+  'flying-things': { en: ['woodpecker', 'wren'] },
+  hobby: { en: ['yachting', 'yarn spinning'], es: ['yoyó'] },
+  toy: { en: ['wooden train', 'water balloon', 'yard darts'], es: ['yate de juguete'] },
+  verb: { es: ['ñangotarse'] },
+  adjective: { en: ['youthful', 'yearning'] },
+  fridge: { en: ['yeast'], es: ['yemas'] },
+  'bakery-counter': { en: ['walnut cake', 'wedding cake'] },
+  stage: { en: ['wardrobe', 'wireless microphone'] },
+  temperament: { en: ['warm', 'wise'] },
+  perks: { en: ['welcome gift'] },
+  wood: { en: ['willow', 'white oak'] },
+  chile: { es: ['Ñiquén'] },
+  'web-terms': { en: ['XPath', 'XHTML', 'XSLT'], es: ['XPath', 'XHTML', 'XSLT'] },
+};

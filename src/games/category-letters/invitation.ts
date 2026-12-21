@@ -22,7 +22,7 @@ export function readTable(
 ): { version: DealVersion; seed: number; settings: Settings } | null {
   if (!raw || raw.length > 55) return null;
   const match =
-    /^v[1234]-(\d{1,10})-(en|es)-(\d+)-(\d+)-(\d+)-([1-4])-([0-5])-(easy|normal|hard)-([01])-([01])$/.exec(
+    /^v[12345]-(\d{1,10})-(en|es)-(\d+)-(\d+)-(\d+)-([1-4])-([0-5])-(easy|normal|hard)-([01])-([01])$/.exec(
       raw,
     );
   if (!match) return null;
@@ -32,7 +32,7 @@ export function readTable(
   const seconds = TIMERS.find((v) => String(v) === t);
   const rounds = ROUND_COUNTS.find((v) => String(v) === r);
   if (
-    (version >= 3 && l !== '1') ||
+    ((version === 3 || version === 4) && l !== '1') ||
     !size ||
     !seconds ||
     !rounds ||

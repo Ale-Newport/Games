@@ -121,7 +121,11 @@ test('a saved table survives Escape, practice, changing the roster and a reload'
   await expectNoHorizontalOverflow(page);
 });
 
-for (const table of ['v3-31-es-12-120-1-1-0-normal-0-1', 'v4-31-es-12-120-1-1-3-hard-0-1']) {
+for (const table of [
+  'v3-31-es-12-120-1-1-0-normal-0-1',
+  'v4-31-es-12-120-1-1-3-hard-0-1',
+  'v5-31-es-12-120-1-1-3-hard-0-1',
+]) {
   test(
     'plays and shares a full Spanish Ñ table without exposing answers ' + table,
     async ({ page }) => {
@@ -133,20 +137,35 @@ for (const table of ['v3-31-es-12-120-1-1-0-normal-0-1', 'v4-31-es-12-120-1-1-3-
       const el = (id: string) => page.getByTestId('cl-' + id);
       await el('invite').click();
       await expect(el('letter')).toHaveText('Ñ');
-      const words = [
-        'ñandutí',
-        'Ñuble',
-        'ñu',
-        'ñoquis',
-        'ñoño',
-        'ñire',
-        'ñora',
-        table.startsWith('v4') ? 'ñaña' : 'ñaño',
-        'ñandú',
-        'Ñuñoa',
-        'ñame',
-        'ñapa',
-      ];
+      const words = table.startsWith('v5')
+        ? [
+            'ñoña',
+            'ñaña',
+            'ñandú',
+            'Ñiquén',
+            'ñandutí',
+            'Ñuble',
+            'ñu',
+            'ñoquis',
+            'ñangapirí',
+            'ñire',
+            'ñora',
+            'ñangapirí',
+          ]
+        : [
+            'ñandutí',
+            'Ñuble',
+            'ñu',
+            'ñoquis',
+            'ñoño',
+            'ñire',
+            'ñora',
+            table.startsWith('v4') ? 'ñaña' : 'ñaño',
+            'ñandú',
+            'Ñuñoa',
+            'ñame',
+            'ñapa',
+          ];
       for (const [i, w] of words.entries()) await el('input-' + i).fill(w.normalize('NFD'));
       await el('done-btn').click();
       for (let i = 0; i < 12; i++)
@@ -156,7 +175,7 @@ for (const table of ['v3-31-es-12-120-1-1-0-normal-0-1', 'v4-31-es-12-120-1-1-3-
       await page.getByRole('button', { name: 'Copiar reto' }).click();
       const result = await page.getByLabel('Resultado', { exact: true }).inputValue();
       expect(result).toContain('?table=' + table);
-      expect(result.normalize('NFC')).not.toMatch(/ñandutí|ñoquis/i);
+      expect(result.normalize('NFC')).not.toMatch(/ñandutí|ñoquis|Ñiquén|ñangapirí/i);
     },
   );
 }

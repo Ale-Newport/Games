@@ -41,7 +41,7 @@ export type CLAction = `a:${string}` | 'skip';
 export function clActions(s: CLState): CLAction[] {
   if (s.phase !== 'fill') return [];
   const round = currentRound(s);
-  const cat = categoryById(round.categories[s.cursor]!);
+  const cat = categoryById(round.categories[s.cursor]!, s.dealVersion);
   return [
     ...candidates(cat, s.settings.lang, round.letter).map((k) => `a:${k.name}` as CLAction),
     'skip',
@@ -131,7 +131,11 @@ export const clEnv: GameEnvironment<CLState, CLAction, CLState, CLConfig> = {
 /** Picks a known answer weighted toward common (dup-prone) or rare (dup-safe) ones. */
 export function pickAnswer(s: CLState, rng: Rng, preferRare: boolean): CLAction {
   const round = currentRound(s);
-  const list = candidates(categoryById(round.categories[s.cursor]!), s.settings.lang, round.letter);
+  const list = candidates(
+    categoryById(round.categories[s.cursor]!, s.dealVersion),
+    s.settings.lang,
+    round.letter,
+  );
   const named = list.filter((k) => k.weight > 0);
   if (named.length === 0) return 'skip';
   const w = named.map((k) => (preferRare ? 1 / k.weight : k.weight));

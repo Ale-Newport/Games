@@ -1,3 +1,4 @@
+import { additions, corrections } from '../reviewed';
 import { encodeTable, readTable } from '../invitation';
 import { describe, expect, it } from 'vitest';
 import { describeAdapterContract } from '../../../ai/protocols/contract-suite';
@@ -18,6 +19,7 @@ import {
   confirmRound,
   currentRound,
   isValidState,
+  isKnown,
   keyLetter,
   looksLikeWord,
   newGame,
@@ -185,7 +187,7 @@ describe('Seeded category tables', () => {
       alliteration: true,
     };
     for (const seed of [0, 42, 0xffffffff])
-      for (const version of [1, 2, 3, 4] as const)
+      for (const version of [1, 2, 3, 4, 5] as const)
         expect(readTable(encodeTable(seed, settings, version))).toEqual({
           version,
           seed,
@@ -360,3 +362,77 @@ it.each(['en', 'es'] as const)(
   },
   30000,
 );
+
+describe('reviewed tables', () => {
+  it('adds distinct playable examples without mutating earlier dictionaries', () => {
+    for (const [id, words] of Object.entries(additions)) {
+      for (const lang of ['en', 'es'] as const) {
+        const original = categoryById(id, 4).known[lang];
+        const keys = new Set(original.map((k) => k.key));
+        for (const word of words[lang] ?? []) {
+          const key = normalize(word);
+          expect(key).toBeTruthy();
+          expect(keys.has(key), id + ' ' + word).toBe(false);
+          keys.add(key);
+          expect(ALL_LETTERS[lang]).toContain(keyLetter(word));
+          expect(word.length).toBeLessThanOrEqual(40);
+          expect(isKnown(categoryById(id, 5), lang, word.normalize('NFD'))).toBe(true);
+        }
+      }
+    }
+  });
+  it('keeps mistakes out of examples, bot choices and automatic points but allows a table ruling', () => {
+    const base = newGame({ ...DEFAULT_SETTINGS, humans: 2, bots: 0 }, 23, [], 5);
+    for (const [id, words] of Object.entries(corrections)) {
+      for (const word of words) {
+        const round = {
+          ...currentRound(base),
+          letter: keyLetter(word),
+          categories: [id],
+          answers: [[word], ['']],
+        };
+        const game = { ...base, rounds: [round], phase: 'review' as const };
+        expect(isKnown(categoryById(id, 5), 'es', word), word).toBe(false);
+        expect(scoreRound(game)[0]![0]!.verdict, word).toBe('rejected');
+        expect(
+          scoreRound({ ...game, rounds: [{ ...round, votes: { '0:0:1': true } }] })[0]![0]!.verdict,
+        ).toBe('accepted');
+      }
+    }
+    expect(isKnown(categoryById('element', 4), 'en', 'water')).toBe(true);
+    expect(isKnown(categoryById('drink', 5), 'en', 'water')).toBe(true);
+  });
+  it('restores both v5 pools and leaves a free example at maximum bot count', () => {
+    for (const lang of ['en', 'es'] as const)
+      for (const allLetters of [true, false]) {
+        const settings = {
+          ...DEFAULT_SETTINGS,
+          allLetters,
+          lang,
+          humans: 1,
+          bots: 5,
+          skill: 'hard' as const,
+          size: 12 as const,
+          rounds: 5 as const,
+        };
+        const table = readTable(encodeTable(31, settings, 5))!;
+        let game = newGame(table.settings, table.seed, [], table.version);
+        for (let i = 0; i < 5; i++) {
+          const round = currentRound(game);
+          expect(isValidState(JSON.parse(JSON.stringify(game)))).toBe(true);
+          const list = round.categories.map((id, j) => {
+            if (!allLetters) expect(EXPANDED_BANK.some((c) => c.id === id)).toBe(true);
+            const taken = new Set(round.answers.map((a) => normalize(a[j]!)));
+            const free = candidates(categoryById(id, 5), lang, round.letter).find(
+              (k) => k.key && !taken.has(k.key),
+            );
+            expect(free, lang + ' ' + id + ' ' + round.letter).toBeDefined();
+            return free!.name;
+          });
+          game = submitList(game, list);
+          expect(roundPoints(game)[0]).toBe(12);
+          game = confirmRound(game);
+        }
+      }
+  });
+});
