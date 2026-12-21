@@ -51,3 +51,22 @@ test('Price Check: keyboard guesses, pictures with credits, resume', async ({ pa
   await page.getByTestId('pc-end').click();
   await expect(page.getByTestId('pc-final')).toHaveText(/^\d+ \/ 100$/);
 });
+
+test('Spanish archive keeps the cassette deck clue, currency, difference and licence', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-12-21T12:00Z'));
+  await freshStart(page, '/game/price-check?challengeDate=2026-01-01', 'es');
+  const el = (id: string) => page.getByTestId('pc-' + id);
+  await el('daily').click();
+  await expect(el('name')).toHaveText('Nakamichi 700ZXL');
+  await expect(page.getByText('Modelo de pletina de casete', { exact: true })).toBeVisible();
+  await el('typed').fill('2.500,00 EUR');
+  await el('lock').click();
+  await expect(el('reveal')).toHaveCount(0);
+  await el('typed').fill('2.500,00 USD');
+  await el('lock').click();
+  await expect(el('delta')).toContainText('500');
+  await expect(el('license')).toHaveAttribute('href', /creativecommons\.org\/publicdomain\/zero/);
+  await expectNoHorizontalOverflow(page);
+});
