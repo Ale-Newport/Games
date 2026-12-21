@@ -1,3 +1,5 @@
+import { useNumericSaves } from '../shared/daily/useNumericSaves';
+import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Graph Forecast screens: menu (daily challenge, endless run with difficulty and topic, resume,
@@ -13,7 +15,6 @@ import {
   Globe2,
   Infinity as InfinityIcon,
   Play,
-  RotateCcw,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LoadError } from '../../components/LoadError';
@@ -61,9 +62,11 @@ interface Tally {
   best: number;
   topics: Partial<{ [K in StatTopic]: number }>;
 }
+type SavedRun = Session & { drawing?: Draft };
 interface Saved {
+  paused?: SavedRun[];
   draft?: Draft;
-  session: Session | null;
+  session: SavedRun | null;
   /** Daily number → total. */
   daily: { [day: string]: number };
   /** Recently seen series (endless runs skip them). */
@@ -159,46 +162,32 @@ export function GraphForecastGame({ services }: GameProps) {
     () => services.saveSlot<Saved>({ schema: 1, validate: isSaved }),
     [services],
   );
-  const [saved, setSaved] = useState<Saved>(EMPTY);
-  const [loaded, setLoaded] = useState(false);
   const [view, setView] = useState<'menu' | 'play' | 'results'>('menu');
   const [session, setSession] = useState<Session | null>(null);
   const [draft, setDraft] = useState<Draft>([]);
   const [copied, setCopied] = useState(false);
   const [warn, setWarn] = useState(false);
   const today = useDailyNumber(dayNumber());
-  const savedRef = useLatest(saved);
   const nextRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    let alive = true;
-    void slot.load().then((d) => {
-      if (!alive) return;
-      if (d) setSaved(d);
-      setLoaded(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [slot]);
-
-  const persist = (patch: Partial<Saved>) => {
-    const nextSaved = { ...savedRef.current, ...patch };
-    savedRef.current = nextSaved;
-    setSaved(nextSaved);
-    void slot.save(nextSaved);
-  };
+  const { saved, savedRef, loaded, persist, daily, endless } = useNumericSaves<SavedRun, Saved>(
+    slot,
+    EMPTY,
+    today,
+    isSession,
+    ({ session, draft }) => (session && draft ? { ...session, drawing: draft } : session),
+  );
 
   const editDraft = (d: Draft, transient = false) => {
     setDraft(d);
     setWarn(false);
     if (!transient) persist({ draft: d });
   };
-  const begin = (s: Session) => {
-    const restored = restoreDraft(
-      current(s).c,
-      s === savedRef.current.session ? savedRef.current.draft : undefined,
-    );
+  const begin = (run: SavedRun) => {
+    const { drawing, ...s } = run;
+    const pending =
+      drawing ?? (run === savedRef.current.session ? savedRef.current.draft : undefined);
+    const restored = restoreDraft(current(s).c, pending);
     setSession(s);
     setDraft(restored);
     setWarn(false);
@@ -217,15 +206,13 @@ export function GraphForecastGame({ services }: GameProps) {
 
   const seenSet = () => new Set(savedRef.current.seen);
   const startDaily = () => {
-    const resume = saved.session;
-    if (resume && resume.mode === 'daily' && resume.day === today && resume.status === 'playing')
-      return begin(resume);
+    if (daily) return begin(daily);
     begin(newDaily(data, today));
   };
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
   const startEndless = () =>
-    begin(newEndless(data, seedFor(), saved.difficulty, saved.topic, seenSet()));
+    begin(endless ?? newEndless(data, seedFor(), saved.difficulty, saved.topic, seenSet()));
 
   if (view === 'menu' || !session)
     return (
@@ -235,7 +222,9 @@ export function GraphForecastGame({ services }: GameProps) {
         today={today}
         onDaily={startDaily}
         onEndless={startEndless}
-        onResume={() => saved.session && begin(saved.session)}
+        onResume={begin}
+        hasDaily={!!daily}
+        hasEndless={!!endless}
         onPick={(patch) => persist(patch)}
         copied={copied}
         onShare={(text) => {
@@ -320,7 +309,7 @@ export function GraphForecastGame({ services }: GameProps) {
         mode: `endless:${s.difficulty}`,
       });
     setSession(s);
-    persist({ session: null, draft: undefined });
+    persist({ session: s, draft: undefined });
     setView(s.count > 0 ? 'results' : 'menu');
   };
 
@@ -343,7 +332,6 @@ export function GraphForecastGame({ services }: GameProps) {
           );
         }}
         onMenu={() => {
-          persist({ session: null, draft: undefined });
           setView('menu');
         }}
         onAgain={() => startEndless()}
@@ -374,6 +362,18 @@ export function GraphForecastGame({ services }: GameProps) {
             : t('play.graphN', { n: session.count + (revealed ? 0 : 1) })}
         </span>
         <span data-testid="gf-total">{t('play.total', { n: session.total })}</span>
+        {session.status === 'playing' && (
+          <button
+            type="button"
+            className="btn"
+            data-testid="gf-pause"
+            onClick={() => {
+              setView('menu');
+            }}
+          >
+            {t('play.pause')}
+          </button>
+        )}
       </div>
 
       <div className={styles.card}>
@@ -524,6 +524,8 @@ function Menu({
   onDaily,
   onEndless,
   onResume,
+  hasDaily,
+  hasEndless,
   onPick,
   onShare,
   copied,
@@ -533,18 +535,15 @@ function Menu({
   today: number;
   onDaily: () => void;
   onEndless: () => void;
-  onResume: () => void;
+  onResume: (run: SavedRun) => void;
+  hasDaily: boolean;
+  hasEndless: boolean;
   onPick: (p: Partial<Saved>) => void;
   onShare: (text: string) => void;
   copied: boolean;
 }) {
   const r = saved.record;
   const dailyDone = saved.daily[today];
-  const resumable =
-    saved.session?.status === 'playing' &&
-    !(saved.session.mode === 'daily' && saved.session.day !== today)
-      ? saved.session
-      : null;
   const maxHist = Math.max(1, ...r.hist);
   return (
     <div className={shared.menu}>
@@ -554,28 +553,22 @@ function Menu({
           <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
-        {resumable && (
-          <button
-            type="button"
-            className={`btn ${shared.resume}`}
-            onClick={onResume}
-            data-testid="gf-resume"
-          >
-            <RotateCcw size={16} />
-            <span>
-              {t('menu.resume')}
-              <small>
-                {t('menu.resumeHint', {
-                  mode:
-                    resumable.mode === 'daily'
-                      ? t('play.daily', { n: resumable.day + 1 })
-                      : t(`diff.${resumable.difficulty}`),
-                  n: resumable.count + 1,
-                })}
-              </small>
-            </span>
-          </button>
-        )}
+        <ResumeRuns<SavedRun>
+          prefix="gf"
+          saved={saved}
+          today={today}
+          t={t}
+          onResume={onResume}
+          describe={(s) =>
+            s.mode === 'daily'
+              ? t('play.daily', { n: s.day + 1 })
+              : t('play.endless', {
+                  difficulty: t('diff.' + s.difficulty),
+                  topic: t('topic.' + s.topic),
+                })
+          }
+          awaiting={(s) => current(s).score === null}
+        />
         <section className={styles.modeCard}>
           <h3>
             <CalendarDays size={18} /> {t('menu.daily', { n: today + 1 })}
@@ -601,7 +594,7 @@ function Menu({
               onClick={onDaily}
               data-testid="gf-daily"
             >
-              <Play size={16} /> {t('menu.start')}
+              <Play size={16} /> {t(hasDaily ? 'menu.resume' : 'menu.start')}
             </button>
           )}
         </section>
@@ -650,7 +643,7 @@ function Menu({
             onClick={onEndless}
             data-testid="gf-endless"
           >
-            <Play size={16} /> {t('menu.start')}
+            <Play size={16} /> {t(hasEndless ? 'menu.resume' : 'menu.start')}
           </button>
         </section>
         <section className={styles.modeCard} data-testid="gf-record">

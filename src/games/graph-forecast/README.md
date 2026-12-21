@@ -138,3 +138,7 @@ after reload, keyboard endless run resumed after reload; desktop and Pixel 7).
 
 `ForecastChart` takes an optional `guide` (a dashed-dotted reference curve, e.g. the world's) and
 marks a single visible point with a dot; both are off for this game, whose behaviour is unchanged.
+
+## Pausing a run
+
+The last committed line follows the graph. Pause to switch between today, an unfinished game from yesterday and one endless run per difficulty and topic. Ending one run preserves the others. Older single-session saves open in the same menu. Saves are local to the current profile.

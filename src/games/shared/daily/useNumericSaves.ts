@@ -5,7 +5,7 @@ import { runs, switchRun, type TimedRun } from './runs';
 import { useDraftCheckpoint } from './useDraftCheckpoint';
 
 type Selection =
-  | { difficulty: string; topic: string }
+  | { difficulty: string; topic?: string }
   | { difficulty: string; category: string }
   | { size: string };
 type NumericSave<T> = Selection & {
@@ -25,6 +25,9 @@ export function useNumericSaves<T extends TimedRun & Selection, S extends Numeri
   empty: S,
   today: number,
   valid: (value: unknown) => boolean,
+  // Chart saves keep the active draft at the top level for older clients.
+  // Move it with its own session only when that session is parked.
+  park?: (saved: S) => T | null,
 ) {
   const [saved, setSaved] = useState<S>(empty);
   const [loaded, setLoaded] = useState(false);
@@ -50,7 +53,14 @@ export function useNumericSaves<T extends TimedRun & Selection, S extends Numeri
   const persist = (patch: Partial<S>) => {
     const previous = savedRef.current;
     const slots =
-      patch.session === undefined ? {} : switchRun<T>(previous, patch.session, today, matches);
+      patch.session === undefined
+        ? {}
+        : switchRun<T>(
+            park ? { ...previous, session: park(previous) } : previous,
+            patch.session,
+            today,
+            matches,
+          );
     const next = { ...previous, ...patch, ...slots };
     savedRef.current = next;
     setSaved(next);

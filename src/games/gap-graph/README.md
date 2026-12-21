@@ -74,3 +74,7 @@ gaps with resume.
 ### Simplifications
 
 None known.
+
+## Pausing a run
+
+The board keeps the values in the gaps. Pause to switch between today, an unfinished game from yesterday and one endless run per difficulty and topic. Ending one run preserves the others. Older single-session saves open in the same menu. Saves are local to the current profile.

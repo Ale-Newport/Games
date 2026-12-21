@@ -120,3 +120,29 @@ it('adjusts a forecast without drawing and hides the true observations until sco
   expect(screen.getByTestId('gf-score')).toBeTruthy();
   expect(screen.queryByTestId('year-editor')).toBeNull();
 });
+
+it('keeps a legacy daily edit across an endless game, reload and pause', async () => {
+  const first = createTestServices();
+  const view = render(<Game services={first.services} />);
+  fireEvent.click(await screen.findByTestId('gf-daily', {}, { timeout: 20000 }));
+  fireEvent.keyDown(screen.getByTestId('gf-chart'), { key: 'ArrowUp' });
+  view.unmount();
+  const old = JSON.parse(JSON.stringify(first.getSaved()));
+  delete old.session.drawing;
+  delete old.paused;
+  const other = createTestServices({}, old);
+  const second = render(<Game services={other.services} />);
+  fireEvent.click(await screen.findByTestId('gf-endless'));
+  second.unmount();
+  const again = createTestServices({}, JSON.parse(JSON.stringify(other.getSaved())));
+  render(<Game services={again.services} />);
+  fireEvent.click(await screen.findByTestId('gf-daily'));
+  expect(again.getSaved()).toMatchObject(old);
+  fireEvent.click(screen.getByTestId('gf-pause'));
+  expect(screen.getByTestId('gf-saved').querySelectorAll('button')).toHaveLength(2);
+  fireEvent.click(screen.getByTestId('gf-endless'));
+  fireEvent.click(screen.getByTestId('gf-end'));
+  fireEvent.click(await screen.findByTestId('gf-resume'));
+  expect(again.getSaved()).toMatchObject(old);
+  expect(again.calls.results).toEqual([]);
+});

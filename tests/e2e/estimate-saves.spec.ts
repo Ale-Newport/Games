@@ -247,3 +247,50 @@ test('Aerial Eye keeps a daily photo and its first pick across difficulty change
   await expect(el(correct ? 'reveal' : 'wrong')).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
+
+for (const [game, prefix] of [
+  ['graph-forecast', 'gf'],
+  ['plot-the-point', 'pp'],
+  ['trend-draw', 'td'],
+  ['gap-graph', 'gg'],
+  ['fact-match', 'fm'],
+] as const) {
+  test(
+    game + ' restores a Spanish daily edit after two difficulty changes and a reload',
+    async ({ page }) => {
+      await freshStart(page, '/game/' + game, 'es');
+      const el = (id: string) => page.getByTestId(prefix + '-' + id);
+      await el('daily').click();
+      if (prefix === 'gg') await el('handle-1').press('End');
+      else if (prefix === 'fm') {
+        await el('number-0').click();
+        await el('slot-1').click();
+      } else if (prefix === 'pp') await el('chart').press('ArrowUp');
+      else {
+        const chart = page.getByTestId('gf-chart');
+        await chart.press('ArrowUp');
+        await chart.press('End');
+        await chart.press('ArrowUp');
+        await expect(page.getByTestId('gf-chart')).toHaveAttribute('data-complete', 'true');
+      }
+      await el('pause').click();
+      for (const level of ['easy', 'hard']) {
+        await el('diff-' + level).click();
+        await el('endless').click();
+        await el('pause').click();
+      }
+      await waitForStored(page, (v) => (v as { paused?: unknown[] })?.paused?.length === 2);
+      await page.reload();
+      await el('saved').locator('summary').click();
+      const saved = el('saved').getByRole('button');
+      await expect(saved).toHaveCount(3);
+      await expectNoHorizontalOverflow(page);
+      await saved.last().click();
+      if (prefix === 'gg') await expect(el('handle-1')).toHaveAttribute('aria-valuenow', '100');
+      else if (prefix === 'fm') await expect(el('number-0')).toContainText('→ B');
+      else if (prefix === 'pp') await expect(el('marker-0')).toBeVisible();
+      else await expect(page.getByTestId('gf-chart')).toHaveAttribute('data-complete', 'true');
+      await expectNoHorizontalOverflow(page);
+    },
+  );
+}

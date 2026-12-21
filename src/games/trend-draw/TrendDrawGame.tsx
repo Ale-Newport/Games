@@ -1,3 +1,5 @@
+import { useNumericSaves } from '../shared/daily/useNumericSaves';
+import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Trend Draw screens: menu (daily, endless by topic and difficulty, resume, record), the chart
@@ -13,9 +15,8 @@ import {
   Eraser,
   Infinity as InfinityIcon,
   Play,
-  RotateCcw,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
 import { useLatest } from '../../core/game-engine/hooks';
@@ -62,9 +63,11 @@ interface Tally {
   sum: number;
   beat: number;
 }
+type SavedRun = Session & { drawing?: Draft };
 interface Saved {
+  paused?: SavedRun[];
   draft?: Draft;
-  session: Session | null;
+  session: SavedRun | null;
   daily: { [day: string]: number };
   seen: number[];
   difficulty: Difficulty;
@@ -104,35 +107,21 @@ export function TrendDrawGame({ services }: GameProps) {
     () => services.saveSlot<Saved>({ schema: 1, validate: isSaved }),
     [services],
   );
-  const [saved, setSaved] = useState<Saved>(EMPTY);
-  const [loaded, setLoaded] = useState(false);
   const [view, setView] = useState<'menu' | 'play' | 'results'>('menu');
   const [session, setSession] = useState<Session | null>(null);
   const [draft, setDraft] = useState<Draft>([]);
   const [warn, setWarn] = useState(false);
   const [copied, setCopied] = useState(false);
-  const savedRef = useLatest(saved);
   const nextRef = useRef<HTMLButtonElement>(null);
   const today = useDailyNumber(dayNumber());
 
-  useEffect(() => {
-    let alive = true;
-    void slot.load().then((d) => {
-      if (!alive) return;
-      if (d) setSaved(d);
-      setLoaded(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [slot]);
-
-  const persist = (patch: Partial<Saved>) => {
-    const n = { ...savedRef.current, ...patch };
-    savedRef.current = n;
-    setSaved(n);
-    void slot.save(n);
-  };
+  const { saved, savedRef, loaded, persist, daily, endless } = useNumericSaves<SavedRun, Saved>(
+    slot,
+    EMPTY,
+    today,
+    isSession,
+    ({ session, draft }) => (session && draft ? { ...session, drawing: draft } : session),
+  );
 
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!data || !loaded)
@@ -147,11 +136,11 @@ export function TrendDrawGame({ services }: GameProps) {
     setWarn(false);
     if (!transient) persist({ draft: d });
   };
-  const begin = (s: Session) => {
-    const restored = restoreDraft(
-      current(s).c,
-      s === savedRef.current.session ? savedRef.current.draft : undefined,
-    );
+  const begin = (run: SavedRun) => {
+    const { drawing, ...s } = run;
+    const pending =
+      drawing ?? (run === savedRef.current.session ? savedRef.current.draft : undefined);
+    const restored = restoreDraft(current(s).c, pending);
     setSession(s);
     setDraft(restored);
     setWarn(false);
@@ -162,13 +151,12 @@ export function TrendDrawGame({ services }: GameProps) {
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
   const startDaily = () => {
-    const r = saved.session;
-    if (r && r.mode === 'daily' && r.day === today && r.status === 'playing') return begin(r);
+    if (daily) return begin(daily);
     begin(newDaily(data, today));
   };
   const startEndless = () => {
     const { difficulty, topic, seen } = savedRef.current;
-    begin(newEndless(data, seedFor(), difficulty, topic, new Set(seen)));
+    begin(endless ?? newEndless(data, seedFor(), difficulty, topic, new Set(seen)));
   };
   const copy = (text: string) =>
     void copyResult(
@@ -189,7 +177,9 @@ export function TrendDrawGame({ services }: GameProps) {
         copied={copied}
         onDaily={startDaily}
         onEndless={startEndless}
-        onResume={() => saved.session && begin(saved.session)}
+        onResume={begin}
+        hasDaily={!!daily}
+        hasEndless={!!endless}
         onPick={persist}
         onShare={copy}
       />
@@ -250,7 +240,6 @@ export function TrendDrawGame({ services }: GameProps) {
               type="button"
               className="btn"
               onClick={() => {
-                persist({ session: null, draft: undefined });
                 setView('menu');
               }}
               data-testid="td-menu-btn"
@@ -325,7 +314,7 @@ export function TrendDrawGame({ services }: GameProps) {
         mode: `endless:${s.difficulty}`,
       });
     setSession(s);
-    persist({ session: null, draft: undefined });
+    persist({ session: s, draft: undefined });
     setView(s.count > 0 ? 'results' : 'menu');
   };
 
@@ -346,6 +335,18 @@ export function TrendDrawGame({ services }: GameProps) {
             : t('play.roundN', { n: session.count + (revealed ? 0 : 1) })}
         </span>
         <span data-testid="td-total">{t('play.total', { n: session.total })}</span>
+        {session.status === 'playing' && (
+          <button
+            type="button"
+            className="btn"
+            data-testid="td-pause"
+            onClick={() => {
+              setView('menu');
+            }}
+          >
+            {t('play.pause')}
+          </button>
+        )}
       </div>
       <div className={styles.card}>
         <div className={styles.head}>
@@ -479,6 +480,8 @@ function Menu({
   onDaily,
   onEndless,
   onResume,
+  hasDaily,
+  hasEndless,
   onPick,
   onShare,
 }: {
@@ -488,14 +491,14 @@ function Menu({
   copied: boolean;
   onDaily: () => void;
   onEndless: () => void;
-  onResume: () => void;
+  onResume: (run: SavedRun) => void;
+  hasDaily: boolean;
+  hasEndless: boolean;
   onPick: (p: Partial<Saved>) => void;
   onShare: (text: string) => void;
 }) {
   const r = saved.record;
   const done = saved.daily[today];
-  const s = saved.session;
-  const resumable = s?.status === 'playing' && !(s.mode === 'daily' && s.day !== today) ? s : null;
   return (
     <div className={shared.menu}>
       <div className={shared.menuCard} data-testid="td-menu">
@@ -504,28 +507,22 @@ function Menu({
           <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
-        {resumable && (
-          <button
-            type="button"
-            className={`btn ${shared.resume}`}
-            onClick={onResume}
-            data-testid="td-resume"
-          >
-            <RotateCcw size={16} />
-            <span>
-              {t('menu.resume')}
-              <small>
-                {t('menu.resumeHint', {
-                  mode:
-                    resumable.mode === 'daily'
-                      ? t('play.daily', { n: resumable.day + 1 })
-                      : t(`diff.${resumable.difficulty}`),
-                  n: resumable.count + 1,
-                })}
-              </small>
-            </span>
-          </button>
-        )}
+        <ResumeRuns<SavedRun>
+          prefix="td"
+          saved={saved}
+          today={today}
+          t={t}
+          onResume={onResume}
+          describe={(s) =>
+            s.mode === 'daily'
+              ? t('play.daily', { n: s.day + 1 })
+              : t('play.endless', {
+                  difficulty: t('diff.' + s.difficulty),
+                  topic: t('topic.' + s.topic),
+                })
+          }
+          awaiting={(s) => current(s).score === null}
+        />
         <section className={styles.modeCard}>
           <h3>
             <CalendarDays size={18} /> {t('menu.daily', { n: today + 1 })}
@@ -549,7 +546,7 @@ function Menu({
               onClick={onDaily}
               data-testid="td-daily"
             >
-              <Play size={16} /> {t('menu.start')}
+              <Play size={16} /> {t(hasDaily ? 'menu.resume' : 'menu.start')}
             </button>
           )}
         </section>
@@ -598,7 +595,7 @@ function Menu({
             onClick={onEndless}
             data-testid="td-endless"
           >
-            <Play size={16} /> {t('menu.start')}
+            <Play size={16} /> {t(hasEndless ? 'menu.resume' : 'menu.start')}
           </button>
         </section>
         <section className={styles.modeCard} data-testid="td-record">

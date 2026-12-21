@@ -67,3 +67,29 @@ describe('Gap Graph UI', () => {
     await waitFor(() => expect(screen.getByTestId('gg-menu')).toBeTruthy());
   });
 });
+
+it('keeps a legacy daily edit across an endless game, reload and pause', async () => {
+  const first = createTestServices();
+  const view = render(<Game services={first.services} />);
+  fireEvent.click(await screen.findByTestId('gg-daily', {}, { timeout: 20000 }));
+  fireEvent.keyDown(screen.getByTestId('gg-handle-1'), { key: 'End' });
+  view.unmount();
+  const old = JSON.parse(JSON.stringify(first.getSaved()));
+  delete old.session.drawing;
+  delete old.paused;
+  const other = createTestServices({}, old);
+  const second = render(<Game services={other.services} />);
+  fireEvent.click(await screen.findByTestId('gg-endless'));
+  second.unmount();
+  const again = createTestServices({}, JSON.parse(JSON.stringify(other.getSaved())));
+  render(<Game services={again.services} />);
+  fireEvent.click(await screen.findByTestId('gg-daily'));
+  expect(again.getSaved()).toMatchObject(old);
+  fireEvent.click(screen.getByTestId('gg-pause'));
+  expect(screen.getByTestId('gg-saved').querySelectorAll('button')).toHaveLength(2);
+  fireEvent.click(screen.getByTestId('gg-endless'));
+  fireEvent.click(screen.getByTestId('gg-end'));
+  fireEvent.click(await screen.findByTestId('gg-resume'));
+  expect(again.getSaved()).toMatchObject(old);
+  expect(again.calls.results).toEqual([]);
+});

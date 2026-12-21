@@ -79,3 +79,7 @@ rules, truth = real values, scoring curve, estimator vs centroid, estimator neve
 plotted values, daily determinism, invalid placements, validation, grid mapping, adapter
 contract); `tests/ui.test.tsx`; `tests/e2e/games/plot-the-point.spec.ts` (taps and a drag on the
 chart, keyboard placement, resume; desktop + Pixel 7).
+
+## Pausing a run
+
+Each plot keeps its markers and selected label. Pause to switch between today, an unfinished game from yesterday and one endless run per difficulty. Ending one run preserves the others. Older single-session saves open in the same menu. Saves are local to the current profile.

@@ -84,3 +84,30 @@ it('restores a partially placed daily and clears the draft between rounds', asyn
   fireEvent.click(screen.getByTestId('pp-next'));
   expect(screen.queryByTestId('pp-marker-0')).toBeNull();
 });
+
+it('keeps a legacy daily edit across an endless game, reload and pause', async () => {
+  const first = createTestServices();
+  const view = render(<Game services={first.services} />);
+  fireEvent.click(await screen.findByTestId('pp-daily', {}, { timeout: 20000 }));
+  fireEvent.keyDown(screen.getByTestId('pp-chart'), { key: 'ArrowUp' });
+  fireEvent.click(screen.getByTestId('pp-chip-2'));
+  view.unmount();
+  const old = JSON.parse(JSON.stringify(first.getSaved()));
+  delete old.session.drawing;
+  delete old.paused;
+  const other = createTestServices({}, old);
+  const second = render(<Game services={other.services} />);
+  fireEvent.click(await screen.findByTestId('pp-endless'));
+  second.unmount();
+  const again = createTestServices({}, JSON.parse(JSON.stringify(other.getSaved())));
+  render(<Game services={again.services} />);
+  fireEvent.click(await screen.findByTestId('pp-daily'));
+  expect(again.getSaved()).toMatchObject(old);
+  fireEvent.click(screen.getByTestId('pp-pause'));
+  expect(screen.getByTestId('pp-saved').querySelectorAll('button')).toHaveLength(2);
+  fireEvent.click(screen.getByTestId('pp-endless'));
+  fireEvent.click(screen.getByTestId('pp-end'));
+  fireEvent.click(await screen.findByTestId('pp-resume'));
+  expect(again.getSaved()).toMatchObject(old);
+  expect(again.calls.results).toEqual([]);
+});

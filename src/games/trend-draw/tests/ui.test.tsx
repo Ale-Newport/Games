@@ -90,3 +90,29 @@ it('restores a partial daily drawing, clears it and drops stale edits after scor
   fireEvent.click(screen.getByTestId('td-next'));
   expect((again.getSaved() as typeof saved).draft.every((v) => v === null)).toBe(true);
 });
+
+it('keeps a legacy daily edit across an endless game, reload and pause', async () => {
+  const first = createTestServices();
+  const view = render(<Game services={first.services} />);
+  fireEvent.click(await screen.findByTestId('td-daily', {}, { timeout: 20000 }));
+  fireEvent.keyDown(screen.getByTestId('gf-chart'), { key: 'ArrowUp' });
+  view.unmount();
+  const old = JSON.parse(JSON.stringify(first.getSaved()));
+  delete old.session.drawing;
+  delete old.paused;
+  const other = createTestServices({}, old);
+  const second = render(<Game services={other.services} />);
+  fireEvent.click(await screen.findByTestId('td-endless'));
+  second.unmount();
+  const again = createTestServices({}, JSON.parse(JSON.stringify(other.getSaved())));
+  render(<Game services={again.services} />);
+  fireEvent.click(await screen.findByTestId('td-daily'));
+  expect(again.getSaved()).toMatchObject(old);
+  fireEvent.click(screen.getByTestId('td-pause'));
+  expect(screen.getByTestId('td-saved').querySelectorAll('button')).toHaveLength(2);
+  fireEvent.click(screen.getByTestId('td-endless'));
+  fireEvent.click(screen.getByTestId('td-end'));
+  fireEvent.click(await screen.findByTestId('td-resume'));
+  expect(again.getSaved()).toMatchObject(old);
+  expect(again.calls.results).toEqual([]);
+});

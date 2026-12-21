@@ -104,3 +104,30 @@ describe('Fact Match UI', () => {
     expect(again.calls.results).toEqual([]);
   });
 });
+
+it('keeps a legacy daily edit across an endless game, reload and pause', async () => {
+  const first = createTestServices();
+  const view = render(<Game services={first.services} />);
+  fireEvent.click(await screen.findByTestId('fm-daily', {}, { timeout: 20000 }));
+  fireEvent.click(screen.getByTestId('fm-number-0'));
+  fireEvent.click(screen.getByTestId('fm-slot-1'));
+  view.unmount();
+  const old = JSON.parse(JSON.stringify(first.getSaved()));
+  delete old.session.drawing;
+  delete old.paused;
+  const other = createTestServices({}, old);
+  const second = render(<Game services={other.services} />);
+  fireEvent.click(await screen.findByTestId('fm-endless'));
+  second.unmount();
+  const again = createTestServices({}, JSON.parse(JSON.stringify(other.getSaved())));
+  render(<Game services={again.services} />);
+  fireEvent.click(await screen.findByTestId('fm-daily'));
+  expect(again.getSaved()).toMatchObject(old);
+  fireEvent.click(screen.getByTestId('fm-pause'));
+  expect(screen.getByTestId('fm-saved').querySelectorAll('button')).toHaveLength(2);
+  fireEvent.click(screen.getByTestId('fm-endless'));
+  fireEvent.click(screen.getByTestId('fm-end'));
+  fireEvent.click(await screen.findByTestId('fm-resume'));
+  expect(again.getSaved()).toMatchObject(old);
+  expect(again.calls.results).toEqual([]);
+});
