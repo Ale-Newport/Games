@@ -44,6 +44,7 @@ import { STRANDS_SOUNDS } from './sounds';
 import styles from './Strands.module.css';
 
 import { useLocalDay } from '../shared/daily/useLocalDay';
+import { useBoardPicker } from '../shared/daily/useBoardPicker';
 import { useBoardSaves } from '../shared/daily/useBoardSaves';
 
 const CELL = 56;
@@ -83,6 +84,14 @@ export function StrandsGame({
     </p>
   ) : null;
   const [lang, setLang] = useState<'en' | 'es'>(locale === 'es' ? 'es' : 'en');
+  const boards = useMemo(() => puzzlesFor(lang), [lang]);
+  const {
+    pickerRef,
+    active: activeBoard,
+    navigate: navigatePicker,
+    setSelected: focusBoard,
+    playBoard,
+  } = useBoardPicker(boards, mode === 'menu');
 
   const [state, setStateRaw] = useState<StrandsState | null>(null);
   const [trace, setTrace] = useState<number[]>([]);
@@ -357,17 +366,22 @@ export function StrandsGame({
             </button>
           </div>
           <fieldset className={shared.group}>
-            <legend>{t('menu.pick')}</legend>
-            <div className={styles.picker}>
-              {puzzlesFor(lang).map((p, i) => (
+            <legend>
+              {t('menu.pick')} <small> · {t('menu.keys')}</small>
+            </legend>
+            <div className={styles.picker} ref={pickerRef}>
+              {boards.map((p, i) => (
                 <button
                   key={p.id}
                   type="button"
                   className={styles.pick}
-                  aria-label={`#${i + 1}${draft(p.id) ? ' · ' + t('menu.resume') : ''}`}
+                  aria-label={`#${i + 1}${draft(p.id) ? ' · ' + t('menu.resume') : saved.results[p.id] !== undefined ? ' · ' + t('menu.solved') : ''}`}
                   data-done={saved.results[p.id] !== undefined}
                   data-paused={!!draft(p.id)}
-                  onClick={() => start(p.id, 'play')}
+                  tabIndex={activeBoard === p.id ? 0 : -1}
+                  onKeyDown={navigatePicker}
+                  onFocus={() => focusBoard(p.id)}
+                  onClick={() => playBoard(p.id, () => start(p.id, 'play'))}
                   data-testid={`ts-pick-${p.id}`}
                 >
                   {i + 1}
