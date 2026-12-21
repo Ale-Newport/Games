@@ -116,3 +116,41 @@ it('keeps every practice guess, result and replay out of normal records', async 
   expect(calls.achievements).toEqual([]);
   expect(calls.saves).toEqual([]);
 });
+
+it('resumes scored rounds by region after a daily finishes without reporting twice', async () => {
+  const first = createTestServices({ launchParams: { deal: '55' } });
+  const view = render(<Game services={first.services} />);
+  const el = (id: string) => screen.getByTestId('os-' + id);
+  const click = (id: string) => fireEvent.click(el(id));
+  await screen.findByTestId('os-menu');
+  click('region-asia');
+  click('endless');
+  click('give-up');
+  const answer = el('answer').textContent;
+  click('pause');
+  click('region-europe');
+  click('endless');
+  const clue = el('line-0').textContent;
+  click('pause');
+  click('daily');
+  for (let i = 0; i < 5; i++) {
+    click('give-up');
+    click('next');
+  }
+  click('menu-btn');
+  expect(first.calls.results).toHaveLength(1);
+  view.unmount();
+  const again = createTestServices({}, first.getSaved());
+  render(<Game services={again.services} />);
+  await screen.findByTestId('os-menu');
+  click('region-asia');
+  click('endless');
+  expect(el('answer').textContent).toBe(answer);
+  expect(el('round').textContent).toBe('Place 1');
+  click('end');
+  click('menu-btn');
+  click('resume');
+  expect(el('line-0').textContent).toBe(clue);
+  expect(again.calls.results).toHaveLength(1);
+  expect(again.getSaved()).toMatchObject({ record: { rounds: 6 }, session: { region: 'europe' } });
+});

@@ -26,6 +26,7 @@ import { useLatest } from '../../core/game-engine/hooks';
 import { randomSeed } from '../../core/game-engine/random';
 import type { GameProps } from '../../core/game-engine/types';
 import { createTranslator, type Translator } from '../../core/i18n';
+import { runs, switchRun } from '../shared/daily/runs';
 import { CountUp, dailyStreak } from '../shared/daily/daily';
 import shared from '../shared/sudoku/SudokuGame.module.css';
 import {
@@ -67,12 +68,19 @@ interface Tally {
 }
 interface Saved {
   session: Session | null;
+  paused?: Session[];
   daily: { [day: string]: number };
   seen: number[];
   difficulty: Difficulty;
   region: RegionFilter;
   record: Tally;
 }
+const sameEndless = (a: Session, b: Session) =>
+  a.difficulty === b.difficulty && a.region === b.region;
+const endlessRun = (saved: Saved) =>
+  runs(saved).find(
+    (s) => s.mode === 'endless' && s.difficulty === saved.difficulty && s.region === saved.region,
+  );
 const EMPTY: Saved = {
   session: null,
   daily: {},
@@ -125,7 +133,13 @@ export function OneStarGame({ services }: GameProps) {
     let alive = true;
     void slot.load().then((d) => {
       if (!alive) return;
-      if (d) setSaved(d);
+      if (d)
+        setSaved({
+          ...d,
+          paused: Array.isArray(d.paused)
+            ? d.paused.filter((s) => isSession(s) && !s.tour && s.status === 'playing')
+            : [],
+        });
       setLoaded(true);
     });
     return () => {
@@ -134,7 +148,13 @@ export function OneStarGame({ services }: GameProps) {
   }, [slot]);
 
   const persist = (patch: Partial<Saved>) => {
-    const n = { ...savedRef.current, ...patch };
+    const n = {
+      ...savedRef.current,
+      ...patch,
+      ...(patch.session !== undefined
+        ? switchRun(savedRef.current, patch.session, today, sameEndless)
+        : {}),
+    };
     savedRef.current = n;
     setSaved(n);
     void slot.save(n);
@@ -161,13 +181,15 @@ export function OneStarGame({ services }: GameProps) {
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
   const invitation = readTour(services.launchParams.trip);
   const startDaily = () => {
-    const r = saved.session;
-    if (r && r.mode === 'daily' && r.day === today && r.status === 'playing') return begin(r);
-    begin(newDaily(data, today));
+    const r = runs(saved).find((s) => s.mode === 'daily' && s.day === today);
+    begin(r ?? newDaily(data, today));
   };
   const startEndless = () => {
     const { difficulty, region, seen } = savedRef.current;
-    begin(newEndless(data, seedFor(), difficulty, region, new Set(seen)));
+    begin(
+      endlessRun(savedRef.current) ??
+        newEndless(data, seedFor(), difficulty, region, new Set(seen)),
+    );
   };
   const copy = (s: string) =>
     void copyResult(
@@ -192,7 +214,7 @@ export function OneStarGame({ services }: GameProps) {
         onTrip={() => begin(newTour(data, invitation ?? { seed: randomSeed() >>> 0, set: 0 }))}
         onDaily={startDaily}
         onEndless={startEndless}
-        onResume={() => saved.session && begin(saved.session)}
+        onResume={begin}
         onPick={persist}
         onShare={copy}
       />
@@ -291,7 +313,6 @@ export function OneStarGame({ services }: GameProps) {
               type="button"
               className="btn"
               onClick={() => {
-                if (!tour) persist({ session: null });
                 setView('menu');
               }}
               data-testid="os-menu-btn"
@@ -597,6 +618,16 @@ export function OneStarGame({ services }: GameProps) {
         </div>
       )}
 
+      {!tour && session.status === 'playing' && (
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setView('menu')}
+          data-testid="os-pause"
+        >
+          {t('play.pause')}
+        </button>
+      )}
       {(hints.length > 0 || over) && (
         <PlaceMap
           label={t('map.label')}
@@ -635,14 +666,23 @@ function Menu({
   onTrip: () => void;
   onDaily: () => void;
   onEndless: () => void;
-  onResume: () => void;
+  onResume: (run: Session) => void;
   onPick: (p: Partial<Saved>) => void;
   onShare: (text: string) => void;
 }) {
   const r = saved.record;
   const done = saved.daily[today];
-  const s = saved.session;
-  const resumable = s?.status === 'playing' && !(s.mode === 'daily' && s.day !== today) ? s : null;
+  const active = runs(saved).filter(
+    (s) => s.mode === 'endless' || s.day === today || s.day === today - 1,
+  );
+  const resumable = active[0];
+  const describe = (s: Session) =>
+    s.mode === 'daily'
+      ? t('play.daily', { n: s.day + 1 })
+      : t('play.endless', {
+          difficulty: t('diff.' + s.difficulty),
+          region: t('region.' + s.region),
+        });
   return (
     <div className={shared.menu}>
       <div className={shared.menuCard} data-testid="os-menu">
@@ -663,11 +703,28 @@ function Menu({
             {t(invited ? 'tour.invite' : 'tour.start')}
           </button>
         </section>
+        {active.length > 1 && (
+          <details data-testid="os-saved">
+            <summary>{t('menu.saved', { n: active.length })}</summary>
+            <div className={shared.menuActions}>
+              {active.map((run) => (
+                <button
+                  type="button"
+                  key={run.mode + run.day + run.difficulty + run.region}
+                  className="btn"
+                  onClick={() => onResume(run)}
+                >
+                  {describe(run)}
+                </button>
+              ))}
+            </div>
+          </details>
+        )}
         {resumable && (
           <button
             type="button"
             className={`btn ${shared.resume}`}
-            onClick={onResume}
+            onClick={() => onResume(resumable)}
             data-testid="os-resume"
           >
             <RotateCcw size={16} />
@@ -675,11 +732,8 @@ function Menu({
               {t('menu.resume')}
               <small>
                 {t('menu.resumeHint', {
-                  mode:
-                    resumable.mode === 'daily'
-                      ? t('play.daily', { n: resumable.day + 1 })
-                      : t(`diff.${resumable.difficulty}`),
-                  n: resumable.count + 1,
+                  mode: describe(resumable),
+                  n: resumable.count + Number(awaiting(resumable)),
                 })}
               </small>
             </span>
@@ -757,7 +811,7 @@ function Menu({
             onClick={onEndless}
             data-testid="os-endless"
           >
-            <Play size={16} /> {t('menu.start')}
+            <Play size={16} /> {t(endlessRun(saved) ? 'menu.resume' : 'menu.start')}
           </button>
         </section>
         <section className={styles.modeCard} data-testid="os-record">

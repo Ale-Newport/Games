@@ -115,3 +115,35 @@ test('shared Spanish trip keeps a daily intact and copies only a replay code and
   await el('resume').click();
   await expect(el('line-0')).toHaveText(saved!);
 });
+
+test('switches between a daily reveal and unfinished regional guesses after reload', async ({
+  page,
+}) => {
+  await freshStart(page, '/game/one-star-landmarks?deal=5');
+  const el = (id: string) => page.getByTestId('os-' + id);
+  await el('daily').click();
+  await el('give-up').click();
+  const answer = await el('answer').textContent();
+  await el('pause').click();
+  await el('region-europe').click();
+  await el('endless').click();
+  await el('input').fill('Taj Mahal');
+  await el('option-0').click();
+  await expect(el('hint-0')).toContainText('Taj Mahal');
+  await el('pause').click();
+  await waitForStored(page, (v) => {
+    const s = v as { session?: { rounds?: { guesses: number[] }[] }; paused?: unknown[] };
+    return s?.session?.rounds?.[0]?.guesses?.length === 1 && s?.paused?.length === 1;
+  });
+  await page.reload();
+  await el('saved').locator('summary').click();
+  await el('saved')
+    .getByRole('button', { name: /Daily #/ })
+    .click();
+  await expect(el('answer')).toHaveText(answer!);
+  await expect(el('round')).toHaveText('Place 1 / 5');
+  await el('pause').click();
+  await el('endless').click();
+  await expect(el('hint-0')).toContainText('Taj Mahal');
+  await expectNoHorizontalOverflow(page);
+});
