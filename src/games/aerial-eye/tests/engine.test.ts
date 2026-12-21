@@ -106,6 +106,28 @@ describe('rounds and sessions', () => {
     expect(shareText(s, 'Aerial Eye')).toBe('Aerial Eye #321 — 500/500\n🟩\n🟩\n🟩\n🟩\n🟩');
   });
 
+  it('deals every distinct scene before a second view of a shared photo in endless play', () => {
+    const shared = DATA.map((r, i) => (r[9] === 'Castello Sforzesco da alto.jpg' ? i : -1)).filter(
+      (i) => i >= 0,
+    );
+    expect(shared).toHaveLength(2);
+    const used = new Set([shared[0]!]);
+    const files = new Set([DATA[shared[0]!]![9]]);
+    let game = newEndless(DATA, 12, 'hard', 'all', used);
+    for (let i = 1; i < DATA.length - 1; i++) {
+      const target = current(game).target;
+      expect(files.has(DATA[target]![9])).toBe(false);
+      used.add(target);
+      files.add(DATA[target]![9]);
+      game = next(pick(game, target), DATA, used);
+    }
+    expect(current(game).target).toBe(shared[1]);
+    used.add(shared[1]!);
+    const nextCycle = current(next(pick(game, shared[1]!), DATA, used));
+    expect(nextCycle.target).toBe([...used][1]);
+    expect(DATA[nextCycle.target]![9]).not.toBe(DATA[shared[1]!]![9]);
+  });
+
   it('endless runs follow the kind, avoid repeats, validate and end', () => {
     let s = newEndless(DATA, 6, 'normal', 'volcano');
     const seen = new Set<number>();

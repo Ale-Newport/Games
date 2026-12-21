@@ -150,12 +150,35 @@ function addRound(s: Session, d: readonly PlaceRow[], avoid: ReadonlySet<number>
   let cats: Category[] = s.category === 'all' ? [...CATEGORIES] : [s.category];
   // The daily is the same for everyone: a player's history never changes it.
   const used = new Set([...(s.mode === 'daily' ? [] : avoid), ...s.rounds.map((r) => r.target)]);
-  const available = new Set(
-    unseenFirst(
-      cats.flatMap((c) => pool(d, s.difficulty, c)),
-      used,
-    ),
-  );
+  const eligible = cats.flatMap((c) => pool(d, s.difficulty, c));
+  const candidates = unseenFirst(eligible, used);
+  // Milan and Sforza Castle are different answers for the same photograph.
+  // Exhaust distinct files first, then targets. After that, rotate by the most
+  // recent appearance of each file, taking its older answer when both qualify.
+  let available = new Set(candidates);
+  if (s.mode === 'endless') {
+    const files = new Set<string>();
+    for (const id of used) {
+      const file = d[id]?.[9];
+      if (!file) continue;
+      files.delete(file);
+      files.add(file);
+    }
+    const freshScenes = candidates.filter((id) => !files.has(d[id]![9]));
+    if (freshScenes.length) available = new Set(freshScenes);
+    else if (used.has(candidates[0]!)) {
+      const [oldest] = unseenFirst(
+        eligible.map((id) => d[id]![9]),
+        files,
+      );
+      available = new Set(
+        unseenFirst(
+          eligible.filter((id) => d[id]![9] === oldest),
+          used,
+        ),
+      );
+    }
+  }
   cats = cats.filter((c) => pool(d, s.difficulty, c).some((id) => available.has(id)));
   if (s.category === 'all') {
     const fresh = cats.filter((c) => !usedCats.has(c));
