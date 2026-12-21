@@ -231,3 +231,30 @@ it('resumes independent daily and endless estimates without scoring a lock twice
   click('resume');
   expect(id('typed')).toHaveProperty('value', '19,99');
 });
+
+it.each(['en', 'es'] as const)(
+  'keeps the recorded Mega Sg and Evercade VS amounts and shows dated offers in %s',
+  async (locale) => {
+    for (const [topic, deal, model, amount, offer, url] of [
+      ['consoles', '1', 'Mega Sg', '190', /189/, 'assets.analogue.co'],
+      ['tech', '112', 'Evercade VS', '99', /99[.,]99/, 'www.youtube.com'],
+    ] as const) {
+      const { services } = createTestServices({ locale, launchParams: { deal } });
+      const view = render(<Game services={services} />);
+      const id = (key: string) => screen.getByTestId('pc-' + key);
+      fireEvent.click(await screen.findByTestId('pc-topic-' + topic));
+      fireEvent.click(id('diff-hard'));
+      fireEvent.click(id('endless'));
+      expect(id('name').textContent).toContain(model);
+      expect(id('question').textContent).toContain('Wikidata');
+      expect(screen.queryByTestId('pc-note')).toBeNull();
+      fireEvent.change(id('typed'), { target: { value: amount } });
+      fireEvent.click(id('lock'));
+      expect(id('score').textContent).toBe('100');
+      expect(id('note').textContent).toMatch(offer);
+      expect(new URL(id('note').querySelector('a')!.href).host).toBe(url);
+      expect(id('today')).toBeTruthy();
+      view.unmount();
+    }
+  },
+);

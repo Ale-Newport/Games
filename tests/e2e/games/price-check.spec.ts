@@ -199,3 +199,35 @@ test('two daily drafts and an endless reveal stay independent across local midni
   await expect(el('reveal')).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
+
+test('new hardware comparisons retain the recorded USD scores and show the manufacturer only after locking', async ({
+  page,
+}) => {
+  for (const [deal, topic, name, amount, offer, url] of [
+    [
+      '1',
+      'consoles',
+      'Mega Sg',
+      '190',
+      /189/,
+      'https://assets.analogue.co/press/6-Mega%20Sg/%2AIntroducing%20Mega%20Sg.pdf#page=17',
+    ],
+    ['112', 'tech', 'Evercade VS', '99', /99,99/, 'https://www.youtube.com/watch?v=GTvp_vgdmFg'],
+  ] as const) {
+    await freshStart(page, '/game/price-check?deal=' + deal, 'es');
+    const el = (id: string) => page.getByTestId('pc-' + id);
+    await el('topic-' + topic).click();
+    await el('diff-hard').click();
+    await el('endless').click();
+    await expect(el('name')).toContainText(name);
+    await expect(el('question')).toContainText('Wikidata');
+    await expect(el('note')).toHaveCount(0);
+    await el('typed').fill(amount);
+    await el('lock').click();
+    await expect(el('score')).toHaveText('100');
+    await expect(el('note')).toContainText(offer);
+    await expect(el('note').getByRole('link')).toHaveAttribute('href', url);
+    await expect(el('today')).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  }
+});

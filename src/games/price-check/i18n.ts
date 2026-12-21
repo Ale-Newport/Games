@@ -14,6 +14,10 @@ export const STRINGS: Record<Locale, Dictionary> = {
       'The score uses the 2013 entry. Nintendo dates this Switch release to July 17, 2020.',
     'reveal.superNt':
       'The score uses the rounded Wikidata amount. Analogue listed the black Super Nt at $189.99.',
+    'reveal.megaSg':
+      'The score uses the Wikidata entry. Analogue listed the console at $189 for shipment in April 2019.',
+    'reveal.evercade':
+      'The score uses the Wikidata entry. The 2021 launch trailer lists a starting price of $99.99. The record does not specify a bundle.',
     'reveal.history': 'Manufacturer’s record',
     'play.recorded': 'What price did Wikidata record for {year}?',
     'reveal.note':
@@ -121,6 +125,10 @@ export const STRINGS: Record<Locale, Dictionary> = {
       'Se puntúa la ficha de 2013. Nintendo fecha el lanzamiento para Switch el 17 de julio de 2020.',
     'reveal.superNt':
       'Se puntúa el precio redondeado de Wikidata. Analogue anunció la Super Nt negra por 189,99 USD.',
+    'reveal.megaSg':
+      'Se puntúa el precio de Wikidata. Analogue anunció la consola por 189 USD con envíos previstos para abril de 2019.',
+    'reveal.evercade':
+      'Se puntúa el precio de Wikidata. El tráiler de lanzamiento de 2021 indica un precio desde 99,99 USD. La ficha no especifica el paquete.',
     'reveal.history': 'Fuente del fabricante',
     'play.recorded': '¿Qué precio registró Wikidata para {year}?',
     'reveal.note':

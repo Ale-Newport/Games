@@ -446,8 +446,7 @@ export function PriceGame({ services }: GameProps) {
   const clampV = (v: number) => Math.min(Math.pow(10, sc[1]), Math.max(Math.pow(10, sc[0]), v));
   const credit = credits[it.id];
   // A record dated before the advertised product cannot anchor US inflation.
-  const context = note && 'context' in note ? note.context : null;
-  const yearMismatch = context && context !== 'superNt';
+  const yearMismatch = note?.yearMismatch;
   const todayMoney = yearMismatch ? null : inToday(data, it);
 
   const lock = () => {
