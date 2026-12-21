@@ -233,10 +233,12 @@ it('resumes independent daily and endless estimates without scoring a lock twice
 });
 
 it.each(['en', 'es'] as const)(
-  'keeps the recorded Mega Sg and Evercade VS amounts and shows dated offers in %s',
+  'keeps recorded hardware amounts and shows dated offers in %s',
   async (locale) => {
     for (const [topic, deal, model, amount, offer, url] of [
       ['consoles', '1', 'Mega Sg', '190', /189/, 'assets.analogue.co'],
+      ['tech', '12', 'Super Nintendo', '199', /199[.,]95/, 'tfpl.sfo2.digitaloceanspaces.com'],
+      ['tech', '91', 'Astro City Mini V', '180', /159[.,]99.*199[.,]99/, 'segabits.com'],
       ['tech', '112', 'Evercade VS', '99', /99[.,]99/, 'www.youtube.com'],
     ] as const) {
       const { services } = createTestServices({ locale, launchParams: { deal } });
@@ -253,6 +255,10 @@ it.each(['en', 'es'] as const)(
       expect(id('score').textContent).toBe('100');
       expect(id('note').textContent).toMatch(offer);
       expect(new URL(id('note').querySelector('a')!.href).host).toBe(url);
+      if (deal === '12' || deal === '91')
+        expect(id('note').querySelector('a')!.textContent).toBe(
+          locale === 'es' ? 'Prensa de la época' : 'Contemporary coverage',
+        );
       expect(id('today')).toBeTruthy();
       view.unmount();
     }

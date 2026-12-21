@@ -200,37 +200,54 @@ test('two daily drafts and an endless reveal stay independent across local midni
   await expectNoHorizontalOverflow(page);
 });
 
-test('new hardware comparisons retain the recorded USD scores and show the manufacturer only after locking', async ({
-  page,
-}) => {
-  for (const [deal, topic, name, amount, offer, url] of [
-    [
-      '1',
-      'consoles',
-      'Mega Sg',
-      '190',
-      /189/,
-      'https://assets.analogue.co/press/6-Mega%20Sg/%2AIntroducing%20Mega%20Sg.pdf#page=17',
-    ],
-    ['112', 'tech', 'Evercade VS', '99', /99,99/, 'https://www.youtube.com/watch?v=GTvp_vgdmFg'],
-  ] as const) {
-    await freshStart(page, '/game/price-check?deal=' + deal, 'es');
-    const el = (id: string) => page.getByTestId('pc-' + id);
-    await el('topic-' + topic).click();
-    await el('diff-hard').click();
-    await el('endless').click();
-    await expect(el('name')).toContainText(name);
-    await expect(el('question')).toContainText('Wikidata');
-    await expect(el('note')).toHaveCount(0);
-    await el('typed').fill(amount);
-    await el('lock').click();
-    await expect(el('score')).toHaveText('100');
-    await expect(el('note')).toContainText(offer);
-    await expect(el('note').getByRole('link')).toHaveAttribute('href', url);
-    await expect(el('today')).toBeVisible();
-    await expectNoHorizontalOverflow(page);
-  }
-});
+for (const [deal, topic, name, amount, offer, url] of [
+  [
+    '1',
+    'consoles',
+    'Mega Sg',
+    '190',
+    /189/,
+    'https://assets.analogue.co/press/6-Mega%20Sg/%2AIntroducing%20Mega%20Sg.pdf#page=17',
+  ],
+  [
+    '12',
+    'tech',
+    'Super Nintendo',
+    '199',
+    /199,95/,
+    'https://tfpl.sfo2.digitaloceanspaces.com/Newspapers/Times-News_TN499/PDF/1991_06_06.pdf#page=23',
+  ],
+  [
+    '91',
+    'tech',
+    'Astro City Mini V',
+    '180',
+    /159,99.*199,99/,
+    'https://segabits.com/blog/2022/10/19/limited-run-games-announces-astro-city-mini-v-western-release-super-zaxxon-bonus-game-added/',
+  ],
+  ['112', 'tech', 'Evercade VS', '99', /99,99/, 'https://www.youtube.com/watch?v=GTvp_vgdmFg'],
+] as const) {
+  test(
+    name + ' scores the recorded USD amount and shows the source after locking',
+    async ({ page }) => {
+      await freshStart(page, '/game/price-check?deal=' + deal, 'es');
+      const el = (id: string) => page.getByTestId('pc-' + id);
+      await el('topic-' + topic).click();
+      await el('diff-hard').click();
+      await el('endless').click();
+      await expect(el('name')).toContainText(name);
+      await expect(el('question')).toContainText('Wikidata');
+      await expect(el('note')).toHaveCount(0);
+      await el('typed').fill(amount);
+      await el('lock').click();
+      await expect(el('score')).toHaveText('100');
+      await expect(el('note')).toContainText(offer);
+      await expect(el('note').getByRole('link')).toHaveAttribute('href', url);
+      await expect(el('today')).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+    },
+  );
+}
 
 test('a broken photo keeps the category illustration and the item playable', async ({ page }) => {
   await page.route('**/*.jpg', (route) =>

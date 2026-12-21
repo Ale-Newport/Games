@@ -53,7 +53,7 @@ properly licensed data).
 
 [launch.ts](launch.ts) lists 48 bilingual US configurations across 27 manufacturer announcements. The original `1` seed order still gives four sets of six from 24 configurations. The `p1` portable and `g1` accessory collections each shuffle their own 12 configurations into two sets of six. The end screen shares the set
 without storing a new score or replacing a live game. Each reveal links the announcement.
-Keep these values separate from the historical Wikidata scores. Nine legacy questions explicitly ask for the recorded value. Four omit the US inflation estimate because the cited dates do not align.
+Keep these values separate from the historical Wikidata scores. Eleven legacy questions explicitly ask for the recorded value. Four omit the US inflation estimate because the cited dates do not align.
 See the [source ledger](../../../docs/GAME_CONTENT_EXPANSION.md) for the comparisons.
 Run `node --import tsx tools/check-photo-credits.ts` to recheck the 277 Commons photo credits.
 
@@ -87,3 +87,7 @@ prices through consumer inflation (technology gets cheaper). `npm run evaluate -
 with author and licence, inflation levels, both rules' scoring, pools, daily determinism,
 illegal guesses, validation, agent ordering, estimates never read the item's price, adapter
 contract); `tests/ui.test.tsx`; `tests/e2e/games/price-check.spec.ts` (desktop + Pixel 7).
+
+### Secondary sources
+
+The SNES and Astro City Mini V questions keep Wikidata as the scoring target. After the guess, dated press coverage provides separate comparison figures. The source link identifies press coverage because neither link is a manufacturer announcement. The historical records do not specify the bundle. Recheck both the pre-guess wording and the post-guess links in English and Spanish when refreshing the snapshot.

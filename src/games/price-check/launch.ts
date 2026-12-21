@@ -38,12 +38,23 @@ const sources = {
   pixel: 'https://blog.google/products-and-platforms/devices/pixel/pixel-7-pixel-7-pro/',
 };
 // Older challenges must still score against the published snapshot. Explain known
-// differences after the guess, with links to the US announcements.
+// differences after the guess, with links to the announcements and contemporary reports.
 type HistoricalNote = { url: string; yearMismatch?: boolean } & (
+  | { context: 'snes' | 'astro'; press: true }
   | { usd: number }
   | { context: 'psp' | 'nes' | 'duo' | 'origami' | 'superNt' | 'megaSg' | 'evercade' }
 );
 export const historicalNotes: Partial<Record<string, HistoricalNote>> = {
+  Q183259: {
+    context: 'snes',
+    press: true,
+    url: 'https://tfpl.sfo2.digitaloceanspaces.com/Newspapers/Times-News_TN499/PDF/1991_06_06.pdf#page=23',
+  },
+  Q114713194: {
+    context: 'astro',
+    press: true,
+    url: 'https://segabits.com/blog/2022/10/19/limited-run-games-announces-astro-city-mini-v-western-release-super-zaxxon-bonus-game-added/',
+  },
   Q60749019: {
     context: 'megaSg',
     url: 'https://assets.analogue.co/press/6-Mega%20Sg/%2AIntroducing%20Mega%20Sg.pdf#page=17',

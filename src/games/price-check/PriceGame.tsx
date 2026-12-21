@@ -729,7 +729,13 @@ export function PriceGame({ services }: GameProps) {
                   ? t('reveal.' + note.context)
                   : t('reveal.note', { price: money(note.usd, 'USD', locale) })}{' '}
                 <a href={note.url} target="_blank" rel="noreferrer">
-                  {t(yearMismatch ? 'reveal.history' : 'launch.source')}
+                  {t(
+                    'press' in note
+                      ? 'reveal.press'
+                      : yearMismatch
+                        ? 'reveal.history'
+                        : 'launch.source',
+                  )}
                 </a>
               </p>
             )}

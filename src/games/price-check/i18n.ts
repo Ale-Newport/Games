@@ -16,6 +16,11 @@ export const STRINGS: Record<Locale, Dictionary> = {
       'The score uses the rounded Wikidata amount. Analogue listed the black Super Nt at $189.99.',
     'reveal.megaSg':
       'The score uses the Wikidata entry. Analogue listed the console at $189 for shipment in April 2019.',
+    'reveal.press': 'Contemporary coverage',
+    'reveal.snes':
+      'The score uses the Wikidata entry. In June 1991 the Times-News reported an expected US price of $199.95. The record does not specify a bundle.',
+    'reveal.astro':
+      'The score uses the Wikidata entry. In October 2022 SEGAbits reported Limited Run preorders at $159.99 for the console or $199.99 with the Style Kit. The record does not identify an offer.',
     'reveal.evercade':
       'The score uses the Wikidata entry. The 2021 launch trailer lists a starting price of $99.99. The record does not specify a bundle.',
     'reveal.history': 'Manufacturer’s record',
@@ -127,6 +132,11 @@ export const STRINGS: Record<Locale, Dictionary> = {
       'Se puntúa el precio redondeado de Wikidata. Analogue anunció la Super Nt negra por 189,99 USD.',
     'reveal.megaSg':
       'Se puntúa el precio de Wikidata. Analogue anunció la consola por 189 USD con envíos previstos para abril de 2019.',
+    'reveal.press': 'Prensa de la época',
+    'reveal.snes':
+      'La puntuación usa el dato de Wikidata. En junio de 1991 el Times-News publicó un precio previsto de 199,95 USD en EE. UU. El registro no indica qué incluía el paquete.',
+    'reveal.astro':
+      'La puntuación usa el dato de Wikidata. En octubre de 2022 SEGAbits informó de las reservas de Limited Run a 159,99 USD por la consola o 199,99 USD con el Style Kit. El registro no identifica la oferta.',
     'reveal.evercade':
       'Se puntúa el precio de Wikidata. El tráiler de lanzamiento de 2021 indica un precio desde 99,99 USD. La ficha no especifica el paquete.',
     'reveal.history': 'Fuente del fabricante',
