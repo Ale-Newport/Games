@@ -20,6 +20,7 @@ import {
   DIFFICULTIES,
   drawSegment,
   emptyDraft,
+  restoreDraft,
   finish,
   hiddenCount,
   hiddenValues,
@@ -346,4 +347,20 @@ describeAdapterContract(env, {
     expect(o.hidden).toBe(hiddenCount(r.c));
     expect(Object.keys(o)).not.toContain('s');
   },
+});
+
+it('restores partial lines only when length and chart bounds match', () => {
+  const c = { s: 0, from: 0, to: 10, cut: 8, lo: -1, hi: 2 };
+  for (const value of [
+    undefined,
+    [],
+    [1, 2],
+    [-2, 1, 1],
+    [0, NaN, null],
+    [null, '1', 2],
+    [1, 1, 3],
+  ]) {
+    expect(restoreDraft(c, value)).toEqual([null, null, null]);
+  }
+  expect(restoreDraft(c, [-1, null, 2])).toEqual([-1, null, 2]);
 });

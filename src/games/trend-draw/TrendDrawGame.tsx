@@ -22,6 +22,7 @@ import { useLatest } from '../../core/game-engine/hooks';
 import { randomSeed } from '../../core/game-engine/random';
 import type { GameProps } from '../../core/game-engine/types';
 import { createTranslator, type Translator } from '../../core/i18n';
+import { restoreDraft } from '../graph-forecast/engine';
 import { ForecastChart } from '../graph-forecast/ForecastChart';
 import styles from '../graph-forecast/GraphForecast.module.css';
 import { CountUp, dailyStreak } from '../shared/daily/daily';
@@ -62,6 +63,7 @@ interface Tally {
   beat: number;
 }
 interface Saved {
+  draft?: Draft;
   session: Session | null;
   daily: { [day: string]: number };
   seen: number[];
@@ -140,13 +142,22 @@ export function TrendDrawGame({ services }: GameProps) {
       </p>
     );
 
+  const editDraft = (d: Draft, transient = false) => {
+    setDraft(d);
+    setWarn(false);
+    if (!transient) persist({ draft: d });
+  };
   const begin = (s: Session) => {
+    const restored = restoreDraft(
+      current(s).c,
+      s === savedRef.current.session ? savedRef.current.draft : undefined,
+    );
     setSession(s);
-    setDraft(emptyDraft(current(s).c));
+    setDraft(restored);
     setWarn(false);
     setCopied(false);
     setView('play');
-    persist({ session: s });
+    persist({ session: s, draft: restored });
   };
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
@@ -239,7 +250,7 @@ export function TrendDrawGame({ services }: GameProps) {
               type="button"
               className="btn"
               onClick={() => {
-                persist({ session: null });
+                persist({ session: null, draft: undefined });
                 setView('menu');
               }}
               data-testid="td-menu-btn"
@@ -298,7 +309,7 @@ export function TrendDrawGame({ services }: GameProps) {
       }
     }
     setSession(s);
-    persist({ session: s, record, seen, daily });
+    persist({ session: s, record, seen, daily, draft: undefined });
     requestAnimationFrame(() => nextRef.current?.focus());
   };
   const onNext = () => {
@@ -314,7 +325,7 @@ export function TrendDrawGame({ services }: GameProps) {
         mode: `endless:${s.difficulty}`,
       });
     setSession(s);
-    persist({ session: null });
+    persist({ session: null, draft: undefined });
     setView(s.count > 0 ? 'results' : 'menu');
   };
 
@@ -362,10 +373,7 @@ export function TrendDrawGame({ services }: GameProps) {
           series={series}
           c={c}
           draft={draft}
-          onDraft={(d) => {
-            setDraft(d);
-            setWarn(false);
-          }}
+          onDraft={editDraft}
           pred={round.pred}
           cpu={cpu}
           locale={locale}
@@ -389,7 +397,7 @@ export function TrendDrawGame({ services }: GameProps) {
               <button
                 type="button"
                 className="btn"
-                onClick={() => setDraft(emptyDraft(c))}
+                onClick={() => editDraft(emptyDraft(c))}
                 data-testid="td-clear"
               >
                 <Eraser size={16} /> {t('play.clear')}

@@ -189,6 +189,20 @@ export type Draft = (number | null)[];
 export const emptyDraft = (c: Challenge): Draft =>
   Array.from({ length: hiddenCount(c) }, () => null);
 
+// Older saves contain no draft. Reject malformed or out-of-range points without
+// discarding the rest of the session or the player's records.
+export function restoreDraft(c: Challenge, saved: unknown): Draft {
+  if (
+    Array.isArray(saved) &&
+    saved.length === hiddenCount(c) &&
+    saved.every(
+      (v) => v === null || (typeof v === 'number' && Number.isFinite(v) && v >= c.lo && v <= c.hi),
+    )
+  )
+    return saved.slice();
+  return emptyDraft(c);
+}
+
 /**
  * Adds one pointer segment, in data coordinates (x = window index as a float, y = value), to the
  * draft: every hidden year it crosses takes the interpolated value, and the year nearest the

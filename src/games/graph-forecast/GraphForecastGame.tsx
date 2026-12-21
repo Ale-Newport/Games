@@ -26,6 +26,7 @@ import shared from '../shared/sudoku/SudokuGame.module.css';
 import type { StatTopic } from '../shared/stats/indicators';
 import { formatValue, loadStats, seriesAt, sourceUrl, type StatsData } from '../shared/stats/stats';
 import { flagUrl } from '../shared/world/world';
+import { restoreDraft } from './engine';
 import { ForecastChart } from './ForecastChart';
 import {
   completeDraft,
@@ -61,6 +62,7 @@ interface Tally {
   topics: Partial<{ [K in StatTopic]: number }>;
 }
 interface Saved {
+  draft?: Draft;
   session: Session | null;
   /** Daily number → total. */
   daily: { [day: string]: number };
@@ -187,13 +189,22 @@ export function GraphForecastGame({ services }: GameProps) {
     void slot.save(nextSaved);
   };
 
+  const editDraft = (d: Draft, transient = false) => {
+    setDraft(d);
+    setWarn(false);
+    if (!transient) persist({ draft: d });
+  };
   const begin = (s: Session) => {
+    const restored = restoreDraft(
+      current(s).c,
+      s === savedRef.current.session ? savedRef.current.draft : undefined,
+    );
     setSession(s);
-    setDraft(emptyDraft(current(s).c));
+    setDraft(restored);
     setWarn(false);
     setCopied(false);
     setView('play');
-    persist({ session: s });
+    persist({ session: s, draft: restored });
   };
 
   if (asset.error) return <LoadError onRetry={asset.retry} />;
@@ -289,7 +300,7 @@ export function GraphForecastGame({ services }: GameProps) {
       }
     }
     setSession(s);
-    persist({ session: s, record, seen, daily });
+    persist({ session: s, record, seen, daily, draft: undefined });
     requestAnimationFrame(() => nextRef.current?.focus());
   };
 
@@ -309,7 +320,7 @@ export function GraphForecastGame({ services }: GameProps) {
         mode: `endless:${s.difficulty}`,
       });
     setSession(s);
-    persist({ session: null });
+    persist({ session: null, draft: undefined });
     setView(s.count > 0 ? 'results' : 'menu');
   };
 
@@ -332,7 +343,7 @@ export function GraphForecastGame({ services }: GameProps) {
           );
         }}
         onMenu={() => {
-          persist({ session: null });
+          persist({ session: null, draft: undefined });
           setView('menu');
         }}
         onAgain={() => startEndless()}
@@ -399,10 +410,7 @@ export function GraphForecastGame({ services }: GameProps) {
           series={series}
           c={round.c}
           draft={draft}
-          onDraft={(d) => {
-            setDraft(d);
-            setWarn(false);
-          }}
+          onDraft={editDraft}
           pred={round.pred}
           cpu={cpuPred}
           locale={locale}
@@ -425,7 +433,7 @@ export function GraphForecastGame({ services }: GameProps) {
               <button
                 type="button"
                 className="btn"
-                onClick={() => setDraft(emptyDraft(round.c))}
+                onClick={() => editDraft(emptyDraft(round.c))}
                 data-testid="gf-clear"
               >
                 <Eraser size={16} /> {t('play.clear')}

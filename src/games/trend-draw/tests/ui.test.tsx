@@ -65,3 +65,28 @@ describe('Trend Draw UI', () => {
     expect(again.calls.results[0]).toMatchObject({ mode: 'endless:normal' });
   });
 });
+
+it('restores a partial daily drawing, clears it and drops stale edits after scoring', async () => {
+  const first = createTestServices();
+  const view = render(<Game services={first.services} />);
+  fireEvent.click(await screen.findByTestId('td-daily'));
+  const edit = () => fireEvent.keyDown(screen.getByTestId('gf-chart'), { key: 'ArrowUp' });
+  edit();
+  const saved = first.getSaved() as { draft: (number | null)[] };
+  expect(saved.draft[0]).toEqual(expect.any(Number));
+  expect(saved.draft.at(-1)).toBeNull();
+  view.unmount();
+  const again = createTestServices({}, saved);
+  render(<Game services={again.services} />);
+  fireEvent.click(await screen.findByTestId('td-daily'));
+  expect((again.getSaved() as typeof saved).draft).toEqual(saved.draft);
+  fireEvent.click(screen.getByTestId('td-clear'));
+  expect((again.getSaved() as typeof saved).draft.every((v) => v === null)).toBe(true);
+  fireEvent.keyDown(screen.getByTestId('gf-chart'), { key: 'End' });
+  edit();
+  expect(screen.getByTestId('gf-chart').dataset.complete).toBe('true');
+  fireEvent.keyDown(screen.getByTestId('gf-chart'), { key: 'Enter' });
+  expect((again.getSaved() as typeof saved).draft).toBeUndefined();
+  fireEvent.click(screen.getByTestId('td-next'));
+  expect((again.getSaved() as typeof saved).draft.every((v) => v === null)).toBe(true);
+});

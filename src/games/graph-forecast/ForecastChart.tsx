@@ -30,7 +30,7 @@ interface Props {
   series: Series;
   c: Challenge;
   draft: Draft;
-  onDraft: (d: Draft) => void;
+  onDraft: (d: Draft, transient?: boolean) => void;
   /** Scored forecast and the computer's, once the round is revealed. */
   pred: number[] | null;
   cpu: number[] | null;
@@ -110,7 +110,7 @@ export function ForecastChart({
     setDrawing(true);
     last.current = p;
     draftRef.current = drawSegment(c, draftRef.current, null, p);
-    onDraft(draftRef.current);
+    onDraft(draftRef.current, true);
     setCursor(Math.max(0, Math.round(p.x) - first));
     onStroke?.();
   };
@@ -122,11 +122,12 @@ export function ForecastChart({
     last.current = p;
     draftRef.current = d;
     setCursor(Math.max(0, Math.round(p.x) - first));
-    onDraft(d);
+    onDraft(d, true);
   };
   const up = (e: PointerEvent<SVGSVGElement>) => {
     if (pointer.current !== e.pointerId) return;
     if (e.type === 'pointerup') move(e);
+    if (!revealed) onDraft(draftRef.current);
     pointer.current = null;
     setDrawing(false);
     last.current = null;
