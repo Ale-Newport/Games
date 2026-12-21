@@ -1,3 +1,4 @@
+import { runs, switchRun } from '../shared/daily/runs';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Price Check screens: menu (daily, endless with difficulty, category and rule, resume, record),
@@ -75,11 +76,6 @@ interface Saved {
   rule: Rule;
   record: Tally;
 }
-function runs(saved: Saved) {
-  return [saved.session, ...(saved.paused ?? [])].filter(
-    (s): s is SavedRun => s?.status === 'playing',
-  );
-}
 function endlessRun(saved: Saved) {
   return runs(saved).find(
     (s) =>
@@ -89,22 +85,6 @@ function endlessRun(saved: Saved) {
       s.difficulty === saved.difficulty,
   );
 }
-// A daily begun before midnight can be finished the next day. Endless runs
-// are independent for each combination of rule, difficulty and topic.
-// Keep the most recent in schema 1's session field for older saves.
-function switchRun(saved: Saved, target: SavedRun | null, today: number) {
-  const others = runs(saved).filter((s) => {
-    if (s.mode === 'daily' && s.day < today - 1) return false;
-    if (!target) return s !== saved.session;
-    if (target.mode !== s.mode) return true;
-    return s.mode === 'daily'
-      ? s.day !== target.day
-      : s.difficulty !== target.difficulty || s.rule !== target.rule || s.topic !== target.topic;
-  });
-  if (target?.status === 'playing') return { session: target, paused: others };
-  return { session: others.shift() ?? null, paused: others };
-}
-
 const EMPTY: Saved = {
   session: null,
   daily: {},
@@ -207,7 +187,14 @@ export function PriceGame({ services }: GameProps) {
     const n = {
       ...savedRef.current,
       ...patch,
-      ...(patch.session !== undefined ? switchRun(savedRef.current, patch.session, today) : {}),
+      ...(patch.session !== undefined
+        ? switchRun(
+            savedRef.current,
+            patch.session,
+            today,
+            (a, b) => a.difficulty === b.difficulty && a.rule === b.rule && a.topic === b.topic,
+          )
+        : {}),
     };
     savedRef.current = n;
     setSaved(n);
