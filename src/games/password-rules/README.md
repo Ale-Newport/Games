@@ -62,7 +62,7 @@ the hatching to the final retype on most deals; the AI agent wins the environmen
 
 ### Scoring and saves
 
-A win records the time; a loss records the rules met. Progress auto-saves (`schema 1`).
+A win records the time. A loss records the rules met. New drafts stay in memory unless the player enables local saving (`schema 1`). Existing unfinished saves resume with saving enabled. Unchecking the option clears the saved copy. Finishing or restarting clears the saved draft. Use fictional text only.
 
 ### AI environment
 

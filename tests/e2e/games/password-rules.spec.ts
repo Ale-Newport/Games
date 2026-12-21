@@ -21,3 +21,28 @@ test('Password Rules: type until the sponsor rule, bold a vowel', async ({ page 
   await expectNoHorizontalOverflow(page);
   await screenshot(page, 'password-rules');
 });
+
+test('draft storage needs opt-in and can be cleared without ending the puzzle', async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await freshStart(page, '/game/password-rules?deal=4');
+  const input = page.getByTestId('pw-input');
+  const save = page.getByTestId('pw-save');
+  await expect(save).toBeEnabled();
+  await input.fill('fictional');
+  await page.reload();
+  await expect(save).toBeEnabled();
+  await expect(input).toHaveText('');
+  await input.fill('fictional');
+  await save.check();
+  await expect(save).toBeChecked();
+  await page.reload();
+  await expect(save).toBeChecked();
+  await expect(input).toHaveText('fictional');
+  await save.uncheck();
+  await expect(input).toHaveText('fictional');
+  await page.reload();
+  await expect(save).toBeEnabled();
+  await expect(input).toHaveText('');
+});
