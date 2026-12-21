@@ -22,6 +22,7 @@ export function worldAchievements(
 }
 
 export const WORLD: QuizGameDef = {
+  gameId: 'world-quiz',
   quizzes: QUIZZES,
   strings: {
     en: {

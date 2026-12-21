@@ -21,6 +21,7 @@ export function arcadeAchievements(
 }
 
 export const ARCADE: QuizGameDef = {
+  gameId: 'quiz-arcade',
   quizzes: QUIZZES,
   strings: {
     en: {

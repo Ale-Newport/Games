@@ -12,6 +12,12 @@ test('World Quiz: type countries of Europe onto the map', async ({ page }) => {
   await expect(page.locator('[data-iso="ES"]').first()).toHaveAttribute('data-tone', 'found');
   await expectNoHorizontalOverflow(page);
   await screenshot(page, 'world-quiz');
+  await page.getByTestId('qz-giveup').click();
+  await page.getByTestId('qz-practice').click();
+  await expect(page.getByTestId('qz-clock')).toContainText('Untimed');
+  await page.getByTestId('qz-input').fill('Portugal');
+  await expect(page.getByTestId('qz-score')).toContainText('5/');
+  await expectNoHorizontalOverflow(page);
 });
 
 test('World Quiz: click the named country', async ({ page }) => {

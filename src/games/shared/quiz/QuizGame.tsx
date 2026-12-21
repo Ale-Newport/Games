@@ -4,6 +4,9 @@
  * give up — in its format (type-in list or hint table, slideshow, click grid, pick-all, map), and a
  * results panel that reveals what was missed. "Watch the AI" lets an agent take the quiz.
  */
+import { gameLink } from '../../../app/router';
+import { ShareResult } from '../../../components/ShareResult';
+import { count } from '../../../app/activity';
 import { Bot, CalendarDays, Flag, Play, RotateCcw, SkipForward } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Rng, randomSeed } from '../../../core/game-engine/random';
@@ -39,7 +42,9 @@ import { QUIZ_SOUNDS } from './sounds';
 
 const WorldMap = lazy(() => import('../world/WorldMap').then((m) => ({ default: m.WorldMap })));
 
+type AttemptMode = 'play' | 'watch' | 'practice' | 'friend';
 export interface QuizGameDef {
+  gameId: 'quiz-arcade' | 'world-quiz';
   quizzes: readonly Quiz[];
   strings: Record<Locale, Dictionary>;
   categories: Record<string, { en: string; es: string }>;
@@ -123,7 +128,18 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
   );
   const byId = useMemo(() => new Map(def.quizzes.map((q) => [q.id, q])), [def.quizzes]);
   const asked = services.launchParams.quiz;
-  const [mode, setMode] = useState<'menu' | 'play' | 'watch'>(
+  const { challenge, order, language } = services.launchParams;
+  const sharedQuiz =
+    challenge &&
+    order &&
+    /^\d{1,10}$/.test(order) &&
+    Number(order) <= 0xffffffff &&
+    (language === 'en' || language === 'es')
+      ? byId.get(challenge)
+      : undefined;
+  const [loaded, setLoaded] = useState(false);
+  const launched = useRef(false);
+  const [mode, setMode] = useState<'menu' | AttemptMode>(
     services.launchParams.mode === 'watch' ? 'watch' : 'menu',
   );
   const [lang, setLang] = useState<Lang>(locale === 'es' ? 'es' : 'en');
@@ -142,7 +158,16 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
 
   useEffect(() => {
     let alive = true;
-    void slot.load().then((d) => alive && d && setSaved(d));
+    void slot
+      .load()
+      .then((d) => {
+        if (!alive) return;
+        if (d) setSaved(d);
+        setLoaded(true);
+      })
+      .catch(() => {
+        if (alive) setLoaded(true);
+      });
     return () => {
       alive = false;
     };
@@ -156,12 +181,14 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     void slot.save(next);
   };
 
-  const begin = (q: Quiz, m: 'play' | 'watch', resume?: QuizState) => {
+  const begin = (q: Quiz, m: AttemptMode, resume?: QuizState) => {
+    if (m === 'friend') count('challengeStart', def.gameId);
     const s = resume ?? newAttempt(q, lang, randomSeed() >>> 0);
     setState(s);
     setMode(m);
     setTyped('');
     setFlash(null);
+    setMapWrong(null);
     if (m === 'play') persist({ attempt: s });
     window.setTimeout(() => inputRef.current?.focus(), 0);
   };
@@ -169,21 +196,26 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
   const dailyQuiz = def.quizzes[new Rng(todayKey()).int(def.quizzes.length)]!;
 
   useEffect(() => {
-    if (mode === 'watch' && !state) {
-      const q = (asked && byId.get(asked)) || dailyQuiz;
-      const id = window.setTimeout(() => begin(q, 'watch'), 0);
-      return () => window.clearTimeout(id);
-    }
-    if (mode === 'menu' && asked && byId.get(asked) && !state) {
-      const id = window.setTimeout(() => begin(byId.get(asked)!, 'play'), 0);
-      return () => window.clearTimeout(id);
-    }
+    if (!loaded || launched.current) return;
+    const timer = window.setTimeout(() => {
+      launched.current = true;
+      if (sharedQuiz) count('challengeOpen', def.gameId);
+      if (mode === 'watch' && !state) {
+        const q = (asked && byId.get(asked)) || dailyQuiz;
+        begin(q, 'watch');
+      }
+      if (mode === 'menu' && asked && byId.get(asked) && !state) {
+        begin(byId.get(asked)!, 'play');
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
+  }, [loaded, mode]);
 
   const finish = (q: Quiz, s: QuizState) => {
     const svc = servicesRef.current;
     svc.playSound(s.status === 'won' ? QUIZ_SOUNDS.win : QUIZ_SOUNDS.end);
+    if (mode === 'friend') count('challengeFinish', def.gameId);
     if (mode !== 'play') return;
     const pct = percent(q, s);
     const bests = {
@@ -210,7 +242,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
 
   // Countdown.
   useEffect(() => {
-    if (!state || state.status !== 'playing') return;
+    if (mode === 'practice' || !state || state.status !== 'playing') return;
     const id = window.setInterval(() => {
       const s = stateRef.current;
       if (!s || s.status !== 'playing') return;
@@ -218,7 +250,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     }, 250);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state?.status, state?.quizId]);
+  }, [mode, state?.status, state?.quizId]);
 
   const onType = (text: string) => {
     const s = stateRef.current;
@@ -294,6 +326,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
   };
 
   // ---------------------------------------------------------------- menu
+  if (!loaded) return <p role="status">…</p>;
   if (mode === 'menu' || !state || !quiz) {
     const groups = new Map<string, Quiz[]>();
     for (const q of def.quizzes) groups.set(q.category, [...(groups.get(q.category) ?? []), q]);
@@ -303,6 +336,23 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
         <div className={shared.menuCard}>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
           <p className="muted">{t('menu.subtitle')}</p>
+          {sharedQuiz && (
+            <button
+              className="btn btn-primary"
+              type="button"
+              data-testid="qz-challenge"
+              onClick={() =>
+                begin(
+                  sharedQuiz,
+                  'friend',
+                  newAttempt(sharedQuiz, language === 'es' ? 'es' : 'en', Number(order)),
+                )
+              }
+            >
+              {locale === 'es' ? 'Jugar reto' : 'Play challenge'} ·{' '}
+              {pickText(sharedQuiz.title, locale)} · {language?.toUpperCase()}
+            </button>
+          )}
           {resume && byId.get(resume.quizId) && (
             <button
               type="button"
@@ -464,7 +514,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
           <WorldMap
             region={q.region}
             tones={tones}
-            onPick={q.format === 'map-click' && !over && mode === 'play' ? onMap : undefined}
+            onPick={q.format === 'map-click' && !over && mode !== 'watch' ? onMap : undefined}
             label={pickText(q.title, s.lang)}
             testId="qz-map"
           />
@@ -566,9 +616,13 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
             {foundCount(q, s)}/{total(q)}
           </span>
           <span className={styles.clock} data-low={remaining < 10_000} data-testid="qz-clock">
-            {formatClock(remaining)}
+            {mode === 'practice'
+              ? locale === 'es'
+                ? 'Práctica sin reloj'
+                : 'Untimed practice'
+              : formatClock(remaining)}
           </span>
-          {!over && mode === 'play' && (
+          {!over && mode !== 'watch' && (
             <button
               type="button"
               className="btn btn-ghost"
@@ -581,6 +635,13 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
         </div>
       </div>
       <p className="muted">{pickText(q.description, s.lang)}</p>
+      {(mode === 'practice' || mode === 'friend') && (
+        <p className="muted">
+          {locale === 'es'
+            ? 'Sin guardar ni cambiar tus récords.'
+            : 'This round won’t change your save or best scores.'}
+        </p>
+      )}
       {over && (
         <div className={styles.result} data-testid="qz-result" data-status={s.status}>
           <strong>
@@ -590,18 +651,49 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
                 ? t('end.timeout')
                 : t('end.gaveUp')}
           </strong>{' '}
-          {t('end.summary', {
-            found: foundCount(q, s),
-            total: total(q),
-            pct: percent(q, s),
-            time: formatClock(s.elapsedMs),
-            wrong: s.wrong,
-          })}
+          {mode === 'practice'
+            ? foundCount(q, s) + '/' + total(q)
+            : t('end.summary', {
+                found: foundCount(q, s),
+                total: total(q),
+                pct: percent(q, s),
+                time: formatClock(s.elapsedMs),
+                wrong: s.wrong,
+              })}
+          {(mode === 'play' || mode === 'friend') && (
+            <ShareResult
+              locale={locale}
+              gameId={def.gameId}
+              title={t('title') + ' · ' + pickText(q.title, s.lang)}
+              heading={foundCount(q, s) + ' / ' + total(q)}
+              lines={[s.lang.toUpperCase() + ' · ' + formatClock(s.elapsedMs)]}
+              url={gameLink(def.gameId, {
+                challenge: q.id,
+                order: String(s.seed),
+                language: s.lang,
+              })}
+            />
+          )}
           <div className={shared.menuActions}>
+            {mode !== 'watch' && s.status !== 'won' && (
+              <button
+                type="button"
+                className="btn"
+                data-testid="qz-practice"
+                onClick={() =>
+                  begin(q, 'practice', { ...newAttempt(q, s.lang, s.seed), found: s.found.slice() })
+                }
+              >
+                {locale === 'es' ? 'Practicar pendientes' : 'Practice missed answers'} ·{' '}
+                {total(q) - foundCount(q, s)}
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => begin(q, mode === 'watch' ? 'watch' : 'play')}
+              onClick={() =>
+                begin(q, mode, mode === 'friend' ? newAttempt(q, s.lang, s.seed) : undefined)
+              }
               data-testid="qz-again"
             >
               <Play size={16} /> {t('end.again')}

@@ -61,3 +61,37 @@ describe('Quiz Arcade UI', () => {
     expect(screen.getByTestId('qz-result').getAttribute('data-status')).toBe('timeout');
   });
 });
+
+it('practises only the missing answers untimed without credit or changing a saved run', async () => {
+  vi.useFakeTimers();
+  const { services, calls } = createTestServices({
+    launchParams: { challenge: 'planets', language: 'en', order: '12' },
+  });
+  render(<Game services={services} />);
+  await settle(0);
+  fireEvent.click(screen.getByTestId('qz-challenge'));
+  const type = (value: string) =>
+    fireEvent.change(screen.getByTestId('qz-input'), { target: { value } });
+  type('Mars');
+  fireEvent.click(screen.getByTestId('qz-giveup'));
+  fireEvent.click(screen.getByTestId('qz-practice'));
+  await settle(600000);
+  expect(screen.getByTestId('qz-score').textContent).toBe('1/8');
+  for (const name of ['Mercury', 'Venus', 'Earth', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'])
+    type(name);
+  expect(screen.getByTestId('qz-result').getAttribute('data-status')).toBe('won');
+  expect(calls.results).toHaveLength(0);
+  expect(calls.saves).toHaveLength(0);
+  expect(calls.achievements).toHaveLength(0);
+});
+
+it('allows leaving a direct quiz launch', async () => {
+  vi.useFakeTimers();
+  const { services } = createTestServices({ launchParams: { quiz: 'planets' } });
+  render(<Game services={services} />);
+  await settle(0);
+  await settle(1);
+  fireEvent.click(screen.getByTestId('qz-menu-btn'));
+  await settle(100);
+  expect(screen.getByTestId('qz-resume')).toBeTruthy();
+});
