@@ -73,3 +73,19 @@ test('both language drafts survive a reload and opening a third puzzle', async (
   await expect(el('tile-DEDOS')).toHaveAttribute('aria-pressed', 'true');
   await expectNoHorizontalOverflow(page);
 });
+
+test('keyboard focus moves with the cursor and activates the chosen control', async ({ page }) => {
+  await freshStart(page, '/game/word-groups');
+  const el = (id: string) => page.getByTestId('wg2-' + id);
+  await el('pick-en-1').click();
+  const tiles = el('grid').getByRole('button');
+  await tiles.nth(5).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(tiles.nth(9)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(tiles.nth(9)).toHaveAttribute('aria-pressed', 'true');
+  await el('deselect').press('Space');
+  await expect(tiles.nth(9)).toHaveAttribute('aria-pressed', 'false');
+  await el('menu-btn').press('Enter');
+  await expect(el('resume')).toBeVisible();
+});

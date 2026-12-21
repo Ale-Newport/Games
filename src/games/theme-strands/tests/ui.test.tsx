@@ -70,3 +70,12 @@ it('restores found words from a legacy slot after switching boards and reloading
   fireEvent.click(await screen.findByTestId('ts-pick-en-desserts'));
   expect(screen.getByTestId('ts-count').textContent).toContain('1 of');
 });
+
+it('allows native keyboard activation of the menu button', async () => {
+  const { services } = createTestServices();
+  render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('ts-daily'));
+  const menu = screen.getByTestId('ts-menu-btn');
+  menu.focus();
+  for (const key of ['Enter', ' ']) expect(fireEvent.keyDown(menu, { key })).toBe(true);
+});

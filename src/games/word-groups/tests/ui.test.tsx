@@ -80,3 +80,12 @@ it('retains the other language after completing a restored board', async () => {
   expect(screen.getByTestId('wg2-tile-DEDOS').getAttribute('aria-pressed')).toBe('true');
   expect(calls.results).toHaveLength(1);
 });
+
+it('allows native keyboard activation of the menu button', async () => {
+  const { services } = createTestServices();
+  render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('wg2-daily'));
+  const menu = screen.getByTestId('wg2-menu-btn');
+  menu.focus();
+  for (const key of ['Enter', ' ']) expect(fireEvent.keyDown(menu, { key })).toBe(true);
+});

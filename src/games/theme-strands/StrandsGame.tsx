@@ -203,6 +203,13 @@ export function StrandsGame({
   useKeyboard(
     (e) => {
       if (mode === 'watch' || !stateRef.current) return false;
+      // Enter and Space activate the focused control via the browser.
+      if (
+        (e.key === 'Enter' || e.key === ' ') &&
+        e.target instanceof Element &&
+        e.target.closest('button,a')
+      )
+        return false;
       const k = e.key;
       const r = Math.floor(cursor / COLS);
       const c = cursor % COLS;

@@ -71,6 +71,7 @@ export function WordGroupsGame({
   const [shake, setShake] = useState(0);
   const [focus, setFocus] = useState(0);
 
+  const gridRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef<GroupsState | null>(null);
   // The watching AI reads the puzzle's own language (Spanish puzzles with Spanish vectors).
   const aiLang = state ? puzzleById(state.puzzleId).lang : lang;
@@ -165,12 +166,26 @@ export function WordGroupsGame({
       const s = stateRef.current;
       if (mode === 'watch' || !s || s.status !== 'playing') return false;
       const n = s.board.length;
+      // Enter and Space activate the focused control via the browser.
+      if (
+        (e.key === 'Enter' || e.key === ' ') &&
+        e.target instanceof Element &&
+        e.target.closest('button,a')
+      )
+        return false;
       const k = e.key.toLowerCase();
-      if (k === 'arrowright') setFocus((f) => (f + 1) % n);
-      else if (k === 'arrowleft') setFocus((f) => (f + n - 1) % n);
-      else if (k === 'arrowdown') setFocus((f) => Math.min(n - 1, f + 4));
-      else if (k === 'arrowup') setFocus((f) => Math.max(0, f - 4));
-      else if (k === ' ' || k === 'enter') tap(s.board[Math.min(focus, n - 1)]!);
+      if (k.startsWith('arrow')) {
+        const i = Math.min(focus, n - 1);
+        const next =
+          k === 'arrowright'
+            ? (i + 1) % n
+            : k === 'arrowleft'
+              ? (i + n - 1) % n
+              : k === 'arrowdown'
+                ? Math.min(n - 1, i + 4)
+                : Math.max(0, i - 4);
+        gridRef.current?.querySelectorAll('button')[next]?.focus();
+      } else if (k === ' ' || k === 'enter') tap(s.board[Math.min(focus, n - 1)]!);
       else if (k === 's') doSubmit();
       else if (k === 'd') apply(deselectAll(s));
       else return false;
@@ -331,6 +346,7 @@ export function WordGroupsGame({
       </div>
       {!over && (
         <div
+          ref={gridRef}
           key={shake}
           className={`${styles.grid} ${shake ? styles.shake : ''}`}
           role="group"
@@ -344,6 +360,7 @@ export function WordGroupsGame({
               className={styles.tile}
               aria-pressed={s.selected.includes(w)}
               data-focus={mode !== 'watch' && i === focus}
+              onFocus={() => setFocus(i)}
               onClick={() => tap(w)}
               disabled={mode === 'watch'}
               data-testid={`wg2-tile-${w}`}
