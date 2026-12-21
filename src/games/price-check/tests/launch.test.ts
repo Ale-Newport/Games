@@ -98,3 +98,18 @@ for (const pack of ['p1', 'g1'] as const) {
     },
   );
 }
+
+it('links the two new accessory lines to their announcements independently of the older headsets and consoles', () => {
+  const announcements = new Map<string, string>();
+  for (const pack of ['1', 'p1', 'g1'] as const) {
+    for (let i = 0; i < (pack === '1' ? 4 : 2); i++) {
+      const deck = launchDeck(DATA, 37, i, pack);
+      deck.data.items.forEach((row, index) => announcements.set(row[5], deck.sources[index]!));
+    }
+  }
+  expect(announcements.get('PlayStation VR2')).toContain('playstation-vr2');
+  expect(announcements.get('PS VR2 Sense · Charging Station')).toContain('playstation-vr2');
+  expect(announcements.get('Xbox Stereo Headset')).toContain('stereo-headset');
+  expect(announcements.get('Xbox Series S')).toContain('FACT-SHEET');
+  expect(new Set(announcements.values()).size).toBe(27);
+});

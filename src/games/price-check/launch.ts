@@ -9,9 +9,9 @@ const sources = {
     'https://news.xbox.com/en-us/2022/09/07/xbox-elite-series-2-evolving-with-more-ways-to-play/',
   access:
     'https://news.xbox.com/en-us/2024/08/21/xbox-accessibility-adaptive-joystick-thumbstick-toppers/',
-  xbox: 'https://news.xbox.com/en-us/2021/08/19/game-on-with-new-xbox-stereo-headset/',
+  stereo: 'https://news.xbox.com/en-us/2021/08/19/game-on-with-new-xbox-stereo-headset/',
   edge: 'https://blog.playstation.com/2022/10/18/dualsense-edge-wireless-controller-for-ps5-launches-globally-on-january-26/',
-  vr: 'https://blog.playstation.com/2022/11/02/playstation-vr2-launches-in-february-at-549-99',
+  vr2: 'https://blog.playstation.com/2022/11/02/playstation-vr2-launches-in-february-at-549-99',
   pspgo: 'https://blog.playstation.com/2009/10/01/pspgo-available-now/',
   portal:
     'https://blog.playstation.com/2023/08/23/playstations-first-remote-play-dedicated-device-playstation-portal-remote-player-to-launch-later-this-year-at-199-99/',
@@ -416,7 +416,7 @@ const gear: RecordRow[] = [
     'Un joystick de repuesto vendido por separado',
   ],
   [
-    'vr',
+    'vr2',
     'consoles',
     2022,
     549.99,
@@ -425,7 +425,7 @@ const gear: RecordRow[] = [
     'Visor con dos mandos Sense en el paquete básico sin juego',
   ],
   [
-    'vr',
+    'vr2',
     'consoles',
     2022,
     49.99,
@@ -434,7 +434,7 @@ const gear: RecordRow[] = [
     'Base para cargar los dos mandos de realidad virtual',
   ],
   [
-    'xbox',
+    'stereo',
     'consoles',
     2021,
     59.99,
