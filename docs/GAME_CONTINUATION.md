@@ -1,4 +1,4 @@
-# Continuation after ab2210f
+# ASTRA 6.3 continuation through the third pass
 
 This is an implementation checkpoint on main. Nothing was pushed, deployed, submitted to directories or posted. Keep the existing app and IDs. Start with the [matrix](GAME_IMPROVEMENT_PROGRESS.md), [baseline](GAME_QUALITY_AUDIT.md), [content ledger](GAME_CONTENT_EXPANSION.md), [tests](GAME_TEST_RESULTS.md) and [distribution plan](VIRAL_GROWTH_PLAN.md).
 
@@ -51,19 +51,52 @@ Each of the remaining 37 titles now has a game-specific or shared gameplay chang
 
 For every changed path, run `git diff --name-status ab2210f HEAD`. For only the 37-game continuation, use `git diff --name-status 7a2f142 HEAD`. Review the latest checkpoint with `git log --oneline ab2210f..HEAD`.
 
+## Third pass after 4a13e9f
+
+Start the next session with the priorities below. The [ledger](GAME_CONTENT_EXPANSION.md) has counts and generator instructions. Use `git diff --name-status 4a13e9f HEAD` for the latest paths. These commits are local.
+
+| Commit  | Scope                                                                                           |
+| ------- | ----------------------------------------------------------------------------------------------- |
+| d4f16bd | Shared daily manifest and guard in src/games/shared/daily, dated links and platform fixtures    |
+| 2ee6934 | One-Star Landmarks alternate reviews, two-language rollover and resume fixtures                 |
+| db33a8b | Fact Match solvable family selection and spacing                                                |
+| 2885b1c | Gap Graph alternation in long runs and unseen bar years                                         |
+| 0739974 | Plot the Point additional pairs, archived pool and fresh targets                                |
+| 15c3c14 | Equation Guess Seven, generator, candidate counts and Spanish keypad                            |
+| b6c4112 | Unfinished Graph Forecast and Trend Draw input restored on reload                               |
+| 4fd72c0 | Year controls, observation tables and keyboard editing for both charts                          |
+| 6484e65 | Shared quiz practice limited to missed targets without strikes                                  |
+| 1bb1938 | Visible-time quiz timer and hidden-tab pause for computer play                                  |
+| ccc488f | Quiz Arcade six additional bilingual quizzes                                                    |
+| 464c9ea | World Quiz nine regional quizzes using existing world data                                      |
+| 9c52096 | Shared survey invitation and rematch save isolation, larger totals                              |
+| 33682d9 | Ten new survey sheets, versioned invitations and legacy deals                                   |
+| f9e85fe | Theme Strands 28 more boards and calendar compatibility                                         |
+| 8b94d54 | Survey resume assertion uses rendered text consistently                                         |
+| 94a2822 | Theme Strands board links, language selection and isolated practice                             |
+| e97730c | Word Groups shared board and follow-up play protect unfinished runs                             |
+| 261c391 | Desktop and mobile rejection of a mismatched calendar version and a future date                 |
+| 4fd933d | Stop the arcade loop on hidden tabs and reuse the drawing context                               |
+| c10df7f | Keep the steering finger in control and discard cancelled touches in Cell Arena and Snake Arena |
+| 512dfbb | Year Guess clues in context.ts, agent index, repeated-title guard and Spanish archive checks    |
+
+The new material is available from the relevant menus or in endless runs. I chose 1 January 2027 for the expanded daily rotations of One-Star Landmarks, Plot the Point, Theme Strands and the survey games, and for featured quiz eligibility. Avoid changing these boundaries after release. Earlier untagged calendar links resolve by date. This is separate from survey and board links. Year Guess text corrections also appear in past rounds.
+
 ## Test and release state
 
 At 7a2f142 the local build, lint, type checks, 1,043 targeted tests and all 420 guide pages passed. The broad desktop and phone run passed 179 cases with seven intentional skips. On the rebuilt application a cold guide launch timed out once. Both layouts passed after waiting for the actual game content. No remaining failure was observed in the focused rechecks. See [test details and remaining coverage](GAME_TEST_RESULTS.md). The second pass below supersedes that local verification checkpoint. No public deployment has been performed.
 
-The final target selection passed 1,075 tests in 116 files. The pass through 2271a0e covered the 37 outstanding games with Vitest and desktop and phone Chromium. TypeScript, lint, production build, guide verification and roadmap checks passed. The full Vitest run had one timeout out of 5,335 cases. The isolated Iron Fields engine rerun passed all 24 tests. The final desktop catalogue and platform pass covered all 265 routes in 14 successful checks. The final focused browser run passed all 14 cases including the midnight change and the Spanish archived price fixture. The two desktop 3D spectator checks passed separately after timing out under load. See [the verification log](GAME_TEST_RESULTS.md) for scope and reruns.
+The second pass target selection passed 1,075 tests in 116 files. The pass through 2271a0e covered the 37 outstanding games with Vitest and desktop and phone Chromium. TypeScript, lint, production build, guide verification and roadmap checks passed. The full Vitest run had one timeout out of 5,335 cases. The isolated Iron Fields engine rerun passed all 24 tests. The final desktop catalogue and platform pass covered all 265 routes in 14 successful checks. The final focused browser run passed all 14 cases including the midnight change and the Spanish archived price fixture. The two desktop 3D spectator checks passed separately after timing out under load. See [the verification log](GAME_TEST_RESULTS.md) for scope and reruns.
+
+The third pass through 512dfbb passed 1,117 targeted tests across 117 files. The production build, all 420 guide pages, 265 launch targets, lint, formatting and nine roadmap checks passed. The focused run passed 78 desktop and mobile Chromium cases before the final Year Guess and arcade changes. Another 22 cases passed for those five games on the rebuilt app. The WDI import and bundle size warnings remain. See [the latest verification notes](GAME_TEST_RESULTS.md#third-pass-after-4a13e9f) for the browser batches. The repository-wide Vitest and Playwright collections were not rerun this pass.
 
 ## Remaining games and next steps
 
 The first implementation pass now covers all 46 originals and the new game. No original title has finished the entire quality brief. The matrix and audit identify individual research, content, design and verification gaps. Continue in this order.
 
-1. For #231–246 build a versioned archive manifest before the next data refresh. Freeze daily fixtures around the refresh boundary in both languages and test unfinished saves. Review remaining clue ambiguity, Price Check historical records, photo licences and the readability of generated charts. Improve solvable-family selection for Fact Match and test bar and scatter exhaustion. Graph Forecast and Trend Draw need further difficulty, scoring and accessibility review.
-2. In #201–205 expand the shared survey sheets and quiz sources. Preserve previous ordering in seeds and links. Adding survey sheets also changes Category Letters. Keep an old bank reader and fixtures before changing these arrays. Check saved survey and Word Groups runs when joining links. New survey runs can replace the active save. Inspect the small result totals and stacked achievement banners on survey screens. Check the quiz timer in background tabs. Practice currently retains solved items and pick quizzes still have strikes.
-3. In #206–212 expand themed paths and authored boards. Test two profiles, target language mismatch, future challenge dates, crossing midnight with an open menu, and resuming unfinished dailies. Daily menus refresh at midnight and on visibility changes. Dated launches keep the save scope determined at opening. In #213–230 exercise all-human party rounds, bot fairness, copied summaries, hidden mobile tabs, held controls, touch aim and reloads. Profile the two 3D games on real phones. Expand prompts and classifiers only after provenance review. There is no live matchmaking or synchronized play.
+1. In #231–246 extend the calendar fixtures to full translated rounds and unfinished saves before refreshing more data. The shared manifest and opening fixtures are in place. Inspect remaining ambiguous dates and labels with bilingual players. Verify historical Price Check records against their sources and recheck individual aerial photo licences. Calibrate chart difficulty and scoring, review dense scatter targets, test the year controls with VoiceOver and verify touch editing on real devices.
+2. In #201–205 review survey aliases and bands with players, check stacked achievement banners and offer a way to protect a saved solo run when starting another normal game. Invitations and rematches now have isolated state. Category Letters keeps the original 41-sheet source. Add versioned fixtures before adopting the new topics there. Review accuracy, map selection and language alternatives for the new quizzes.
+3. In #206–212 check related-word hints, expand authored vocabulary, and verify two profiles, a mismatched device language, unfinished dailies and multiple tabs across midnight. Menus refresh at midnight and on visibility changes. Dated launches retain their original save scope. In #213–230 exercise all-human party rounds, bot fairness, copied summaries, real mobile tab switches, held controls, touch aim on devices and reloads. Profile both 3D games on physical phones. Expand prompts and classifiers after provenance review. There is no live matchmaking or synchronized play.
 4. For #265 review a sample of each source and broaden the 18 models. Freeze v1 identifiers, daily deals and wording before refreshing. Test two tabs, midnight transitions, keyboard readers and actual OS sharing. Daily locks depend on a single local profile and tab. Archive dates from 2026-12-01 were generated retrospectively. See [implementation](FERMI_IMPLEMENTATION.md).
 5. Recheck all 33 groups with player feedback. Cover more filter combinations, saved favourites, focus and browser back. Review [catalogue decisions](GAME_VARIANT_CONSOLIDATION.md). Extend guide content, per-game preview images and discovery ranking. Follow the [growth plan](VIRAL_GROWTH_PLAN.md) for unmeasured events and launch preparation.
 6. Re-run the entire suite in CI before release. Follow up baseline timeouts if they recur. Budget the large data chunks, run accessibility and device checks, and verify a real Pages preview after deployment authorization.

@@ -36,6 +36,23 @@ These checks ran on 21 December 2026 in the local workspace. Individual runs ove
 - After all implementation changes, the combined target run passed 1,075/1,075 tests across 116 files in 80.29 seconds using four workers. It included all 47 target directories, platform tests and the survey, stats, quiz, world, daily, party and arcade shared modules.
 - Prettier passed on all changed files and the Git whitespace check was clean.
 
+## Third pass after 4a13e9f
+
+- The combined target run covers the 47 game folders, platform tests and the shared modules listed in the [reproduction commands](GAME_CONTINUATION.md). Early in this pass 1,112 tests passed, then 1,115 with the Year Guess tests. After both arcade changes the selection passed 1,117/1,117 in 117 files in 85.55 seconds using four workers. jsdom reports missing canvas support. The shared loop now asks once per run instead of every frame. The two runs logged 19,241 and 100 missing-context messages respectively. Rendering is checked in Chromium.
+- The generator and engine tests include the entire Seven answer bank, both legacy equation lists, all retained Fact Match families, long sessions in Gap Graph, country and year coverage in Plot the Point, and the calendar boundary for both landmark languages. The calendar opening fixtures guard 16 estimation games on the first and last day of 2026. They cannot detect every change later in a round.
+- The quiz, survey and word checks cover missed-only practice, hidden clocks, the expanded survey cycle and legacy indices, the Theme Strands solver and isolation of invitations from active saves. During the first survey run both layouts failed a test comparing CSS uppercase display text with the original mixed case string. The rendered strings matched after using the same API on both sides. Both reruns passed.
+- A single Chromium run passed 78/78 desktop and emulated mobile checks with two workers and no retries in 6.1 minutes. It included the invalid calendar version, the new January review, Spanish number and chart controls, restored drawings, translated quiz invitations, survey rematches and both shared word-board flows.
+- The Year Guess tests compare names and descriptions for all 5,367 records in both languages. The arcade tests cover hidden spectator time and a persistent manual pause. A new Cell Arena test reproduced a second finger taking over steering before the fix. It now also checks cancellation, lost capture and brief taps. These input tests use simulated events.
+- The rebuilt application passed 22/22 Year Guess and arcade checks in 1.3 minutes with two workers and no retries. The April and July 2026 Spanish archive fixtures show the same battle name with different commanders before the first guess. The four arcade games ran in player and spectator mode. The two production batches cover 100 distinct desktop and emulated mobile cases in total.
+- Full lint and Prettier checks passed, as did the nine roadmap checks. The TypeScript and Vite production build transformed 6,444 modules, then generated and linked 420 guide pages for all 265 launch targets. The shared WDI snapshot is still imported both statically and dynamically. Vite still warns about chunks larger than 600 kB. The full repository test suites remain a release check.
+
+Run the following against a stable production build from zsh. The second command covers the games changed after the first browser batch.
+
+```sh
+CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{equation-guess,plot-the-point,gap-graph,one-star-landmarks,fact-match,graph-forecast,trend-draw,quiz-arcade,world-quiz,rare-answer-dive,crowd-answer-climb,category-letters,theme-strands,word-groups}.spec.ts tests/e2e/{archive,word-archive,survey}.spec.ts --workers=2 --retries=0 --reporter=list
+CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{year-guess,cell-arena,snake-arena,stack-duel,disc-soccer}.spec.ts --workers=2 --retries=0 --reporter=list
+```
+
 ## Open verification work
 
 The entire Playwright collection for non-target games, every accessibility and localisation path, long-session memory and render budgets, physical devices, VoiceOver, Safari, Firefox, native OS share delivery, concurrent tabs and deployed Pages behaviour remain unverified. Local counters were tested with synthetic actions. They provide no public traffic or conversion figures.

@@ -33,7 +33,7 @@ Elements by symbol (118), planets, continents and oceans, Olympian gods by domai
 rainbow, zodiac signs, inventors by invention, painters by painting, World Cup winners by year,
 bones, Roman numerals (slideshow), name the polygon (drawn shapes), click the planet, click the
 element symbol, pick the mammals, pick the primes up to 50, Seven Wonders of the Ancient World,
-chess pieces.
+chess pieces, elapsed minutes, binary numbers, square tiles, triangle angles, musical instruments and cooking actions.
 
 ### Modes and saves
 
@@ -56,4 +56,4 @@ slideshow skips, strikes, clicks, clock, agents, achievements, adapter contract)
 
 ### Practice and invitations
 
-After an incomplete round, choose Practice missed answers to keep all correct entries on the board and retry the others without a countdown. Pick quizzes retain strikes. The result card links to the same quiz, seed and language. Open that link and choose Play challenge to attempt the full set. Practice and friend rounds do not write to the saved attempt, records or achievements.
+After an incomplete round, choose Practice missed answers to retry only the remaining targets without a countdown or strike limit. Distractors remain available. Timed rounds and computer play pause in hidden tabs. The result card links to the same quiz, seed and language. Open that link and choose Play challenge to attempt the full set. Practice and friend rounds do not write to the saved attempt, records or achievements.

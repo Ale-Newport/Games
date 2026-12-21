@@ -33,7 +33,8 @@ names and capitals follow Natural Earth and common usage and are not political s
 - Click the countries of Europe, Africa, Asia and the Americas — map click.
 - Capitals of Europe, Asia, Africa, the Americas and Oceania — hint tables (co-capitals and common
   short forms such as La Paz, Washington or Kotte accepted).
-- Flags of the world, of Europe and of the Americas — slideshows of flag images.
+- Flag slideshows for the world, Europe, the Americas, Africa, Asia and Oceania.
+- Name the country from its capital in six regional quizzes.
 - Most populous countries (top 25) and largest by area (top 20) — rank and figure as clues.
 
 ### Map
@@ -56,4 +57,4 @@ shared world data tests in `../shared/world/tests/`.
 
 ### Practice and invitations
 
-After an incomplete round, choose Practice missed answers to keep all correct entries on the board and retry the others without a countdown. Pick quizzes retain strikes. The result card links to the same quiz, seed and language. Open that link and choose Play challenge to attempt the full set. Practice and friend rounds do not write to the saved attempt, records or achievements.
+After an incomplete round, choose Practice missed answers to retry only the remaining targets without a countdown or strike limit. Distractors remain available. Timed rounds and computer play pause in hidden tabs. The result card links to the same quiz, seed and language. Open that link and choose Play challenge to attempt the full set. Practice and friend rounds do not write to the saved attempt, records or achievements.
