@@ -3,6 +3,8 @@ import type { Dictionary, Locale } from '../../../core/i18n';
 /** Strings shared by every quiz game; each game adds `title` and `menu.subtitle`. */
 export const QUIZ_STRINGS: Record<Locale, Dictionary> = {
   en: {
+    'save.conflict': 'Another tab changed this quiz. The latest saved progress is shown here.',
+    'save.error': 'Progress could not be saved. Check your browser storage.',
     'map.retry': 'Try another country.',
     'map.out': 'Zoom out',
     'map.in': 'Zoom in',
@@ -37,6 +39,9 @@ export const QUIZ_STRINGS: Record<Locale, Dictionary> = {
     'end.menu': 'All quizzes',
   },
   es: {
+    'save.conflict':
+      'Otra pestaña ha cambiado este cuestionario. Aquí se muestra el último progreso guardado.',
+    'save.error': 'No se pudo guardar el progreso. Comprueba el almacenamiento del navegador.',
     'map.retry': 'Prueba con otro país.',
     'map.out': 'Alejar',
     'map.in': 'Acercar',

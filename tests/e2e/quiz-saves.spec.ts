@@ -44,3 +44,55 @@ for (const [game, quiz, other, first, prefix] of [
     },
   );
 }
+
+test('two tabs keep separate quiz drafts and best scores under one profile', async ({
+  page,
+  context,
+}) => {
+  await freshStart(page, '/game/quiz-arcade');
+  await expect(page.getByTestId('qz-menu')).toBeVisible();
+  const tab = await context.newPage();
+  await tab.goto(page.url());
+  await expect(tab.getByTestId('qz-menu')).toBeVisible();
+  await page.getByTestId('qz-start-planets').click();
+  await page.getByTestId('qz-input').fill('Mars');
+  await page.getByTestId('qz-input').fill('jup');
+  await page.getByTestId('qz-menu-btn').click();
+  await waitForStored(
+    page,
+    (v) => (v as { attempt?: { draft?: string } })?.attempt?.draft === 'jup',
+  );
+  await tab.getByTestId('qz-start-elements').click();
+  await tab.getByTestId('qz-input').fill('Oxygen');
+  await expect(tab.getByTestId('qz-score')).toContainText('1/');
+  await tab.getByTestId('qz-giveup').click();
+  await waitForStored(tab, (v) => !!(v as { bests?: { elements?: number } })?.bests?.elements);
+  await page.reload();
+  await expect(page.getByTestId('qz-best-elements')).toBeVisible();
+  await expect(page.getByTestId('qz-paused-planets')).toBeVisible();
+  await page.getByTestId('qz-start-planets').click();
+  await expect(page.getByTestId('qz-input')).toHaveValue('jup');
+  await expect(page.getByTestId('qz-score')).toContainText('1/');
+});
+
+test('a stale menu cannot replace a newer attempt at the same quiz', async ({ page, context }) => {
+  await freshStart(page, '/game/world-quiz');
+  await expect(page.getByTestId('qz-menu')).toBeVisible();
+  const tab = await context.newPage();
+  await tab.goto(page.url());
+  await expect(tab.getByTestId('qz-menu')).toBeVisible();
+  await page.getByTestId('qz-start-countries-af').click();
+  await page.getByTestId('qz-input').fill('Kenya');
+  await page.getByTestId('qz-input').fill('Niger');
+  await page.getByTestId('qz-menu-btn').click();
+  await waitForStored(
+    page,
+    (v) => (v as { attempt?: { draft?: string } })?.attempt?.draft === 'Niger',
+  );
+  await tab.getByTestId('qz-start-countries-af').click();
+  await expect(tab.getByTestId('qz-conflict')).toBeVisible();
+  await tab.getByTestId('qz-resume').click();
+  await expect(tab.getByTestId('qz-input')).toHaveValue('Niger');
+  await expect(tab.getByTestId('qz-score')).toContainText('1/');
+  await expectNoHorizontalOverflow(tab);
+});

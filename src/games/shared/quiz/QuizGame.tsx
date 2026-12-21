@@ -40,6 +40,14 @@ import {
   type Quiz,
   type QuizState,
 } from './engine';
+import {
+  attempts,
+  findAttempt,
+  cleanSave,
+  updateAttempt,
+  type SavedAttempt,
+  type Saved,
+} from './attempts';
 import { QUIZ_STRINGS } from './i18n';
 import styles from './QuizGame.module.css';
 import { QUIZ_SOUNDS } from './sounds';
@@ -58,22 +66,6 @@ export interface QuizGameDef {
     unlock: (id: string) => void,
     bests: Record<string, number>,
   ) => void;
-}
-
-type SavedAttempt = QuizState & { draft?: string };
-interface Saved {
-  attempt: SavedAttempt | null;
-  paused?: SavedAttempt[];
-  bests: Record<string, number>;
-}
-
-function attempts(saved: Saved) {
-  return [saved.attempt, ...(saved.paused ?? [])].filter(
-    (s): s is SavedAttempt => s?.status === 'playing',
-  );
-}
-function findAttempt(saved: Saved, q: Quiz, lang: Lang) {
-  return attempts(saved).find((a) => a.quizId === q.id && a.lang === lang);
 }
 
 const todayKey = () => {
@@ -178,16 +170,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
       .load()
       .then((d) => {
         if (!alive) return;
-        if (d)
-          setSaved({
-            ...d,
-            paused: Array.isArray(d.paused)
-              ? d.paused.filter((a) => {
-                  const q = byId.get(a?.quizId);
-                  return q && isValidAttempt(a, q) && a.status === 'playing';
-                })
-              : [],
-          });
+        if (d) setSaved(cleanSave(d, byId));
         setLoaded(true);
       })
       .catch(() => {
@@ -211,11 +194,49 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     [byId, currentId, mode, practiceQuiz, seed],
   );
 
-  const persist = (patch: Partial<Saved>) => {
-    const next = { ...savedRef.current, ...patch };
+  const [notice, setNotice] = useState<'save.conflict' | 'save.error' | null>(null);
+  const persist = (
+    run: SavedAttempt,
+    score?: number,
+    recorded?: (bests: Saved['bests']) => void,
+  ) => {
+    const previous = savedRef.current;
+    const next = updateAttempt(previous, previous, run, score);
     savedRef.current = next;
     setSaved(next);
-    void slot.save(next);
+    if (!slot.update) {
+      void slot.save(next).catch(() => setNotice('save.error'));
+      recorded?.(next.bests);
+      return;
+    }
+    let accepted = false;
+    void slot
+      .update((data) => {
+        const current = data ? cleanSave(data, byId) : { attempt: null, bests: {} };
+        const merged = updateAttempt(current, previous, run, score);
+        accepted = merged !== current;
+        return merged;
+      })
+      .then((committed) => {
+        if (accepted) recorded?.(committed.bests);
+        // A newer local edit may already be queued behind this transaction.
+        if (savedRef.current !== next) return;
+        savedRef.current = committed;
+        setSaved(committed);
+        if (!accepted) {
+          setNotice('save.conflict');
+          const active = stateRef.current;
+          if (
+            active?.quizId === run.quizId &&
+            active.lang === run.lang &&
+            active.seed === run.seed
+          ) {
+            setState(null);
+            setMode('menu');
+          }
+        }
+      })
+      .catch(() => setNotice('save.error'));
   };
 
   const draft = useRef('');
@@ -223,13 +244,14 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
   // if the tab hides or the player returns to the menu.
   const checkpoint = useDraftCheckpoint<string>((value) => {
     const current = stateRef.current;
-    if (current?.status === 'playing') persist({ attempt: { ...current, draft: value } });
+    if (current?.status === 'playing') persist({ ...current, draft: value });
   });
   const edit = (text: string) => {
     draft.current = text;
     setTyped(text);
   };
   const begin = (q: Quiz, m: AttemptMode, resume?: SavedAttempt) => {
+    checkpoint.cancel();
     setPracticeQuiz(m === 'practice' ? q : null);
     if (m === 'friend') count('challengeStart', def.gameId);
     const previous = savedRef.current;
@@ -244,8 +266,8 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     setMapWrong(null);
     if (m === 'play') {
       setLang(s.lang);
-      const paused = attempts(previous).filter((a) => a.quizId !== s.quizId || a.lang !== s.lang);
-      persist({ attempt: { ...s, draft: text }, paused });
+      setNotice(null);
+      persist({ ...s, draft: text });
     }
     window.setTimeout(() => inputRef.current?.focus(), 0);
   };
@@ -275,19 +297,15 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     if (mode === 'friend') count('challengeFinish', def.gameId);
     if (mode !== 'play') return;
     const pct = percent(q, s);
-    const bests = {
-      ...savedRef.current.bests,
-      [q.id]: Math.max(savedRef.current.bests[q.id] ?? 0, pct),
-    };
-    const [attempt, ...paused] = savedRef.current.paused ?? [];
-    persist({ attempt: attempt ?? null, paused, bests });
-    svc.recordResult({
-      outcome: s.status === 'won' ? 'complete' : 'loss',
-      score: pct,
-      timeMs: s.elapsedMs,
-      mode: q.id,
+    persist(s, pct, (bests) => {
+      svc.recordResult({
+        outcome: s.status === 'won' ? 'complete' : 'loss',
+        score: pct,
+        timeMs: s.elapsedMs,
+        mode: q.id,
+      });
+      def.onFinish(q, s, (id) => svc.unlockAchievement(id), bests);
     });
-    def.onFinish(q, s, (id) => svc.unlockAchievement(id), bests);
   };
 
   const apply = (next: QuizState) => {
@@ -296,7 +314,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     const before = stateRef.current;
     setState(next);
     if (before?.status === 'playing' && next.status !== 'playing') finish(q, next);
-    else if (mode === 'play') persist({ attempt: { ...next, draft: draft.current } });
+    else if (mode === 'play') persist({ ...next, draft: draft.current });
   };
 
   // Countdown.
@@ -400,6 +418,12 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     setMode('menu');
   };
 
+  const message = notice && (
+    <p role="status" data-testid={notice === 'save.conflict' ? 'qz-conflict' : 'qz-save-error'}>
+      {t(notice)}
+    </p>
+  );
+
   // ---------------------------------------------------------------- menu
   if (!loaded) return <p role="status">…</p>;
   if (mode === 'menu' || !state || !quiz) {
@@ -408,6 +432,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     const resume = attempts(saved)[0];
     return (
       <div className={styles.menu} data-testid="qz-menu">
+        {message}
         <div className={shared.menuCard}>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
           <p className="muted">{t('menu.subtitle')}</p>
@@ -746,6 +771,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
 
   return (
     <div className={styles.play} data-testid="qz-play">
+      {message}
       <div className={styles.header}>
         <h2>{pickText(q.title, s.lang)}</h2>
         <div className={styles.stats}>
