@@ -110,3 +110,40 @@ it('stores exact metres across unit changes and independent endless runs', async
   expect(second.calls.results.map((r) => r.mode)).toEqual(['daily', 'endless:normal']);
   expect(second.getSaved()).toMatchObject({ session: null, record: { rounds: 6 } });
 });
+
+it('restores the maximum slider position even for a fractional reference size', async () => {
+  const { services } = createTestServices({ launchParams: { deal: '30' } });
+  const view = render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('ss-endless'));
+  fireEvent.change(screen.getByTestId('ss-slider'), { target: { value: '1000' } });
+  fireEvent.click(screen.getByTestId('ss-pause'));
+  view.unmount();
+  render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('ss-resume'));
+  expect((screen.getByTestId('ss-slider') as HTMLInputElement).value).toBe('1000');
+});
+
+it('announces the reference and the current estimate with units on both controls', async () => {
+  const { services } = createTestServices({ locale: 'es', launchParams: { deal: '30' } });
+  render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('ss-endless'));
+  const stage = screen.getByTestId('ss-stage');
+  const slider = screen.getByTestId('ss-slider');
+  expect(stage.getAttribute('role')).toBe('slider');
+  expect(stage.getAttribute('aria-label')).toContain('X-2');
+  expect(stage.getAttribute('aria-valuetext')).toBe('11,5 m');
+  for (const [key, value] of [
+    ['End', '1000'],
+    ['Home', '0'],
+    ['PageUp', '100'],
+    ['PageDown', '0'],
+  ]) {
+    fireEvent.keyDown(stage, { key });
+    expect((slider as HTMLInputElement).value).toBe(value);
+    expect(slider.getAttribute('aria-valuetext')).toBe(stage.getAttribute('aria-valuetext'));
+  }
+  fireEvent.keyDown(stage, { key: 'Enter' });
+  const result = screen.getByTestId('ss-stage');
+  expect(result.getAttribute('role')).toBe('img');
+  expect(result.getAttribute('aria-valuenow')).toBeNull();
+});

@@ -110,3 +110,22 @@ test('archived cave targets and references explain the recorded height', async (
     await expectNoHorizontalOverflow(page);
   }
 });
+
+test('keyboard stage announces sizes and resumes a maximum estimate', async ({ page }) => {
+  await freshStart(page, '/game/size-sense?deal=30', 'es');
+  const el = (id: string) => page.getByTestId('ss-' + id);
+  await el('endless').click();
+  await expect(el('stage')).toHaveAccessibleName(/X-2.*11,5 m/);
+  await el('stage').press('Home');
+  await expect(el('slider')).toHaveValue('0');
+  await el('stage').press('PageUp');
+  await expect(el('slider')).toHaveValue('100');
+  await el('stage').press('End');
+  await expect(el('slider')).toHaveValue('1000');
+  await el('pause').click();
+  await el('resume').click();
+  await expect(el('stage')).toHaveAttribute('aria-valuetext', '460 m');
+  await el('stage').press('Enter');
+  await expect(el('stage')).toHaveRole('img');
+  await expectNoHorizontalOverflow(page);
+});

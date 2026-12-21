@@ -43,7 +43,7 @@ import {
   type SizeData,
   type Topic,
 } from './engine';
-import { formatLength, ratioOf, type Units } from './format';
+import { toSlider, fromSlider, formatLength, ratioOf, type Units } from './format';
 import { STRINGS } from './i18n';
 import styles from './SizeSense.module.css';
 import { SOUNDS } from './sounds';
@@ -100,11 +100,6 @@ function isSaved(d: unknown): d is Saved {
 const loadObjects = () => import('./objects.json').then((m) => m.default as unknown as SizeData);
 const grade = (n: number) =>
   n >= 95 ? 5 : n >= 85 ? 4 : n >= 70 ? 3 : n >= 45 ? 2 : n >= 20 ? 1 : 0;
-
-/** Slider position (0–1000) ↔ size on a log scale over the guess range. */
-const toSlider = (m: number, [lo, hi]: [number, number]) =>
-  Math.round((Math.log(m / lo) / Math.log(hi / lo)) * 1000);
-const fromSlider = (v: number, [lo, hi]: [number, number]) => lo * Math.pow(hi / lo, v / 1000);
 
 export function SizeSenseGame({ services }: GameProps) {
   const { locale } = services;
@@ -444,6 +439,7 @@ export function SizeSenseGame({ services }: GameProps) {
               onChange={(e) => changeGuess(fromSlider(Number(e.target.value), range))}
               className={styles.slider}
               aria-label={t('play.slider')}
+              aria-valuetext={formatLength(guess, saved.units, locale)}
               data-testid="ss-slider"
             />
             <p className={styles.hint}>{t('play.hint')}</p>

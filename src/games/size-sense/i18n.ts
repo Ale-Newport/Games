@@ -81,7 +81,8 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'grade.1': 'Off',
     'grade.0': 'Way off',
     'stage.aria':
-      'Comparison stage. Arrow keys resize the mystery object, Enter locks the guess in.',
+      'Estimate {target}. Reference {ref}, {size}. Use the arrows to resize and Enter to submit.',
+    'stage.result': '{target}, {actual}. Reference {ref}, {size}.',
     'results.daily': 'Daily #{n} complete',
     'results.endless': 'Run complete',
     'results.total': '{total} / {max}',
@@ -197,7 +198,8 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'grade.1': 'Desviado',
     'grade.0': 'Muy lejos',
     'stage.aria':
-      'Escenario de comparación. Las flechas cambian el tamaño del objeto misterioso; Intro fija la estimación.',
+      'Estima el tamaño de {target}. Referencia {ref}, {size}. Ajusta con las flechas y confirma con Intro.',
+    'stage.result': '{target}, {actual}. Referencia {ref}, {size}.',
     'results.daily': 'Diario n.º {n} completado',
     'results.endless': 'Partida terminada',
     'results.total': '{total} / {max}',

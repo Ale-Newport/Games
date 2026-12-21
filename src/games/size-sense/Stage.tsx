@@ -15,7 +15,7 @@ import {
 import { useLatest } from '../../core/game-engine/hooks';
 import type { Translator } from '../../core/i18n';
 import { archivedHeight, axisOf, type Thing } from './engine';
-import { formatLength, type Units } from './format';
+import { toSlider, fromSlider, formatLength, type Units } from './format';
 import { box, Silhouette } from './Silhouettes';
 import styles from './SizeSense.module.css';
 
@@ -185,6 +185,10 @@ export function Stage({
     let m = guessRef.current;
     if (e.key === 'ArrowUp' || e.key === 'ArrowRight' || e.key === '+' || e.key === '=') m *= f;
     else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === '-') m /= f;
+    else if (e.key === 'Home') m = range[0];
+    else if (e.key === 'End') m = range[1];
+    else if (e.key === 'PageUp' || e.key === 'PageDown')
+      m = fromSlider(toSlider(m, range) + (e.key === 'PageUp' ? 100 : -100), range);
     else if (e.key === 'Enter') {
       e.preventDefault();
       onLock();
@@ -220,11 +224,21 @@ export function Stage({
       tabIndex={revealed ? -1 : 0}
       onKeyDown={key}
       onWheel={wheel}
-      role="application"
-      aria-label={t('stage.aria')}
+      role={revealed ? 'img' : 'slider'}
+      aria-label={t(revealed ? 'stage.result' : 'stage.aria', {
+        target: target.name[lang],
+        ref: reference.name[lang],
+        size: formatLength(reference.metres, units, locale),
+        actual: actual === null ? '' : formatLength(actual, units, locale),
+      })}
+      aria-valuemin={revealed ? undefined : range[0]}
+      aria-valuemax={revealed ? undefined : range[1]}
+      aria-valuenow={revealed ? undefined : guess}
+      aria-valuetext={revealed ? undefined : formatLength(guess, units, locale)}
       data-testid="ss-stage"
     >
       <svg
+        aria-hidden="true"
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
         className={styles.stage}
