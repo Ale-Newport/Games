@@ -20,7 +20,6 @@ import {
   isValidState,
   newGame,
   puzzleById,
-  puzzlesFor,
   submitPath,
   takeHint,
   usedCells,
@@ -91,6 +90,10 @@ function outcome(s: StrandsState): Outcome | null {
   };
 }
 
+// Published evaluation seeds index the pre-expansion pool. Explicit IDs can
+// address every puzzle, including boards appended for the picker.
+const evaluationBoards = PUZZLES.slice(0, 48);
+
 export const env: GameEnvironment<
   StrandsState,
   StrandsAction,
@@ -112,9 +115,11 @@ export const env: GameEnvironment<
     newGame(
       c?.puzzle
         ? puzzleById(c.puzzle)
-        : new Rng(seed >>> 0).pick(c?.lang ? puzzlesFor(c.lang) : PUZZLES),
+        : new Rng(seed >>> 0).pick(
+            c?.lang ? evaluationBoards.filter((p) => p.lang === c.lang) : evaluationBoards,
+          ),
     ),
-  reset: (seed) => newGame(new Rng(seed >>> 0).pick(PUZZLES)),
+  reset: (seed) => newGame(new Rng(seed >>> 0).pick(evaluationBoards)),
   getObservation: (s) => s,
   getLegalActions: strandsActions,
   applyAction: applyStrands,

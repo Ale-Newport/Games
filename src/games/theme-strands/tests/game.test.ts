@@ -1,3 +1,4 @@
+import { Rng } from '../../../core/game-engine/random';
 import { BONUS_ES, fold } from '../dictionary';
 import { describe, expect, it } from 'vitest';
 import { describeAdapterContract } from '../../../ai/protocols/contract-suite';
@@ -197,4 +198,20 @@ it('every supplemental Spanish word earns credit on a real grid and only once pe
 
 it('preserves decomposed Ñ while stripping accents from hint words', () => {
   expect(fold('cañón'.normalize('NFD'))).toBe('CAÑON');
+});
+
+it('replays pre-expansion evaluation seeds and allows explicit new puzzles', () => {
+  const legacy = PUZZLES.slice(0, 48);
+  for (let seed = 0; seed < 64; seed++) {
+    const expected = new Rng(seed).pick(legacy).id;
+    expect(env.reset(seed).puzzleId).toBe(expected);
+    expect(env.createInitialState({}, seed).puzzleId).toBe(expected);
+    for (const lang of ['en', 'es'] as const) {
+      const ids = legacy.filter((p) => p.lang === lang);
+      expect(env.createInitialState({ lang }, seed).puzzleId).toBe(new Rng(seed).pick(ids).id);
+    }
+  }
+  for (const p of PUZZLES.slice(48)) {
+    expect(env.createInitialState({ puzzle: p.id }, 1).puzzleId).toBe(p.id);
+  }
 });
