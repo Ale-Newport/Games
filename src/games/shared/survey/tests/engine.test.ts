@@ -1,8 +1,10 @@
+import { QUIZZES } from '../../../quiz-arcade/quizzes';
 import { describe, expect, it } from 'vitest';
 import {
   ALL_SHEETS,
   PROMPTS_PER_RUN,
   applyAction,
+  currentPrompt,
   encodeRun,
   decodeRun,
   randomPrompts,
@@ -225,4 +227,52 @@ it('rotates two sheets out each week and reaches all 51 over two full weeks', ()
     }
     expect(all.size).toBe(51);
   }
+});
+
+it('keeps historical answers and indices while revising five sheets in both directions', () => {
+  for (const polarity of ['rare', 'common'] as const) {
+    const suffix = '-es-1-38-20-14-10-25-41-42';
+    const original = decodeRun('v2' + suffix, polarity)!;
+    const current = decodeRun('v3' + suffix, polarity)!;
+    expect(current.prompts).toEqual(original.prompts.map(currentPrompt));
+    expect(encodeRun(current)).toBe('v3' + suffix);
+    expect(encodeRun(original)).toBe('v2' + suffix);
+    expect(isValidSurveyState(JSON.parse(JSON.stringify(current)))).toBe(true);
+    for (const [index, examples] of [
+      ['water', 'agua', 'kryptonite', 'kriptonita'],
+      ['México', 'French Guiana', 'malvinas', 'Georgia del Sur'],
+      ['spider', 'araña', 'scorpion', 'alacrán'],
+      ['sirena', 'kraken', 'mermaid'],
+      ['sharknado'],
+    ].entries()) {
+      const older = sheetById(original.prompts[index]!);
+      const updated = sheetById(current.prompts[index]!);
+      for (const word of examples)
+        for (const lang of ['en', 'es'] as const) {
+          expect(matchAnswer(older, word, lang)?.fuzzy, word).toBe(false);
+          expect(matchAnswer(updated, word, lang), word).toBeNull();
+        }
+    }
+    const elements = sheetById(current.prompts[0]!);
+    expect(elements.entries).toHaveLength(118);
+    expect(elements.entries.filter((e) => e.band === 'f')).toHaveLength(6);
+    expect(sheetById(current.prompts[1]!).entries).toHaveLength(12);
+    expect(randomPrompts(80, original.prompts)).toEqual(randomPrompts(80, current.prompts));
+    expect(decodeRun('v3-es-1-38-20-14-10-25-41-51', polarity)).toBeNull();
+    expect(decodeRun('v3-en-1-38-20-14-10-25-41-38', polarity)).toBeNull();
+  }
+});
+
+it('matches every Quiz Arcade element in both languages without fuzzy credit', () => {
+  const quiz = QUIZZES.find((q) => q.id === 'elements')!;
+  const sheet = sheetById('element-v3');
+  const seen = new Set<number>();
+  for (const item of quiz.items) {
+    const en = matchAnswer(sheet, item.display.en, 'en');
+    const es = matchAnswer(sheet, item.display.es, 'es');
+    expect(en?.fuzzy, item.display.en).toBe(false);
+    expect(es, item.display.es).toEqual(en);
+    seen.add(en!.entry);
+  }
+  expect(seen.size).toBe(118);
 });

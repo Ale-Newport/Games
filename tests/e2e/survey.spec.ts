@@ -87,3 +87,30 @@ test('multiple achievements leave the score and phone controls clear', async ({ 
   await expect(toast).toContainText('+3');
   await expectNoHorizontalOverflow(page);
 });
+
+for (const game of ['rare-answer-dive', 'crowd-answer-climb']) {
+  test(game + ' separates legacy scoring from reviewed Spanish answers', async ({ page }) => {
+    const route = '/game/' + game + '?set=';
+    const suffix = '-es-1-38-20-14-10-25-41-42';
+    await freshStart(page, route + 'v2' + suffix, 'es');
+    const el = (id: string) => page.getByTestId('sv-' + id);
+    const answer = async (word: string) => {
+      await expect(el('input')).toBeEnabled({ timeout: 10000 });
+      await el('input').fill(word);
+      await el('input').press('Enter');
+    };
+    await el('invite').click();
+    await answer('agua');
+    await expect(el('legacy-note')).toContainText('compuesto');
+    await expectNoHorizontalOverflow(page);
+    await page.goto('./#' + route + 'v3' + suffix);
+    await page.reload();
+    await el('invite').click();
+    await answer('agua');
+    await expect(el('feedback')).not.toBeEmpty();
+    await answer('iterbio');
+    await expect(el('reveal')).toContainText('iterbio');
+    await expect(el('legacy-note')).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
+  });
+}

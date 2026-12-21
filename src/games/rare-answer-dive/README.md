@@ -37,11 +37,11 @@ The original games rank answers by what their players type. This project is a st
 server, so no crowd data exists. Each of the 51 sheets lists accepted answers placed by hand
 into six bands by general familiarity: `a` the first answers most people give, `b` the answers
 that feel original but are common second choices, `c` solid popular answers, `d` uncommon, `e` very
-rare, `f` one to three hand-picked prize answers with a fact. **Simplification (documented):** off-
+rare, `f` hand-picked prize answers with a fact. **Simplification (documented):** off-
 sheet answers cannot be judged by a referee, so they are rejected rather than awarded a rare band,
 and the end screen shows bands, not live percentages of players.
 
-The ten extra sheets in `extra-sheets.ts` are available in new unlimited and party runs. From 1 January 2027 the daily rotates two sheets out each week and deals the remaining 49 without replacement. Old seeded runs and v1 indices use the original 41. Shared sets that include a new sheet use v2. Shared rounds and rematches leave saves, records and achievements untouched.
+The ten extra sheets in `extra-sheets.ts` are available in new unlimited and party runs. From 1 January 2027 the daily rotates two sheets out each week and deals the remaining 49 without replacement. Old seeded runs and v1 indices use the original 41. Sets with additional topics use v2 unless they include a revised sheet. Shared rounds and rematches leave saves, records and achievements untouched.
 
 ### Modes
 
@@ -82,3 +82,7 @@ claimed by two answers, every name matches itself; normalization; typos; daily c
 misses; party; validation), `tests/game.test.ts` (achievements, agent ordering, adapter contract),
 `tests/ui.test.tsx` (full dive with a miss, a typo, a timeout and review; two-player party; watch
 mode), `tests/e2e/games/rare-answer-dive.spec.ts`.
+
+### Revised answers
+
+[Five updated topics](../shared/survey/revisions.ts) cover elements, insects, marine animals, weather and sovereign countries of South America. The 51 sheets now contain 2,544 bilingual entries. The expanded daily schedule starts on 1 January 2027. Unlimited and local party runs use the new answers immediately. A v3 invitation selects the revised list. Existing saves, fixed seeds and v1–2 invitations retain their original answers and scores. Historical corrections appear after the prompt and in the final review.

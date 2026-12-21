@@ -6,6 +6,7 @@
  */
 import { Rng } from '../../../core/game-engine/random';
 import type { LocalizedText } from '../../../core/i18n';
+import { reviewedSheet } from './revisions';
 import { EXTRA_SHEETS } from './extra-sheets';
 import { BANDS, SHEETS, type Band, type SheetSource } from './sheets';
 
@@ -92,8 +93,20 @@ function parseSheet(src: SheetSource): Sheet {
 }
 
 const originalSheets = SHEETS.map(parseSheet);
-export const ALL_SHEETS: readonly Sheet[] = [...originalSheets, ...EXTRA_SHEETS.map(parseSheet)];
-const BY_ID = new Map(ALL_SHEETS.map((s) => [s.id, s]));
+const legacySheets = [...originalSheets, ...EXTRA_SHEETS.map(parseSheet)];
+// Indices remain aligned. Changed sheets get a new ID so an old entry index
+// never resolves to a different answer after reload.
+export const ALL_SHEETS: readonly Sheet[] = legacySheets.map((old, i) => {
+  const source = SHEETS[i];
+  if (!source) return old;
+  const updated = reviewedSheet(source);
+  return updated === source ? old : parseSheet(updated);
+});
+const BY_ID = new Map([...legacySheets, ...ALL_SHEETS].map((s) => [s.id, s]));
+const currentIds = new Map(legacySheets.map((sheet, i) => [sheet.id, ALL_SHEETS[i]!.id]));
+export function currentPrompt(id: string) {
+  return currentIds.get(id) ?? id;
+}
 
 export function sheetById(id: string): Sheet {
   const s = BY_ID.get(id);
@@ -235,7 +248,7 @@ export function randomPrompts(
 ): string[] {
   const bank = original ? originalSheets : ALL_SHEETS;
   const order = new Rng(seed >>> 0).shuffle(bank.map((s) => s.id));
-  const age = new Map(history.map((id, i) => [id, i]));
+  const age = new Map(history.map((id, i) => [original ? id : currentPrompt(id), i]));
   return order.sort((a, b) => (age.get(a) ?? -1) - (age.get(b) ?? -1)).slice(0, PROMPTS_PER_RUN);
 }
 
@@ -397,18 +410,17 @@ export function isValidSurveyState(v: unknown): v is SurveyState {
 // A code contains only a language, a seat count and seven sheet indices. Never
 // include the typed answers, the players' names or their daily eligibility.
 export function encodeRun(s: SurveyState): string {
-  return [
-    s.prompts.every((id) => originalSheets.some((sh) => sh.id === id)) ? 'v1' : 'v2',
-    s.lang,
-    s.players,
-    ...s.prompts.map((id) => ALL_SHEETS.findIndex((sh) => sh.id === id)),
-  ].join('-');
+  const bank = s.prompts.some((id) => !currentIds.has(id)) ? ALL_SHEETS : legacySheets;
+  const indices = s.prompts.map((id) => bank.findIndex((sheet) => sheet.id === id));
+  const version =
+    bank === ALL_SHEETS ? 'v3' : indices.every((i) => i < originalSheets.length) ? 'v1' : 'v2';
+  return [version, s.lang, s.players, ...indices].join('-');
 }
 export function decodeRun(code: string | undefined, polarity: Polarity): SurveyState | null {
-  if (!code || !/^v[12]-(en|es)-[1-6](-\d{1,3}){7}$/.test(code)) return null;
+  if (!code || !/^v[123]-(en|es)-[1-6](-\d{1,3}){7}$/.test(code)) return null;
   const parts = code.split('-');
   const players = Number(parts[2]);
-  const bank = parts[0] === 'v1' ? originalSheets : ALL_SHEETS;
+  const bank = parts[0] === 'v1' ? originalSheets : parts[0] === 'v2' ? legacySheets : ALL_SHEETS;
   const prompts = parts.slice(3).map((n) => bank[Number(n)]?.id);
   if (prompts.some((p) => !p) || new Set(prompts).size !== PROMPTS_PER_RUN) return null;
   return {

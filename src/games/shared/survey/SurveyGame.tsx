@@ -24,6 +24,7 @@ import {
   applyAction,
   currentSheet,
   encodeRun,
+  currentPrompt,
   decodeRun,
   isValidSurveyState,
   newRun,
@@ -42,6 +43,7 @@ import {
 import { knowledgeMove } from './environment';
 import { STRINGS } from './i18n';
 import { Scene } from './Scene';
+import { legacyNotes } from './revisions';
 import { BANDS, type Band } from './sheets';
 import { SURVEY_SOUNDS } from './sounds';
 import styles from './SurveyGame.module.css';
@@ -327,9 +329,12 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
       daily = { ...daily, [dailyKey(s.day, s.lang)]: score };
       lastDaily = s;
     }
+    const completed = s.prompts.map(currentPrompt);
     const history = [
-      ...(savedRef.current.history ?? []).filter((id) => !s.prompts.includes(id)),
-      ...s.prompts,
+      ...new Set(
+        (savedRef.current.history ?? []).map(currentPrompt).filter((id) => !completed.includes(id)),
+      ),
+      ...completed,
     ];
     persist({ run: null, turn: undefined, daily, lastDaily, history });
     svc.recordResult({ outcome: 'complete', score, mode: s.kind });
@@ -808,6 +813,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
                       </p>
                     );
                   })}
+                  {legacyNotes[id] && <p className={styles.fact}>{legacyNotes[id]?.[s.lang]}</p>}
                   <details>
                     <summary>{t('end.sheet')}</summary>
                     {BANDS.map((b) => (
@@ -923,6 +929,11 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
                       ? t('play.outOfTries')
                       : t('play.timeout')}{' '}
                     <strong className={styles.points}>+0</strong>
+                  </p>
+                )}
+                {legacyNotes[sheet.id] && s.answers[promptIndex]!.every(Boolean) && (
+                  <p className={styles.fact} data-testid="sv-legacy-note">
+                    {legacyNotes[sheet.id]?.[s.lang]}
                   </p>
                 )}
                 {mode !== 'watch' && (

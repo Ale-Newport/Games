@@ -40,3 +40,7 @@ As #201 (schema 1, `{ run, names, daily, lastDaily, turn? }`). A valid turn rest
 here), casual and trivia buff. Tests: `tests/game.test.ts` (achievements, first-thought average
 above 550 points, adapter contract), `tests/ui.test.tsx` (three tries, daily climb recorded,
 menu shows today's score), `tests/e2e/games/crowd-answer-climb.spec.ts`.
+
+### Revised answers
+
+[Five updated topics](../shared/survey/revisions.ts) cover elements, insects, marine animals, weather and sovereign countries of South America. The 51 sheets now contain 2,544 bilingual entries. The expanded daily schedule starts on 1 January 2027. Unlimited and local party runs use the new answers immediately. A v3 invitation selects the revised list. Existing saves, fixed seeds and v1–2 invitations retain their original answers and scores. Historical corrections appear after the prompt and in the final review.
