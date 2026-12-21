@@ -39,6 +39,11 @@ test('Graph Forecast: a full daily challenge drawn with the pointer', async ({ p
     await expect(page.getByTestId('gf-reveal')).toBeVisible();
     await expect(page.getByTestId('gf-actual-line')).toBeVisible();
     await expect(page.getByTestId('gf-score')).toHaveText(/^\d{1,3}$/);
+    if (round === 1) {
+      await page.getByText('Compare year by year').click();
+      await expect(page.getByRole('columnheader', { name: 'Actual' })).toBeVisible();
+      await expect(page.locator('details tbody tr').first()).toBeVisible();
+    }
     if (round === 2) {
       await page.waitForTimeout(1500);
       await screenshot(page, 'graph-forecast-reveal');

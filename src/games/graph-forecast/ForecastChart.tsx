@@ -79,7 +79,7 @@ export function ForecastChart({
   const [cursor, setCursor] = useState(0);
   const [drawing, setDrawing] = useState(false);
   // Handlers read the ref: moves can arrive before React re-renders with the new state.
-  const drawingRef = useRef(false);
+  const pointer = useRef<number | null>(null);
 
   const L = c.to - c.from + 1;
   const first = c.cut - c.from;
@@ -101,27 +101,33 @@ export function ForecastChart({
   };
 
   const down = (e: PointerEvent<SVGSVGElement>) => {
-    if (revealed || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (revealed || pointer.current !== null || e.button !== 0) return;
     e.preventDefault();
     svgRef.current?.setPointerCapture(e.pointerId);
     const p = toData(e);
     if (!p) return;
-    drawingRef.current = true;
+    pointer.current = e.pointerId;
     setDrawing(true);
     last.current = p;
-    onDraft(drawSegment(c, draftRef.current, null, p));
+    draftRef.current = drawSegment(c, draftRef.current, null, p);
+    onDraft(draftRef.current);
+    setCursor(Math.max(0, Math.round(p.x) - first));
     onStroke?.();
   };
   const move = (e: PointerEvent<SVGSVGElement>) => {
-    if (!drawingRef.current || revealed) return;
+    if (pointer.current !== e.pointerId || revealed) return;
     const p = toData(e);
     if (!p) return;
     const d = drawSegment(c, draftRef.current, last.current, p);
     last.current = p;
+    draftRef.current = d;
+    setCursor(Math.max(0, Math.round(p.x) - first));
     onDraft(d);
   };
-  const up = () => {
-    drawingRef.current = false;
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    if (pointer.current !== e.pointerId) return;
+    if (e.type === 'pointerup') move(e);
+    pointer.current = null;
     setDrawing(false);
     last.current = null;
   };
@@ -221,168 +227,213 @@ export function ForecastChart({
   const yearLabel = (i: number) => String(series.start + c.from + i);
   const cursorValue = draft[cursor] ?? complete?.[cursor] ?? null;
 
+  const es = locale === 'es';
+  const display = (v: number) => formatValue(v, series.indicator, locale);
   return (
-    <div
-      ref={boxRef}
-      className={styles.chartBox}
-      tabIndex={revealed ? -1 : 0}
-      onKeyDown={key}
-      role="application"
-      aria-label={t('chart.aria', { from: yearLabel(first), to: yearLabel(L - 1) })}
-      data-testid="gf-chart"
-      data-complete={complete !== null}
-    >
-      <svg
-        ref={svgRef}
-        viewBox={`0 0 ${W} ${H}`}
-        className={styles.chart}
-        data-drawing={drawing}
-        data-revealed={revealed}
-        data-instant={reducedMotion}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
-        role="img"
-        aria-label={series.indicator.title[locale === 'es' ? 'es' : 'en']}
+    <>
+      <div
+        ref={boxRef}
+        className={styles.chartBox}
+        tabIndex={revealed ? -1 : 0}
+        onKeyDown={key}
+        role="application"
+        aria-label={t('chart.aria', { from: yearLabel(first), to: yearLabel(L - 1) })}
+        data-testid="gf-chart"
+        data-complete={complete !== null}
       >
-        <defs>
-          <pattern
-            id="gf-hatch"
-            width="10"
-            height="10"
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(45)"
-          >
-            <line x1="0" y1="0" x2="0" y2="10" className={styles.hatch} />
-          </pattern>
-          <clipPath id="gf-plot">
-            <rect x={M.left} y={M.top - 2} width={PW + 2} height={PH + 4} />
-          </clipPath>
-        </defs>
-        <rect x={M.left} y={M.top} width={PW} height={PH} className={styles.plotBg} />
-        {guide && (
-          <path
-            d={path(
-              guide.flatMap((v, i) =>
-                v === null ? [] : [[x(i), y(clampTo(c, v))] as [number, number]],
-              ),
-            )}
-            className={styles.lineGuide}
-            data-testid="gf-guide"
-          />
-        )}
-        {ticks.map((v) => (
-          <g key={v}>
-            <line x1={M.left} x2={M.left + PW} y1={y(v)} y2={y(v)} className={styles.grid} />
-            <text x={M.left - 8} y={y(v) + 4} className={styles.yLabel}>
-              {formatValue(v, series.indicator, locale, true)}
-            </text>
-          </g>
-        ))}
-        {years.map((i) => (
-          <g key={i}>
-            <line x1={x(i)} x2={x(i)} y1={M.top + PH} y2={M.top + PH + 5} className={styles.axis} />
-            <text x={x(i)} y={H - 10} className={styles.xLabel}>
-              {yearLabel(i)}
-            </text>
-          </g>
-        ))}
-        <line
-          x1={M.left}
-          x2={M.left + PW}
-          y1={M.top + PH}
-          y2={M.top + PH}
-          className={styles.axis}
-        />
-        {/* Hidden zone */}
-        <rect
-          x={cutX}
-          y={M.top}
-          width={M.left + PW - cutX}
-          height={PH}
-          fill="url(#gf-hatch)"
-          className={styles.hiddenZone}
+        <svg
+          ref={svgRef}
+          viewBox={`0 0 ${W} ${H}`}
+          className={styles.chart}
+          data-drawing={drawing}
           data-revealed={revealed}
-        />
-        <line x1={cutX} x2={cutX} y1={M.top} y2={M.top + PH} className={styles.cut} />
-        {!revealed && draft.every((v) => v == null) && (
-          <text x={(cutX + M.left + PW) / 2} y={M.top + PH / 2} className={styles.question}>
-            ?
-          </text>
-        )}
-        <g clipPath="url(#gf-plot)">
-          {/* Keyboard cursor */}
-          {!revealed && (
-            <rect
-              x={x(first + cursor) - PW / (L - 1) / 2}
-              y={M.top}
-              width={PW / (L - 1)}
-              height={PH}
-              className={styles.cursor}
-              data-focus-only="true"
-            />
-          )}
-          {gapPoly && <polygon points={gapPoly} className={styles.gap} />}
-          <path d={path(visiblePts)} className={styles.lineVisible} />
-          {predPts && predPts.length > 0 && (
+          data-instant={reducedMotion}
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+          onLostPointerCapture={up}
+          role="img"
+          aria-label={series.indicator.title[locale === 'es' ? 'es' : 'en']}
+        >
+          <defs>
+            <pattern
+              id="gf-hatch"
+              width="10"
+              height="10"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <line x1="0" y1="0" x2="0" y2="10" className={styles.hatch} />
+            </pattern>
+            <clipPath id="gf-plot">
+              <rect x={M.left} y={M.top - 2} width={PW + 2} height={PH + 4} />
+            </clipPath>
+          </defs>
+          <rect x={M.left} y={M.top} width={PW} height={PH} className={styles.plotBg} />
+          {guide && (
             <path
-              d={path([[x(first - 1), y(lastVisible)], ...predPts])}
-              className={styles.linePred}
-              data-testid="gf-pred-line"
+              d={path(
+                guide.flatMap((v, i) =>
+                  v === null ? [] : [[x(i), y(clampTo(c, v))] as [number, number]],
+                ),
+              )}
+              className={styles.lineGuide}
+              data-testid="gf-guide"
             />
           )}
-          {!predPts && drawnPts.length > 0 && (
-            <>
-              <path
-                d={path([[x(first - 1), y(lastVisible)], drawnPts[0]!])}
-                className={styles.lineJoin}
+          {ticks.map((v) => (
+            <g key={v}>
+              <line x1={M.left} x2={M.left + PW} y1={y(v)} y2={y(v)} className={styles.grid} />
+              <text x={M.left - 8} y={y(v) + 4} className={styles.yLabel}>
+                {formatValue(v, series.indicator, locale, true)}
+              </text>
+            </g>
+          ))}
+          {years.map((i) => (
+            <g key={i}>
+              <line
+                x1={x(i)}
+                x2={x(i)}
+                y1={M.top + PH}
+                y2={M.top + PH + 5}
+                className={styles.axis}
               />
-              <path d={path(drawnPts)} className={styles.linePred} />
-            </>
-          )}
-          {!revealed &&
-            draft.map((v, i) =>
-              v == null ? null : (
-                <circle key={i} cx={x(first + i)} cy={y(v)} r={2.6} className={styles.predDot} />
-              ),
-            )}
-          {revealed && cpuPts && <path d={path(cpuPts)} className={styles.lineCpu} />}
-          {revealed && (
-            <path
-              d={path(actualPts)}
-              className={styles.lineActual}
-              pathLength={1}
-              data-testid="gf-actual-line"
-            />
-          )}
-          <circle cx={x(first - 1)} cy={y(lastVisible)} r={4} className={styles.anchor} />
-          {revealed && (
-            <circle
-              cx={x(L - 1)}
-              cy={y(actual[actual.length - 1]!)}
-              r={4}
-              className={styles.actualDot}
-            />
-          )}
-        </g>
-        {visiblePts.length === 1 && (
-          // A single visible point (Trend Draw) is a line of length zero: mark it.
-          <circle
-            cx={visiblePts[0]![0]}
-            cy={visiblePts[0]![1]}
-            r={6}
-            className={styles.startDot}
-            data-testid="gf-start"
+              <text x={x(i)} y={H - 10} className={styles.xLabel}>
+                {yearLabel(i)}
+              </text>
+            </g>
+          ))}
+          <line
+            x1={M.left}
+            x2={M.left + PW}
+            y1={M.top + PH}
+            y2={M.top + PH}
+            className={styles.axis}
           />
+          {/* Hidden zone */}
+          <rect
+            x={cutX}
+            y={M.top}
+            width={M.left + PW - cutX}
+            height={PH}
+            fill="url(#gf-hatch)"
+            className={styles.hiddenZone}
+            data-revealed={revealed}
+          />
+          <line x1={cutX} x2={cutX} y1={M.top} y2={M.top + PH} className={styles.cut} />
+          {!revealed && draft.every((v) => v == null) && (
+            <text x={(cutX + M.left + PW) / 2} y={M.top + PH / 2} className={styles.question}>
+              ?
+            </text>
+          )}
+          <g clipPath="url(#gf-plot)">
+            {/* Keyboard cursor */}
+            {!revealed && (
+              <rect
+                x={x(first + cursor) - PW / (L - 1) / 2}
+                y={M.top}
+                width={PW / (L - 1)}
+                height={PH}
+                className={styles.cursor}
+                data-focus-only="true"
+              />
+            )}
+            {gapPoly && <polygon points={gapPoly} className={styles.gap} />}
+            <path d={path(visiblePts)} className={styles.lineVisible} />
+            {predPts && predPts.length > 0 && (
+              <path
+                d={path([[x(first - 1), y(lastVisible)], ...predPts])}
+                className={styles.linePred}
+                data-testid="gf-pred-line"
+              />
+            )}
+            {!predPts && drawnPts.length > 0 && (
+              <>
+                <path
+                  d={path([[x(first - 1), y(lastVisible)], drawnPts[0]!])}
+                  className={styles.lineJoin}
+                />
+                <path d={path(drawnPts)} className={styles.linePred} />
+              </>
+            )}
+            {!revealed &&
+              draft.map((v, i) =>
+                v == null ? null : (
+                  <circle key={i} cx={x(first + i)} cy={y(v)} r={2.6} className={styles.predDot} />
+                ),
+              )}
+            {revealed && cpuPts && <path d={path(cpuPts)} className={styles.lineCpu} />}
+            {revealed && (
+              <path
+                d={path(actualPts)}
+                className={styles.lineActual}
+                pathLength={1}
+                data-testid="gf-actual-line"
+              />
+            )}
+            <circle cx={x(first - 1)} cy={y(lastVisible)} r={4} className={styles.anchor} />
+            {revealed && (
+              <circle
+                cx={x(L - 1)}
+                cy={y(actual[actual.length - 1]!)}
+                r={4}
+                className={styles.actualDot}
+              />
+            )}
+          </g>
+          {visiblePts.length === 1 && (
+            // A single visible point (Trend Draw) is a line of length zero: mark it.
+            <circle
+              cx={visiblePts[0]![0]}
+              cy={visiblePts[0]![1]}
+              r={6}
+              className={styles.startDot}
+              data-testid="gf-start"
+            />
+          )}
+        </svg>
+        {!revealed && (
+          <p
+            className={styles.cursorReadout}
+            data-active={drawing}
+            aria-live={drawing ? 'off' : 'polite'}
+            data-focus-only="true"
+          >
+            {yearLabel(first + cursor)}:{' '}
+            {cursorValue === null ? '—' : formatValue(cursorValue, series.indicator, locale)}
+          </p>
         )}
-      </svg>
-      {!revealed && (
-        <p className={styles.cursorReadout} aria-live="polite" data-focus-only="true">
-          {yearLabel(first + cursor)}:{' '}
-          {cursorValue === null ? '—' : formatValue(cursorValue, series.indicator, locale)}
-        </p>
+      </div>
+      {pred && (
+        <details className={styles.breakdown}>
+          <summary>{es ? 'Comparar año a año' : 'Compare year by year'}</summary>
+          <table>
+            <thead>
+              <tr>
+                {(es
+                  ? ['Año', 'Tu curva', 'Dato real', 'Error absoluto']
+                  : ['Year', 'Your curve', 'Actual', 'Absolute error']
+                ).map((h) => (
+                  <th key={h} scope="col">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {actual.map((value, i) => (
+                <tr key={i}>
+                  <th scope="row">{yearLabel(first + i)}</th>
+                  <td>{display(pred[i]!)}</td>
+                  <td>{display(value)}</td>
+                  <td>{display(Math.abs(pred[i]! - value))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
       )}
-    </div>
+    </>
   );
 }

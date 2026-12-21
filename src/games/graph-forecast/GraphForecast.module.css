@@ -629,3 +629,26 @@
   stroke: var(--ink);
   stroke-width: 2.5;
 }
+.cursorReadout[data-active='true'] {
+  opacity: 1;
+}
+.breakdown {
+  font-size: var(--text-sm);
+  max-width: 100%;
+  overflow: auto;
+}
+.breakdown summary {
+  cursor: pointer;
+  padding: 12px 4px;
+  font-weight: 700;
+}
+.breakdown table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+.breakdown :is(th, td) {
+  text-align: right;
+  padding: 6px;
+  border-bottom: 1px solid var(--border-strong);
+}
