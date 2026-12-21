@@ -6,6 +6,7 @@
  */
 import { Rng } from '../../../core/game-engine/random';
 import type { LocalizedText } from '../../../core/i18n';
+import { EXTRA_SHEETS } from './extra-sheets';
 import { BANDS, SHEETS, type Band, type SheetSource } from './sheets';
 
 export type Polarity = 'rare' | 'common';
@@ -90,7 +91,8 @@ function parseSheet(src: SheetSource): Sheet {
   return { id: src.id, q: src.q, entries, fact: src.fact };
 }
 
-export const ALL_SHEETS: readonly Sheet[] = SHEETS.map(parseSheet);
+const originalSheets = SHEETS.map(parseSheet);
+export const ALL_SHEETS: readonly Sheet[] = [...originalSheets, ...EXTRA_SHEETS.map(parseSheet)];
 const BY_ID = new Map(ALL_SHEETS.map((s) => [s.id, s]));
 
 export function sheetById(id: string): Sheet {
@@ -208,18 +210,31 @@ export function dayNumber(day: number): number {
  * each day takes the next seven, so prompts never repeat within a cycle.
  */
 export function dailyPrompts(day: number, polarity: Polarity): string[] {
-  const perCycle = Math.floor(ALL_SHEETS.length / PROMPTS_PER_RUN);
-  const n = dayNumber(day);
+  const expanded = day >= 20270101;
+  const bank = expanded ? ALL_SHEETS : originalSheets;
+  const perCycle = Math.floor(bank.length / PROMPTS_PER_RUN);
+  const n = dayNumber(day) - (expanded ? dayNumber(20270101) : 0);
   const cycle = Math.floor(n / perCycle);
   const slot = n - cycle * perCycle;
+  // The expanded bank has two more sheets than fit in a week. Rotate
+  // the unused slots so consecutive full weeks cover the entire bank.
+  const spare = bank.length % PROMPTS_PER_RUN;
+  const offset = (cycle * spare) % bank.length;
   const order = new Rng((cycle * 7919 + (polarity === 'rare' ? 17 : 29)) >>> 0).shuffle(
-    ALL_SHEETS.map((s) => s.id),
+    bank
+      .filter((_, i) => !expanded || (i - offset + bank.length) % bank.length >= spare)
+      .map((s) => s.id),
   );
   return order.slice(slot * PROMPTS_PER_RUN, slot * PROMPTS_PER_RUN + PROMPTS_PER_RUN);
 }
 
-export function randomPrompts(seed: number, history: readonly string[] = []): string[] {
-  const order = new Rng(seed >>> 0).shuffle(ALL_SHEETS.map((s) => s.id));
+export function randomPrompts(
+  seed: number,
+  history: readonly string[] = [],
+  original = false,
+): string[] {
+  const bank = original ? originalSheets : ALL_SHEETS;
+  const order = new Rng(seed >>> 0).shuffle(bank.map((s) => s.id));
   const age = new Map(history.map((id, i) => [id, i]));
   return order.sort((a, b) => (age.get(a) ?? -1) - (age.get(b) ?? -1)).slice(0, PROMPTS_PER_RUN);
 }
@@ -232,12 +247,15 @@ export interface NewRun {
   day?: number;
   players?: number;
   history?: readonly string[];
+  /** A bare seed, including old ?deal links, uses the original bank. */
+  expanded?: boolean;
 }
 
 export function newRun(o: NewRun): SurveyState {
   const players = o.kind === 'party' ? Math.max(2, Math.min(MAX_PLAYERS, o.players ?? 2)) : 1;
   const day = o.kind === 'daily' ? (o.day ?? 19700101) : null;
-  const prompts = day !== null ? dailyPrompts(day, o.polarity) : randomPrompts(o.seed, o.history);
+  const prompts =
+    day !== null ? dailyPrompts(day, o.polarity) : randomPrompts(o.seed, o.history, !o.expanded);
   return {
     polarity: o.polarity,
     lang: o.lang,
@@ -380,17 +398,18 @@ export function isValidSurveyState(v: unknown): v is SurveyState {
 // include the typed answers, the players' names or their daily eligibility.
 export function encodeRun(s: SurveyState): string {
   return [
-    'v1',
+    s.prompts.every((id) => originalSheets.some((sh) => sh.id === id)) ? 'v1' : 'v2',
     s.lang,
     s.players,
     ...s.prompts.map((id) => ALL_SHEETS.findIndex((sh) => sh.id === id)),
   ].join('-');
 }
 export function decodeRun(code: string | undefined, polarity: Polarity): SurveyState | null {
-  if (!code || !/^v1-(en|es)-[1-6](-\d{1,3}){7}$/.test(code)) return null;
+  if (!code || !/^v[12]-(en|es)-[1-6](-\d{1,3}){7}$/.test(code)) return null;
   const parts = code.split('-');
   const players = Number(parts[2]);
-  const prompts = parts.slice(3).map((n) => ALL_SHEETS[Number(n)]?.id);
+  const bank = parts[0] === 'v1' ? originalSheets : ALL_SHEETS;
+  const prompts = parts.slice(3).map((n) => bank[Number(n)]?.id);
   if (prompts.some((p) => !p) || new Set(prompts).size !== PROMPTS_PER_RUN) return null;
   return {
     ...newRun({

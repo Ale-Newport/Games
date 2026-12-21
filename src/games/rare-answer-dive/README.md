@@ -7,7 +7,7 @@ Climb.
 
 | File                                    | Role                                                                    |
 | --------------------------------------- | ----------------------------------------------------------------------- |
-| `../shared/survey/sheets.ts`            | 40 bilingual answer sheets in six popularity bands, with prize facts    |
+| `../shared/survey/sheets.ts`            | 51 bilingual answer sheets in six popularity bands, with prize facts    |
 | `../shared/survey/engine.ts`            | Pure rules: matching, scoring, daily/unlimited/party runs, validation   |
 | `../shared/survey/environment.ts`       | `GameEnvironment` factory and knowledge-based agents                    |
 | `../shared/survey/SurveyGame.tsx`       | Menu, clock, answer box, reveal, party hand-overs, end screen and share |
@@ -34,12 +34,14 @@ Climb.
 ### Answer sheets — how popularity was set
 
 The original games rank answers by what their players type. This project is a static site with no
-server, so no crowd data exists. Each of the 40 sheets lists 40–90 accepted answers placed by hand
+server, so no crowd data exists. Each of the 51 sheets lists accepted answers placed by hand
 into six bands by general familiarity: `a` the first answers most people give, `b` the answers
 that feel original but are common second choices, `c` solid popular answers, `d` uncommon, `e` very
 rare, `f` one to three hand-picked prize answers with a fact. **Simplification (documented):** off-
 sheet answers cannot be judged by a referee, so they are rejected rather than awarded a rare band,
 and the end screen shows bands, not live percentages of players.
+
+The ten extra sheets in `extra-sheets.ts` are available in new unlimited and party runs. From 1 January 2027 the daily rotates two sheets out each week and deals the remaining 49 without replacement. Old seeded runs and v1 indices use the original 41. Shared sets that include a new sheet use v2. Shared rounds and rematches leave saves, records and achievements untouched.
 
 ### Modes
 

@@ -206,6 +206,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
         lang,
         kind,
         seed: fixedSeed ?? randomSeed() >>> 0,
+        expanded: fixedSeed === null || m === 'friend',
         history:
           m === 'friend'
             ? runRef.current?.prompts

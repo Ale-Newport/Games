@@ -43,3 +43,20 @@ for (const game of ['rare-answer-dive', 'crowd-answer-climb']) {
     );
   });
 }
+
+test('expanded Spanish invitations resolve the new IDs without overwriting an active run', async ({
+  page,
+}) => {
+  await freshStart(page, '/game/rare-answer-dive?deal=42', 'es');
+  const el = (id: string) => page.getByTestId('sv-' + id);
+  await el('unlimited').click();
+  const saved = await el('question').innerText();
+  await el('menu-btn').click();
+  await expect(el('resume')).toBeVisible();
+  await page.goto('./#/game/rare-answer-dive?set=v2-es-1-50-41-42-43-44-45-46');
+  await el('invite').click();
+  await expect(el('question')).toHaveText('Nombra algo que se use para jugar a un juego de mesa');
+  await el('menu-btn').click();
+  await el('resume').click();
+  await expect(el('question')).toHaveText(saved);
+});

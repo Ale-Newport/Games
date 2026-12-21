@@ -1,0 +1,166 @@
+// Survey expansion for #201 and #202. Category Letters keeps its own original
+// category order. As in sheets.ts, every band is an editorial estimate.
+import type { SheetSource } from './sheets';
+export const EXTRA_SHEETS: readonly SheetSource[] = [
+  {
+    id: 'school-bag',
+    q: {
+      en: 'Name something you might carry in a school bag',
+      es: 'Nombra algo que podrías llevar en una mochila escolar',
+    },
+    a: 'pen|bolígrafo/boli/pluma;pencil|lápiz;book|libro;notebook|cuaderno/libreta;eraser/rubber|goma de borrar/goma/borrador;ruler|regla',
+    b: 'pencil case|estuche/cartuchera;sharpener/pencil sharpener|sacapuntas;calculator|calculadora;folder|carpeta;water bottle/bottle|botella de agua/botella;lunch box/lunchbox|fiambrera/lonchera',
+    c: 'highlighter|subrayador/resaltador;marker/felt tip|rotulador/marcador;scissors|tijeras;glue/glue stick|pegamento/barra de pegamento;paper|papel;homework|deberes/tarea;phone/mobile|móvil/celular;keys|llaves;snack|merienda/tentempié',
+    d: 'laptop|ordenador portátil/portátil;tablet|tableta/tablet;crayons|ceras/crayones;coloured pencil/colored pencil|lápiz de color;brush/paintbrush|pincel;compass|compás;dictionary|diccionario;planner/diary|agenda;headphones/earbuds|auriculares/audífonos;wallet|cartera',
+    e: 'sticky notes/post it|notas adhesivas/post it;paper clip|clip;stapler|grapadora;flash drive/usb drive|memoria usb/pendrive;school ID/student card|carné de estudiante/carnet escolar;bookmark|marcapáginas/separador;graph paper|papel milimetrado;correction tape|cinta correctora',
+    f: 'protractor|transportador de ángulos/transportador;set square|escuadra;stencil|plantilla',
+    fact: {
+      en: 'A protractor measures angles, while a set square helps you draw them.',
+      es: 'Un transportador mide ángulos y una escuadra ayuda a trazarlos.',
+    },
+  },
+  {
+    id: 'footwear',
+    q: { en: 'Name a kind of footwear', es: 'Nombra un tipo de calzado' },
+    a: 'shoe|zapato;boot|bota;trainer/sneaker/running shoe|zapatilla deportiva/tenis/deportiva;sandal|sandalia;slipper|zapatilla de casa/pantufla;flip flop|chancla/chinela',
+    b: 'heel/high heel|tacón/zapato de tacón;loafer|mocasín;clog|zueco;flat/ballet flat|bailarina/manoletina;ankle boot|botín;rain boot/welly/wellington|bota de agua',
+    c: 'hiking boot/walking boot|bota de montaña;football boot/soccer cleat|bota de fútbol;tall boot/knee high boot|bota alta;platform/platform shoe|plataforma/zapato de plataforma;stiletto|tacón de aguja;espadrille|alpargata;wedge|cuña;slide|chancla de pala',
+    d: 'cowboy boot|bota vaquera;ski boot|bota de esquí;snow boot|bota de nieve;work boot|bota de trabajo;safety shoe|zapato de seguridad;oxford|zapato oxford/oxford;boat shoe|náutico;dress shoe|zapato de vestir;water shoe|escarpín acuático/zapato de agua',
+    e: 'brogue|zapato brogue/brogue;derby|zapato derby/derby;chelsea boot|botín chelsea;combat boot|bota militar;tap shoe|zapato de claqué;pointe shoe|zapatilla de punta/punta de ballet;climbing shoe|pie de gato;gladiator sandal|sandalia romana;mary jane|mercedita',
+    f: 'mule|zapato destalonado/mule;geta|geta;snowshoe|raqueta de nieve',
+    fact: {
+      en: 'Snowshoes spread your weight over a larger area so you sink less in soft snow.',
+      es: 'Las raquetas de nieve reparten tu peso sobre una superficie mayor para que te hundas menos en la nieve blanda.',
+    },
+  },
+  {
+    id: 'sewing',
+    q: { en: 'Name something used in sewing', es: 'Nombra algo que se use para coser' },
+    a: 'needle|aguja;thread|hilo;scissors|tijeras;sewing machine/machine|máquina de coser/máquina;fabric/cloth/material|tela;pin|alfiler',
+    b: 'button|botón;thimble|dedal;zip/zipper|cremallera/cierre;tape measure/measuring tape|cinta métrica/metro;pattern|patrón;safety pin|imperdible/alfiler de seguridad',
+    c: 'bobbin|canilla;spool/reel|carrete;elastic|elástico/goma;lace|encaje;ribbon|cinta/lazo;iron|plancha;chalk/tailor chalk|tiza/jaboncillo;pincushion|alfiletero;lining|forro',
+    d: 'patch|parche;hoop/embroidery hoop|bastidor;seam ripper|descosedor;needle threader|enhebrador;snap/press stud|corchete/broche a presión;bead|cuenta/abalorio;sequin|lentejuela;cotton|algodón;denim|tela vaquera/mezclilla;silk|seda',
+    e: 'rotary cutter|cúter circular/cortador rotatorio;cutting mat|base de corte;interfacing|entretela;bias tape|bies/cinta al bies;presser foot|prensatelas;dress form/mannequin|maniquí;pinking shears|tijeras dentadas;embroidery floss|hilo de bordar',
+    f: 'awl|punzón;tracing wheel|ruleta de marcar;bodkin|pasacintas',
+    fact: {
+      en: 'A bodkin can pull a ribbon or elastic through a fabric casing.',
+      es: 'Un pasacintas sirve para pasar una cinta o un elástico por una jareta.',
+    },
+  },
+  {
+    id: 'playground',
+    q: {
+      en: 'Name something found in a public park',
+      es: 'Nombra algo que haya en un parque público',
+    },
+    a: 'tree|árbol;bench|banco/banca;grass/lawn|césped/hierba;swing|columpio/hamaca;slide|tobogán;fountain|fuente',
+    b: 'flower|flor;path/trail|camino/sendero;pond|estanque;playground|zona infantil/parque infantil;bin/trash can|papelera/cubo de basura;dog|perro',
+    c: 'squirrel|ardilla;duck|pato;pigeon|paloma;bird|pájaro/ave;statue|estatua;lake|lago;picnic table|mesa de pícnic;lamp post/streetlight|farola;bridge|puente;seesaw|balancín/subibaja',
+    d: 'sandpit/sandbox|arenero;hedge|seto;flower bed|parterre/macizo de flores;gazebo|cenador/glorieta;toilet/restroom|baño/aseo;kiosk|quiosco/kiosco;ice cream stand|puesto de helados;bike rack|aparcabicis;sign|cartel/señal;gate|puerta/verja',
+    e: 'climbing frame/jungle gym|trepador/estructura de escalada;skatepark|pista de patinaje/skatepark;dog park|zona canina;rose garden|rosaleda;sprinkler|aspersor;bandstand|templete de música/templete;drinking fountain|fuente de agua potable;basketball court|cancha de baloncesto',
+    f: 'sundial|reloj de sol;birdbath|bañera para pájaros;pergola|pérgola',
+    fact: {
+      en: 'The shadow on a sundial moves as the Sun appears to cross the sky.',
+      es: 'La sombra de un reloj de sol se desplaza a medida que el Sol parece recorrer el cielo.',
+    },
+  },
+  {
+    id: 'boats',
+    q: { en: 'Name a boat or ship type', es: 'Nombra un tipo de barco o embarcación' },
+    a: 'sailboat/sailing boat|velero;yacht|yate;canoe|canoa;kayak|kayak;ship|buque/barco;ferry|ferri/ferry/transbordador',
+    b: 'cruise ship/cruise liner|crucero;rowing boat/rowboat|bote de remos;submarine|submarino;speedboat|lancha rápida/lancha;raft|balsa;fishing boat|pesquero/barco de pesca',
+    c: 'catamaran|catamarán;gondola|góndola;pirate ship|barco pirata;dinghy|bote auxiliar/chinchorro;lifeboat|bote salvavidas;cargo ship/freighter|carguero;tanker/oil tanker|petrolero;battleship|acorazado;aircraft carrier|portaaviones',
+    d: 'tugboat/tug|remolcador;barge|barcaza;houseboat|casa flotante;steamboat/steamship|barco de vapor/vapor;frigate|fragata;destroyer|destructor;galleon|galeón;motorboat|barco a motor;trawler|arrastrero;container ship|portacontenedores',
+    e: 'schooner|goleta;trimaran|trimarán;caravel|carabela;longship|drakkar/barco vikingo;icebreaker|rompehielos;hovercraft|aerodeslizador;hydrofoil|hidroala;galley|galera',
+    f: 'junk|junco;coracle|coracle;brigantine|bergantín',
+    fact: {
+      en: 'A coracle is a small rounded boat that can be paddled by one person.',
+      es: 'Un coracle es una embarcación pequeña y redondeada que una persona puede manejar con un remo.',
+    },
+  },
+  {
+    id: 'bakery-counter',
+    q: {
+      en: 'Name a cake, biscuit or sweet pastry',
+      es: 'Nombra un pastel, una galleta o una pieza de bollería dulce',
+    },
+    a: 'cake|pastel/tarta;cookie/biscuit|galleta;croissant|cruasán/croissant;doughnut/donut|dónut/dona;cupcake|cupcake;chocolate cake|tarta de chocolate/pastel de chocolate',
+    b: 'brownie|brownie;muffin|muffin/magdalena;cheesecake|tarta de queso;apple pie|tarta de manzana;carrot cake|tarta de zanahoria;cinnamon roll|rollo de canela',
+    c: 'wafer|barquillo/oblea;gingerbread|pan de jengibre;chocolate chip cookie|galleta con pepitas de chocolate;macaron|macarón;sponge cake|bizcocho;lemon tart|tarta de limón;eclair|éclair/pepito de crema;pain au chocolat|napolitana de chocolate;churro|churro',
+    d: 'shortbread|galleta de mantequilla;fruitcake|pastel de frutas;marble cake|bizcocho mármol;palmier|palmera/palmerita;profiterole|profiterol;apple turnover|empanadilla de manzana;baklava|baklava;red velvet cake/red velvet|tarta de terciopelo rojo/red velvet;panettone|panetón/panettone;madeleine|madeleine',
+    e: 'biscotti|biscotti/cantucci;banana bread|pan de plátano;black forest cake|tarta selva negra/selva negra;linzer tart|tarta linzer;custard tart|pastel de nata;florentine|florentina;mille feuille|milhojas;swiss roll|brazo de gitano',
+    f: 'financier|financier;canele|canelé;kouign amann|kouign amann',
+    fact: {
+      en: 'A canelé has a ridged outside and a soft centre.',
+      es: 'El canelé tiene el exterior estriado y el centro blando.',
+    },
+  },
+  {
+    id: 'workshop',
+    q: {
+      en: 'Name a hand tool you might find in a workshop',
+      es: 'Nombra una herramienta manual que podrías encontrar en un taller',
+    },
+    a: 'hammer|martillo;screwdriver|destornillador/desarmador;saw|sierra;pliers|alicates/pinzas;wrench/spanner|llave/llave inglesa;tape measure|cinta métrica/metro',
+    b: 'chisel|cincel/formón;file|lima;mallet|mazo;level/spirit level|nivel;hand drill|taladro manual/berbiquí;clamp|sargento/abrazadera',
+    c: 'ruler|regla;allen key/hex key|llave allen;socket wrench/ratchet|llave de carraca/carraca;scissors|tijeras;utility knife/box cutter|cúter;axe|hacha;plane/hand plane|cepillo de carpintero;hacksaw|sierra de arco;square|escuadra',
+    d: 'vise/vice|tornillo de banco;wire cutters|alicates de corte;wire stripper|pelacables;crowbar/pry bar|palanca/pata de cabra;scraper|rasqueta/raspador;rasp|escofina;trowel|paleta;putty knife|espátula;calipers|calibre/pie de rey;hand saw|serrucho',
+    e: 'awl|punzón;pipe wrench|llave grifa;bolt cutter|cizalla/cortapernos;torque wrench|llave dinamométrica;needle nose pliers|alicates de punta;tin snips|tijeras de chapa;hand sander/sanding block|taco de lija;staple gun|grapadora manual;gouge|gubia',
+    f: 'plumb bob|plomada;marking gauge|gramil;centre punch/center punch|granete',
+    fact: {
+      en: 'A plumb bob hangs from a string to mark a vertical line.',
+      es: 'La plomada cuelga de un hilo y marca la vertical.',
+    },
+  },
+  {
+    id: 'bathroom',
+    q: {
+      en: 'Name something you might find in a bathroom',
+      es: 'Nombra algo que podrías encontrar en un cuarto de baño',
+    },
+    a: 'toothbrush|cepillo de dientes;towel|toalla;soap|jabón;toilet|inodoro/váter/retrete;shower|ducha;mirror|espejo;sink|lavabo/lavamanos',
+    b: 'toothpaste|pasta de dientes/dentífrico;shampoo|champú;toilet paper|papel higiénico;bathtub/bath|bañera/tina;tap/faucet|grifo;comb|peine',
+    c: 'razor|maquinilla de afeitar/rasuradora;hairbrush|cepillo de pelo;conditioner|acondicionador;shower gel/body wash|gel de ducha/gel;bath mat|alfombrilla de baño/alfombra;hair dryer|secador de pelo/secador;deodorant|desodorante;bin/trash can|papelera;cabinet|armario/botiquín',
+    d: 'floss/dental floss|hilo dental/seda dental;mouthwash|enjuague bucal/colutorio;toilet brush|escobilla;sponge|esponja;shower curtain|cortina de ducha;scale|báscula/balanza;bidet|bidé;bathrobe|albornoz/bata;nail clippers|cortaúñas;cotton swab/cotton bud|bastoncillo/hisopo',
+    e: 'tweezers|pinzas;soap dish|jabonera;drain|desagüe;shaving foam|espuma de afeitar;towel rail|toallero;shower cap|gorro de ducha;plunger|desatascador;shower head|alcachofa de ducha;dispenser|dosificador',
+    f: 'pumice stone|piedra pómez;loofah|lufa;shaving brush|brocha de afeitar',
+    fact: {
+      en: 'A natural loofah is the fibrous inside of a dried fruit.',
+      es: 'La lufa natural es el interior fibroso de un fruto seco de la planta de lufa.',
+    },
+  },
+  {
+    id: 'stage',
+    q: {
+      en: 'Name something used in a theatre production',
+      es: 'Nombra algo que se use en una representación teatral',
+    },
+    a: 'curtain|telón/cortina;costume|vestuario/disfraz/traje;light|luz/luces;microphone/mic|micrófono;stage|escenario;script|guion',
+    b: 'prop|objeto de atrezo/atrezo/utilería;makeup|maquillaje;mask|máscara;wig|peluca;spotlight|foco;scenery/set|decorado/escenografía',
+    c: 'chair|silla;table|mesa;backdrop|telón de fondo;speaker|altavoz/parlante;music|música;hat|sombrero;sound effect|efecto de sonido;smoke machine/fog machine|máquina de humo;sword|espada',
+    d: 'ladder|escalera;ramp|rampa;trapdoor|trampilla;rope|cuerda;headset|auriculares/intercomunicador;cable|cable;paint|pintura;platform|tarima/plataforma;puppet|marioneta/títere;podium/lectern|atril',
+    e: 'lighting desk|mesa de luces;sound mixer/mixing desk|mesa de mezclas;projector|proyector;screen|pantalla;followspot|cañón de seguimiento;footlights|candilejas;harness|arnés;gaffer tape|cinta americana;revolving stage|escenario giratorio',
+    f: 'scrim|gasa teatral;gobo|gobo;cyclorama|ciclorama',
+    fact: {
+      en: 'A gobo placed in a stage light can project a pattern such as leaves or a window frame.',
+      es: 'Un gobo colocado en un foco puede proyectar formas como hojas o el marco de una ventana.',
+    },
+  },
+  {
+    id: 'game-night',
+    q: {
+      en: 'Name something used to play a tabletop game',
+      es: 'Nombra algo que se use para jugar a un juego de mesa',
+    },
+    a: 'die/dice|dado;card/playing card|carta/naipe;board/game board|tablero;piece/playing piece|ficha/pieza;token/counter|contador/marcador;pawn|peón',
+    b: 'timer|temporizador/cronómetro;money/play money|dinero/billetes;coin|moneda;pencil|lápiz;paper|papel;rulebook/rules|reglamento/reglas/instrucciones',
+    c: 'sand timer/hourglass|reloj de arena;spinner|ruleta;score pad/score sheet|hoja de puntuación;tile|loseta;chip/poker chip|ficha de póquer;marble|canica;deck|baraja;bag|bolsa;miniature|miniatura',
+    d: 'dice cup|cubilete;map|mapa;screen|pantalla;bell|campana/timbre;block|bloque;cube|cubo;peg|clavija;domino|ficha de dominó/dominó;letter tile|ficha de letra;card stand/card holder|soporte de cartas',
+    e: 'player mat/play mat|tapete/alfombrilla de juego;scoreboard|marcador de puntos;score track|pista de puntuación;deck box|caja de cartas;card sleeve|funda de carta;dice tower|torre de dados;dice tray|bandeja de dados;first player marker|marcador de jugador inicial;meeple|meeple/muñeco de madera',
+    f: 'turntable/lazy susan|base giratoria;twenty sided die/d20|dado de veinte caras/d20;hex tile|loseta hexagonal',
+    fact: {
+      en: 'A twenty-sided die is often shortened to d20. The number gives the count of faces.',
+      es: 'Un dado de veinte caras suele llamarse d20. El número indica cuántas caras tiene.',
+    },
+  },
+];

@@ -177,3 +177,52 @@ it('exhausts the sheet pool before reusing completed prompts', () => {
   while (history.length < ALL_SHEETS.length) history.push(...randomPrompts(99, history));
   expect(new Set(history.slice(0, ALL_SHEETS.length)).size).toBe(ALL_SHEETS.length);
 });
+
+it('preserves the first 41 indices, bare seeds and both original daily streams', () => {
+  expect(ALL_SHEETS).toHaveLength(51);
+  expect(newRun({ kind: 'unlimited', polarity: 'rare', lang: 'es', seed: 42 }).prompts).toEqual([
+    'body-part',
+    'color',
+    'drink',
+    'spice',
+    'shape',
+    'element',
+    'furniture',
+  ]);
+  expect(dailyPrompts(20261231, 'rare')).toEqual([
+    'african-country',
+    'breakfast',
+    'cheese',
+    'winter-clothing',
+    'tree',
+    'mythical',
+    'instrument',
+  ]);
+  expect(dailyPrompts(20261231, 'common')).toEqual([
+    'kitchen-tool',
+    'bread',
+    'transport',
+    'european-capital',
+    'drink',
+    'house-room',
+    'fruit',
+  ]);
+  expect(decodeRun('v1-es-2-0-1-2-3-4-5-41', 'rare')).toBeNull();
+  expect(decodeRun('v1-es-2-0-1-2-3-4-5-40', 'rare')?.prompts.at(-1)).toBe('bread');
+  const code = 'v2-es-2-41-42-43-44-45-46-50';
+  const run = decodeRun(code, 'common')!;
+  expect(encodeRun(run)).toBe(code);
+  expect(isValidSurveyState(JSON.parse(JSON.stringify(run)))).toBe(true);
+  expect(run.prompts.at(-1)).toBe('game-night');
+});
+it('rotates two sheets out each week and reaches all 51 over two full weeks', () => {
+  for (const polarity of ['rare', 'common'] as const) {
+    const all = new Set<string>();
+    for (const start of [20270101, 20270108]) {
+      const ids = Array.from({ length: 7 }, (_, i) => dailyPrompts(start + i, polarity)).flat();
+      expect(new Set(ids).size).toBe(49);
+      ids.forEach((id) => all.add(id));
+    }
+    expect(all.size).toBe(51);
+  }
+});
