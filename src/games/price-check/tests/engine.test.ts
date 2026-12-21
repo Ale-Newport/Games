@@ -220,7 +220,13 @@ it('keeps book editions and price records distinguishable in either language', (
     }
   }
   const localized = DATA.items.filter((r, i) => !r[8] && itemAt(DATA, i).description.es !== r[7]);
-  expect(localized.length).toBeGreaterThan(350);
+  expect(localized).toHaveLength(711);
+  for (const [index, row] of DATA.items.entries()) {
+    const item = itemAt(DATA, index);
+    if (row[8]) expect(item.description.es).toBe(row[8]);
+    if (row[7]) expect(item.description.es.trim()).not.toBe('');
+    if (row[7] && !row[8]) expect(item.description.es).not.toBe(row[7]);
+  }
   for (const credit of Object.values(credits)) {
     if (credit.licenseUrl)
       expect(['creativecommons.org', 'www.gnu.org', 'artlibre.org']).toContain(

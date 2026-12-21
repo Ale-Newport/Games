@@ -1,3 +1,5 @@
+import editorial from './descriptions.es.json';
+
 /** Human-authored Spanish equivalents for recurring descriptions in the P2284 snapshot.
  * Use the original title and credit, including names. Prefer supplied translations. */
 const labels: Record<string, string> = {
@@ -39,6 +41,11 @@ const works: Record<string, string> = {
 };
 export function spanishDescription(en: string, es: string) {
   if (es || !en) return es;
+  // The key includes the original description so a refreshed record cannot
+  // silently inherit an obsolete clue.
+  if (Object.hasOwn(editorial, en)) return editorial[en as keyof typeof editorial];
+  const volume = /^(\d+)th volume of IFLA Series on Bibliographic Control$/.exec(en);
+  if (volume) return 'Volumen ' + volume[1] + ' de la serie sobre control bibliográfico de la IFLA';
   const text = en.trim().replace(/\s+/g, ' ');
   const [, year = '', body = ''] = /^(?:(\d{4}) )?(.+)$/.exec(text) ?? [];
   const key = body.toLowerCase();
