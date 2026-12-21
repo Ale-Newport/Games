@@ -165,8 +165,10 @@ const features = (texts: string[]) => {
 /** Feature → [event indices] over both languages' names and descriptions. */
 const index = (() => {
   const m = new Map<string, number[]>();
-  DATA.events.forEach((e, i) => {
-    for (const f of features([e[2], e[3], e[4], e[5]])) m.set(f, [...(m.get(f) ?? []), i]);
+  DATA.events.forEach((_, i) => {
+    const { name, description } = eventAt(DATA, i);
+    for (const f of features([name.en, name.es, description.en, description.es]))
+      m.set(f, [...(m.get(f) ?? []), i]);
   });
   return m;
 })();

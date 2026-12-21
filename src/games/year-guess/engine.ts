@@ -1,3 +1,4 @@
+import { contextById } from './context';
 import { unseenFirst } from '../shared/daily/rotation';
 /**
  * Year Guess rules (pure). Each round shows a real dated event — a battle, treaty, discovery,
@@ -49,7 +50,7 @@ export function eventAt(d: EventData, i: number): Event {
     kind: d.kinds[k]!,
     year,
     name: { en, es },
-    description: { en: den, es: des },
+    description: contextById[qid] ?? { en: den, es: des },
     qid,
     fame,
   };

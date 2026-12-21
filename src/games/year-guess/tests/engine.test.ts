@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { describeAdapterContract } from '../../../ai/protocols/contract-suite';
+import { contextById } from '../context';
 import { Rng } from '../../../core/game-engine/random';
 import {
   AGENT_PRESETS,
@@ -64,6 +65,42 @@ describe('data', () => {
     }
     expect(new Set(DATA.events.map((e) => e[6])).size).toBe(DATA.events.length);
   });
+
+  it('has a source event for each added clue and gives no dates away', () => {
+    const ids = new Set(DATA.events.map((row) => row[6]));
+    for (const [id, clues] of Object.entries(contextById)) {
+      expect(ids.has(id), id).toBe(true);
+      for (const clue of [clues.en, clues.es]) {
+        expect(clue.trim().length, id).toBeGreaterThan(0);
+        expect(clue, id).not.toMatch(/\d|century|siglo/i);
+      }
+    }
+  });
+
+  it.each(['en', 'es'] as const)(
+    'distinguishes repeated titles with different years in %s',
+    (lang) => {
+      const normalize = (text: string) =>
+        text
+          .normalize('NFD')
+          .replace(/\p{M}/gu, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '');
+      const groups = new Map<string, Map<string, number>>();
+      DATA.events.forEach((_, i) => {
+        const event = eventAt(DATA, i);
+        const key = event.kind + '-' + normalize(event.name[lang]);
+        const seen = groups.get(key) ?? new Map<string, number>();
+        const detail = normalize(event.description[lang]);
+        if (seen.has(detail)) expect(seen.get(detail), key).toBe(event.year);
+        seen.set(detail, event.year);
+        groups.set(key, seen);
+      });
+      for (const [title, entries] of groups) {
+        if (new Set(entries.values()).size > 1) expect(entries.has(''), title).toBe(false);
+      }
+    },
+  );
 
   it('matches well-known dates', () => {
     const check = (en: string, year: number) => {

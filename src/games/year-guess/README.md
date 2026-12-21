@@ -57,6 +57,17 @@ same-label items need distinct descriptions; discoveries leave out astronomy, pl
 inhabited long before being “discovered”) and elements known since antiquity (their Wikidata date
 is when they were recognised as elements).
 
+### Matching titles in different years
+
+`context.ts` supplies short bilingual clues for 34 events, keyed by Wikidata ID. It supplements the generated labels at read time, including on old dates and saves. The event index, answer and scoring stay the same. The clue agent reads and indexes the same text as the player. When refreshing the data, rerun the engine tests. Each repeated title within a kind must have a nonempty description that distinguishes its year in each language. Tests normalize case, punctuation and accents. They cannot detect every vague description.
+
+Most clues draw on the corresponding English or Spanish fields in the snapshot. Additional checks included the following sources.
+
+- [Larousse on the two battles of Poitiers](https://www.larousse.fr/archives/histoire_de_france/page/969) and Treccani on [Pyrrhus](https://www.treccani.it/enciclopedia/benevento_%28Enciclopedia-Italiana%29/) and [Manfred](https://www.treccani.it/enciclopedia/benevento_%28Enciclopedia-Dantesca%29/) distinguish the commanders at the two pairs of battles.
+- The [UN historical account](https://www.un.org/unispal/ar/history/origins-and-evolution-of-the-palestine-problem/part-iii-1978-1983) covers the advance to Beirut. The [Basel treaty text](https://documentsdedroitinternational.fr/ressources/TdP/1795-08-28-Traitedebale.pdf#page=1) identifies the French Republic.
+- The film clues describe the game equipment in the studio synopses of [Jumanji](https://www.sonypictures.com/movies/jumanji) and [Welcome to the Jungle](https://www.sonypictures.com/movies/jumanjiwelcometothejungle).
+- Earthquake locations and months were cross-checked against USGS records for [Maule](https://earthquake.usgs.gov/earthquakes/eventpage/us2010tfan), [Nias and Simeulue](https://earthquake.usgs.gov/earthquakes/eventpage/official20050328160936530_30) and [Mentawai](https://earthquake.usgs.gov/earthquakes/eventpage/usp000f14h/region-info), the [New Zealand survey guidance](https://www.linz.govt.nz/guidance/survey/cadastral-survey-guidelines/re-establishing-canterbury-earthquake-affected-boundaries-greater-christchurch) and studies of [Jiasian](https://tao.tcgu.org.tw/index.php/articles/archive/geophysics/item/1013-2010121301t) and [Meinong](https://www.iaee.or.jp/pdf/20160206__Brief%20of%20ML-6.4%20Meinong%20Earthquake%20%28V5.0a%29.pdf#page=2).
+
 ### Ruleset (`year-guess-timeline`)
 
 - Years run …, 2 BC, 1 BC, AD 1, AD 2… (no year 0; stored as −2, −1, 1, 2); errors count across

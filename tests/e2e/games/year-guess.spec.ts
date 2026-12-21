@@ -71,3 +71,22 @@ test('Year Guess: keyboard and typed years, resume after a reload', async ({ pag
   await page.getByTestId('yg-end').click();
   await expect(page.getByTestId('yg-final')).toHaveText(/^\d+ \/ 200$/);
 });
+
+test('Spanish archives distinguish the two battles of Poitiers before a guess', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-12-21T12:00Z'));
+  await freshStart(page, '/library', 'es');
+  for (const [date, clue] of [
+    ['2026-04-09', 'Carlos Martel dirigió a los francos'],
+    ['2026-07-13', 'El Príncipe Negro dirigió al ejército inglés'],
+  ] as const) {
+    await page.goto('./#/game/year-guess?challengeDate=' + date);
+    await expect(page.getByTestId('challenge-date')).toContainText(date);
+    await page.getByTestId('yg-daily').click();
+    await expect(page.getByTestId('yg-subject')).toHaveText('Batalla de Poitiers');
+    await expect(page.getByText(clue)).toBeVisible();
+    await expect(page.getByTestId('yg-answer')).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
+  }
+});
