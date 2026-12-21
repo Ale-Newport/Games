@@ -14,7 +14,7 @@ import {
 } from 'react';
 import { useLatest } from '../../core/game-engine/hooks';
 import type { Translator } from '../../core/i18n';
-import { axisOf, type Thing } from './engine';
+import { archivedHeight, axisOf, type Thing } from './engine';
 import { formatLength, type Units } from './format';
 import { box, Silhouette } from './Silhouettes';
 import styles from './SizeSense.module.css';
@@ -243,6 +243,7 @@ export function Stage({
         {/* Reference */}
         <Silhouette
           family={reference.family}
+          ruler={archivedHeight(reference.id)}
           x={ref.x}
           y={ref.y}
           width={ref.w}
@@ -262,6 +263,7 @@ export function Stage({
         </text>
         <Silhouette
           family={target.family}
+          ruler={archivedHeight(target.id)}
           x={g.x}
           y={g.y}
           width={g.w}
@@ -273,6 +275,7 @@ export function Stage({
         {a && (
           <Silhouette
             family={target.family}
+            ruler={archivedHeight(target.id)}
             x={a.x}
             y={a.y}
             width={a.w}

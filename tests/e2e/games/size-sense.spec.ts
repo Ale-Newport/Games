@@ -91,3 +91,22 @@ test('Size Sense: endless space run with the keyboard and resume', async ({ page
   await page.getByTestId('ss-end').click();
   await expect(page.getByTestId('ss-final')).toHaveText(/^\d+ \/ 100$/);
 });
+
+test('archived cave targets and references explain the recorded height', async ({ page }) => {
+  for (const [date, role] of [
+    ['2026-08-04', 'guess'],
+    ['2026-02-02', 'ref'],
+  ]) {
+    await freshStart(page, '/game/size-sense?challengeDate=' + date + '&pack=1', 'es');
+    await page.getByTestId('ss-daily').click();
+    await expect(page.getByTestId('ss-archive-note')).toContainText('Altamira');
+    await expect(page.getByTestId('ss-' + role + '-shape').locator('path')).toHaveCount(1);
+    if (role === 'guess') {
+      await expect(page.getByTestId('ss-name')).toContainText('Altamira');
+      await expect(page.getByText('¿Qué altura figura en Wikidata para este lugar?')).toBeVisible();
+    }
+    await page.getByTestId('ss-lock').click();
+    await expect(page.getByTestId('ss-reveal')).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  }
+});

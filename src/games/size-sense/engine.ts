@@ -1,3 +1,4 @@
+import { packFor } from '../shared/daily/packs';
 import { unseenFirst } from '../shared/daily/rotation';
 /**
  * Size Sense rules (pure). Each round shows a mystery object (name, kind and the dimension asked)
@@ -180,6 +181,10 @@ export function refThing(data: SizeData, ref: RefId): Thing {
   return t;
 }
 
+// The source includes monuments in the statue query. Q133575 is a cave site,
+// and the scope of its height is unclear. Keep all existing row offsets.
+export const archivedHeight = (id: string) => id === 'Q133575';
+
 /* ---------- pools ---------- */
 
 const poolCache = new WeakMap<SizeData, Map<string, number[]>>();
@@ -230,6 +235,7 @@ export function pickReference(
   target: number,
   rng: Rng,
   difficulty: Difficulty,
+  legacy = false,
 ): RefId {
   const t = thingAt(data, target);
   const axis = AXIS[t.family];
@@ -244,7 +250,16 @@ export function pickReference(
       candidates.push(i);
   });
   for (const b of BUILT_IN) if (AXIS[b.family] === axis && fits(b.metres)) candidates.push(b.id);
-  if (candidates.length) return rng.pick(candidates);
+  if (candidates.length) {
+    const selected = rng.pick(candidates);
+    if (legacy || typeof selected === 'string' || !archivedHeight(data.objects[selected]![0]))
+      return selected;
+    // Replace only an affected draw, keeping the RNG stream for later rounds.
+    const alternatives = candidates.filter(
+      (r) => typeof r === 'string' || !archivedHeight(data.objects[r]![0]),
+    );
+    if (alternatives.length) return new Rng(rng.state).pick(alternatives);
+  }
   // Nothing in range: the same-axis object (or standard) with the nearest ratio to the range.
   let best: RefId = BUILT_IN.find((b) => AXIS[b.family] === axis)?.id ?? (target === 0 ? 1 : 0);
   let bestGap = Infinity;
@@ -257,7 +272,8 @@ export function pickReference(
     }
   };
   data.objects.forEach(([id, family, , metres], i) => {
-    if (i !== target && id !== t.id && AXIS[family] === axis) consider(i, metres);
+    if ((legacy || !archivedHeight(id)) && i !== target && id !== t.id && AXIS[family] === axis)
+      consider(i, metres);
   });
   for (const b of BUILT_IN) if (AXIS[b.family] === axis) consider(b.id, b.metres);
   return best;
@@ -269,11 +285,18 @@ export function pickTarget(
   difficulty: Difficulty,
   topic: Topic,
   avoid: ReadonlySet<number> = new Set(),
+  legacy = false,
 ): number {
-  let ids = pool(data, difficulty, topic);
-  ids = unseenFirst(ids, avoid);
-  const groups = [...byFamily(data, ids).values()];
-  return rng.pick(rng.pick(groups));
+  const ids = pool(data, difficulty, topic);
+  const groups = [...byFamily(data, unseenFirst(ids, avoid)).values()];
+  const target = rng.pick(rng.pick(groups));
+  if (legacy || !archivedHeight(data.objects[target]![0])) return target;
+  const valid = unseenFirst(
+    ids.filter((i) => !archivedHeight(data.objects[i]![0])),
+    avoid,
+  );
+  const same = valid.filter((i) => data.objects[i]![1] === data.objects[target]![1]);
+  return new Rng(rng.state).pick(same.length ? same : valid);
 }
 
 /**
@@ -321,10 +344,11 @@ function addRound(s: Session, data: SizeData, avoid: ReadonlySet<number>): Sessi
   const lastFamily = s.rounds.length
     ? data.objects[s.rounds[s.rounds.length - 1]!.target]![1]
     : null;
-  let target = pickTarget(data, rng, s.difficulty, s.topic, used);
+  const legacy = s.mode === 'daily' && packFor('size-sense', s.day) !== '2';
+  let target = pickTarget(data, rng, s.difficulty, s.topic, used, legacy);
   for (let k = 0; k < 8 && data.objects[target]![1] === lastFamily; k++)
-    target = pickTarget(data, rng, s.difficulty, s.topic, used);
-  const ref = pickReference(data, target, rng, s.difficulty);
+    target = pickTarget(data, rng, s.difficulty, s.topic, used, legacy);
+  const ref = pickReference(data, target, rng, s.difficulty, legacy);
   const rounds = [...s.rounds, { target, ref, guess: null, score: null }];
   return { ...s, rng: rng.state, rounds: rounds.slice(-KEEP_ROUNDS) };
 }

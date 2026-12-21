@@ -166,7 +166,7 @@ it('pins all sixteen original openings at launch and the last day of 2026', () =
   `);
 });
 
-it('switches the landmark and scatter links at the first day of 2027', () => {
+it('switches the landmark, size and scatter links at the first day of 2027', () => {
   expect(challengeParams('one-star-landmarks', 364)).toEqual({
     challengeDate: '2026-12-31',
     pack: '1',
@@ -175,6 +175,8 @@ it('switches the landmark and scatter links at the first day of 2027', () => {
     challengeDate: '2027-01-01',
     pack: '2',
   });
+  expect(packFor('size-sense', 364)).toBe('1');
+  expect(packFor('size-sense', 365)).toBe('2');
   expect(packFor('plot-the-point', 364)).toBe('1');
   expect(packFor('plot-the-point', 365)).toBe('2');
   expect(challengeParams('word-rank', 365, 'es')).toEqual({

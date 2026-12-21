@@ -28,6 +28,7 @@ import {
   finish,
   guessRange,
   isSession,
+  archivedHeight,
   awaitingGuess,
   lockIn,
   newDaily,
@@ -403,12 +404,21 @@ export function SizeSenseGame({ services }: GameProps) {
       </div>
       <div className={styles.card}>
         <div className={styles.head}>
-          <span className={styles.kind}>{t(`fam.${target.family}`)}</span>
+          <span className={styles.kind}>
+            {t(archivedHeight(target.id) ? 'archive.site' : `fam.${target.family}`)}
+          </span>
           <h3 className={styles.name} data-testid="ss-name">
             {target.name[lang]}
           </h3>
-          <p className={styles.question}>{t(`q.${target.dim}`)}</p>
+          <p className={styles.question}>
+            {t(archivedHeight(target.id) ? 'archive.question' : `q.${target.dim}`)}
+          </p>
         </div>
+        {(archivedHeight(target.id) || archivedHeight(reference.id)) && (
+          <p data-testid="ss-archive-note" className={styles.hint}>
+            {t('archive.note')}
+          </p>
+        )}
         <Stage
           key={`${session.count}:${round.target}`}
           reference={reference}

@@ -228,3 +228,20 @@ describeAdapterContract(env, {
     expect(o.reference.metres).not.toBe(truth);
   },
 });
+
+it('retains the archived cave measurement only in the original calendar', () => {
+  const cave = data.objects.findIndex((r) => r[0] === 'Q133575');
+  expect(cave).toBeGreaterThanOrEqual(0);
+  expect(current(newDaily(data, 215)).target).toBe(cave);
+  expect(current(newDaily(data, 32)).ref).toBe(cave);
+  for (const day of [489, 582, 628, 695, 704]) {
+    let s = newDaily(data, day);
+    for (let i = 0; i < 5; i++) {
+      expect(current(s).target).not.toBe(cave);
+      expect(current(s).ref).not.toBe(cave);
+      if (i !== 4) s = next(play(s, 1), data);
+    }
+  }
+  const allOthers = new Set(pool(data, 'normal', 'all').filter((i) => i !== cave));
+  expect(current(newEndless(data, 1, 'normal', 'all', allOthers)).target).not.toBe(cave);
+});

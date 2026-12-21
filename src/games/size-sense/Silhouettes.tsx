@@ -212,6 +212,7 @@ const SHAPES: Record<Family, ReactNode> = {
  * viewBox keeps the drawing undistorted as long as width/height follows `box(family)`.
  */
 export function Silhouette({
+  ruler = false,
   family,
   x,
   y,
@@ -220,6 +221,7 @@ export function Silhouette({
   className,
   testId,
 }: {
+  ruler?: boolean;
   family: Family;
   x: number;
   y: number;
@@ -241,7 +243,9 @@ export function Silhouette({
       data-testid={testId}
       overflow="visible"
     >
-      <g fill="currentColor">{SHAPES[family]}</g>
+      <g fill="currentColor">
+        {ruler ? <path d="M8 0h16v100H8zM0 0h32v3H0zM0 97h32v3H0z" /> : SHAPES[family]}
+      </g>
     </svg>
   );
 }
