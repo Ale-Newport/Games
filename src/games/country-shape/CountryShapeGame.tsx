@@ -3,6 +3,7 @@
  * the country box with suggestions, guess rows (name, distance, arrow, proximity), and after the
  * round the capital and flag bonus questions plus the share line.
  */
+import { copyResult } from '../../app/copy-result';
 import { Bot, CalendarDays, Copy, RotateCcw, Shuffle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Rng, randomSeed } from '../../core/game-engine/random';
@@ -256,7 +257,7 @@ export function CountryShapeGame({
   const target = country(s.target);
   const name = target.name[lang];
   const onShare = () => {
-    void navigator.clipboard?.writeText(share(s, t('title'))).then(
+    void copyResult('country-shape', share(s, t('title'))).then(
       () => setCopied(true),
       () => setCopied(false),
     );

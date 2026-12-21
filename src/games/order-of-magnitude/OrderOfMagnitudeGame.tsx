@@ -3,6 +3,7 @@
  * play (question card, scientific-notation answer box, magnitude ruler, guess history), reveal
  * (answer, score, source) and results.
  */
+import { copyResult } from '../../app/copy-result';
 import {
   ArrowDown,
   ArrowUp,
@@ -215,7 +216,7 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, topic, seenSet()));
   };
   const copy = (text: string) =>
-    void navigator.clipboard?.writeText(text).then(
+    void copyResult('order-of-magnitude', text).then(
       () => setCopied(true),
       () => setCopied(false),
     );

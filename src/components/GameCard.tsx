@@ -1,3 +1,4 @@
+import { count } from '../app/activity';
 import { Bot, Heart, Play, RotateCcw, Users } from 'lucide-react';
 import { familyOf, type GameFamily } from '../data/families';
 import { href } from '../app/router';
@@ -43,6 +44,10 @@ export function GameCard({
 
   return (
     <article
+      onClick={(e) => {
+        if (e.target instanceof Element && e.target.closest('a'))
+          count(variant ? 'variant' : 'catalogueClick', manifest.id);
+      }}
       data-family={family?.id}
       className={styles.card}
       data-testid={`game-card-${manifest.id}`}

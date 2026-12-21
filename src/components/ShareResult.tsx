@@ -1,3 +1,4 @@
+import { count } from '../app/activity';
 import { useState } from 'react';
 import { Copy, ImageDown, Share2 } from 'lucide-react';
 import type { Locale } from '../core/i18n';
@@ -37,12 +38,16 @@ async function card(title: string, heading: string, lines: string[]) {
 }
 
 export function ShareResult({
+  gameId,
+  gameLink = false,
   title,
   heading,
   lines,
   url,
   locale,
 }: {
+  gameId: string;
+  gameLink?: boolean;
   title: string;
   heading: string;
   lines: string[];
@@ -53,20 +58,26 @@ export function ShareResult({
   const text = [title, heading, ...lines, url].join('\n');
   const [status, setStatus] = useState<'manual' | 'copied' | null>(null);
   async function send(mode: 'copy' | 'share' | 'image') {
+    count('shareClick', gameId);
     try {
       if (mode === 'image') {
         const file = await card(title, heading, lines);
-        if (navigator.canShare?.({ files: [file] })) await navigator.share({ text, files: [file] });
-        else {
+        if (navigator.canShare?.({ files: [file] })) {
+          await navigator.share({ text, files: [file] });
+          count('nativeShare', gameId);
+        } else {
           const a = document.createElement('a');
           a.href = URL.createObjectURL(file);
           a.download = file.name;
           a.click();
           setTimeout(() => URL.revokeObjectURL(a.href), 30000);
         }
-      } else if (mode === 'share' && navigator.share) await navigator.share({ text });
-      else {
+      } else if (mode === 'share' && navigator.share) {
+        await navigator.share({ text });
+        count('nativeShare', gameId);
+      } else {
         await navigator.clipboard.writeText(text);
+        count('copy', gameId);
         setStatus('copied');
       }
     } catch (e) {
@@ -83,7 +94,17 @@ export function ShareResult({
       )}
       <button type="button" className="btn" onClick={() => void send('copy')}>
         <Copy size={16} />
-        {status === 'copied' ? (es ? 'Copiado' : 'Copied') : es ? 'Copiar reto' : 'Copy challenge'}
+        {status === 'copied'
+          ? es
+            ? 'Copiado'
+            : 'Copied'
+          : gameLink
+            ? es
+              ? 'Copiar'
+              : 'Copy'
+            : es
+              ? 'Copiar reto'
+              : 'Copy challenge'}
       </button>
       <button type="button" className="btn" onClick={() => void send('image')}>
         <ImageDown size={16} />

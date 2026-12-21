@@ -3,6 +3,7 @@
  * (question card, range scale, lock in), reveal (hit or miss, answer, score, source) and results
  * (scores, calibration verdict, share line).
  */
+import { copyResult } from '../../app/copy-result';
 import {
   BarChart3,
   CalendarDays,
@@ -172,7 +173,7 @@ export function RoughGuessGame({ services }: GameProps) {
     begin(newEndless(bank, seedFor(), difficulty, topic, seenSet()));
   };
   const copy = (text: string) =>
-    void navigator.clipboard?.writeText(text).then(
+    void copyResult('rough-guess', text).then(
       () => setCopied(true),
       () => setCopied(false),
     );

@@ -3,6 +3,7 @@
  * question, the ladder of clues — revealed rungs open, the rest locked — the guess box, then keep
  * or climb), reveal (answer, how the score was made, source) and results.
  */
+import { copyResult } from '../../app/copy-result';
 import {
   ArrowDown,
   ArrowUp,
@@ -184,7 +185,7 @@ export function LadderGame({ services }: GameProps) {
     begin(newEndless(bank, seedFor(), difficulty, topic, new Set(seen)));
   };
   const copy = (text: string) =>
-    void navigator.clipboard?.writeText(text).then(
+    void copyResult('clue-ladder', text).then(
       () => setCopied(true),
       () => setCopied(false),
     );

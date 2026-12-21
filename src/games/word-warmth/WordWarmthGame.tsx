@@ -3,6 +3,7 @@
  * with today's nearest/tenth/thousandth similarities, the guess box, the latest guess and the
  * table of guesses sorted by similarity with the "N/1000" closeness bar, and the end screen.
  */
+import { copyResult } from '../../app/copy-result';
 import { Bot, CalendarDays, Copy, RotateCcw, Shuffle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Rng, randomSeed } from '../../core/game-engine/random';
@@ -306,7 +307,7 @@ export function WordWarmthGame({
       `🔥 ${s.guesses.filter((g) => g.near !== null && g.near >= 900).length}  🌡️ ${s.guesses.filter((g) => g.near !== null).length}  🧊 ${s.guesses.filter((g) => g.near === null).length}`,
       `best ${best}/${NEAREST}`,
     ].join('\n');
-    void navigator.clipboard?.writeText(text).then(
+    void copyResult('word-warmth', text).then(
       () => setCopied(true),
       () => setCopied(false),
     );

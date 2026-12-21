@@ -3,6 +3,7 @@
  * play (the review card, the name search, hints for wrong guesses with distance and direction,
  * the map), reveal (the place, its country, points, source) and results.
  */
+import { copyResult } from '../../app/copy-result';
 import {
   ArrowUp,
   BarChart3,
@@ -162,7 +163,7 @@ export function OneStarGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, region, new Set(seen)));
   };
   const copy = (s: string) =>
-    void navigator.clipboard?.writeText(s).then(
+    void copyResult('one-star-landmarks', s).then(
       () => setCopied(true),
       () => setCopied(false),
     );

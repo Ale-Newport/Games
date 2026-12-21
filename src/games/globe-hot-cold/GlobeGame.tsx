@@ -3,6 +3,7 @@
  * guessed countries coloured by heat, the country box, the closest guess, the list sorted by
  * border distance, give up, and the end screen with a share line.
  */
+import { copyResult } from '../../app/copy-result';
 import { Bot, CalendarDays, Copy, RotateCcw, Shuffle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Rng, randomSeed } from '../../core/game-engine/random';
@@ -252,7 +253,7 @@ export function GlobeGame({
               type="button"
               className="btn"
               onClick={() =>
-                void navigator.clipboard?.writeText(share(s, t('title'))).then(
+                void copyResult('globe-hot-cold', share(s, t('title'))).then(
                   () => setCopied(true),
                   () => setCopied(false),
                 )

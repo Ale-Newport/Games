@@ -3,6 +3,7 @@
  * (indicator, year, the line with references and pins, the three mystery countries), the reveal
  * (true positions, points, source) and results.
  */
+import { copyResult } from '../../app/copy-result';
 import {
   BarChart3,
   CalendarDays,
@@ -165,7 +166,7 @@ export function NumberLineGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, topic, new Set(seen)));
   };
   const copy = (text: string) =>
-    void navigator.clipboard?.writeText(text).then(
+    void copyResult('number-line', text).then(
       () => setCopied(true),
       () => setCopied(false),
     );

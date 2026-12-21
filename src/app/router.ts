@@ -46,3 +46,8 @@ export function navigate(
   if (replace) window.location.replace(target);
   else window.location.hash = target.slice(1);
 }
+
+/** Include only explicit challenge options, never campaign or unrelated launch parameters. */
+export function gameLink(id: string, options?: Record<string, string>): string {
+  return location.origin + location.pathname + href('/game/' + id, options);
+}

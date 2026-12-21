@@ -7,7 +7,7 @@
 import { Bot, CalendarDays, RotateCcw, Shuffle as ShuffleIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ShareResult } from '../../components/ShareResult';
-import { href } from '../../app/router';
+import { gameLink } from '../../app/router';
 import { randomSeed } from '../../core/game-engine/random';
 import { useLatest } from '../../core/game-engine/hooks';
 import type { GameServices } from '../../core/game-engine/types';
@@ -414,10 +414,11 @@ export function WordGroupsGame({
             {mode === 'play' && (
               <div data-testid="wg2-share">
                 <ShareResult
+                  gameId="word-groups"
                   title={t('title') + ' · ' + p.id}
                   heading={s.solved.length + '/4'}
                   lines={shareGrid(s).split('\n')}
-                  url={new URL(href('/game/word-groups', { board: p.id }), location.href).href}
+                  url={gameLink('word-groups', { board: p.id })}
                   locale={locale}
                 />
               </div>

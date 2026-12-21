@@ -5,6 +5,7 @@
  * letters (tap the last letter again to submit) or with the keyboard (arrows, Space, Enter,
  * Backspace).
  */
+import { copyResult } from '../../app/copy-result';
 import { Bot, CalendarDays, Copy, Lightbulb, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { useLatest } from '../../core/game-engine/hooks';
@@ -484,12 +485,13 @@ export function StrandsGame({
               type="button"
               className="btn"
               onClick={() =>
-                void navigator.clipboard
-                  ?.writeText(`${t('title')} · “${p.clue}”\n${shareLine(s)}`)
-                  .then(
-                    () => setCopied(true),
-                    () => setCopied(false),
-                  )
+                void copyResult(
+                  'theme-strands',
+                  `${t('title')} · “${p.clue}”\n${shareLine(s)}`,
+                ).then(
+                  () => setCopied(true),
+                  () => setCopied(false),
+                )
               }
               data-testid="ts-share"
             >

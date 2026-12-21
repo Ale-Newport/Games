@@ -8,7 +8,7 @@
 import { Bot, CalendarDays, PartyPopper, Play, RotateCcw, Shuffle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ShareResult } from '../../../components/ShareResult';
-import { href } from '../../../app/router';
+import { gameLink } from '../../../app/router';
 import { Rng, randomSeed } from '../../../core/game-engine/random';
 import { useLatest } from '../../../core/game-engine/hooks';
 import type { GameServices } from '../../../core/game-engine/types';
@@ -573,13 +573,12 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
               {mode === 'play' && (
                 <div data-testid="sv-share">
                   <ShareResult
+                    gameId={gameId}
                     title={tp('title') + (s.day ? ' · ' + s.day : '')}
                     heading={ranking[0]!.score + '/700'}
                     lines={resultLines}
                     locale={locale}
-                    url={
-                      new URL(href('/game/' + gameId, { set: encodeRun(s) }), location.href).href
-                    }
+                    url={gameLink(gameId, { set: encodeRun(s) })}
                   />
                 </div>
               )}

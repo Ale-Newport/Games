@@ -1,4 +1,8 @@
-import { ArrowLeft, BookOpen, Heart, Maximize, Volume2, VolumeX } from 'lucide-react';
+import { familyOf } from '../../data/families';
+import { ShareResult } from '../../components/ShareResult';
+import { count } from '../activity';
+import type { GameResult } from '../../core/profiles/profile-store';
+import { Share2, ArrowLeft, BookOpen, Heart, Maximize, Volume2, VolumeX } from 'lucide-react';
 import {
   Component,
   useEffect,
@@ -22,7 +26,7 @@ import {
   useSettings,
   useT,
 } from '../platform';
-import { href } from '../router';
+import { gameLink, href } from '../router';
 import styles from './GamePage.module.css';
 
 export function GamePage({
@@ -71,17 +75,46 @@ function LoadedGamePage({
   const platform = usePlatform();
   const [module, setModule] = useState<GameModule | null>(null);
   const [loadError, setLoadError] = useState<Error | null>(null);
+  const [share, setShare] = useState<GameResult | null | undefined>(undefined);
+  const recentResult = useRef<GameResult | null>(null);
+  const interacted = useRef(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const id = manifest.id;
   const title = pickText(manifest.title, locale);
+  const es = locale === 'es';
+  const shareLabel = es ? 'Compartir juego' : 'Share game';
+  const outcomes = es
+    ? {
+        win: 'Victoria',
+        loss: 'Derrota',
+        draw: 'Empate',
+        complete: 'Completado',
+        fail: 'Sin completar',
+      }
+    : { win: 'Win', loss: 'Loss', draw: 'Draw', complete: 'Completed', fail: 'Unfinished' };
+  const firstInput = () => {
+    if (interacted.current) return;
+    interacted.current = true;
+    count('firstInput', id);
+  };
 
   useEffect(() => {
     let cancelled = false;
     load().then(
-      (m) => !cancelled && setModule(m),
-      (error: Error) => !cancelled && setLoadError(error),
+      (m) => {
+        if (!cancelled) {
+          count('open', id);
+          setModule(m);
+        }
+      },
+      (error: Error) => {
+        if (!cancelled) {
+          count('error', id);
+          setLoadError(error);
+        }
+      },
     );
     platform.profiles.recordOpened(id);
     return () => {
@@ -105,8 +138,12 @@ function LoadedGamePage({
       profileName: profiles.getProfile().name,
       launchParams,
       playSound: (sound) => audio.play(sound),
-      recordResult: (result) =>
-        profiles.recordResult(id, result, manifest.scoring?.lowerIsBetter ?? false),
+      recordResult: (result) => {
+        recentResult.current = result;
+        count('result', id);
+        if (result.mode === 'daily') count('dailyResult', id);
+        return profiles.recordResult(id, result, manifest.scoring?.lowerIsBetter ?? false);
+      },
       getStats: () => profiles.getProfile().stats[id],
       unlockAchievement: (achievementId) => {
         const def = manifest.achievements.find((a) => a.id === achievementId);
@@ -153,6 +190,14 @@ function LoadedGamePage({
           <button
             type="button"
             className="btn btn-ghost btn-icon"
+            aria-label={shareLabel}
+            onClick={() => setShare(recentResult.current)}
+          >
+            <Share2 size={17} />
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-icon"
             aria-pressed={favorite}
             aria-label={favorite ? t('card.unfavorite') : t('card.favorite')}
             onClick={() => platform.profiles.toggleFavorite(id)}
@@ -193,7 +238,13 @@ function LoadedGamePage({
           </button>
         </div>
       </div>
-      <div ref={stageRef} className={styles.stage} data-testid="game-stage">
+      <div
+        ref={stageRef}
+        onPointerDownCapture={firstInput}
+        onKeyDownCapture={firstInput}
+        className={styles.stage}
+        data-testid="game-stage"
+      >
         {loadError ? (
           <div className={styles.status} role="alert">
             <p>{t('game.error')}</p>
@@ -220,13 +271,63 @@ function LoadedGamePage({
         )}
       </div>
       <Modal
-        open={rulesOpen}
-        title={`${t('game.rules')} — ${title}`}
-        onClose={() => setRulesOpen(false)}
+        open={rulesOpen || share !== undefined}
+        title={share !== undefined ? shareLabel : `${t('game.rules')} — ${title}`}
+        onClose={() => {
+          setRulesOpen(false);
+          setShare(undefined);
+        }}
         closeLabel={t('common.close')}
         size="lg"
       >
-        {Rules && <Rules locale={locale} />}
+        {share !== undefined ? (
+          <>
+            <p>
+              {share
+                ? es
+                  ? 'Último resultado de esta sesión'
+                  : 'Latest result this session'
+                : pickText(manifest.tagline, locale)}
+            </p>
+            {import.meta.env.PROD && (
+              <p>
+                <a href={`./guide/${familyOf(id)?.id ?? id}/${es ? 'es/' : ''}`}>
+                  {es ? 'Guía y juegos relacionados' : 'Guide and related games'}
+                </a>
+              </p>
+            )}
+            <ShareResult
+              gameId={id}
+              title={title}
+              locale={locale}
+              heading={share ? outcomes[share.outcome] : 'Arcade AI Lab'}
+              lines={
+                share
+                  ? [
+                      ...(share.score !== undefined
+                        ? [
+                            (manifest.scoring
+                              ? pickText(manifest.scoring.label, locale)
+                              : es
+                                ? 'Puntos'
+                                : 'Score') +
+                              ' · ' +
+                              share.score.toLocaleString(locale),
+                          ]
+                        : []),
+                      ...(share.timeMs !== undefined
+                        ? [(share.timeMs / 1000).toLocaleString(locale) + ' s']
+                        : []),
+                    ]
+                  : []
+              }
+              url={gameLink(id)}
+              gameLink
+            />
+          </>
+        ) : (
+          Rules && <Rules locale={locale} />
+        )}
       </Modal>
     </div>
   );

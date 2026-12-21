@@ -3,6 +3,7 @@
  * play (item card with photo or illustration, year, description; price box with dial, slider and
  * typing), reveal (price, ratio, today's money, sources and photo credit) and results.
  */
+import { copyResult } from '../../app/copy-result';
 import {
   BarChart3,
   CalendarDays,
@@ -197,7 +198,7 @@ export function PriceGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, topic, rule, new Set(seen)));
   };
   const copy = (text: string) =>
-    void navigator.clipboard?.writeText(text).then(
+    void copyResult('price-check', text).then(
       () => setCopied(true),
       () => setCopied(false),
     );

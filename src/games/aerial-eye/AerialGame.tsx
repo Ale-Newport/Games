@@ -3,6 +3,7 @@
  * photo, zoomed on its centre, and six options of the same kind), reveal (the whole photo, the
  * place and its country, a map, the photo's credit) and results.
  */
+import { copyResult } from '../../app/copy-result';
 import {
   BarChart3,
   CalendarDays,
@@ -200,7 +201,7 @@ export function AerialGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, category, new Set(seen)));
   };
   const copy = (text: string) =>
-    void navigator.clipboard?.writeText(text).then(
+    void copyResult('aerial-eye', text).then(
       () => setCopied(true),
       () => setCopied(false),
     );

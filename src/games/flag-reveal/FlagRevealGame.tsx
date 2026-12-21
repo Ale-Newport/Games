@@ -3,6 +3,7 @@
  * six tiles, the country box with suggestions, clue rows (name, distance, arrow, proximity) and the
  * end screen with the whole flag and a share line.
  */
+import { copyResult } from '../../app/copy-result';
 import { Bot, CalendarDays, Copy, RotateCcw, Shuffle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Rng, randomSeed } from '../../core/game-engine/random';
@@ -302,7 +303,7 @@ export function FlagRevealGame({
               type="button"
               className="btn"
               onClick={() =>
-                void navigator.clipboard?.writeText(share(s, t('title'))).then(
+                void copyResult('flag-reveal', share(s, t('title'))).then(
                   () => setCopied(true),
                   () => setCopied(false),
                 )

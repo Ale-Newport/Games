@@ -3,6 +3,7 @@
  * (five facts with slots, the tray of seven numbers, checks), the reveal (answers, when each
  * locked, what the decoys were, source) and results.
  */
+import { copyResult } from '../../app/copy-result';
 import {
   BarChart3,
   CalendarDays,
@@ -165,7 +166,7 @@ export function FactMatchGame({ services }: GameProps) {
     begin(newEndless(bank, seedFor(), difficulty, topic, new Set(seen)));
   };
   const copy = (text: string) =>
-    void navigator.clipboard?.writeText(text).then(
+    void copyResult('fact-match', text).then(
       () => setCopied(true),
       () => setCopied(false),
     );

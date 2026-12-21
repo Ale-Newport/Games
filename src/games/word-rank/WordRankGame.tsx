@@ -3,6 +3,7 @@
  * resume), the guess box, the latest guess pinned on top of a list sorted by rank with closeness
  * bars, hints, give up, and an end screen with the closest words and a spoiler-free share line.
  */
+import { copyResult } from '../../app/copy-result';
 import { Bot, CalendarDays, Copy, History, Lightbulb, RotateCcw, Shuffle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Rng, randomSeed } from '../../core/game-engine/random';
@@ -342,7 +343,7 @@ export function WordRankGame({
       `${s.status === 'won' ? '✅' : '❌'} ${s.guesses.length} · 💡 ${s.hints}`,
       `🟩 ${counts.close}  🟨 ${counts.warm}  🟥 ${counts.far}`,
     ].join('\n');
-    void navigator.clipboard?.writeText(text).then(
+    void copyResult('word-rank', text).then(
       () => setCopied(true),
       () => setCopied(false),
     );

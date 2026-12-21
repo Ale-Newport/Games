@@ -3,6 +3,7 @@
  * tiles, the guess being typed, the on-screen keypad coloured by what is known), the reveal and
  * results. Physical keys: digits, + - = and x / * for ×, : / for ÷, Enter, Backspace.
  */
+import { copyResult } from '../../app/copy-result';
 import {
   BarChart3,
   CalendarDays,
@@ -243,7 +244,7 @@ export function EquationGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), size, new Set(seen)));
   };
   const copy = (text: string) =>
-    void navigator.clipboard?.writeText(text).then(
+    void copyResult('equation-guess', text).then(
       () => setCopied(true),
       () => setCopied(false),
     );

@@ -1,10 +1,11 @@
+import { count } from '../../app/activity';
 import { useEffect, useRef, useState } from 'react';
 import { Calculator, ArrowRight } from 'lucide-react';
 import type { GameProps } from '../../core/game-engine/types';
 import type { Locale } from '../../core/i18n';
 import { randomSeed } from '../../core/game-engine/random';
 import { ShareResult } from '../../components/ShareResult';
-import { href } from '../../app/router';
+import { gameLink } from '../../app/router';
 import { dailyStreak } from '../shared/daily/daily';
 import { DIFFICULTIES, TOPICS, type Difficulty, type Topic } from '../order-of-magnitude/engine';
 import { bank, describeQuestion } from './questions';
@@ -48,7 +49,13 @@ export function Game({ services }: GameProps) {
   const [slot] = useState(() => services.saveSlot<Saved>({ schema: 1, validate: isSaved }));
   const [saved, setSaved] = useState<Saved | null>(null);
   const [failed, setFailed] = useState(false);
+  const challenge = !!invitation(launchParams.trio);
   const [match, setMatch] = useState<Match | null>(null);
+  useEffect(() => {
+    if (!challenge) return;
+    const timer = setTimeout(() => count('challengeOpen', 'scale-shift'), 0);
+    return () => clearTimeout(timer);
+  }, [challenge]);
   const [level, setLevel] = useState<Difficulty>('normal');
   const [topic, setTopic] = useState<Topic>('all');
   const [date, setDate] = useState(() => iso(today - 1));
@@ -100,6 +107,7 @@ export function Game({ services }: GameProps) {
       ? deal(randomSeed(), topic, level, saved.history)
       : (saved.days[day] ?? daily(day)),
   ) => {
+    if (mode === 'friend') count('challengeStart', 'scale-shift');
     setMatch({ mode, day, run });
     setGuess('');
     setCalc(false);
@@ -247,10 +255,10 @@ export function Game({ services }: GameProps) {
       : t('Unlimited', 'Sin límite');
   const n = run.guesses.length;
   if (n === 3 && !reveal) {
-    const link = new URL(
-      href('/game/scale-shift', dated ? { day: String(day) } : { trio: 'v1-' + run.ids.join('-') }),
-      location.href,
-    ).href;
+    const link = gameLink(
+      'scale-shift',
+      dated ? { day: String(day) } : { trio: 'v1-' + run.ids.join('-') },
+    );
     const scores = factors(run);
     return (
       <div className={styles.shell}>
@@ -277,6 +285,7 @@ export function Game({ services }: GameProps) {
           </div>
         ))}
         <ShareResult
+          gameId="scale-shift"
           locale={locale}
           title={title + ' · ' + label}
           heading={mult(score(run))}
@@ -319,6 +328,7 @@ export function Game({ services }: GameProps) {
       if (factors(next).every((v) => v <= 2)) services.unlockAchievement('close');
     }
     if (mode !== 'friend') persist(data);
+    else if (next.guesses.length === 3) count('challengeFinish', 'scale-shift');
     setMatch({ ...match, run: next });
     setReveal(true);
   };

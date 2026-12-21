@@ -3,6 +3,7 @@
  * play (object card, comparison stage, log slider, lock in), reveal (score, ratio, source) and
  * results (per-object scores, share line).
  */
+import { copyResult } from '../../app/copy-result';
 import {
   BarChart3,
   CalendarDays,
@@ -166,7 +167,7 @@ export function SizeSenseGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, topic, seenSet()));
   };
   const copy = (text: string) =>
-    void navigator.clipboard?.writeText(text).then(
+    void copyResult('size-sense', text).then(
       () => setCopied(true),
       () => setCopied(false),
     );

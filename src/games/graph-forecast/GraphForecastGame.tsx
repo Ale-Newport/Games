@@ -3,6 +3,7 @@
  * record), play (series card, drawing chart, submit), reveal (accuracy, computer comparison,
  * source) and results (per-graph scores, share line).
  */
+import { copyResult } from '../../app/copy-result';
 import {
   BarChart3,
   CalendarDays,
@@ -226,7 +227,7 @@ export function GraphForecastGame({ services }: GameProps) {
         onPick={(patch) => persist(patch)}
         copied={copied}
         onShare={(text) => {
-          void navigator.clipboard?.writeText(text).then(
+          void copyResult('graph-forecast', text).then(
             () => setCopied(true),
             () => setCopied(false),
           );
@@ -320,7 +321,7 @@ export function GraphForecastGame({ services }: GameProps) {
         lang={lang}
         copied={copied}
         onShare={() => {
-          void navigator.clipboard?.writeText(shareText(session, t('title'))).then(
+          void copyResult('graph-forecast', shareText(session, t('title'))).then(
             () => setCopied(true),
             () => setCopied(false),
           );

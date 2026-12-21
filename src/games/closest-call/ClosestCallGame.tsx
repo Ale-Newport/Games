@@ -3,6 +3,7 @@
  * record), the round (scoreboard, question, answers given so far, the answer box or a computer
  * thinking, then the target with everyone's arrows and points) and the final standings.
  */
+import { copyResult } from '../../app/copy-result';
 import {
   BarChart3,
   CalendarDays,
@@ -249,7 +250,7 @@ export function ClosestCallGame({ services }: GameProps) {
           start(newGame(bank, lineup, seedFor()));
         }}
         onShare={(text) =>
-          void navigator.clipboard?.writeText(text).then(
+          void copyResult('closest-call', text).then(
             () => setCopied(true),
             () => setCopied(false),
           )

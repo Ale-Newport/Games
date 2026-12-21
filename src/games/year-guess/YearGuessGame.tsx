@@ -3,6 +3,7 @@
  * (the event, the timeline, nudges and a typed year), reveal (answer, error, the event's
  * tolerance, source) and results (a timeline of every guess against the truth).
  */
+import { copyResult } from '../../app/copy-result';
 import {
   BarChart3,
   CalendarDays,
@@ -173,7 +174,7 @@ export function YearGuessGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, era, topic, new Set(seen)));
   };
   const copy = (text: string) =>
-    void navigator.clipboard?.writeText(text).then(
+    void copyResult('year-guess', text).then(
       () => setCopied(true),
       () => setCopied(false),
     );

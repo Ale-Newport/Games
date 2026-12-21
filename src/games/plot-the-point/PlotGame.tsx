@@ -3,6 +3,7 @@
  * year, the scatter chart, the mystery-country chips, submit), reveal (true positions, points
  * per country, the computer's attempt, source) and results.
  */
+import { copyResult } from '../../app/copy-result';
 import {
   BarChart3,
   CalendarDays,
@@ -151,7 +152,7 @@ export function PlotGame({ services }: GameProps) {
   const startEndless = () =>
     begin(newEndless(data, seedFor(), savedRef.current.difficulty, new Set(savedRef.current.seen)));
   const copy = (text: string) =>
-    void navigator.clipboard?.writeText(text).then(
+    void copyResult('plot-the-point', text).then(
       () => setCopied(true),
       () => setCopied(false),
     );

@@ -3,6 +3,7 @@
  * line or bars with three gaps to fill), the reveal (real values, points per gap, source) and
  * results.
  */
+import { copyResult } from '../../app/copy-result';
 import {
   BarChart3,
   CalendarDays,
@@ -156,7 +157,7 @@ export function GapGraphGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, topic, new Set(seen)));
   };
   const copy = (text: string) =>
-    void navigator.clipboard?.writeText(text).then(
+    void copyResult('gap-graph', text).then(
       () => setCopied(true),
       () => setCopied(false),
     );

@@ -1,3 +1,4 @@
+import { ActivityPanel } from '../../components/ActivityPanel';
 import { Lock, Plus, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { pickText } from '../../core/i18n';
@@ -26,6 +27,7 @@ export function ProfilePage() {
   return (
     <div className="page">
       <h1 className="page-title">{t('profile.title')}</h1>
+      <ActivityPanel />
       <div className={styles.formGrid} style={{ marginBottom: 'var(--space-7)' }}>
         <form
           className={styles.fieldset}
