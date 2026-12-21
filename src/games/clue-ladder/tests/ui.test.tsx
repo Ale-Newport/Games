@@ -71,3 +71,36 @@ describe('Clue Ladder UI', () => {
     expect(again.calls.results[0]).toMatchObject({ mode: 'endless:normal' });
   });
 });
+
+it('keeps daily work across a reload and a separate endless run', async () => {
+  const { services, calls } = createTestServices();
+  const el = (key: string) => screen.getByTestId('cl-' + key);
+  const open = async () => {
+    const view = render(<Game services={services} />);
+    await screen.findByTestId('cl-menu', {}, { timeout: 15000 });
+    return view;
+  };
+  const first = await open();
+  fireEvent.click(el('daily'));
+  fireEvent.change(el('slider'), { target: { value: '355' } });
+  fireEvent.change(el('typed'), { target: { value: '9e' } });
+  const read = () => [
+    (el('slider') as HTMLInputElement).value,
+    (el('typed') as HTMLInputElement).value,
+  ];
+  const pending = read();
+  first.unmount();
+  const second = await open();
+  fireEvent.click(el('endless'));
+  second.unmount();
+  await open();
+  fireEvent.click(el('daily'));
+  expect(read()).toEqual(pending);
+  fireEvent.click(el('pause'));
+  expect(el('saved')).toBeTruthy();
+  fireEvent.click(el('endless'));
+  fireEvent.click(el('end'));
+  fireEvent.click(el('resume'));
+  expect(read()).toEqual(pending);
+  expect(calls.results).toHaveLength(0);
+});

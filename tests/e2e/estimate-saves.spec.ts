@@ -146,3 +146,47 @@ for (const [game, prefix] of [
     },
   );
 }
+
+for (const [game, prefix] of [
+  ['clue-ladder', 'cl'],
+  ['number-line', 'nl'],
+] as const) {
+  test(
+    game + ' restores Spanish daily edits and a different endless difficulty',
+    async ({ page }) => {
+      await freshStart(page, '/game/' + game, 'es');
+      const el = (id: string) => page.getByTestId(prefix + '-' + id);
+      await el('daily').click();
+      if (prefix === 'cl') {
+        await el('slider').fill('355');
+        await el('typed').fill('9e');
+      } else await el('play').press('End');
+      await el('pause').click();
+      await el('endless').click();
+      const question = el(prefix === 'cl' ? 'subject' : 'title');
+      const before = await question.textContent();
+      if (prefix === 'cl') await el('guess').click();
+      else await el('play').press('Home');
+      await el('pause').click();
+      await el('diff-hard').click();
+      await el('endless').click();
+      await el('pause').click();
+      await waitForStored(page, (v) => (v as { paused?: unknown[] })?.paused?.length === 2);
+      await page.reload();
+      await el('saved').locator('summary').click();
+      await expect(el('saved').getByRole('button')).toHaveCount(3);
+      await el('diff-normal').click();
+      await el('endless').click();
+      await expect(question).toHaveText(before!);
+      if (prefix === 'cl') await expect(el('decide').or(el('reveal'))).toBeVisible();
+      else await expect(el('pin-0')).toHaveAttribute('aria-valuenow', '0');
+      await el('pause').click();
+      await el('daily').click();
+      if (prefix === 'cl') {
+        await expect(el('typed')).toHaveValue('9e');
+        await expect(el('slider')).toHaveValue('355');
+      } else await expect(el('pin-0')).toHaveAttribute('aria-valuenow', '100');
+      await expectNoHorizontalOverflow(page);
+    },
+  );
+}

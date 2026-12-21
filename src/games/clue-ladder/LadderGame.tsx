@@ -1,3 +1,5 @@
+import { useNumericSaves } from '../shared/daily/useNumericSaves';
+import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Clue Ladder screens: menu (daily, endless with difficulty and topic, resume, record), play (the
@@ -18,9 +20,8 @@ import {
   Minus,
   Play,
   Plus,
-  RotateCcw,
 } from 'lucide-react';
-import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
 import { useLatest } from '../../core/game-engine/hooks';
@@ -69,8 +70,10 @@ interface Tally {
   sum: number;
   first: number;
 }
+type SavedRun = Session & { edit?: { value: number | null; typed: string } };
 interface Saved {
-  session: Session | null;
+  session: SavedRun | null;
+  paused?: SavedRun[];
   daily: { [day: string]: number };
   seen: string[];
   difficulty: Difficulty;
@@ -126,36 +129,18 @@ export function LadderGame({ services }: GameProps) {
     () => services.saveSlot<Saved>({ schema: 1, validate: isSaved }),
     [services],
   );
-  const [saved, setSaved] = useState<Saved>(EMPTY);
-  const [loaded, setLoaded] = useState(false);
   const [view, setView] = useState<'menu' | 'play' | 'results'>('menu');
   const [session, setSession] = useState<Session | null>(null);
   const [draft, setDraft] = useState<number | null>(null);
   const [typed, setTyped] = useState('');
   const [invalid, setInvalid] = useState(false);
   const [copied, setCopied] = useState(false);
-  const savedRef = useLatest(saved);
   const today = useDailyNumber(dayNumber());
 
-  useEffect(() => {
-    let alive = true;
-    void slot.load().then((d) => {
-      if (!alive) return;
-      if (d) setSaved(d);
-      setLoaded(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [slot]);
-
-  const persist = (patch: Partial<Saved>) => {
-    const n = { ...savedRef.current, ...patch };
-    savedRef.current = n;
-    setSaved(n);
-    void slot.save(n);
-  };
-
+  const { saved, savedRef, loaded, persist, checkpoint, daily, endless } = useNumericSaves<
+    SavedRun,
+    Saved
+  >(slot, EMPTY, today, isSession);
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!bank || !loaded)
     return (
@@ -166,25 +151,34 @@ export function LadderGame({ services }: GameProps) {
 
   const fmt = (q: Question, v: number) => formatValue(q, v, locale, t, 4);
   const mult = (rung: number) => (RUNG_VALUE[rung]! / 100).toLocaleString(locale);
-  const begin = (s: Session) => {
+  const begin = (run: SavedRun) => {
+    checkpoint.cancel();
+    const { edit, ...s } = run;
     setSession(s);
-    setDraft(null);
-    setTyped('');
+    const round = current(s);
+    const bounds = domain(bank, question(bank, round.key));
+    const valid =
+      edit &&
+      typeof edit.value === 'number' &&
+      Number.isFinite(edit.value) &&
+      edit.value >= 10 ** bounds[0] &&
+      edit.value <= 10 ** bounds[1];
+    setDraft(valid ? edit.value : (round.guesses.at(-1) ?? null));
+    setTyped(canGuess(s) && typeof edit?.typed === 'string' ? edit.typed : '');
     setInvalid(false);
     setCopied(false);
     setView('play');
-    persist({ session: s });
+    persist({ session: run });
   };
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
   const startDaily = () => {
-    const r = saved.session;
-    if (r && r.mode === 'daily' && r.day === today && r.status === 'playing') return begin(r);
+    if (daily) return begin(daily);
     begin(newDaily(bank, today));
   };
   const startEndless = () => {
     const { difficulty, topic, seen } = savedRef.current;
-    begin(newEndless(bank, seedFor(), difficulty, topic, new Set(seen)));
+    begin(endless ?? newEndless(bank, seedFor(), difficulty, topic, new Set(seen)));
   };
   const copy = (text: string) =>
     void copyResult(
@@ -205,7 +199,9 @@ export function LadderGame({ services }: GameProps) {
         copied={copied}
         onDaily={startDaily}
         onEndless={startEndless}
-        onResume={() => saved.session && begin(saved.session)}
+        onResume={begin}
+        hasDaily={!!daily}
+        hasEndless={!!endless}
         onPick={persist}
         onShare={copy}
       />
@@ -266,7 +262,6 @@ export function LadderGame({ services }: GameProps) {
               type="button"
               className="btn"
               onClick={() => {
-                persist({ session: null });
                 setView('menu');
               }}
               data-testid="cl-menu-btn"
@@ -319,7 +314,12 @@ export function LadderGame({ services }: GameProps) {
     }
     persist({ session: s, record, seen, daily });
   };
+  const adjust = (value: number) => {
+    setDraft(value);
+    checkpoint.queue({ session: { ...session, edit: { value, typed } } });
+  };
   const apply = (s: Session) => {
+    checkpoint.cancel();
     setSession(s);
     if (current(s).kept !== null) settleSideEffects(s);
     else persist({ session: s });
@@ -353,6 +353,7 @@ export function LadderGame({ services }: GameProps) {
     begin(next(session, bank, new Set(savedRef.current.seen)));
   };
   const onEnd = () => {
+    checkpoint.cancel();
     const s = finish(session);
     if (s.count > 0)
       servicesRef.current.recordResult({
@@ -361,11 +362,15 @@ export function LadderGame({ services }: GameProps) {
         mode: `endless:${s.difficulty}`,
       });
     setSession(s);
-    persist({ session: null });
+    persist({ session: s });
     setView(s.count > 0 ? 'results' : 'menu');
   };
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).tagName === 'INPUT') return;
+    if (
+      (e.target as HTMLElement).closest('input') ||
+      (e.key === 'Enter' && (e.target as HTMLElement).closest('button,a'))
+    )
+      return;
     if (deciding) {
       if (e.key === 'k' || e.key === 'K') onKeep();
       else if (e.key === 'c' || e.key === 'C') onClimb();
@@ -375,8 +380,8 @@ export function LadderGame({ services }: GameProps) {
     }
     if (!canGuess(session)) return;
     const f = e.shiftKey ? 1.5 : 1.05;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setDraft(clampV(value * f));
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setDraft(clampV(value / f));
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') adjust(clampV(value * f));
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') adjust(clampV(value / f));
     else if (e.key === 'Enter') onGuess();
     else return;
     e.preventDefault();
@@ -445,6 +450,19 @@ export function LadderGame({ services }: GameProps) {
             : t('play.questionN', { n: session.count + (over ? 0 : 1) })}
         </span>
         <span data-testid="cl-total">{t('play.total', { n: session.total })}</span>
+        {session.status === 'playing' && (
+          <button
+            type="button"
+            className="btn"
+            data-testid="cl-pause"
+            onClick={() => {
+              checkpoint.flush();
+              setView('menu');
+            }}
+          >
+            {t('play.pause')}
+          </button>
+        )}
       </div>
       <div className={styles.card}>
         <div className={styles.head}>
@@ -569,7 +587,7 @@ export function LadderGame({ services }: GameProps) {
               <button
                 type="button"
                 className="btn"
-                onClick={() => setDraft(clampV(value / 1.5))}
+                onClick={() => adjust(clampV(value / 1.5))}
                 aria-label="÷1.5"
                 data-testid="cl-down"
               >
@@ -579,7 +597,7 @@ export function LadderGame({ services }: GameProps) {
               <button
                 type="button"
                 className="btn"
-                onClick={() => setDraft(clampV(value * 1.5))}
+                onClick={() => adjust(clampV(value * 1.5))}
                 aria-label="×1.5"
                 data-testid="cl-up"
               >
@@ -592,7 +610,7 @@ export function LadderGame({ services }: GameProps) {
               max={1000}
               value={Math.round(((Math.log10(value) - sc[0]) / (sc[1] - sc[0])) * 1000)}
               onChange={(e) =>
-                setDraft(Math.pow(10, sc[0] + (Number(e.target.value) / 1000) * (sc[1] - sc[0])))
+                adjust(Math.pow(10, sc[0] + (Number(e.target.value) / 1000) * (sc[1] - sc[0])))
               }
               aria-label={t('play.guess', { n: r.rung + 1 })}
               className={styles.slider}
@@ -609,6 +627,9 @@ export function LadderGame({ services }: GameProps) {
                 value={typed}
                 onChange={(e) => {
                   setTyped(e.target.value);
+                  checkpoint.queue({
+                    session: { ...session, edit: { value: draft, typed: e.target.value } },
+                  });
                   setInvalid(false);
                 }}
                 onKeyDown={(e) => {
@@ -656,6 +677,8 @@ function Menu({
   onDaily,
   onEndless,
   onResume,
+  hasDaily,
+  hasEndless,
   onPick,
   onShare,
 }: {
@@ -665,17 +688,14 @@ function Menu({
   copied: boolean;
   onDaily: () => void;
   onEndless: () => void;
-  onResume: () => void;
+  onResume: (run: SavedRun) => void;
+  hasDaily: boolean;
+  hasEndless: boolean;
   onPick: (p: Partial<Saved>) => void;
   onShare: (text: string) => void;
 }) {
   const r = saved.record;
   const done = saved.daily[today];
-  const resumable =
-    saved.session?.status === 'playing' &&
-    !(saved.session.mode === 'daily' && saved.session.day !== today)
-      ? saved.session
-      : null;
   return (
     <div className={shared.menu}>
       <div className={shared.menuCard} data-testid="cl-menu">
@@ -684,28 +704,22 @@ function Menu({
           <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
-        {resumable && (
-          <button
-            type="button"
-            className={`btn ${shared.resume}`}
-            onClick={onResume}
-            data-testid="cl-resume"
-          >
-            <RotateCcw size={16} />
-            <span>
-              {t('menu.resume')}
-              <small>
-                {t('menu.resumeHint', {
-                  mode:
-                    resumable.mode === 'daily'
-                      ? t('play.daily', { n: resumable.day + 1 })
-                      : t(`diff.${resumable.difficulty}`),
-                  n: resumable.count + 1,
-                })}
-              </small>
-            </span>
-          </button>
-        )}
+        <ResumeRuns<SavedRun>
+          prefix="cl"
+          saved={saved}
+          today={today}
+          t={t}
+          onResume={onResume}
+          describe={(s) =>
+            s.mode === 'daily'
+              ? t('play.daily', { n: s.day + 1 })
+              : t('play.endless', {
+                  difficulty: t('diff.' + s.difficulty),
+                  topic: t('topic.' + s.topic),
+                })
+          }
+          awaiting={(s) => current(s).kept === null}
+        />
         <section className={styles.modeCard}>
           <h3>
             <CalendarDays size={18} /> {t('menu.daily', { n: today + 1 })}
@@ -729,7 +743,7 @@ function Menu({
               onClick={onDaily}
               data-testid="cl-daily"
             >
-              <Play size={16} /> {t('menu.start')}
+              <Play size={16} /> {t(hasDaily ? 'menu.resume' : 'menu.start')}
             </button>
           )}
         </section>
@@ -778,7 +792,7 @@ function Menu({
             onClick={onEndless}
             data-testid="cl-endless"
           >
-            <Play size={16} /> {t('menu.start')}
+            <Play size={16} /> {t(hasEndless ? 'menu.resume' : 'menu.start')}
           </button>
         </section>
         <section className={styles.modeCard} data-testid="cl-record">

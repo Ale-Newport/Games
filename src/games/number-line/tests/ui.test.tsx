@@ -88,3 +88,32 @@ describe('Number Line UI', () => {
     await waitFor(() => expect(screen.getByTestId('nl-menu')).toBeTruthy());
   });
 });
+
+it('keeps daily work across a reload and a separate endless run', async () => {
+  const { services, calls } = createTestServices();
+  const el = (key: string) => screen.getByTestId('nl-' + key);
+  const open = async () => {
+    const view = render(<Game services={services} />);
+    await screen.findByTestId('nl-menu', {}, { timeout: 15000 });
+    return view;
+  };
+  const first = await open();
+  fireEvent.click(el('daily'));
+  fireEvent.keyDown(el('play'), { key: 'End' });
+  const read = () => el('value-0').textContent;
+  const pending = read();
+  first.unmount();
+  const second = await open();
+  fireEvent.click(el('endless'));
+  second.unmount();
+  await open();
+  fireEvent.click(el('daily'));
+  expect(read()).toEqual(pending);
+  fireEvent.click(el('pause'));
+  expect(el('saved')).toBeTruthy();
+  fireEvent.click(el('endless'));
+  fireEvent.click(el('end'));
+  fireEvent.click(el('resume'));
+  expect(read()).toEqual(pending);
+  expect(calls.results).toHaveLength(0);
+});
