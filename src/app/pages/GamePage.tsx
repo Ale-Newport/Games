@@ -50,7 +50,7 @@ export function GamePage({
   }
   return (
     <LoadedGamePage
-      key={gameId}
+      key={gameId + JSON.stringify(launchParams)}
       manifest={registration.manifest}
       load={registration.load}
       launchParams={launchParams}

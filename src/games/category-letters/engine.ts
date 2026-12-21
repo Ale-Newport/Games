@@ -215,6 +215,8 @@ export interface Round {
 }
 
 export interface CLState {
+  /** Absent in pre-1.1 saves, which keep the original random deal. */
+  dealVersion?: 1;
   settings: Settings;
   seed: number;
   rng: RngState;
@@ -242,6 +244,7 @@ export function newGame(settings: Settings, seed: number, humanNames: string[] =
     ...Array.from({ length: bots }, (_, i) => ({ name: BOT_NAMES[i]!, bot: true })),
   ];
   const base: CLState = {
+    dealVersion: 1,
     settings: { ...settings, humans, bots },
     seed: seed >>> 0,
     rng: new Rng(seed >>> 0).state,
@@ -269,13 +272,37 @@ function botAnswer(c: Category, s: Settings, letter: string, rng: Rng): string {
   return list.at(-1)!.name;
 }
 
+const byLetter = new Map<string, Set<string>>();
+function supportedCategories(lang: Lang, letter: string) {
+  const key = lang + letter;
+  let ids = byLetter.get(key);
+  if (!ids) {
+    ids = new Set(
+      BANK.filter((c) => candidates(c, lang, letter).some((k) => k.key.length > 0)).map(
+        (c) => c.id,
+      ),
+    );
+    byLetter.set(key, ids);
+  }
+  return ids;
+}
+
 function startRound(s: CLState): CLState {
   const rng = Rng.from(s.rng);
   const letters = s.settings.allLetters ? ALL_LETTERS[s.settings.lang] : DIE[s.settings.lang];
   const used = new Set(s.rounds.map((r) => r.letter));
   const fresh = [...letters].filter((l) => !used.has(l));
   const letter = rng.pick(fresh.length ? fresh : [...letters]);
-  const categories = rng.shuffle(BANK.map((c) => c.id)).slice(0, s.settings.size);
+  const deck = rng.shuffle(BANK.map((c) => c.id));
+  if (s.dealVersion === 1) {
+    // Stable sort preserves seeded random order inside each tier. The full alphabet
+    // can still require free answers and table votes for sparse letters such as Ñ.
+    const previous = new Set(s.rounds.flatMap((r) => r.categories));
+    const known = supportedCategories(s.settings.lang, letter);
+    const priority = (id: string) => (known.has(id) ? 0 : 2) + Number(previous.has(id));
+    deck.sort((a, b) => priority(a) - priority(b));
+  }
+  const categories = deck.slice(0, s.settings.size);
   const answers = s.players.map((p) =>
     p.bot
       ? categories.map((id) => botAnswer(categoryById(id), s.settings, letter, rng))

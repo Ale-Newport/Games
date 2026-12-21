@@ -1,3 +1,4 @@
+import { encodeTable, readTable } from '../invitation';
 import { describe, expect, it } from 'vitest';
 import { describeAdapterContract } from '../../../ai/protocols/contract-suite';
 import { Rng } from '../../../core/game-engine/random';
@@ -140,4 +141,48 @@ describeAdapterContract(clEnv, {
   playouts: 3,
   maxSteps: 20,
   illegalActions: () => ['a:', 'a:not an answer at all', 'pass' as never],
+});
+
+describe('Seeded category tables', () => {
+  it('starts with an answerable classic list and uses fresh supported categories before repeats', () => {
+    for (const lang of ['en', 'es'] as const) {
+      const seenLetters = new Set<string>();
+      for (let seed = 0; seed < 80 && seenLetters.size < DIE[lang].length; seed++) {
+        let s = newGame({ ...DEFAULT_SETTINGS, lang, rounds: 5, bots: 0 }, seed);
+        const seen = new Set<string>();
+        while (s.phase !== 'done') {
+          const { letter, categories } = currentRound(s);
+          seenLetters.add(letter);
+          const supported = BANK.filter((c) => candidates(c, lang, letter).some((k) => k.key)).map(
+            (c) => c.id,
+          );
+          expect(categories.every((id) => supported.includes(id))).toBe(true);
+          expect(categories.filter((id) => !seen.has(id))).toHaveLength(
+            Math.min(12, supported.filter((id) => !seen.has(id)).length),
+          );
+          categories.forEach((id) => seen.add(id));
+          s = confirmRound(submitList(s, []));
+        }
+      }
+      expect(seenLetters.size).toBe(DIE[lang].length);
+    }
+  });
+  it('round trips options and rejects malformed invitations', () => {
+    const settings = {
+      ...DEFAULT_SETTINGS,
+      humans: 4,
+      bots: 5,
+      allLetters: true,
+      alliteration: true,
+    };
+    for (const seed of [0, 42, 0xffffffff])
+      expect(readTable(encodeTable(seed, settings))).toEqual({ seed, settings });
+    for (const bad of [
+      'v1-0-en-12-120-3-5-5-normal-1-0',
+      'v1-1-en-12-1-3-1-5-easy-1-0',
+      encodeTable(0x100000000, settings),
+      encodeTable(3, settings) + '-extra',
+    ])
+      expect(readTable(bad)).toBeNull();
+  });
 });

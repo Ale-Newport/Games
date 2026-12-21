@@ -6,6 +6,9 @@
  */
 import { Bot, Dices, Play, RotateCcw, Users } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { gameLink } from '../../app/router';
+import { ShareResult } from '../../components/ShareResult';
+import { encodeTable, readTable } from './invitation';
 import { Rng, randomSeed } from '../../core/game-engine/random';
 import { useLatest } from '../../core/game-engine/hooks';
 import type { GameServices } from '../../core/game-engine/types';
@@ -80,6 +83,8 @@ export function CategoryGame({
     () => services.saveSlot<Saved>({ schema: 1, validate: isSaved }),
     [services],
   );
+  const table = readTable(services.launchParams.table);
+  const [invited, setInvited] = useState(false);
   const asked = Number(services.launchParams.deal);
   const fixedSeed = Number.isInteger(asked) && asked > 0 ? asked : null;
 
@@ -126,7 +131,7 @@ export function CategoryGame({
     (i === 0 && services.profileName ? services.profileName : t('menu.player', { n: i + 1 }));
 
   const persist = (s: CLState | null, d: string[], remainingMs: number) => {
-    if (mode !== 'play' && s !== null) return;
+    if (mode !== 'play' || invited) return;
     void slot.save({ state: s, draft: d, remainingMs, settings, names });
   };
 
@@ -169,16 +174,22 @@ export function CategoryGame({
     }, 90);
   };
 
-  const start = (m: Mode) => {
-    const humans = m === 'watch' ? 1 : settings.humans;
+  const start = (m: Mode, shared = false) => {
+    const invitation = shared ? table : null;
+    setInvited(!!invitation);
+    const config = invitation?.settings ?? settings;
+    const humans = m === 'watch' ? 1 : config.humans;
     const s = newGame(
-      { ...settings, humans },
-      fixedSeed ?? randomSeed() >>> 0,
+      { ...config, humans },
+      invitation?.seed ?? fixedSeed ?? randomSeed() >>> 0,
       m === 'watch' ? ['AI'] : Array.from({ length: humans }, (_, i) => humanName(i)),
     );
     setState(s);
     setMode(m);
-    void slot.save({ state: m === 'play' ? s : null, draft: [], remainingMs: 0, settings, names });
+    if (m === 'play' && !invitation) {
+      setResume(null);
+      void slot.save({ state: s, draft: [], remainingMs: 0, settings, names });
+    }
     roll(s, m);
   };
 
@@ -232,18 +243,19 @@ export function CategoryGame({
     );
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draft]);
+  }, [draft, deadline, mode, stage, state, invited]);
 
   // Watch the AI fill its list, one answer at a time.
   useEffect(() => {
     if (mode !== 'watch' || stage !== 'fill' || !state) return;
     const rng = new Rng(state.seed + state.rounds.length * 101);
     let i = 0;
+    let handoff: number | undefined;
     const id = window.setInterval(() => {
       const s = stateRef.current!;
       if (i >= currentRound(s).categories.length) {
         window.clearInterval(id);
-        window.setTimeout(handIn, 600);
+        handoff = window.setTimeout(handIn, 600);
         return;
       }
       const a = pickAnswer({ ...s, cursor: i }, rng, true);
@@ -251,7 +263,10 @@ export function CategoryGame({
       setDraft((d) => d.map((x, j) => (j === idx ? (a === 'skip' ? '' : a.slice(2)) : x)));
       i++;
     }, 650);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+      window.clearTimeout(handoff);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, stage, state?.rounds.length]);
 
@@ -263,7 +278,7 @@ export function CategoryGame({
       const svc = servicesRef.current;
       svc.playSound(CL_SOUNDS.win);
       persist(null, [], 0);
-      if (mode === 'play') {
+      if (mode === 'play' && !invited) {
         const w = winners(next);
         const humans = humanIndexes(next);
         const humanWon = w.some((i) => humans.includes(i));
@@ -289,6 +304,19 @@ export function CategoryGame({
   }, [mode, stage, state?.phase, state?.rounds.length]);
 
   const toMenu = () => {
+    if (mode === 'play' && !invited && state?.phase === 'fill' && stage === 'fill') {
+      const saved = {
+        state,
+        draft,
+        remainingMs: Math.max(1, deadline - Date.now()),
+        settings: state.settings,
+        names,
+      };
+      setResume(saved);
+      void slot.save(saved);
+    }
+    setInvited(false);
+    go('roll');
     setMode('menu');
     setState(null);
   };
@@ -331,6 +359,27 @@ export function CategoryGame({
         <div className={shared.menuCard}>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
           <p className="muted">{t('menu.subtitle')}</p>
+          {table && (
+            <>
+              <button
+                type="button"
+                className="btn btn-primary"
+                data-testid="cl-invite"
+                onClick={() => start('play', true)}
+              >
+                <Dices size={16} /> {locale === 'es' ? 'Jugar reto' : 'Play challenge'} ·{' '}
+                {table.settings.lang.toUpperCase()} · {table.settings.rounds} ×{' '}
+                {table.settings.size} · {table.settings.seconds} s
+              </button>
+              <p className="muted">
+                {t('menu.humans', { n: table.settings.humans })} ·{' '}
+                {t('menu.bots', { n: table.settings.bots })} ·{' '}
+                {locale === 'es'
+                  ? 'Sin guardar ni puntuar en el perfil'
+                  : 'No save or profile score'}
+              </p>
+            </>
+          )}
           {resume?.state && (
             <button
               type="button"
@@ -339,6 +388,7 @@ export function CategoryGame({
               onClick={() => {
                 const s = resume.state!;
                 setState(s);
+                setSettings(s.settings);
                 setMode('play');
                 setResume(null);
                 if (s.phase === 'review') go('review');
@@ -521,11 +571,33 @@ export function CategoryGame({
               </li>
             ))}
           </ol>
+          {mode === 'play' && s.dealVersion === 1 && (
+            <ShareResult
+              gameId="category-letters"
+              locale={locale}
+              title={t('title')}
+              heading={s.totals.join(' · ')}
+              lines={[
+                s.settings.lang.toUpperCase() +
+                  ' · ' +
+                  s.settings.rounds +
+                  ' × ' +
+                  s.settings.size +
+                  ' · ' +
+                  s.settings.seconds +
+                  ' s',
+                t('menu.humans', { n: s.settings.humans }) +
+                  ' · ' +
+                  t('menu.bots', { n: s.settings.bots }),
+              ]}
+              url={gameLink('category-letters', { table: encodeTable(s.seed, s.settings) })}
+            />
+          )}
           <div className={shared.menuActions}>
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => start(mode === 'watch' ? 'watch' : 'play')}
+              onClick={() => start(mode === 'watch' ? 'watch' : 'play', invited)}
               data-testid="cl-again"
             >
               <Dices size={16} /> {t('end.again')}

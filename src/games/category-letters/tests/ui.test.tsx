@@ -80,3 +80,31 @@ describe('Category Letters UI', () => {
     expect(screen.getByTestId('cl-review')).toBeTruthy();
   });
 });
+
+it('preserves local progress when watching or joining a shared table', async () => {
+  vi.useFakeTimers();
+  const { services, calls } = createTestServices({
+    launchParams: { table: 'v1-42-es-6-60-1-1-0-normal-0-0' },
+  });
+  render(<Game services={services} />);
+  await settle(100);
+  fireEvent.click(screen.getByTestId('cl-start'));
+  await settle(1000);
+  fireEvent.change(screen.getByTestId('cl-input-0'), { target: { value: 'My draft' } });
+  fireEvent.click(screen.getByTestId('cl-menu-btn'));
+  expect(screen.getByTestId('cl-resume')).toBeTruthy();
+  const saves = calls.saves.length;
+  fireEvent.click(screen.getByTestId('cl-watch'));
+  await settle(1000);
+  fireEvent.click(screen.getByTestId('cl-menu-btn'));
+  fireEvent.click(screen.getByTestId('cl-invite'));
+  await settle(1000);
+  expect(screen.getAllByRole('textbox')).toHaveLength(6);
+  fireEvent.click(screen.getByTestId('cl-done-btn'));
+  fireEvent.click(screen.getByTestId('cl-next-round'));
+  expect(calls.results).toHaveLength(0);
+  expect(calls.saves).toHaveLength(saves);
+  fireEvent.click(screen.getByTestId('cl-menu-btn'));
+  fireEvent.click(screen.getByTestId('cl-resume'));
+  expect((screen.getByTestId('cl-input-0') as HTMLInputElement).value).toBe('My draft');
+});
