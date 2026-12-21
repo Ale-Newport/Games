@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ShareResult } from '../../components/ShareResult';
 import { gameLink } from '../../app/router';
 import { randomSeed } from '../../core/game-engine/random';
+import { usePageVisible } from '../../core/game-engine/usePageVisible';
 import { useLatest } from '../../core/game-engine/hooks';
 import type { GameServices } from '../../core/game-engine/types';
 import { LoadError } from '../../components/LoadError';
@@ -54,6 +55,7 @@ export function WordGroupsGame({
 }) {
   const { locale } = services;
   const day = useLocalDay();
+  const visible = usePageVisible();
   const t = useMemo(() => createTranslator(STRINGS, locale), [locale]);
   const servicesRef = useLatest(services);
   const { saved, ready, draft, persist } = useBoardSaves<GroupsState, 'won' | 'lost'>(
@@ -196,7 +198,7 @@ export function WordGroupsGame({
 
   // Watch: the clusterer selects its four words one by one, then submits.
   useEffect(() => {
-    if (mode !== 'watch' || !vectors || !state || state.status !== 'playing') return;
+    if (!visible || mode !== 'watch' || !vectors || !state || state.status !== 'playing') return;
     const words = wordsOf(clusterMove(vectors, state));
     let i = 0;
     const id = window.setInterval(() => {
@@ -211,7 +213,7 @@ export function WordGroupsGame({
     }, 450);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, vectors, state?.history.length, state?.status]);
+  }, [visible, mode, vectors, state?.history.length, state?.status]);
 
   if (mode === 'watch' && vectorsAsset.error) return <LoadError onRetry={vectorsAsset.retry} />;
 

@@ -89,3 +89,25 @@ test('keyboard focus moves with the cursor and activates the chosen control', as
   await el('menu-btn').press('Enter');
   await expect(el('resume')).toBeVisible();
 });
+
+test('Watch pauses the selected tiles when the page is hidden', async ({ page }) => {
+  await page.clock.install();
+  await freshStart(page, '/game/word-groups');
+  const el = (id: string) => page.getByTestId('wg2-' + id);
+  await el('watch').click();
+  const selected = el('grid').locator('[aria-pressed=true]');
+  await expect(selected.first()).toBeVisible({ timeout: 20000 });
+  const hide = async (value: boolean) =>
+    page.evaluate((h) => {
+      Object.defineProperty(document, 'hidden', { value: h, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, value);
+  await hide(true);
+  const count = await selected.count();
+  await page.clock.runFor(4500);
+  await expect(selected).toHaveCount(count);
+  await hide(false);
+  await expect.poll(() => selected.count()).not.toBe(count);
+  await el('menu-btn').click();
+  await expect(el('resume')).toHaveCount(0);
+});

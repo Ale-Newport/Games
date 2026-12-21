@@ -97,3 +97,26 @@ test('after a failed dictionary download theme paths still work and retry keeps 
   await expect(el('play')).toHaveAttribute('data-ready', 'true');
   await expect(el('count')).toContainText('1 of');
 });
+
+test('hiding during a Watch trace pauses submission until visible again', async ({ page }) => {
+  await page.clock.install();
+  await freshStart(page, '/game/theme-strands', 'es');
+  const el = (id: string) => page.getByTestId('ts-' + id);
+  await el('watch').click();
+  await expect(el('play')).toHaveAttribute('data-ready', 'true');
+  const trace = page.locator('[data-state="trace"]');
+  await expect(trace.first()).toBeVisible();
+  const hide = async (value: boolean) =>
+    page.evaluate((h) => {
+      Object.defineProperty(document, 'hidden', { value: h, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, value);
+  await hide(true);
+  await page.clock.fastForward(8000);
+  await expect(trace.first()).toBeVisible();
+  await expect(el('current')).toHaveAttribute('data-kind', 'none');
+  await hide(false);
+  await expect(el('current')).not.toHaveAttribute('data-kind', 'none');
+  await el('menu-btn').click();
+  await expect(el('resume')).toHaveCount(0);
+});

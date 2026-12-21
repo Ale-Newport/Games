@@ -10,6 +10,7 @@ import { gameLink } from '../../app/router';
 import { ShareResult } from '../../components/ShareResult';
 import { Bot, CalendarDays, Lightbulb, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { usePageVisible } from '../../core/game-engine/usePageVisible';
 import { useLatest } from '../../core/game-engine/hooks';
 import type { GameServices } from '../../core/game-engine/types';
 import { createTranslator } from '../../core/i18n';
@@ -64,6 +65,7 @@ export function StrandsGame({
 }) {
   const { locale } = services;
   const day = useLocalDay();
+  const visible = usePageVisible();
   const t = useMemo(() => createTranslator(STRINGS, locale), [locale]);
   const servicesRef = useLatest(services);
   const { saved, ready, draft, persist } = useBoardSaves<StrandsState, number>(
@@ -229,7 +231,8 @@ export function StrandsGame({
 
   // Watch: the word finder traces its best word every second (longest first, hints when ready).
   useEffect(() => {
-    if (mode !== 'watch' || !dict || !state || state.status !== 'playing') return;
+    if (!visible || mode !== 'watch' || !dict || !state || state.status !== 'playing') return;
+    let finish: number | undefined;
     const id = window.setTimeout(() => {
       const s = stateRef.current!;
       if (s.progress >= WORDS_PER_HINT && !s.hint) {
@@ -249,11 +252,22 @@ export function StrandsGame({
         return;
       }
       setTrace(path);
-      window.setTimeout(() => commit(path), 500);
+      finish = window.setTimeout(() => commit(path), 500);
     }, 1100);
-    return () => window.clearTimeout(id);
+    return () => {
+      window.clearTimeout(id);
+      window.clearTimeout(finish);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, dict, state?.found.length, state?.extraWords.length, state?.hint?.word, state?.status]);
+  }, [
+    visible,
+    mode,
+    dict,
+    state?.found.length,
+    state?.extraWords.length,
+    state?.hint?.word,
+    state?.status,
+  ]);
 
   // ---------------------------------------------------------------- menu
   if (mode === 'menu' || !state) {
