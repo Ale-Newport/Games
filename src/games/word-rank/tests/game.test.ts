@@ -81,3 +81,17 @@ describeAdapterContract(env, {
   maxSteps: 20,
   illegalActions: () => ['g:-1', 'g:999999', 'pass' as never],
 });
+
+it('can skip hints containing the whole secret without changing the rank order or original hints', () => {
+  const base = newGame(SECRETS[147]!);
+  const classic = takeHint(vectors, takeHint(vectors, base));
+  const opt = { ...base, indirectHints: true };
+  const filtered = takeHint(vectors, takeHint(vectors, opt));
+  expect(vectors.words[classic.guesses[1]!.word]).toContain(base.secret);
+  expect(vectors.words[filtered.guesses[1]!.word]).not.toContain(base.secret);
+  expect(filtered.guesses[1]!.rank).toBeGreaterThan(150);
+  expect(filtered.hints).toBe(2);
+  expect(isValidState(JSON.parse(JSON.stringify(filtered)))).toBe(true);
+  expect(isValidState({ ...filtered, indirectHints: 'yes' })).toBe(false);
+  expect(hintWord(vectors, base)).toBe(classic.guesses[0]!.word);
+});

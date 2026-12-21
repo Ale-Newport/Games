@@ -451,6 +451,15 @@ export function WordRankGame({
       </ul>
       {!over && mode === 'play' && (
         <div className={shared.controls}>
+          <label>
+            <input
+              type="checkbox"
+              data-testid="wr-indirect"
+              checked={s.indirectHints ?? false}
+              onChange={(event) => apply({ ...s, indirectHints: event.currentTarget.checked })}
+            />{' '}
+            {t('play.indirect')}
+          </label>
           <button
             type="button"
             className="btn"

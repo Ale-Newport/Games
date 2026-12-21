@@ -4,7 +4,7 @@
  * JSON lines on stdout for editorial review. Keep that output out of the web bundle.
  */
 import assert from 'node:assert/strict';
-import { loadVectors, lookup } from '../src/games/shared/semantic/semantic';
+import { fold, loadVectors, lookup } from '../src/games/shared/semantic/semantic';
 import * as rank from '../src/games/word-rank/engine';
 import { secretsFor as rankSecrets } from '../src/games/word-rank/secrets';
 import * as warm from '../src/games/word-warmth/engine';
@@ -38,6 +38,21 @@ for (const lang of ['en', 'es'] as const) {
       assert.equal(rank.check(v, before, v.words[guess.word]!).rejection, null, secret);
       hints++;
     }
+    let guarded: rank.RankState = {
+      ...rank.newGame(secret, null, rank.MAX_GUESSES, lang),
+      indirectHints: true,
+    };
+    for (let i = 0; i < 9; i++) {
+      const before = guarded;
+      guarded = rank.takeHint(v, guarded);
+      const clue = guarded.guesses.at(-1)!;
+      assert.equal(guarded.hints, i + 1, secret);
+      const word = v.words[clue.word]!;
+      assert(!fold(word, lang).includes(fold(secret, lang)), secret);
+      assert.equal(rank.check(v, before, word).rejection, null, secret);
+      assert.equal(ranks[clue.word], clue.rank, secret);
+    }
+    assert.equal(rank.guess(v, guarded, target).status, 'won', secret);
     assert.equal(rank.guess(v, state, target).status, 'won', secret);
     if (review)
       console.log(

@@ -6,7 +6,13 @@
  */
 import { cacheSecrets } from '../shared/semantic/secretCache';
 import { Rng } from '../../core/game-engine/random';
-import { lookup, rankAll, type SemanticLang, type Vectors } from '../shared/semantic/semantic';
+import {
+  fold,
+  lookup,
+  rankAll,
+  type SemanticLang,
+  type Vectors,
+} from '../shared/semantic/semantic';
 import { secretsFor } from './secrets';
 
 export const MAX_GUESSES = 500;
@@ -25,6 +31,7 @@ export interface RankState {
   gameNo: number | null;
   guesses: Guess[];
   hints: number;
+  indirectHints?: boolean;
   status: 'playing' | 'won' | 'gave-up';
   /** Guess limit (500 in play; smaller for AI episodes). */
   limit: number;
@@ -106,9 +113,11 @@ export function hintWord(v: Vectors, s: RankState): number | null {
   const guessed = new Set(s.guesses.map((g) => g.word));
   const byRank = new Int32Array(ranks.length + 1);
   ranks.forEach((r, w) => (byRank[r] = w));
-  for (; target < ranks.length; target++) {
+  // Keep the published ranks and skip only the clue, including accented spellings.
+  const hidden = s.indirectHints ? fold(s.secret, v.lang) : '';
+  for (; target <= ranks.length; target++) {
     const w = byRank[target]!;
-    if (!guessed.has(w)) return w;
+    if (!guessed.has(w) && (!hidden || !fold(v.words[w]!, v.lang).includes(hidden))) return w;
   }
   return null;
 }
@@ -148,6 +157,7 @@ export function isValidState(v: unknown): v is RankState {
     Array.isArray(s.guesses) &&
     s.guesses.every((g) => typeof g.word === 'number' && typeof g.rank === 'number') &&
     typeof s.hints === 'number' &&
+    (s.indirectHints === undefined || typeof s.indirectHints === 'boolean') &&
     typeof s.limit === 'number' &&
     ['playing', 'won', 'gave-up'].includes(s.status)
   );

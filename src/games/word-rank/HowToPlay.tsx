@@ -21,7 +21,8 @@ export function Rules({ locale }: { locale: Locale }) {
           </li>
           <li>
             <strong>Pista</strong>: revela una palabra a mitad de camino entre tu mejor puesto y la
-            secreta.
+            secreta. Si activas el filtro, se omiten las palabras que contienen la respuesta
+            completa. La siguiente pista disponible puede quedar más lejos.
           </li>
           <li>
             <strong>Rendirse</strong> muestra la palabra y las 100 más cercanas.
@@ -50,7 +51,9 @@ export function Rules({ locale }: { locale: Locale }) {
         </li>
         <li>Plurals count as their singular. Unknown words do not use a guess.</li>
         <li>
-          <strong>Hint</strong>: reveals a word halfway between your best rank and the secret.
+          <strong>Hint</strong>: reveals a word halfway between your best rank and the secret. The
+          optional filter skips words containing the entire answer. The next available hint can be
+          farther away.
         </li>
         <li>
           <strong>Give up</strong> shows the word and its 100 closest words.

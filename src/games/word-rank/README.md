@@ -65,3 +65,9 @@ while far). The climber finds most words within 300 guesses in tests.
 `../shared/semantic/tests/semantic.test.ts` (vectors, neighbours, plurals), `tests/game.test.ts`
 (secrets in vocabulary, ranks, repeats, unknown words, hints, daily numbering, climber success,
 adapter contract), `tests/ui.test.tsx`, `tests/e2e/games/word-rank.spec.ts`.
+
+### Optional hint filter
+
+Enable the filter during play to skip a clue containing the full secret. It uses the same case and accent folding as the dictionary, preserving Ñ. The engine starts at the usual target rank and scans toward higher rank numbers, so the next eligible word can be less similar. The displayed rank and all similarity scores stay intact. The optional schema 1 field `indirectHints` follows a resumed game. Unfiltered play and Watch keep the classic sequence.
+
+Run `node --import tsx tools/check-semantic-games.ts` to validate both hint paths for all shipped targets. The optional `--review` stream contains spoilers and should stay private. This lexical check cannot settle whether a clue uses the same meaning or is too obvious.
