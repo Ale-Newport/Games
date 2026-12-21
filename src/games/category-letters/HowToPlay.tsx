@@ -38,6 +38,11 @@ export function Rules({ locale }: { locale: Locale }) {
             a votación: los bots aceptan las que parecen palabras reales; si hay más personas en la
             mesa, ellas deciden.
           </li>
+          <li>
+            Con tres o cuatro personas, cada una puede votar las respuestas de las demás. Gana la
+            mayoría de los votos emitidos. En caso de empate se mantiene la decisión inicial. Pulsa
+            de nuevo para retirar tu voto.
+          </li>
           <li>Los artículos iniciales («el», «la», «un»…) no cuentan para la letra.</li>
           <li>
             Aliteración (opcional): +1 por cada palabra extra que empiece por la letra («Pato
@@ -74,6 +79,11 @@ export function Rules({ locale }: { locale: Locale }) {
         <li>
           Answers the game knows are valid at once. Unknown ones go to a vote: bots accept answers
           that look like real words; other people at the table decide for themselves.
+        </li>
+        <li>
+          At tables with three or four people, each person can vote on other players’ answers. The
+          majority of votes cast decides. Ties keep the initial ruling. Tap a vote again to withdraw
+          it.
         </li>
         <li>Leading articles (“the”, “a”, “an”) do not count toward the letter.</li>
         <li>

@@ -27,10 +27,13 @@ import {
   TIMERS,
   categoryById,
   candidates,
+  ballot,
+  castVote,
   confirmRound,
   currentRound,
   humanIndexes,
   humansCanVote,
+  isKnown,
   isValidState,
   keyLetter,
   newGame,
@@ -816,11 +819,15 @@ export function CategoryGame({
       ),
     ].slice(0, 3);
   });
+  const saveReview = (next: CLState) => {
+    setState(next);
+    persist(next, [], 0);
+  };
   const chip = (v: Verdict) => t(`verdict.${v}`);
   return (
     <div className={styles.wrap} data-testid="cl-review">
       {header}
-      <p className={styles.turn}>{t('review.help')}</p>
+      <p className={styles.turn}>{t(humans.length >= 3 ? 'review.ballotHelp' : 'review.help')}</p>
       <ol className={styles.reviewList}>
         {round.categories.map((id, c) => (
           <li key={id} className={styles.card}>
@@ -831,8 +838,14 @@ export function CategoryGame({
               {s.players.map((p, i) => {
                 const answer = round.answers[i]![c]!;
                 const sc = scored[i]![c]!;
-                const unknown = sc.verdict === 'accepted' || sc.verdict === 'rejected';
+                const unknown =
+                  sc.verdict === 'accepted' ||
+                  sc.verdict === 'rejected' ||
+                  (sc.verdict === 'duplicate' &&
+                    !isKnown(categoryById(id), s.settings.lang, answer));
                 const canVote = unknown && mode === 'play' && humansCanVote(s, i);
+                const ruling = canVote ? ballot(s, round, i, c) : null;
+                const poll = humans.length >= 3 ? ruling : null;
                 return (
                   <li key={i} data-verdict={sc.verdict} data-testid={`cl-answer-${i}-${c}`}>
                     <span className={styles.who}>{p.bot ? `🤖 ${p.name}` : p.name}</span>
@@ -840,21 +853,48 @@ export function CategoryGame({
                     <span className={styles.chip} data-verdict={sc.verdict}>
                       {chip(sc.verdict)}
                     </span>
-                    {canVote && (
+                    {canVote && !poll && (
                       <button
                         type="button"
                         className="btn btn-ghost"
                         onClick={() => {
-                          const next = setVote(s, i, c, sc.verdict !== 'accepted');
-                          setState(next);
-                          persist(next, [], 0);
+                          saveReview(setVote(s, i, c, !ruling?.accepted));
                         }}
                         data-testid={`cl-vote-${i}-${c}`}
                       >
-                        {sc.verdict === 'accepted' ? t('review.reject') : t('review.accept')}
+                        {ruling?.accepted ? t('review.reject') : t('review.accept')}
                       </button>
                     )}
                     <strong>{sc.points}</strong>
+                    {poll && (
+                      <div className={styles.ballots}>
+                        <span aria-live="polite" data-testid={`cl-count-${i}-${c}`}>
+                          {t('review.tally', { yes: poll.yes, no: poll.no })}
+                        </span>
+                        {poll.voters.map((j) => (
+                          <div
+                            key={j}
+                            className={styles.ballot}
+                            role="group"
+                            aria-label={playerName(j) + ' · ' + answer}
+                          >
+                            <span>{playerName(j)}</span>
+                            {[true, false].map((value) => (
+                              <button
+                                type="button"
+                                className="btn"
+                                key={String(value)}
+                                data-testid={`cl-vote-${i}-${c}-${j}-${value ? 'yes' : 'no'}`}
+                                aria-pressed={round.votes[[i, c, j].join(':')] === value}
+                                onClick={() => saveReview(castVote(s, i, c, j, value))}
+                              >
+                                {t(value ? 'review.accept' : 'review.reject')}
+                              </button>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </li>
                 );
               })}

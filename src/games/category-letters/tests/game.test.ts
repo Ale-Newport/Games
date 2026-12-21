@@ -12,6 +12,8 @@ import {
   DEFAULT_SETTINGS,
   DIE,
   alliterationBonus,
+  ballot,
+  castVote,
   candidates,
   confirmRound,
   currentRound,
@@ -283,3 +285,28 @@ it.each(['en', 'es'] as const)(
     expect([...letters]).toEqual([]);
   },
 );
+
+it('counts one vote per eligible judge, restores tied ballots and rejects self votes and bots', () => {
+  let game = newGame({ ...DEFAULT_SETTINGS, humans: 4, bots: 1, size: 6 }, 31, [], 2);
+  const word = currentRound(game).letter + 'wozzle';
+  game = submitList(game, [word]);
+  for (let i = 0; i < 3; i++) game = submitList(game, []);
+  const accepted = () => scoreRound(game)[0]![0]!.verdict;
+  expect(accepted()).toBe('accepted');
+  for (const voter of [0, 4, 10]) expect(castVote(game, 0, 0, voter, false)).toBe(game);
+  game = castVote(game, 0, 0, 1, false);
+  expect(accepted()).toBe('rejected');
+  game = castVote(game, 0, 0, 2, true);
+  expect(accepted()).toBe('accepted');
+  game = castVote(game, 0, 0, 3, false);
+  game = JSON.parse(JSON.stringify(game));
+  expect(isValidState(game)).toBe(true);
+  expect(accepted()).toBe('rejected');
+  expect(ballot(game, currentRound(game), 0, 0)).toMatchObject({ yes: 1, no: 2 });
+  game = castVote(game, 0, 0, 3, true);
+  expect(accepted()).toBe('accepted');
+  game = castVote(game, 0, 0, 3, true);
+  expect(ballot(game, currentRound(game), 0, 0)).toMatchObject({ yes: 1, no: 1 });
+  game = confirmRound(game);
+  expect(castVote(game, 0, 0, 1, true)).toBe(game);
+});

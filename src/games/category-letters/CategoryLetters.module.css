@@ -270,3 +270,29 @@
 .who {
   overflow-wrap: anywhere;
 }
+
+.ballots {
+  width: 100%;
+  display: grid;
+  gap: var(--space-2);
+  padding: 0.5rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.ballot {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.ballot span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.ballot button[aria-pressed='true'] {
+  background: var(--accent-2);
+  color: #10061f;
+}
+.ballot button[aria-pressed='true']::before {
+  content: '✓';
+}

@@ -42,6 +42,9 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'review.help':
       'Known answers count automatically. Answers nobody else at the table could check go to a vote; repeated answers cancel out.',
     'review.examples': 'Show possible answers starting with {letter}',
+    'review.ballotHelp':
+      'Each player can vote on other players’ unverified answers. The majority decides. A tie keeps the initial ruling. Tap your vote again to withdraw it. Matching valid answers cancel out.',
+    'review.tally': 'Accept {yes} · Reject {no}',
     'review.accept': 'Accept',
     'review.reject': 'Reject',
     'review.next': 'Next round',
@@ -99,6 +102,9 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'review.help':
       'Las respuestas conocidas cuentan solas. Las que la mesa no puede comprobar se votan; las repetidas se anulan.',
     'review.examples': 'Ver ejemplos con la {letter}',
+    'review.ballotHelp':
+      'Cada persona puede votar las respuestas sin verificar de las demás. Gana la mayoría. En caso de empate se mantiene la decisión inicial. Pulsa de nuevo para retirar tu voto. Las respuestas válidas repetidas se anulan.',
+    'review.tally': 'A favor {yes} · En contra {no}',
     'review.accept': 'Aceptar',
     'review.reject': 'Rechazar',
     'review.next': 'Siguiente ronda',

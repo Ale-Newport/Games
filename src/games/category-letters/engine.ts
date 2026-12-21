@@ -214,7 +214,7 @@ export interface Round {
   categories: string[];
   /** answers[player][category] */
   answers: string[][];
-  /** Table decisions on unknown answers, keyed `${player}:${category}` (true = accept). */
+  /** Table decisions use author:category. Individual votes append :voter (true = accept). */
   votes: Record<string, boolean>;
 }
 
@@ -387,6 +387,48 @@ export function humansCanVote(s: CLState, author: number): boolean {
   return humanIndexes(s).some((h) => h !== author);
 }
 
+// With at least two judges each can set or withdraw their own open vote.
+// An even split keeps the original ruling, including a legacy saved decision.
+export function ballot(s: CLState, round: Round, author: number, c: number) {
+  const key = author + ':' + c;
+  const voters = humanIndexes(s).filter((i) => i !== author);
+  let yes = 0,
+    no = 0;
+  for (const i of voters) {
+    const vote = round.votes[key + ':' + i];
+    if (vote === true) yes++;
+    if (vote === false) no++;
+  }
+  const fallback =
+    voters.length && typeof round.votes[key] === 'boolean'
+      ? round.votes[key]!
+      : defaultVote(round.answers[author]![c]!);
+  return { voters, yes, no, accepted: yes === no ? fallback : yes > no };
+}
+
+export function castVote(
+  s: CLState,
+  author: number,
+  c: number,
+  voter: number,
+  accept: boolean,
+): CLState {
+  if (s.phase !== 'review' || voter === author || !humanIndexes(s).includes(voter)) return s;
+  const round = currentRound(s);
+  const answer = round.answers[author]?.[c];
+  if (
+    !answer ||
+    keyLetter(answer) !== round.letter ||
+    isKnown(categoryById(round.categories[c]!), s.settings.lang, answer)
+  )
+    return s;
+  const votes = { ...round.votes };
+  const key = [author, c, voter].join(':');
+  if (votes[key] === accept) delete votes[key];
+  else votes[key] = accept;
+  return { ...s, rounds: [...s.rounds.slice(0, -1), { ...round, votes }] };
+}
+
 /** Scores a round: verdicts and points per player per category. */
 export function scoreRound(s: CLState, roundIndex = s.rounds.length - 1): Scored[][] {
   const round = s.rounds[roundIndex]!;
@@ -397,10 +439,7 @@ export function scoreRound(s: CLState, roundIndex = s.rounds.length - 1): Scored
       if (keyLetter(answer) !== round.letter) return 'wrong-letter';
       const cat = categoryById(round.categories[c]!);
       if (isKnown(cat, lang, answer)) return 'known';
-      const key = `${p}:${c}`;
-      const vote =
-        humansCanVote(s, p) && key in round.votes ? round.votes[key]! : defaultVote(answer);
-      return vote ? 'accepted' : 'rejected';
+      return ballot(s, round, p, c).accepted ? 'accepted' : 'rejected';
     }),
   );
   // Duplicates: valid answers with the same key in the same category cancel out.

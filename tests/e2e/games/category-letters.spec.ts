@@ -155,3 +155,34 @@ test('plays and shares a full Spanish Ñ table without exposing answers', async 
   expect(result).toContain('?table=' + table);
   expect(result.normalize('NFC')).not.toMatch(/ñandutí|ñoquis/i);
 });
+
+test('three people can revise their own votes after reloading the review', async ({ page }) => {
+  await freshStart(page, '/game/category-letters?deal=31');
+  const el = (id: string) => page.getByTestId('cl-' + id);
+  for (const id of ['size-6', 'rounds-1', 'humans-3', 'bots-0', 'start']) await el(id).click();
+  for (let i = 0; i < 3; i++) {
+    await el('ready').click();
+    if (!i) await el('input-0').fill((await el('letter').innerText()) + 'wozzle');
+    await el('done-btn').click();
+  }
+  await expect(el('vote-0-0-0-yes')).toHaveCount(0);
+  await el('vote-0-0-1-no').click();
+  await expect(el('answer-0-0')).toHaveAttribute('data-verdict', 'rejected');
+  await el('vote-0-0-2-yes').click();
+  await expect(el('answer-0-0')).toHaveAttribute('data-verdict', 'accepted');
+  await expectNoHorizontalOverflow(page);
+  await el('menu-btn').click();
+  await expect(el('resume')).toBeVisible();
+  await page.reload();
+  await el('resume').click();
+  await expect(el('count-0-0')).toHaveText('Accept 1 · Reject 1');
+  await el('vote-0-0-2-yes').click();
+  await expect(el('answer-0-0')).toHaveAttribute('data-verdict', 'rejected');
+  await el('vote-0-0-1-yes').click();
+  await expect(el('count-0-0')).toHaveText('Accept 1 · Reject 0');
+  await el('examples-1').locator('summary').click();
+  await expect(el('examples-1').locator('p')).toBeVisible();
+  await screenshot(page, 'category-letters-review');
+  await el('next-round').click();
+  await expect(el('winner')).toBeVisible();
+});
