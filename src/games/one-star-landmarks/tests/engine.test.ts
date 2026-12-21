@@ -24,6 +24,7 @@ import {
   pool,
   POINTS,
   REGIONS,
+  reviewFor,
   search,
   shareText,
   type Session,
@@ -268,3 +269,25 @@ it('rotates every available region and difficulty through exhaustion, even acros
       expect(current(newEndless(DATA, 20, d, region, seen)).target).toBe([...seen][0]);
     }
 });
+
+it.each([364, 365])(
+  'keeps the bilingual deal and a partial save across the pack boundary on day %i',
+  (day) => {
+    let s = newDaily(DATA, day);
+    const deal = [];
+    for (let i = 0; i < DAILY_ROUNDS; i++) {
+      const r = current(s);
+      const p = placeAt(DATA, r.target);
+      const review = reviewFor(p, r);
+      deal.push([p.qid, review.en[0], review.es[0]]);
+      const partial = guess(s, DATA, (r.target + 1) % DATA.length);
+      const restored = JSON.parse(JSON.stringify(partial));
+      expect(isSession(restored, DATA)).toBe(true);
+      expect(reviewFor(p, current(restored))).toEqual(review);
+      s = guess(restored, DATA, r.target);
+      if (i + 1 < DAILY_ROUNDS) s = next(s, DATA);
+    }
+    expect(s.total).toBe(375);
+    expect(deal).toMatchSnapshot();
+  },
+);

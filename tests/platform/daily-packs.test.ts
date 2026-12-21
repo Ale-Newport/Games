@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { ROADMAP } from '../../src/data/roadmap';
-import { calendarGames, packFor } from '../../src/games/shared/daily/packs';
+import { calendarGames, challengeParams, packFor } from '../../src/games/shared/daily/packs';
 import wdi from '../../src/games/shared/stats/wdi.json';
 import type { StatsData } from '../../src/games/shared/stats/stats';
 import objects from '../../src/games/size-sense/objects.json';
@@ -164,4 +164,20 @@ it('pins all sixteen original openings at launch and the last day of 2026', () =
       ],
     ]
   `);
+});
+
+it('switches only the landmark links at the first day of 2027', () => {
+  expect(challengeParams('one-star-landmarks', 364)).toEqual({
+    challengeDate: '2026-12-31',
+    pack: '1',
+  });
+  expect(challengeParams('one-star-landmarks', 365)).toEqual({
+    challengeDate: '2027-01-01',
+    pack: '2',
+  });
+  expect(challengeParams('word-rank', 365, 'es')).toEqual({
+    challengeDate: '2027-01-01',
+    pack: '1',
+    wordLang: 'es',
+  });
 });

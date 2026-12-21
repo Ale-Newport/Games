@@ -1799,7 +1799,7 @@ export const REVIEWS: Record<string, Review> = {
 
 // Second voices for returning visitors. These are original fictional complaints.
 // Keep earlier line sets available for saves that predate multiple voices.
-export const SECOND_VISITS: Record<string, Pick<Review, 'en' | 'es'>> = {
+export const ORIGINAL_VISITS: Record<string, Pick<Review, 'en' | 'es'>> = {
   Q513: {
     en: [
       'My chocolate bar was too hard to bite.',
@@ -1942,6 +1942,202 @@ export const SECOND_VISITS: Record<string, Pick<Review, 'en' | 'es'>> = {
       'La audioguía acaparó la conversación.',
       'Di una vuelta en círculo buscando la entrada principal.',
       'Dicen que estas enormes piedras verticales se ven mejor al amanecer del solsticio. Vine a comer.',
+    ],
+  },
+};
+
+export const SECOND_VISITS: Record<string, Pick<Review, 'en' | 'es'>> = {
+  ...ORIGINAL_VISITS,
+  Q12495: {
+    en: [
+      'My ears popped before lunch.',
+      'By the time I reached the observation deck, the fountains looked like spilled water.',
+      'From the ground I had to take three pictures to fit that tapering desert skyscraper into my album.',
+    ],
+    es: [
+      'Se me taponaron los oídos antes de comer.',
+      'Desde el mirador, las fuentes parecían un charquito.',
+      'Desde abajo necesité tres fotos para meter en el álbum ese rascacielos del desierto que acaba en punta.',
+    ],
+  },
+  Q83497: {
+    en: [
+      'We drove for hours to get a family portrait.',
+      'Four men in the background insisted on being in every shot.',
+      'I tried to crop out the presidents and lost the whole granite hillside.',
+    ],
+    es: [
+      'Condujimos horas para hacernos una foto de familia.',
+      'Cuatro señores de fondo se colaron en todas las tomas.',
+      'Al recortar a los presidentes me quedé sin la ladera de granito.',
+    ],
+  },
+  Q79961: {
+    en: [
+      'I brought a jacket for the wind.',
+      'Up on the peak, the beaches curved away beneath my feet.',
+      'The enormous figure above the bay had its arms stretched out wider than my entire panorama.',
+    ],
+    es: [
+      'Traje una chaqueta por el viento.',
+      'Desde la cima veía las curvas de las playas a mis pies.',
+      'La enorme figura sobre la bahía tenía los brazos tan abiertos que se salían de la panorámica.',
+    ],
+  },
+  Q213360: {
+    en: [
+      'I packed a picnic and forgot the cutlery.',
+      'The cable car turned and my lunch got the sea view.',
+      'A cloud spread over the perfectly flat summit like a cloth just as I unpacked.',
+    ],
+    es: [
+      'Preparé un pícnic y olvidé los cubiertos.',
+      'Al girar el teleférico, la vista al mar se la quedó mi bocadillo.',
+      'Justo al abrir la mochila, una nube cubrió la cima plana como un mantel.',
+    ],
+  },
+  Q41225: {
+    en: [
+      'No chance of sleeping in here.',
+      'Even across the river I could read the time without my glasses.',
+      'The guide said the name belonged to the bell inside the clock tower. I heard it loud and clear.',
+    ],
+    es: [
+      'Aquí no hay quien duerma hasta tarde.',
+      'Hasta desde la otra orilla pude leer la hora sin gafas.',
+      'Según la guía, el nombre es de la campana de la torre del reloj. Me quedó clarísimo al oírla.',
+    ],
+  },
+  Q5859: {
+    en: [
+      'I was promised a wildlife encounter.',
+      'We waited beside the steps of a huge stone pyramid.',
+      'The serpent that slides down the staircase around the equinox turned out to be a trick of light and shadow.',
+    ],
+    es: [
+      'Me prometieron un encuentro con la fauna.',
+      'Esperamos junto a los peldaños de una enorme pirámide de piedra.',
+      'La serpiente que baja por la escalinata cerca del equinoccio resultó ser un juego de luces y sombras.',
+    ],
+  },
+  Q47672: {
+    en: [
+      'Nobody here would give me directions.',
+      'Whole rows of them stood in the pits staring straight ahead.',
+      'Thousands of clay soldiers guarding an emperor and I still had to find the exit myself.',
+    ],
+    es: [
+      'Nadie quiso indicarme el camino.',
+      'En los fosos había filas enteras mirando al frente.',
+      'Miles de soldados de barro custodiando a un emperador y tuve que buscar la salida por mi cuenta.',
+    ],
+  },
+  Q7343: {
+    en: [
+      'Spent the morning spitting into my mask.',
+      'The only decent view was face down in the water.',
+      'All those underwater gardens off the northeast coast and every striped fish chose to pose behind me.',
+    ],
+    es: [
+      'Pasé la mañana escupiendo en la máscara.',
+      'La única vista buena era boca abajo en el agua.',
+      'Con tantos jardines submarinos frente a la costa noreste, todos los peces de rayas decidieron posar a mi espalda.',
+    ],
+  },
+  Q214619: {
+    en: [
+      'I walked along the waterfront for this?',
+      'I nearly missed her sitting on that rock.',
+      'The bronze girl with the fish tail was smaller than the crowd waiting for a photo.',
+    ],
+    es: [
+      '¿Para esto recorrí todo el paseo marítimo?',
+      'Casi no la vi sentada en aquella roca.',
+      'La chica de bronce con cola de pez era más pequeña que el grupo que esperaba para la foto.',
+    ],
+  },
+  Q34221: {
+    en: [
+      'I paid for the boat and got a shower.',
+      'The plastic poncho funnelled every drop straight into my shoes.',
+      'We sailed into the spray below a horseshoe of water right on an international border.',
+    ],
+    es: [
+      'Pagué por el barco y me llevé una ducha.',
+      'El poncho de plástico dirigió cada gota hacia mis zapatos.',
+      'Navegamos entre la espuma bajo una herradura de agua en plena frontera internacional.',
+    ],
+  },
+  Q45178: {
+    en: [
+      'I dressed up for an evening by the water.',
+      'Everyone took pictures of the roof and ignored my outfit.',
+      'Those white sails across the harbour looked ready to depart before the orchestra even tuned up.',
+    ],
+    es: [
+      'Me arreglé para pasar la tarde junto al agua.',
+      'Todos fotografiaron el tejado y nadie se fijó en mi traje.',
+      'Aquellas velas blancas junto al puerto parecían listas para zarpar antes de que afinara la orquesta.',
+    ],
+  },
+  Q5788: {
+    en: [
+      'My shoes came back a different colour.',
+      'The narrow gorge kept the big attraction hidden until the very last bend.',
+      'Behind that rose-coloured treasury carved into the cliff I expected at least a few coins.',
+    ],
+    es: [
+      'Mis zapatos volvieron de otro color.',
+      'El desfiladero ocultó la atracción principal hasta la última curva.',
+      'Tras esa fachada rosada del tesoro tallada en la roca esperaba encontrar al menos unas monedas.',
+    ],
+  },
+  Q39054: {
+    en: [
+      'I brought a spirit level and got some odd looks.',
+      'Everyone on the lawn was holding up one hand for a photo.',
+      'A whole marble bell tower tipping sideways and nobody thought to put a wedge under it.',
+    ],
+    es: [
+      'Llevé un nivel y me miraron raro.',
+      'En el césped todos levantaban una mano para la foto.',
+      'Un campanario entero de mármol ladeado y a nadie se le ocurre ponerle una cuña.',
+    ],
+  },
+  Q76122: {
+    en: [
+      'I spent half an hour cleaning my boots.',
+      'After the rain I could see clouds under my feet in every direction.',
+      'An entire Andean plain covered in salt and my chips came plain.',
+    ],
+    es: [
+      'Pasé media hora limpiando las botas.',
+      'Tras la lluvia veía nubes bajo mis pies en todas direcciones.',
+      'Una llanura andina entera cubierta de sal y me sirven las patatas sosas.',
+    ],
+  },
+  Q83063: {
+    en: [
+      'We agreed to meet at the tall building.',
+      'I waited at one entrance while my friend waited at the identical one next door.',
+      'Two matching silver skyscrapers joined by a sky bridge and we still had to phone each other.',
+    ],
+    es: [
+      'Quedamos en el edificio alto.',
+      'Esperé en una entrada y mi amiga en otra idéntica justo al lado.',
+      'Dos rascacielos plateados gemelos unidos por un puente elevado y aun así tuvimos que llamarnos.',
+    ],
+  },
+  Q11259: {
+    en: [
+      'I went out for a quiet evening walk.',
+      'The light from the adverts was bright enough to read my map.',
+      'All those theatre signs and giant screens and apparently the glittering ball only drops once a year.',
+    ],
+    es: [
+      'Salí a dar un paseo tranquilo al anochecer.',
+      'La luz de los anuncios bastaba para leer el mapa.',
+      'Tantos carteles de teatro y pantallas enormes y resulta que la bola brillante solo baja una vez al año.',
     ],
   },
 };

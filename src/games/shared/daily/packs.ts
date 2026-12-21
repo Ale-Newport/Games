@@ -27,6 +27,7 @@ export const calendarGames = new Set([
 ]);
 export function packFor(id: string, day: number) {
   if (!calendarGames.has(id) || day < 0) return undefined;
+  if (id === 'one-star-landmarks' && day >= 365) return '2'; // 1 January 2027
   return '1';
 }
 

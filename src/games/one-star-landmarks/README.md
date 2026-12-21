@@ -8,7 +8,7 @@ answer, like a map-hunting game, so text reading and geography combine.
 
 | File                          | Role                                                                   |
 | ----------------------------- | ---------------------------------------------------------------------- |
-| `reviews.ts`                  | The 137 reviews (three lines, English and Spanish) and countries       |
+| `reviews.ts`                  | 137 places with 165 three-line reviews in English and Spanish          |
 | `engine.ts`                   | Pure rules: places, distance, bearing, rounds, pools, sessions, search |
 | `OneStarGame.tsx`             | Menu, record, review card, name search, hints, reveal, results         |
 | `PlaceMap.tsx`                | World map (shared Natural Earth shapes) with guess pins and the answer |

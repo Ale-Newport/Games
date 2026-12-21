@@ -7,7 +7,8 @@
  */
 import { Rng, type RngState } from '../../core/game-engine/random';
 import { greatCircleKm } from '../rough-guess/engine';
-import { REVIEWS, SECOND_VISITS, type Review } from './reviews';
+import { packFor } from '../shared/daily/packs';
+import { ORIGINAL_VISITS, REVIEWS, SECOND_VISITS, type Review } from './reviews';
 
 export type Region = 'europe' | 'americas' | 'asia' | 'africa-oceania';
 export const REGIONS: Region[] = ['europe', 'americas', 'asia', 'africa-oceania'];
@@ -154,9 +155,15 @@ function addRound(s: Session, d: readonly PlaceRow[], avoid: ReadonlySet<number>
     if (other.length) ids = other;
   }
   const target = rng.pick(ids);
+  const id = d[target]![0];
+  const original = !!ORIGINAL_VISITS[id];
+  const available =
+    s.mode === 'endless' || original || packFor('one-star-landmarks', s.day) === '2';
+  // Alternate the new and original sets on opposite weeks without consuming another draw.
   const secondVisit =
-    !!SECOND_VISITS[d[target]![0]] &&
-    (s.mode === 'daily' ? Math.floor(s.day / 7) % 2 === 1 : (s.rng[0]! & 1) === 1);
+    available &&
+    !!SECOND_VISITS[id] &&
+    (s.mode === 'daily' ? Math.floor(s.day / 7) % 2 === (original ? 1 : 0) : (s.rng[0]! & 1) === 1);
   const rounds = [
     ...s.rounds,
     { target, secondVisit, guesses: [], status: 'playing' as const, score: null },

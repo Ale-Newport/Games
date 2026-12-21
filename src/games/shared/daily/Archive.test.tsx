@@ -42,7 +42,7 @@ it.each([undefined, '2026-01-30', '2026-01-31'])(
   },
 );
 
-it.each([
+it.each<Record<string, string>>([
   { challengeDate: '2026-02-29' },
   { challengeDate: '2027-01-01' },
   { pack: '1' },

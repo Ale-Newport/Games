@@ -1,0 +1,61 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`keeps the bilingual deal and a partial save across the pack boundary on day 364 1`] = `
+[
+  [
+    "Q5859",
+    "Not allowed to climb the pyramid anymore. Just stand at the bottom and look up, like a peasant.",
+    "Ya no se puede subir a la pirámide. Te quedas abajo mirando hacia arriba, como un plebeyo.",
+  ],
+  [
+    "Q4176",
+    "Five hundred and something steps up a spiral. My legs filed a complaint.",
+    "Quinientos y pico escalones en espiral. Mis piernas presentaron una queja.",
+  ],
+  [
+    "Q12501",
+    "Walked for three hours and it just kept going. Who approved this budget?",
+    "Tres horas andando y no se acababa nunca. ¿Quién aprobó este presupuesto?",
+  ],
+  [
+    "Q11259",
+    "Bright screens everywhere, at three in the morning. My eyes are still adjusting.",
+    "Pantallas brillantes por todas partes a las tres de la mañana. Mis ojos todavía se están adaptando.",
+  ],
+  [
+    "Q71229",
+    "The air is so thin I needed a sit-down every twenty steps.",
+    "El aire es tan fino que necesitaba sentarme cada veinte escalones.",
+  ],
+]
+`;
+
+exports[`keeps the bilingual deal and a partial save across the pack boundary on day 365 1`] = `
+[
+  [
+    "Q9202",
+    "Took a ferry to an island to look at a lady who did not look back.",
+    "Cogí un ferri a una isla para mirar a una señora que no me miró.",
+  ],
+  [
+    "Q12495",
+    "My ears popped before lunch.",
+    "Se me taponaron los oídos antes de comer.",
+  ],
+  [
+    "Q9188",
+    "Waited in a corridor of velvet ropes that looped back on itself eleven times.",
+    "Esperé en un pasillo de cordones de terciopelo que daba once vueltas sobre sí mismo.",
+  ],
+  [
+    "Q131013",
+    "A hill of slippery marble in forty-degree heat. Bring water. Bring more water.",
+    "Una colina de mármol resbaladizo a cuarenta grados. Trae agua. Trae más agua.",
+  ],
+  [
+    "Q83497",
+    "We drove for hours to get a family portrait.",
+    "Condujimos horas para hacernos una foto de familia.",
+  ],
+]
+`;
