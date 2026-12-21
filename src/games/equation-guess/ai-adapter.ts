@@ -17,6 +17,7 @@ import type { Rng } from '../../core/game-engine/random';
 import data from './equations.json';
 import {
   answersFor,
+  remainingAnswers,
   awaiting,
   current,
   isSession,
@@ -119,13 +120,8 @@ export const env: GameEnvironment<Session, number, Observation, Config> = {
 /** Pool indices still possible: every earlier guess would have given exactly the marks seen. */
 export function consistent(o: Observation): number[] {
   const pool = answersFor(DATA, o.size);
-  const seen = o.history.map((h) => [h.guess, pattern(h.marks)] as const);
   const tried = new Set(o.history.map((h) => h.guess));
-  return pool
-    .map((_, i) => i)
-    .filter(
-      (i) => !tried.has(pool[i]!) && seen.every(([g, p]) => pattern(mark(g, pool[i]!)) === p),
-    );
+  return remainingAnswers(pool, o.history).filter((i) => !tried.has(pool[i]!));
 }
 
 class Consistent implements Agent<Session, number> {

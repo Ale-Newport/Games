@@ -27,14 +27,14 @@ leading zeros; × and ÷ bind tighter than + and −, left to right, evaluated i
 engine; a refused guess names the reason (length, symbols, “=”, form, division by zero, not true,
 already tried).
 
-**Answer pools** (`npx tsx tools/generate-equations.ts`): every valid equation of 6 and of 8
+**Answer pools** (`npx tsx tools/generate-equations.ts`): every valid equation of 6, 7 and 8
 characters, enumerated exhaustively with exact BigInt fractions, minus trivial ones — no number 0
-on the left, no ×1, 1× or ÷1, and a result above zero. That leaves 206 six-character and 16,239
+on the left, no ×1, 1× or ÷1, and a result above zero. That leaves 206 six-character, 5,525 seven-character and 16,239
 eight-character answers. Any valid equation is accepted as a guess, not only pool entries.
 
 ### Ruleset (`equation-guess-6-8`)
 
-- Sizes: **Mini** (6 characters, 6 tries), **Classic** (8 characters, 6 tries), **Hard**
+- Sizes: **Mini** (6 characters, 6 tries), **Seven** (7 characters, 6 tries, endless only, with a count of the answers that fit every mark), **Classic** (8 characters, 6 tries), **Hard**
   (8 characters, 5 tries).
 - Marks follow the standard two-pass rule: greens first, then yellows while unmatched copies of the
   symbol remain, so repeated symbols are never over-counted. The keypad shows each symbol's best

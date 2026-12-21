@@ -6,7 +6,7 @@ export function Rules({ locale }: { locale: Locale }) {
       <>
         <h3>Objetivo</h3>
         <p>
-          Descubre la <b>ecuación oculta</b>: una igualdad cierta de 6 u 8 caracteres, como{' '}
+          Descubre la <b>ecuación oculta</b>: una igualdad cierta de 6, 7 u 8 caracteres, como{' '}
           <b>82−57=25</b>, hecha de cifras, + − × ÷ y un «=».
         </p>
         <h3>Cómo se juega</h3>
@@ -27,10 +27,15 @@ export function Rules({ locale }: { locale: Locale }) {
           <b>Difícil</b>: 8 caracteres, 5 intentos. Las respuestas nunca son triviales (sin ×0, ×1,
           ÷1 ni resultado 0).
         </p>
+        <p>
+          En el modo sin fin, <b>Siete</b> te da seis intentos para hallar una ecuación de siete
+          caracteres, como 12+3=15. El contador indica cuántas respuestas encajan con todas las
+          pistas.
+        </p>
         <h3>Puntuación</h3>
         <p>
           Resolver en el intento 1, 2, 3… vale 100, 85, 70, 55, 40, 25; no resolverla, 0. El diario
-          tiene una ecuación de cada tamaño (máximo 300).
+          incluye Mini, Clásica y Difícil (máximo 300).
         </p>
         <h3>Controles</h3>
         <p>
@@ -44,7 +49,7 @@ export function Rules({ locale }: { locale: Locale }) {
     <>
       <h3>Goal</h3>
       <p>
-        Find the <b>hidden equation</b>: a true statement of 6 or 8 characters, such as{' '}
+        Find the <b>hidden equation</b>: a true statement of 6, 7 or 8 characters, such as{' '}
         <b>82−57=25</b>, made of digits, + − × ÷ and one “=”.
       </p>
       <h3>Play</h3>
@@ -64,10 +69,14 @@ export function Rules({ locale }: { locale: Locale }) {
         <b>Mini</b>: 6 characters, 6 tries. <b>Classic</b>: 8 characters, 6 tries. <b>Hard</b>: 8
         characters, 5 tries. Answers are never trivial (no ×0, ×1, ÷1 or 0 result).
       </p>
+      <p>
+        In endless mode, <b>Seven</b> gives you six tries to find a seven-character equation such as
+        12+3=15. The counter shows how many answers fit all the clues.
+      </p>
       <h3>Scoring</h3>
       <p>
-        Solving on try 1, 2, 3… is worth 100, 85, 70, 55, 40, 25; not solving, 0. The daily has one
-        equation of each size (300 max).
+        Solving on try 1, 2, 3… is worth 100, 85, 70, 55, 40, 25; not solving, 0. The daily includes
+        Mini, Classic and Hard (300 max).
       </p>
       <h3>Controls</h3>
       <p>

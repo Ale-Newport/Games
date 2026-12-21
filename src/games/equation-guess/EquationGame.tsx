@@ -25,6 +25,8 @@ import { CountUp, dailyStreak } from '../shared/daily/daily';
 import shared from '../shared/sudoku/SudokuGame.module.css';
 import {
   awaiting,
+  remainingAnswers,
+  type Puzzle,
   current,
   dayNumber,
   finish,
@@ -396,6 +398,7 @@ export function EquationGame({ services }: GameProps) {
             </span>
           )}
         </p>
+        {p.size === 'seven' && !over && <CandidateCount puzzle={p} pool={data.seven} t={t} />}
         <div
           className={styles.board}
           role="grid"
@@ -664,5 +667,18 @@ function Menu({
         </section>
       </div>
     </div>
+  );
+}
+
+function CandidateCount({ puzzle, pool, t }: { puzzle: Puzzle; pool: string[]; t: Translator }) {
+  const count = useMemo(() => {
+    if (!puzzle.guesses.length) return pool.length;
+    const history = puzzle.guesses.map((guess) => ({ guess, marks: mark(guess, puzzle.answer) }));
+    return remainingAnswers(pool, history).length;
+  }, [puzzle, pool]);
+  return (
+    <p className={styles.sizeLine} role="status" data-testid="eq-candidates">
+      {t('candidates', { n: count })}
+    </p>
   );
 }

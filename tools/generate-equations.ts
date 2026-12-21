@@ -1,6 +1,6 @@
 /**
  * Builds `src/games/equation-guess/equations.json` for Equation Guess (#246): the answer pool —
- * every valid equation of 6 and of 8 characters over 0–9 + − × ÷ = that is not trivial.
+ * every valid equation of 6, 7 and 8 characters over 0–9 + − × ÷ = that is not trivial.
  *
  * Valid means: one “=”, a left side of numbers joined by + − × ÷ (no leading zeros, no unary
  * signs, no two operators in a row), evaluated with the usual precedence (× and ÷ before + and −,
@@ -107,6 +107,14 @@ function build(total: number): string[] {
 }
 
 const six = build(6);
+const seven = build(7);
 const eight = build(8);
-writeFileSync(out, JSON.stringify({ six, eight }));
-console.log(six.length, 'six-character and', eight.length, 'eight-character equations');
+writeFileSync(out, JSON.stringify({ six, seven, eight }));
+console.log(
+  six.length,
+  'six-character,',
+  seven.length,
+  'seven-character and',
+  eight.length,
+  'eight-character equations',
+);

@@ -11,8 +11,8 @@ export const manifest: GameManifest = {
     es: 'Descubre la ecuación oculta en pocos intentos. Cada intento tiene que ser cierto.',
   },
   description: {
-    en: 'A daily arithmetic deduction puzzle: the answer is a true equation such as 82−57=25, of 6 or 8 characters. Type any true equation; each symbol turns green if it is in the right place, yellow if it is in the equation elsewhere, grey if not. Three sizes — Mini, Classic and Hard (fewer tries) — standard precedence, exact division. Daily three equations (one of each) and endless runs, with a solver AI.',
-    es: 'Un acertijo diario de deducción aritmética: la respuesta es una ecuación cierta, como 82−57=25, de 6 u 8 caracteres. Escribe cualquier ecuación cierta; cada símbolo se pone verde si está en su sitio, amarillo si está en la ecuación en otro sitio y gris si no está. Tres tamaños —Mini, Clásica y Difícil (menos intentos)—, prioridad habitual de operaciones y divisiones exactas. Tres ecuaciones diarias (una de cada) y partidas sin fin, con una IA que resuelve.',
+    en: 'Find a hidden equation such as 82−57=25. Every guess must be true. Green symbols are in place, yellow symbols belong elsewhere and grey ones are used up or missing. Solve Mini, Classic and Hard each day or try Seven in endless mode to see how each guess narrows the possibilities.',
+    es: 'Descubre una ecuación oculta como 82−57=25. Cada intento debe ser cierto. El verde indica un acierto, el amarillo otra posición y el gris un símbolo ausente o agotado. Resuelve Mini, Clásica y Difícil cada día o prueba Siete en el modo sin fin para ver cuántas opciones quedan tras cada intento.',
   },
   category: 'estimation',
   genre: { en: 'Arithmetic deduction', es: 'Deducción aritmética' },

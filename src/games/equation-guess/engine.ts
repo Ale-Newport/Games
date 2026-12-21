@@ -1,10 +1,10 @@
 import { unseenFirst } from '../shared/daily/rotation';
 /**
- * Equation Guess rules (pure). Find a hidden arithmetic equation — 6 or 8 characters over the
+ * Equation Guess rules (pure). Find a hidden arithmetic equation — 6, 7 or 8 characters over the
  * digits, + − × ÷ and = — in a few tries. Every guess must itself be a true equation; each
  * character comes back green (right place), yellow (in the equation, elsewhere) or grey (not
- * there, or not that many times). Puzzles: Mini (6 characters, 6 tries), Classic (8, 6 tries) and
- * Hard (8, 5 tries). Sessions: a three-puzzle daily (one of each) or endless puzzles of one size.
+ * there, or not that many times). Puzzles: Mini (6 characters, 6 tries), Seven (7, 6 tries), Classic (8, 6 tries) and
+ * Hard (8, 5 tries). Sessions: a three-puzzle daily (Mini, Classic, Hard) or endless puzzles of one size.
  * See README.md.
  */
 import { Rng, type RngState } from '../../core/game-engine/random';
@@ -12,17 +12,19 @@ import { Rng, type RngState } from '../../core/game-engine/random';
 export interface EquationData {
   /** Answer pools (no trivial equations), with * and / for × and ÷. */
   six: string[];
+  seven: string[];
   eight: string[];
 }
 
-export type Size = 'mini' | 'classic' | 'hard';
-export const SIZES: Size[] = ['mini', 'classic', 'hard'];
-export const LENGTH: Record<Size, 6 | 8> = { mini: 6, classic: 8, hard: 8 };
-export const TRIES: Record<Size, number> = { mini: 6, classic: 6, hard: 5 };
+export type Size = 'mini' | 'seven' | 'classic' | 'hard';
+export const SIZES: Size[] = ['mini', 'seven', 'classic', 'hard'];
+export const LENGTH: Record<Size, 6 | 7 | 8> = { mini: 6, seven: 7, classic: 8, hard: 8 };
+export const TRIES: Record<Size, number> = { mini: 6, seven: 6, classic: 6, hard: 5 };
 /** Points for solving on try 1, 2, … */
 export const POINTS = [100, 85, 70, 55, 40, 25];
 export const SYMBOLS = '0123456789+-*/=';
-export const answersFor = (d: EquationData, size: Size) => (LENGTH[size] === 6 ? d.six : d.eight);
+export const answersFor = (d: EquationData, size: Size) =>
+  size === 'mini' ? d.six : size === 'seven' ? d.seven : d.eight;
 
 /* ---------- validity ---------- */
 
@@ -272,4 +274,12 @@ export function isSession(v: unknown): v is Session {
 /** Compare a proposed solution to the clues the player already has. */
 export function conflictRow(guesses: readonly string[], answer: string, candidate: string): number {
   return guesses.findIndex((g) => pattern(mark(g, answer)) !== pattern(mark(g, candidate))) + 1;
+}
+
+// Use only revealed marks. This is the same deduction a player can make from the board.
+export function remainingAnswers(pool: string[], history: { guess: string; marks: Mark[] }[]) {
+  const rows = history.map(({ guess, marks }) => [guess, pattern(marks)] as const);
+  return pool
+    .map((_, i) => i)
+    .filter((i) => rows.every(([guess, seen]) => pattern(mark(guess, pool[i]!)) === seen));
 }

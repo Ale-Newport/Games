@@ -117,3 +117,34 @@ describe('Equation Guess UI', () => {
     await waitFor(() => expect(screen.getByTestId('eq-final').textContent).toBe('0 / 100'));
   });
 });
+
+it('counts only equations matching the visible marks and restores Seven in another language', async () => {
+  const first = createTestServices({ launchParams: { deal: '8' } });
+  const view = render(<Game services={first.services} />);
+  fireEvent.click(await screen.findByTestId('eq-size-seven'));
+  fireEvent.click(screen.getByTestId('eq-endless'));
+  expect(screen.getByTestId('eq-candidates').textContent).toContain('5525');
+  const answer = current((first.getSaved() as { session: Session }).session).answer;
+  const played: string[] = [];
+  for (const guess of ['1+1+1=3', '12+3=15']) {
+    expect(answer).not.toEqual(guess);
+    typeKeys(guess);
+    fireEvent.keyDown(window, { key: 'Enter' });
+    played.push(guess);
+    const count = DATA.seven.filter((e) =>
+      played.every((g) => mark(g, e).join() === mark(g, answer).join()),
+    ).length;
+    expect(screen.getByTestId('eq-candidates').textContent).toBe(
+      'Possible answers remaining · ' + count,
+    );
+  }
+  view.unmount();
+  const again = createTestServices({ locale: 'es' }, first.getSaved());
+  render(<Game services={again.services} />);
+  fireEvent.click(await screen.findByTestId('eq-resume'));
+  expect(screen.getByTestId('eq-candidates').textContent).toContain('Respuestas posibles');
+  typeKeys(answer);
+  fireEvent.keyDown(window, { key: 'Enter' });
+  expect(screen.getByTestId('eq-reveal')).toBeTruthy();
+  expect(screen.queryByTestId('eq-candidates')).toBeNull();
+});

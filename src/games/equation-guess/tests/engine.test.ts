@@ -4,6 +4,7 @@ import { Rng } from '../../../core/game-engine/random';
 import { AGENT_PRESETS, consistent, DATA, env, observe } from '../ai-adapter';
 import {
   current,
+  answersFor,
   DAILY_SIZES,
   finish,
   invalidReason,
@@ -54,11 +55,14 @@ describe('validity', () => {
   });
 
   it('every answer is a true, non-trivial equation of its length', () => {
+    expect(DATA.seven.length).toBe(5525);
+    expect(new Set(DATA.seven).size).toBe(5525);
     expect(DATA.six.length).toBeGreaterThan(150);
     expect(DATA.eight.length).toBeGreaterThan(10_000);
     expect(new Set(DATA.eight).size).toBe(DATA.eight.length);
     for (const [pool, len] of [
       [DATA.six, 6],
+      [DATA.seven, 7],
       [DATA.eight, 8],
     ] as const)
       for (const a of pool) {
@@ -100,7 +104,7 @@ describe('marks', () => {
 /** Plays a puzzle by guessing the answer on try `n` (1-based), wrong true equations before. */
 function solveOn(s: Session, n: number): Session {
   const p = current(s);
-  const pool = LENGTH[p.size] === 6 ? DATA.six : DATA.eight;
+  const pool = answersFor(DATA, p.size);
   const wrong = pool.filter((a) => a !== p.answer).slice(0, n - 1);
   for (const w of wrong) s = submit(s, w);
   return submit(s, p.answer);
@@ -212,7 +216,12 @@ describe('AI', () => {
 });
 
 describeAdapterContract(env, {
-  configs: [{ size: 'mini', puzzles: 1 }, { size: 'hard', puzzles: 2 }, {}],
+  configs: [
+    { size: 'seven', puzzles: 2 },
+    { size: 'mini', puzzles: 1 },
+    { size: 'hard', puzzles: 2 },
+    {},
+  ],
   playouts: 2,
   checkObservation: (s) => {
     expect(Object.keys(observe(s)).sort()).toEqual([

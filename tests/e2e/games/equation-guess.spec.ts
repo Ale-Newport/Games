@@ -99,3 +99,27 @@ test('Equation Guess: an endless Hard puzzle resumes after a reload', async ({ p
   await page.getByTestId('eq-end').click();
   await expect(page.getByTestId('eq-menu')).toBeVisible();
 });
+
+test('Seven counts compatible answers in Spanish and survives reload', async ({ page }) => {
+  await freshStart(page, '/game/equation-guess?deal=8', 'es');
+  await page.getByTestId('eq-size-seven').click();
+  await page.getByTestId('eq-endless').click();
+  const count = page.getByTestId('eq-candidates');
+  await expect(count).toHaveText('Respuestas posibles · 5525');
+  for (const ch of '12+3=15') await page.getByTestId('eq-key-' + ch).click();
+  await page.getByTestId('eq-key-enter').click();
+  await expect(count).not.toHaveText('Respuestas posibles · 5525');
+  const remaining = await count.innerText();
+  await expectNoHorizontalOverflow(page);
+  await screenshot(page, 'equation-seven');
+  await waitForStored(
+    page,
+    (v) =>
+      !!(v as { session?: { puzzles: { guesses: string[] }[] } })?.session?.puzzles[0]?.guesses
+        .length,
+  );
+  await page.reload();
+  await page.getByTestId('eq-resume').click();
+  await expect(count).toHaveText(remaining);
+  await expect(page.getByTestId('eq-row-0').getByRole('gridcell')).toHaveCount(7);
+});
