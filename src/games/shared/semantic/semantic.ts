@@ -84,10 +84,9 @@ export function fold(raw: string, lang: SemanticLang = 'en'): string {
   const w = raw.trim().toLowerCase();
   if (lang === 'es')
     return w
-      .replace(/ñ/g, '\0')
       .normalize('NFD')
-      .replace(/\p{Diacritic}/gu, '')
-      .replace(/\0/g, 'ñ');
+      .replace(/n\u0303/g, 'ñ')
+      .replace(/\p{Diacritic}/gu, '');
   return w.normalize('NFD').replace(/\p{Diacritic}/gu, '');
 }
 

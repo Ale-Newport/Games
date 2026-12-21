@@ -38,6 +38,8 @@ describe('Category Letters rules', () => {
     expect(keyLetter('The Beatles')).toBe('B');
     expect(keyLetter('el Águila')).toBe('A');
     expect(keyLetter('ñandú')).toBe('Ñ');
+    expect(keyLetter('el ñandú'.normalize('NFD'))).toBe('Ñ');
+    expect(looksLikeWord('ñandú'.normalize('NFD'))).toBe(true);
     expect(keyLetter('a')).toBe('A');
     expect(alliterationBonus('Purple Penguin', 'P')).toBe(1);
     expect(alliterationBonus('Pretty Purple Penguin', 'P')).toBe(2);

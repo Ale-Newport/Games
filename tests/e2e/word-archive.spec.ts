@@ -42,3 +42,18 @@ for (const [id, prefix, before, after] of [
     },
   );
 }
+
+for (const [id, prefix, result] of [
+  ['word-rank', 'wr', 'list'],
+  ['word-warmth', 'ww', 'table'],
+] as const) {
+  test(id + ' preserves a pasted Spanish combining tilde', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-21T12:00Z'));
+    await freshStart(page, '/game/' + id + '?challengeDate=2026-04-10&wordLang=es');
+    const el = (name: string) => page.getByTestId(prefix + '-' + name);
+    await el('daily').click();
+    await el('input').fill('SUEN\u0303O');
+    await el('input').press('Enter');
+    await expect(el(result)).toContainText(/sueño/i);
+  });
+}

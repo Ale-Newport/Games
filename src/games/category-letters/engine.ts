@@ -122,6 +122,7 @@ const articles = new Set(['THE', 'A', 'AN', 'EL', 'LA', 'LOS', 'LAS', 'UN', 'UNA
 /** First letter that counts: accents folded (Ñ kept), leading articles skipped. */
 export function keyLetter(answer: string): string {
   const words = answer
+    .normalize('NFC')
     .trim()
     .toUpperCase()
     .split('')
@@ -152,7 +153,7 @@ export function isKnown(c: Category, lang: Lang, answer: string): boolean {
  * word (letters only, at least three, a vowel, no letter tripled) — they cannot judge meaning.
  */
 export function looksLikeWord(answer: string): boolean {
-  const s = answer.trim().toLowerCase();
+  const s = answer.normalize('NFC').trim().toLowerCase();
   if (s.length < 3 || s.length > 40) return false;
   if (!/^[\p{L}][\p{L}' -]*$/u.test(s)) return false;
   const plain = s.normalize('NFD').replace(/\p{Diacritic}/gu, '');
@@ -163,6 +164,7 @@ export function looksLikeWord(answer: string): boolean {
 /** Extra points for alliteration: one per further word that also starts with the letter. */
 export function alliterationBonus(answer: string, letter: string): number {
   const words = answer
+    .normalize('NFC')
     .trim()
     .split(/\s+/)
     .filter((w) => w.length > 1);

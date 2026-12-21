@@ -13,6 +13,7 @@ import { validWords } from '../word-guess/words';
 
 export const fold = (w: string) =>
   w
+    .normalize('NFC')
     .toUpperCase()
     .split('')
     .map((ch) => (ch === 'Ñ' ? ch : ch.normalize('NFD').replace(/\p{Diacritic}/gu, '')))

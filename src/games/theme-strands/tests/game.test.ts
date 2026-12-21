@@ -189,3 +189,7 @@ it('every supplemental Spanish word earns credit on a real grid and only once pe
   }
   expect(seen).toEqual(bonus);
 });
+
+it('preserves decomposed Ñ while stripping accents from hint words', () => {
+  expect(fold('cañón'.normalize('NFD'))).toBe('CAÑON');
+});

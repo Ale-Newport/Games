@@ -24,3 +24,11 @@ describe('semantic vectors', () => {
     expect(lookup(v, '12')).toBeNull();
   });
 });
+
+it('resolves all Spanish rows even with decomposed accents and tildes', async () => {
+  const v = await loadVectors('es');
+  expect(v.words.filter((word, i) => lookup(v, word.normalize('NFD')) !== i)).toEqual([]);
+  expect(lookup(v, 'AN\u0303O')).toBe(v.index.get('año'));
+  expect(lookup(v, 'AN\u0303O')).not.toBe(lookup(v, 'ano'));
+  expect(lookup(v, 'suen\u0303os')).toBe(v.index.get('sueño'));
+});
