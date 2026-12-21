@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 export interface Scene {
   id: string;
   art: ReactNode;
+  description: { en: string; es: string };
   captions: { en: string[]; es: string[] };
 }
 
@@ -34,6 +35,10 @@ const face = (x: number, y: number, mood: 'worry' | 'smug' | 'shock' | 'calm' | 
 export const SCENES: Scene[] = [
   {
     id: 'two-buttons',
+    description: {
+      en: 'A worried face between a red and a green button',
+      es: 'Una cara preocupada entre un botón rojo y otro verde',
+    },
     art: (
       <>
         <rect width="400" height="300" fill="#ffe7a8" />
@@ -67,17 +72,25 @@ export const SCENES: Scene[] = [
         'Reply now / Reply in three weeks',
         'Go to bed / One more episode',
         'Fix the bug / Rename the variable',
+        'Do the dishes / Buy paper plates',
+        'Say hi / Pretend to tie my shoe',
       ],
       es: [
         'Ahorrar / Comprar más chuches',
         'Contestar ya / Contestar en tres semanas',
         'Dormir / Un capítulo más',
         'Arreglar el error / Cambiar el nombre de la variable',
+        'Fregar los platos / Comprar platos de papel',
+        'Saludar / Hacer que me ato el zapato',
       ],
     },
   },
   {
     id: 'calm-fire',
+    description: {
+      en: 'Someone staying calm among the flames',
+      es: 'Alguien mantiene la calma entre las llamas',
+    },
     art: (
       <>
         <rect width="400" height="300" fill="#ffd27f" />
@@ -117,17 +130,25 @@ export const SCENES: Scene[] = [
         'The inbox: 4,812 unread',
         'Everything is under control',
         'Monday at 9:01',
+        'My first day covering the night shift',
+        'The recipe said a little heat',
       ],
       es: [
         'Yo en el trabajo en grupo',
         'La bandeja de entrada: 4812 sin leer',
         'Todo está bajo control',
         'Lunes a las 9:01',
+        'Mi primera noche cubriendo el turno',
+        'La receta decía a fuego lento',
       ],
     },
   },
   {
     id: 'snail-race',
+    description: {
+      en: 'A snail approaching the finish flag',
+      es: 'Un caracol se acerca a la meta',
+    },
     art: (
       <>
         <rect width="400" height="300" fill="#bfe8a8" />
@@ -148,17 +169,25 @@ export const SCENES: Scene[] = [
         'Me running late but confident',
         'The queue at the post office',
         'My motivation on a Sunday',
+        'My parcel is out for delivery',
+        'Me heading to a 7 am class',
       ],
       es: [
         'Mi descarga al 99 %',
         'Yo llegando tarde pero seguro',
         'La cola de correos',
         'Mi motivación un domingo',
+        'Mi paquete ya está en reparto',
+        'Yo camino de clase a las siete',
       ],
     },
   },
   {
     id: 'cat-screen',
+    description: {
+      en: 'A startled cat looks at a falling graph',
+      es: 'Un gato sorprendido ante una gráfica que cae',
+    },
     art: (
       <>
         <rect width="400" height="300" fill="#2b2d42" />
@@ -194,17 +223,22 @@ export const SCENES: Scene[] = [
         'The stock I bought yesterday',
         'Me reading my own code from last year',
         'When the group chat has 200 new messages',
+        'My savings after a trip to the vet',
+        'The market for empty boxes just crashed',
       ],
       es: [
         'Cuando miras el banco después del finde',
         'Las acciones que compré ayer',
         'Yo leyendo mi código del año pasado',
         'Cuando el grupo tiene 200 mensajes nuevos',
+        'Mis ahorros tras ir al veterinario',
+        'Se hunde el mercado de cajas vacías',
       ],
     },
   },
   {
     id: 'robot-plant',
+    description: { en: 'A robot tends to a tiny plant', es: 'Un robot cuida una planta diminuta' },
     art: (
       <>
         <rect width="400" height="300" fill="#d7f0ff" />
@@ -242,17 +276,25 @@ export const SCENES: Scene[] = [
         'The AI trying to understand feelings',
         'Me watering the plant I already watered',
         'New hobby: day two',
+        'New intern / Head of agriculture',
+        'Have you tried turning it toward the sun?',
       ],
       es: [
         'Día 1 siendo un adulto responsable',
         'La IA intentando entender los sentimientos',
         'Yo regando la planta que ya regué',
         'Nuevo hobby: día dos',
+        'Becario nuevo / Director de agricultura',
+        '¿Has probado a ponerla al sol?',
       ],
     },
   },
   {
     id: 'ghost-doorbell',
+    description: {
+      en: 'A smiling ghost at a doorbell',
+      es: 'Un fantasma sonriente junto a un timbre',
+    },
     art: (
       <>
         <rect width="400" height="300" fill="#3a3355" />
@@ -283,17 +325,25 @@ export const SCENES: Scene[] = [
         'Me after ignoring messages for a month',
         'Delivery says “left at the door”',
         'Trick or treat? It is March',
+        'My last unread email found my address',
+        'I was told to come in spirit',
       ],
       es: [
         'Cuando vas a la fiesta a la que nadie te invitó',
         'Yo tras ignorar mensajes un mes',
         'El repartidor: “dejado en la puerta”',
         '¿Truco o trato? Es marzo',
+        'El último correo sin leer sabe dónde vivo',
+        'Dijeron que viniera en espíritu',
       ],
     },
   },
   {
     id: 'penguin-ice',
+    description: {
+      en: 'A penguin balances on a tiny ice floe',
+      es: 'Un pingüino sobre un pequeño témpano',
+    },
     art: (
       <>
         <rect width="400" height="300" fill="#a8dadc" />
@@ -312,17 +362,25 @@ export const SCENES: Scene[] = [
         'Me after saying “I’ll just check one email”',
         'The last slice of pizza, alone and proud',
         'Working from home: the commute',
+        'The balcony in the rental listing',
+        'Finally got my own place',
       ],
       es: [
         'Mi espacio personal en el tren de la mañana',
         'Yo tras decir “solo miro un correo”',
         'La última porción de pizza, sola y orgullosa',
         'Teletrabajo: el trayecto',
+        'El balcón del anuncio de alquiler',
+        'Por fin vivo solo',
       ],
     },
   },
   {
     id: 'dog-chef',
+    description: {
+      en: 'A dog in a chef hat at the counter',
+      es: 'Un perro con gorro de chef en la cocina',
+    },
     art: (
       <>
         <rect width="400" height="300" fill="#fff1e6" />
@@ -346,12 +404,234 @@ export const SCENES: Scene[] = [
         'Me after one cooking video',
         'Dinner is served: cereal',
         'Chef’s special: whatever was in the fridge',
+        'The secret ingredient was on the floor',
+        'I ate the evidence / And the garnish',
       ],
       es: [
         'Siguiendo la receta al pie de la letra (me salté seis pasos)',
         'Yo después de ver un vídeo de cocina',
         'La cena está servida: cereales',
         'Especialidad del chef: lo que había en la nevera',
+        'El ingrediente secreto estaba en el suelo',
+        'Me comí las pruebas / Y la guarnición',
+      ],
+    },
+  },
+  {
+    id: 'moon-delivery',
+    description: {
+      en: 'An astronaut finds a pizza box on a tiny moon',
+      es: 'Un astronauta encuentra una caja de pizza en una luna diminuta',
+    },
+    art: (
+      <g stroke={ink} strokeWidth={4} strokeLinejoin="round">
+        <rect width="400" height="300" fill="#26234c" />
+        <g fill="#fff2b0" stroke="none">
+          {[
+            [30, 90],
+            [80, 40],
+            [181, 63],
+            [228, 95],
+            [320, 182],
+            [270, 40],
+            [357, 105],
+            [78, 168],
+            [202, 166],
+          ].map(([x, y], i) => (
+            <path
+              key={i}
+              transform={`translate(${x} ${y})`}
+              d="M0 -7L2 -2 7 0 2 2 0 7 -2 2 -7 0 -2 -2Z"
+            />
+          ))}
+        </g>
+        <circle cx="308" cy="79" r="36" fill="#fb8b77" />
+        <ellipse
+          cx="308"
+          cy="79"
+          rx="61"
+          ry="10"
+          transform="rotate(-22 308 79)"
+          fill="none"
+          stroke="#ffd99d"
+          strokeWidth="7"
+        />
+        <ellipse cx="204" cy="332" rx="241" ry="135" fill="#c5c6e8" />
+        <ellipse cx="76" cy="246" rx="32" ry="10" fill="#8589b8" />
+        <ellipse cx="332" cy="259" rx="44" ry="13" fill="#8589b8" />
+        <path d="M106 204v-42q0-30 32-30t32 30v42h-25l-7-22-6 22z" fill="#faf6e9" />
+        <circle cx="138" cy="110" r="48" fill="#faf6e9" />
+        <rect x="106" y="87" width="72" height="51" rx="23" fill="#f1ae69" />
+        {face(144, 111, 'shock')}
+        <path d="M115 154h46v16h-46z" fill="#58b9cb" />
+        <path d="M201 211l34-36h69l-24 36z" fill="#fef0c8" />
+        <path d="M201 211h79l24-36v14l-24 37h-79z" fill="#ff6954" />
+        <ellipse cx="254" cy="193" rx="20" ry="10" fill="#ffc549" />
+        <path d="M245 190h6m8 6h5" stroke="#d34240" />
+      </g>
+    ),
+    captions: {
+      en: [
+        'Free delivery / Some restrictions apply',
+        'I asked for extra space',
+        'When the address says third rock',
+        'Nobody tipped me for the return trip',
+        'I forgot the garlic bread',
+        'Thirty minutes or one light year',
+      ],
+      es: [
+        'Envío gratis / Consulta las condiciones',
+        'Pedí un poco más de espacio',
+        'Cuando la dirección dice tercer planeta',
+        'Ni una propina para el viaje de vuelta',
+        'Se me olvidó el pan de ajo',
+        'Treinta minutos o un año luz',
+      ],
+    },
+  },
+  {
+    id: 'balloon-cactus',
+    description: {
+      en: 'A spiky cactus holds a single red balloon',
+      es: 'Un cactus lleno de espinas sujeta un globo rojo',
+    },
+    art: (
+      <g stroke={ink} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round">
+        <rect width="400" height="300" fill="#ffe5aa" />
+        <circle cx="63" cy="83" r="33" fill="#ffbb65" stroke="none" />
+        <path d="M0 204q89-54 205 0t195-15v111H0Z" fill="#eab272" stroke="none" />
+        <path
+          d="M125 204V94a26 26 0 0152 0v55q25 0 25-22a13 13 0 0126 0q1 48-51 49v28z"
+          fill="#70c69a"
+        />
+        <path
+          d="M123 94l-12-9m14 43-15 2m25-56-8-12m33 6 8-12m9 40 14-7m-13 34 12-4m9 24-9-5m37 5 10 5"
+          fill="none"
+        />
+        {face(151, 115, 'worry')}
+        <path d="M104 194h92l-13 53h-66z" fill="#dc684b" />
+        <path d="M100 185h100v19H100z" fill="#ff9674" />
+        <path d="M215 133q28-30 48 2t31-15" fill="none" strokeWidth="3" />
+        <path d="M293 118l-7 11h15z" fill="#ed4757" />
+        <ellipse cx="294" cy="79" rx="36" ry="44" fill="#ed4757" />
+        <path d="M272 74q0-15 13-21" fill="none" stroke="#fff1ed" strokeWidth="7" />
+      </g>
+    ),
+    captions: {
+      en: [
+        'My only task at the birthday party',
+        'The group asked me to hold the budget',
+        'Me with a secret for five minutes',
+        'This friendship has boundaries',
+        'I am one sneeze away',
+        'When someone hands me a newborn',
+      ],
+      es: [
+        'Mi única tarea en el cumpleaños',
+        'Me dejaron a cargo del presupuesto',
+        'Yo con un secreto durante cinco minutos',
+        'Esta amistad tiene límites',
+        'Estoy a un estornudo del desastre',
+        'Cuando me dejan al bebé en brazos',
+      ],
+    },
+  },
+  {
+    id: 'rain-cloud',
+    description: {
+      en: 'One small rain cloud follows a duck on a sunny day',
+      es: 'Una pequeña nube descarga lluvia sobre un pato en un día soleado',
+    },
+    art: (
+      <g stroke={ink} strokeWidth={4} strokeLinejoin="round" strokeLinecap="round">
+        <rect width="400" height="300" fill="#a2e3eb" />
+        <circle cx="315" cy="99" r="40" fill="#ffd151" />
+        {face(315, 100, 'smug')}
+        <path d="M0 211q99-45 202-8t198-12v109H0Z" fill="#82c996" />
+        <ellipse cx="152" cy="231" rx="113" ry="19" fill="#69b7e7" />
+        <path d="M75 186q50 14 82-6q38-27 56 18q-7 44-86 27q-36-5-52-39Z" fill="#ffca45" />
+        <path d="M105 196q25-4 42 7q-20 23-42-7Z" fill="#f7a83d" />
+        <circle cx="185" cy="164" r="32" fill="#ffca45" />
+        <path d="M211 162l27 10-28 7Z" fill="#ff854e" />
+        <circle cx="192" cy="160" r="4" fill={ink} />
+        <path
+          d="M76 90a23 23 0 018-45a34 34 0 0163-5a25 25 0 0143 12a20 20 0 014 38Z"
+          fill="#797ca4"
+        />
+        <path
+          d="M90 105l-9 20m34-15-9 20m30-26-8 20m36-19-9 19m34-21-6 14m-82 24-10 22m39-24-9 22m24-22-6 14"
+          stroke="#3676bb"
+          strokeWidth="6"
+        />
+      </g>
+    ),
+    captions: {
+      en: [
+        'My forecast was very specific',
+        'First day of my holiday',
+        'Everyone else got the free trial',
+        'I just washed my feathers',
+        'When I hang out the laundry',
+        'My personal cooling system',
+      ],
+      es: [
+        'Mi pronóstico era muy específico',
+        'Primer día de vacaciones',
+        'Los demás tenían la prueba gratis',
+        'Me acabo de lavar las plumas',
+        'Justo cuando tiendo la ropa',
+        'Mi sistema de refrigeración personal',
+      ],
+    },
+  },
+  {
+    id: 'tiny-trophy',
+    description: {
+      en: 'A huge bear examines a tiny gold trophy',
+      es: 'Un oso enorme examina un trofeo de oro diminuto',
+    },
+    art: (
+      <g stroke={ink} strokeWidth={4} strokeLinejoin="round">
+        <rect width="400" height="300" fill="#cbb7ef" />
+        <path d="M0 0h110l90 181L280 0h120L249 259h-94Z" fill="#e5d6ff" stroke="none" />
+        <ellipse cx="164" cy="272" rx="119" ry="116" fill="#a76b53" />
+        {[91, 235].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy="91" r="27" fill="#a76b53" />
+            <circle cx={x} cy="91" r="13" fill="#f4b99e" />
+          </g>
+        ))}
+        <ellipse cx="163" cy="135" rx="91" ry="71" fill="#ae735a" />
+        <ellipse cx="182" cy="157" rx="37" ry="30" fill="#ffdbb7" />
+        <path d="M170 143q14-7 26 0l-12 11zM184 155v11" fill={ink} />
+        <path d="M136 114l22 4m51 0 17-5" />
+        <circle cx="151" cy="128" r="4" />
+        <circle cx="216" cy="128" r="4" />
+        <ellipse cx="290" cy="212" rx="60" ry="28" fill="#ae735a" />
+        <path
+          d="M280 151h24q0 17-9 19v9h10v6h-26v-6h10v-9q-9-2-9-19Z"
+          fill="#ffcf40"
+          strokeWidth="3"
+        />
+        <path d="M271 144l-8-9m29 4v-16m21 21 9-9" stroke="#fff" strokeWidth="6" />
+      </g>
+    ),
+    captions: {
+      en: [
+        'My annual bonus arrived',
+        'Three years of work / One icon',
+        'The prize looked bigger online',
+        'My team won the travel size',
+        'I came first in a very small town',
+        'When they say a little recognition',
+      ],
+      es: [
+        'Ya llegó mi prima anual',
+        'Tres años de trabajo / Un icono',
+        'El premio parecía más grande en internet',
+        'Ganamos la versión de viaje',
+        'Quedé primero en un pueblo muy pequeño',
+        'Dijeron que me darían un poco de reconocimiento',
       ],
     },
   },

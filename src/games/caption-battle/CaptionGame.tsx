@@ -41,38 +41,55 @@ interface Settings {
 
 const CAPTION_SECONDS = 75;
 
-/** Splits a caption into up to four short lines; a slash puts text at the top and the bottom. */
-function lines(text: string): { top: string[]; bottom: string[] } {
-  const wrap = (t: string) => {
-    const out: string[] = [];
-    let cur = '';
-    for (const w of t.trim().split(/\s+/)) {
-      if ((cur + ' ' + w).trim().length > 22 && cur) {
-        out.push(cur);
-        cur = w;
-      } else cur = (cur + ' ' + w).trim();
+/** Wrap the full caption, even if a single word is longer than a line. */
+export function lines(text: string) {
+  const wrap = (value: string) => {
+    const rows: string[] = [];
+    let remaining = Array.from(value.trim());
+    while (remaining.length > 22) {
+      const space = remaining.slice(0, 23).lastIndexOf(' ');
+      const end = space >= 12 ? space : 22;
+      rows.push(remaining.slice(0, end).join('').trim());
+      remaining = remaining.slice(end);
+      if (remaining[0] === ' ') remaining.shift();
     }
-    if (cur) out.push(cur);
-    return out.slice(0, 3);
+    if (remaining.length) rows.push(remaining.join(''));
+    return rows;
   };
-  const [a, b] = text.split(' / ');
-  return b !== undefined
-    ? { top: wrap(a ?? ''), bottom: wrap(b) }
-    : { top: [], bottom: wrap(text) };
+  const split = text.indexOf(' / ');
+  return split < 0
+    ? { top: [], bottom: wrap(text) }
+    : { top: wrap(text.slice(0, split)), bottom: wrap(text.slice(split + 3)) };
 }
-
-export function Meme({ scene, caption, label }: { scene: string; caption: string; label: string }) {
+export function Meme({
+  scene,
+  caption,
+  label,
+  lang,
+}: {
+  scene: string;
+  caption: string;
+  label: string;
+  lang: 'en' | 'es';
+}) {
   const { top, bottom } = lines(caption.toUpperCase());
   return (
     <svg
       viewBox="0 0 400 300"
       className={styles.meme}
       role="img"
-      aria-label={`${label}: ${caption}`}
+      aria-label={[label, sceneOf(scene).description[lang], caption].filter(Boolean).join(' · ')}
     >
       {sceneOf(scene).art}
       {top.map((l, i) => (
-        <text key={`t${i}`} x="200" y={34 + i * 30} className={styles.memeText}>
+        <text
+          key={`t${i}`}
+          x="200"
+          y={34 + i * 30}
+          className={styles.memeText}
+          textLength={Array.from(l).length > 18 ? 370 : undefined}
+          lengthAdjust="spacingAndGlyphs"
+        >
           {l}
         </text>
       ))}
@@ -82,6 +99,8 @@ export function Meme({ scene, caption, label }: { scene: string; caption: string
           x="200"
           y={286 - (bottom.length - 1 - i) * 30}
           className={styles.memeText}
+          textLength={Array.from(l).length > 18 ? 370 : undefined}
+          lengthAdjust="spacingAndGlyphs"
         >
           {l}
         </text>
@@ -379,7 +398,12 @@ export function CaptionGame({
         <div className={styles.gallery}>
           {r.captions.map((c, i) => (
             <figure key={i} className={styles.card} data-best={rs[i] === best}>
-              <Meme scene={r.scene} caption={c ?? ''} label={s.players[i]!.name} />
+              <Meme
+                lang={locale === 'es' ? 'es' : 'en'}
+                scene={r.scene}
+                caption={c ?? ''}
+                label={s.players[i]!.name}
+              />
               <figcaption>
                 <strong>{s.players[i]!.name}</strong> · {rs[i]} ★{rs[i] === best ? ` 🏆` : ''}
               </figcaption>
@@ -430,7 +454,12 @@ export function CaptionGame({
           <span>{t('results.title', { n: s.history.length, of: s.rounds })}</span>
           <span data-low={left <= 10}>⏱ {left}</span>
         </div>
-        <Meme scene={r.scene} caption={draft} label={t('play.preview')} />
+        <Meme
+          lang={locale === 'es' ? 'es' : 'en'}
+          scene={r.scene}
+          caption={draft}
+          label={t('play.preview')}
+        />
         <input
           className={`input ${styles.captionIn}`}
           value={draft}
@@ -461,7 +490,12 @@ export function CaptionGame({
         {r.captions.map((c, i) =>
           i === seat ? null : (
             <figure key={i} className={styles.card}>
-              <Meme scene={r.scene} caption={c ?? ''} label={t('play.meme')} />
+              <Meme
+                lang={locale === 'es' ? 'es' : 'en'}
+                scene={r.scene}
+                caption={c ?? ''}
+                label={t('play.meme')}
+              />
               <div className={styles.stars} role="radiogroup" aria-label={t('play.rate')}>
                 {[1, 2, 3, 4, 5].map((k) => (
                   <button

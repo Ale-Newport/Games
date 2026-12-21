@@ -5,7 +5,7 @@ bot caption is original), for up to four people on one device plus bots.
 
 | File                    | Role                                                                |
 | ----------------------- | ------------------------------------------------------------------- |
-| `scenes.tsx`            | 8 illustrated scenes with English and Spanish bot captions          |
+| `scenes.tsx`            | 12 illustrated scenes with 72 captions per language                 |
 | `engine.ts`             | Pure rules: rounds, captions, 1–5 star ratings, bonus, totals       |
 | `CaptionGame.tsx` + CSS | Lobby, hand-overs, captioning with preview, rating, gallery, podium |
 | `ai-adapter.ts`         | One-round environment (choose a caption) and agents                 |

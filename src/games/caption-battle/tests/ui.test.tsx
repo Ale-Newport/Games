@@ -1,3 +1,4 @@
+import { lines, Meme } from '../CaptionGame';
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -24,4 +25,14 @@ describe('Caption Battle UI', () => {
     fireEvent.click(screen.getByTestId('cb-rate-submit'));
     expect(screen.getByTestId('cb-results').textContent).toContain('★');
   });
+});
+
+it('wraps long captions without losing the ending and describes the artwork', () => {
+  const text = 'A'.repeat(90);
+  const { bottom } = lines(text);
+  expect(bottom.join('')).toBe(text);
+  expect(bottom.every((row) => row.length <= 22)).toBe(true);
+  expect(lines('TOP / MID / END').bottom).toEqual(['MID / END']);
+  render(<Meme scene="moon-delivery" caption="Hola" label="Vista" lang="es" />);
+  expect(screen.getByRole('img').getAttribute('aria-label')).toContain('astronauta');
 });
