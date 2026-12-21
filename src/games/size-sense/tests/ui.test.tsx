@@ -71,3 +71,42 @@ describe('Size Sense UI', () => {
     expect(again.calls.results[0]).toMatchObject({ mode: 'endless:normal' });
   });
 });
+
+it('stores exact metres across unit changes and independent endless runs', async () => {
+  const first = createTestServices();
+  const el = (id: string) => screen.getByTestId('ss-' + id);
+  const click = (id: string) => fireEvent.click(el(id));
+  const view = render(<Game services={first.services} />);
+  await screen.findByTestId('ss-daily');
+  click('daily');
+  fireEvent.keyDown(el('stage'), { key: 'ArrowUp', shiftKey: true });
+  const metres = el('guess-m').textContent;
+  click('pause');
+  click('units-imperial');
+  click('endless');
+  click('lock');
+  const ratio = el('ratio').textContent;
+  click('pause');
+  click('diff-hard');
+  click('endless');
+  fireEvent.change(el('slider'), { target: { value: '723' } });
+  view.unmount();
+  const second = createTestServices({}, first.getSaved());
+  render(<Game services={second.services} />);
+  await screen.findByTestId('ss-resume');
+  click('endless');
+  expect((el('slider') as HTMLInputElement).value).toBe('723');
+  click('end');
+  click('daily');
+  expect(el('guess-m').textContent).toBe(metres);
+  for (let i = 0; i < 5; i++) {
+    click('lock');
+    click('next');
+  }
+  click('menu-btn');
+  click('resume');
+  expect(el('ratio').textContent).toBe(ratio);
+  click('end');
+  expect(second.calls.results.map((r) => r.mode)).toEqual(['daily', 'endless:normal']);
+  expect(second.getSaved()).toMatchObject({ session: null, record: { rounds: 6 } });
+});

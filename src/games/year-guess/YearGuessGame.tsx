@@ -1,3 +1,6 @@
+import { runs, switchRun } from '../shared/daily/runs';
+import { ResumeRuns } from '../shared/daily/ResumeRuns';
+import { useDraftCheckpoint } from '../shared/daily/useDraftCheckpoint';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Year Guess screens: menu (daily, endless with difficulty, era and topic, resume, record), play
@@ -5,15 +8,7 @@ import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
  * tolerance, source) and results (a timeline of every guess against the truth).
  */
 import { copyResult } from '../../app/copy-result';
-import {
-  BarChart3,
-  CalendarDays,
-  Copy,
-  Infinity as InfinityIcon,
-  Lock,
-  Play,
-  RotateCcw,
-} from 'lucide-react';
+import { BarChart3, CalendarDays, Copy, Infinity as InfinityIcon, Lock, Play } from 'lucide-react';
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
@@ -37,6 +32,7 @@ import {
   guess,
   halfLife,
   isSession,
+  isYear,
   MAX_YEAR,
   MIN_YEAR,
   newDaily,
@@ -63,8 +59,10 @@ interface Tally {
   sum: number;
   exact: number;
 }
+type SavedRun = Session & { entry?: { draft: number; typed: string } };
 interface Saved {
-  session: Session | null;
+  session: SavedRun | null;
+  paused?: SavedRun[];
   daily: { [day: string]: number };
   seen: number[];
   difficulty: Difficulty;
@@ -72,6 +70,10 @@ interface Saved {
   topic: Topic;
   record: Tally;
 }
+const sameSettings = (a: Session, b: Pick<Session, 'difficulty' | 'topic' | 'era'>) =>
+  a.difficulty === b.difficulty && a.topic === b.topic && a.era === b.era;
+const endlessRun = (saved: Saved) =>
+  runs(saved).find((s) => s.mode === 'endless' && sameSettings(s, saved));
 const EMPTY: Saved = {
   session: null,
   daily: {},
@@ -127,7 +129,13 @@ export function YearGuessGame({ services }: GameProps) {
     let alive = true;
     void slot.load().then((d) => {
       if (!alive) return;
-      if (d) setSaved(d);
+      if (d)
+        setSaved({
+          ...d,
+          paused: Array.isArray(d.paused)
+            ? d.paused.filter((s) => isSession(s) && s.status === 'playing')
+            : [],
+        });
       setLoaded(true);
     });
     return () => {
@@ -136,12 +144,19 @@ export function YearGuessGame({ services }: GameProps) {
   }, [slot]);
 
   const persist = (patch: Partial<Saved>) => {
-    const n = { ...savedRef.current, ...patch };
+    const n = {
+      ...savedRef.current,
+      ...patch,
+      ...(patch.session !== undefined
+        ? switchRun(savedRef.current, patch.session, today, sameSettings)
+        : {}),
+    };
     savedRef.current = n;
     setSaved(n);
     void slot.save(n);
   };
 
+  const checkpoint = useDraftCheckpoint<SavedRun>((run) => persist({ session: run }));
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!data || !loaded)
     return (
@@ -152,27 +167,32 @@ export function YearGuessGame({ services }: GameProps) {
 
   const fmtYear = (y: number) =>
     y < 0 ? t('year.bc', { y: -y }) : y < 1000 ? t('year.ad', { y }) : String(y);
-  const begin = (s: Session) => {
+  const begin = (run: SavedRun) => {
+    checkpoint.cancel();
+    const { entry, ...s } = run;
     setSession(s);
     const r = current(s);
-    setDraft(r.guess ?? START);
-    draftRef.current = r.guess ?? START;
-    setTyped('');
+    const y = r.guess ?? (entry && isYear(entry.draft) ? entry.draft : START);
+    setDraft(y);
+    draftRef.current = y;
+    setTyped(r.guess === null && typeof entry?.typed === 'string' ? entry.typed : '');
     setInvalid(false);
     setCopied(false);
     setView('play');
-    persist({ session: s });
+    persist({ session: run });
   };
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
   const startDaily = () => {
-    const r = saved.session;
-    if (r && r.mode === 'daily' && r.day === today && r.status === 'playing') return begin(r);
-    begin(newDaily(data, today));
+    const r = runs(saved).find((s) => s.mode === 'daily' && s.day === today);
+    begin(r ?? newDaily(data, today));
   };
   const startEndless = () => {
     const { difficulty, era, topic, seen } = savedRef.current;
-    begin(newEndless(data, seedFor(), difficulty, era, topic, new Set(seen)));
+    begin(
+      endlessRun(savedRef.current) ??
+        newEndless(data, seedFor(), difficulty, era, topic, new Set(seen)),
+    );
   };
   const copy = (text: string) =>
     void copyResult(
@@ -193,7 +213,7 @@ export function YearGuessGame({ services }: GameProps) {
         copied={copied}
         onDaily={startDaily}
         onEndless={startEndless}
-        onResume={() => saved.session && begin(saved.session)}
+        onResume={begin}
         onPick={persist}
         onShare={copy}
       />
@@ -283,7 +303,6 @@ export function YearGuessGame({ services }: GameProps) {
               type="button"
               className="btn"
               onClick={() => {
-                persist({ session: null });
                 setView('menu');
               }}
               data-testid="yg-menu-btn"
@@ -302,6 +321,7 @@ export function YearGuessGame({ services }: GameProps) {
   const description = e.description[lang];
 
   const setYear = (y: number) => {
+    checkpoint.queue({ ...session, entry: { draft: y, typed: '' } });
     draftRef.current = y;
     setDraft(y);
     setTyped('');
@@ -352,6 +372,7 @@ export function YearGuessGame({ services }: GameProps) {
         if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
       }
     }
+    checkpoint.cancel();
     persist({ session: s, record, seen, daily });
   };
   const onNext = () => {
@@ -359,6 +380,7 @@ export function YearGuessGame({ services }: GameProps) {
     begin(next(session, data, new Set(savedRef.current.seen)));
   };
   const onEnd = () => {
+    checkpoint.cancel();
     const s = finish(session);
     if (s.count > 0)
       servicesRef.current.recordResult({
@@ -462,6 +484,19 @@ export function YearGuessGame({ services }: GameProps) {
               >
                 {session.status === 'done' ? t('play.results') : t('play.next')}
               </button>
+              {session.status === 'playing' && (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    checkpoint.flush();
+                    setView('menu');
+                  }}
+                  data-testid="yg-pause"
+                >
+                  {t('play.pause')}
+                </button>
+              )}
               {session.mode === 'endless' && (
                 <button type="button" className="btn" onClick={onEnd} data-testid="yg-end">
                   {t('play.end')}
@@ -492,6 +527,10 @@ export function YearGuessGame({ services }: GameProps) {
                 placeholder={t('play.typeHint')}
                 value={typed}
                 onChange={(ev) => {
+                  checkpoint.queue({
+                    ...session,
+                    entry: { typed: ev.target.value, draft: draftRef.current },
+                  });
                   setTyped(ev.target.value);
                   setInvalid(false);
                 }}
@@ -514,6 +553,19 @@ export function YearGuessGame({ services }: GameProps) {
                 <Lock size={16} /> {t('play.submit')} ·{' '}
                 {fmtYear(typed.trim() ? (parseYear(typed) ?? draft) : draft)}
               </button>
+              {session.status === 'playing' && (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    checkpoint.flush();
+                    setView('menu');
+                  }}
+                  data-testid="yg-pause"
+                >
+                  {t('play.pause')}
+                </button>
+              )}
               {session.mode === 'endless' && (
                 <button type="button" className="btn" onClick={onEnd} data-testid="yg-end">
                   {t('play.end')}
@@ -544,14 +596,12 @@ function Menu({
   copied: boolean;
   onDaily: () => void;
   onEndless: () => void;
-  onResume: () => void;
+  onResume: (run: SavedRun) => void;
   onPick: (p: Partial<Saved>) => void;
   onShare: (text: string) => void;
 }) {
   const r = saved.record;
   const done = saved.daily[today];
-  const s = saved.session;
-  const resumable = s?.status === 'playing' && !(s.mode === 'daily' && s.day !== today) ? s : null;
   return (
     <div className={shared.menu}>
       <div className={shared.menuCard} data-testid="yg-menu">
@@ -560,28 +610,23 @@ function Menu({
           <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
-        {resumable && (
-          <button
-            type="button"
-            className={`btn ${shared.resume}`}
-            onClick={onResume}
-            data-testid="yg-resume"
-          >
-            <RotateCcw size={16} />
-            <span>
-              {t('menu.resume')}
-              <small>
-                {t('menu.resumeHint', {
-                  mode:
-                    resumable.mode === 'daily'
-                      ? t('play.daily', { n: resumable.day + 1 })
-                      : t(`diff.${resumable.difficulty}`),
-                  n: resumable.count + 1,
-                })}
-              </small>
-            </span>
-          </button>
-        )}
+        <ResumeRuns<SavedRun>
+          t={t}
+          prefix="yg"
+          saved={saved}
+          today={today}
+          onResume={onResume}
+          awaiting={awaiting}
+          describe={(run) =>
+            run.mode === 'daily'
+              ? t('play.daily', { n: run.day + 1 })
+              : t('play.endless', {
+                  difficulty: t('diff.' + run.difficulty),
+                  era: t('era.' + run.era),
+                  topic: t('topic.' + run.topic),
+                })
+          }
+        />
         <section className={styles.modeCard}>
           <h3>
             <CalendarDays size={18} /> {t('menu.daily', { n: today + 1 })}
@@ -671,7 +716,7 @@ function Menu({
             onClick={onEndless}
             data-testid="yg-endless"
           >
-            <Play size={16} /> {t('menu.start')}
+            <Play size={16} /> {t(endlessRun(saved) ? 'menu.resume' : 'menu.start')}
           </button>
         </section>
         <section className={styles.modeCard} data-testid="yg-record">

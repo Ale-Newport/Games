@@ -1,4 +1,4 @@
-interface TimedRun {
+export interface TimedRun {
   mode: 'daily' | 'endless';
   day: number;
   status: 'playing' | 'done';

@@ -67,3 +67,46 @@ describe('Year Guess UI', () => {
     expect(again.calls.results[0]).toMatchObject({ mode: 'endless:normal' });
   });
 });
+
+it('preserves typed years, timeline position and locked events when switching games', async () => {
+  const first = createTestServices();
+  const el = (id: string) => screen.getByTestId('yg-' + id);
+  const click = (id: string) => fireEvent.click(el(id));
+  const view = render(<Game services={first.services} />);
+  await screen.findByTestId('yg-daily');
+  click('daily');
+  click('nudge--100');
+  const pos = el('slider').getAttribute('aria-valuenow');
+  fireEvent.change(el('typed'), { target: { value: '44 a. C.' } });
+  click('pause');
+  click('endless');
+  click('lock');
+  const answer = el('answer').textContent;
+  click('pause');
+  click('diff-hard');
+  click('endless');
+  fireEvent.change(el('typed'), { target: { value: '0' } });
+  fireEvent(window, new Event('pagehide'));
+  view.unmount();
+  const second = createTestServices({ locale: 'es' }, first.getSaved());
+  render(<Game services={second.services} />);
+  await screen.findByTestId('yg-resume');
+  click('resume');
+  expect((el('typed') as HTMLInputElement).value).toBe('0');
+  click('lock');
+  expect(screen.getByRole('alert')).toBeTruthy();
+  click('end');
+  click('daily');
+  expect(el('slider').getAttribute('aria-valuenow')).toBe(pos);
+  expect((el('typed') as HTMLInputElement).value).toBe('44 a. C.');
+  for (let i = 0; i < 5; i++) {
+    click('lock');
+    click('next');
+  }
+  click('menu-btn');
+  click('resume');
+  expect(el('answer').textContent?.match(/\d+/)?.[0]).toBe(answer?.match(/\d+/)?.[0]);
+  click('end');
+  expect(second.calls.results.map((r) => r.mode)).toEqual(['daily', 'endless:normal']);
+  expect(second.getSaved()).toMatchObject({ session: null, record: { rounds: 6 } });
+});
