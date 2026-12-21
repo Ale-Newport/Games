@@ -1,3 +1,4 @@
+import { PUZZLES } from '../../../src/games/theme-strands/puzzles';
 import { expect, test } from '@playwright/test';
 import { expectNoHorizontalOverflow, freshStart, screenshot } from '../helpers';
 
@@ -17,4 +18,33 @@ test('Theme Strands: drag a theme word through the grid', async ({ page }) => {
   await expect(page.getByTestId('ts-count')).toContainText('1 of');
   await expectNoHorizontalOverflow(page);
   await screenshot(page, 'theme-strands');
+});
+
+test('plays an invited Spanish board, copies a spoiler-free link and resumes an English save', async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  await freshStart(page, '/game/theme-strands?board=es-9');
+  const el = (id: string) => page.getByTestId('ts-' + id);
+  await el('pick-en-desserts').click();
+  await el('menu-btn').click();
+  await el('invite').click();
+  const puzzle = PUZZLES.find((p) => p.id === 'es-aeropuerto')!;
+  await expect(el('clue')).toHaveText(puzzle.clue);
+  for (const path of Object.values(puzzle.paths)) {
+    for (const cell of [...path, path.at(-1)!]) await el('cell-' + cell).click();
+  }
+  await el('share').getByRole('button', { name: 'Copy challenge' }).click();
+  const result = await page.getByLabel('Result', { exact: true }).inputValue();
+  expect(result).toContain('#/game/theme-strands?board=es-9');
+  expect(result.toUpperCase()).not.toContain(puzzle.spangram);
+  await expectNoHorizontalOverflow(page);
+  await screenshot(page, 'strands-shared');
+  await el('next').click();
+  await el('menu-btn').click();
+  await el('resume').click();
+  await expect(el('clue')).toHaveText('Sweet tooth');
 });

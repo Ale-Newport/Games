@@ -7,6 +7,8 @@ import {
   ROWS,
   adjacent,
   answers,
+  boardCode,
+  sharedBoard,
   dailyPuzzle,
   puzzlesFor,
   letterAt,
@@ -155,4 +157,14 @@ it('never crosses a diagonal in any generated solution', () => {
       }
     }
   }
+});
+
+it('round trips every board without putting the answer in its URL', () => {
+  for (const puzzle of PUZZLES) {
+    const code = boardCode(puzzle);
+    expect(code).toMatch(/^(en|es)-[0-9]+$/);
+    expect(sharedBoard(code)).toBe(puzzle);
+  }
+  for (const invalid of ['en-0', 'es-25', 'en-0002', 'es-aeropuerto', 'de-1', undefined])
+    expect(sharedBoard(invalid)).toBeUndefined();
 });

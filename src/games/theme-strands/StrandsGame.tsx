@@ -5,8 +5,9 @@
  * letters (tap the last letter again to submit) or with the keyboard (arrows, Space, Enter,
  * Backspace).
  */
-import { copyResult } from '../../app/copy-result';
-import { Bot, CalendarDays, Copy, Lightbulb, RotateCcw } from 'lucide-react';
+import { gameLink } from '../../app/router';
+import { ShareResult } from '../../components/ShareResult';
+import { Bot, CalendarDays, Lightbulb, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { useLatest } from '../../core/game-engine/hooks';
 import type { GameServices } from '../../core/game-engine/types';
@@ -21,6 +22,8 @@ import {
   WORDS_PER_HINT,
   adjacent,
   answers,
+  boardCode,
+  sharedBoard,
   dailyPuzzle,
   gameNumber,
   isValidState,
@@ -76,7 +79,7 @@ export function StrandsGame({
       }),
     [services],
   );
-  const [mode, setMode] = useState<'menu' | 'play' | 'watch'>(
+  const [mode, setMode] = useState<'menu' | 'play' | 'watch' | 'friend'>(
     services.launchParams.mode === 'watch' ? 'watch' : 'menu',
   );
   const [lang, setLang] = useState<'en' | 'es'>(locale === 'es' ? 'es' : 'en');
@@ -87,7 +90,7 @@ export function StrandsGame({
   const [dragging, setDragging] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: SubmitResult; word: string } | null>(null);
   const [cursor, setCursor] = useState(0);
-  const [copied, setCopied] = useState(false);
+
   const stateRef = useRef<StrandsState | null>(null);
   /** Cells entered by dragging during the current press (a tap enters none). */
   const draggedRef = useRef(0);
@@ -125,13 +128,14 @@ export function StrandsGame({
     void slot.save(next);
   };
 
-  const start = (id: string, m: 'play' | 'watch', resume?: StrandsState) => {
+  const start = (id: string, m: 'play' | 'watch' | 'friend', resume?: StrandsState) => {
     const s = resume ?? newGame(puzzleById(id));
     setState(s);
     setMode(m);
     setTrace([]);
     setFeedback(null);
-    setCopied(false);
+    setCursor(0);
+    setDragging(false);
     if (m === 'play') persist({ state: s });
   };
 
@@ -192,7 +196,7 @@ export function StrandsGame({
   };
 
   const onDown = (cell: number, e: RPointerEvent) => {
-    if (mode !== 'play') return;
+    if (mode === 'watch') return;
     // Touch input captures the pointer on the first cell; release it so the drag reaches others.
     const el = e.target as Element;
     if (el.hasPointerCapture?.(e.pointerId)) el.releasePointerCapture(e.pointerId);
@@ -219,22 +223,25 @@ export function StrandsGame({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dragging]);
 
-  useKeyboard((e) => {
-    if (mode !== 'play' || !stateRef.current) return false;
-    const k = e.key;
-    const r = Math.floor(cursor / COLS);
-    const c = cursor % COLS;
-    if (k === 'ArrowRight') setCursor(r * COLS + Math.min(COLS - 1, c + 1));
-    else if (k === 'ArrowLeft') setCursor(r * COLS + Math.max(0, c - 1));
-    else if (k === 'ArrowDown') setCursor(Math.min(ROWS - 1, r + 1) * COLS + c);
-    else if (k === 'ArrowUp') setCursor(Math.max(0, r - 1) * COLS + c);
-    else if (k === ' ') extend(cursor);
-    else if (k === 'Enter') commit(traceRef.current);
-    else if (k === 'Backspace') setTrace((tr) => tr.slice(0, -1));
-    else if (k === 'Escape') setTrace([]);
-    else return false;
-    return true;
-  }, mode === 'play');
+  useKeyboard(
+    (e) => {
+      if (mode === 'watch' || !stateRef.current) return false;
+      const k = e.key;
+      const r = Math.floor(cursor / COLS);
+      const c = cursor % COLS;
+      if (k === 'ArrowRight') setCursor(r * COLS + Math.min(COLS - 1, c + 1));
+      else if (k === 'ArrowLeft') setCursor(r * COLS + Math.max(0, c - 1));
+      else if (k === 'ArrowDown') setCursor(Math.min(ROWS - 1, r + 1) * COLS + c);
+      else if (k === 'ArrowUp') setCursor(Math.max(0, r - 1) * COLS + c);
+      else if (k === ' ') extend(cursor);
+      else if (k === 'Enter') commit(traceRef.current);
+      else if (k === 'Backspace') setTrace((tr) => tr.slice(0, -1));
+      else if (k === 'Escape') setTrace([]);
+      else return false;
+      return true;
+    },
+    mode === 'play' || mode === 'friend',
+  );
 
   const hint = () => {
     const s = stateRef.current;
@@ -275,6 +282,7 @@ export function StrandsGame({
 
   // ---------------------------------------------------------------- menu
   if (mode === 'menu' || !state) {
+    const invited = sharedBoard(services.launchParams.board);
     const today = dailyPuzzle(lang, gameNumber());
     const resume = saved.state && saved.state.status === 'playing' ? saved.state : null;
     return (
@@ -282,6 +290,27 @@ export function StrandsGame({
         <div className={shared.menuCard}>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
           <p className="muted">{t('menu.subtitle')}</p>
+          {invited && (
+            <>
+              <button
+                type="button"
+                className="btn btn-primary"
+                data-testid="ts-invite"
+                onClick={() => {
+                  setLang(invited.lang);
+                  start(invited.id, 'friend');
+                }}
+              >
+                {locale === 'es' ? 'Jugar al reto compartido' : 'Play shared puzzle'} ·{' '}
+                {boardCode(invited).toUpperCase()}
+              </button>
+              <p className="muted">
+                {locale === 'es'
+                  ? 'Práctica sin cambiar la partida guardada ni los récords.'
+                  : 'Practise without changing your save or records.'}
+              </p>
+            </>
+          )}
           {resume && (
             <button
               type="button"
@@ -408,7 +437,7 @@ export function StrandsGame({
               key={c}
               className={styles.cell}
               data-state={state}
-              data-cursor={mode === 'play' && c === cursor}
+              data-cursor={mode !== 'watch' && c === cursor}
               onPointerDown={(e) => onDown(c, e)}
               onPointerEnter={() => {
                 if (!dragging) return;
@@ -452,7 +481,7 @@ export function StrandsGame({
             <Lightbulb size={16} /> {t('play.hint')} ({Math.min(s.progress, WORDS_PER_HINT)}/
             {WORDS_PER_HINT})
           </button>
-          {mode === 'play' && (
+          {mode !== 'watch' && (
             <button
               type="button"
               className="btn"
@@ -481,30 +510,28 @@ export function StrandsGame({
           <strong>{s.hintsUsed ? t('end.hints', { n: s.hintsUsed }) : t('end.perfect')}</strong>
           <p className={styles.share}>{shareLine(s)}</p>
           <div className={shared.menuActions}>
-            <button
-              type="button"
-              className="btn"
-              onClick={() =>
-                void copyResult(
-                  'theme-strands',
-                  `${t('title')} · “${p.clue}”\n${shareLine(s)}`,
-                ).then(
-                  () => setCopied(true),
-                  () => setCopied(false),
-                )
-              }
-              data-testid="ts-share"
-            >
-              <Copy size={16} /> {copied ? t('end.copied') : t('end.share')}
-            </button>
+            {mode !== 'watch' && (
+              <div data-testid="ts-share">
+                <ShareResult
+                  gameId="theme-strands"
+                  title={t('title') + ' · ' + boardCode(p).toUpperCase()}
+                  heading={s.hintsUsed ? t('end.hints', { n: s.hintsUsed }) : t('end.perfect')}
+                  lines={[shareLine(s)]}
+                  url={gameLink('theme-strands', { board: boardCode(p) })}
+                  locale={locale}
+                />
+              </div>
+            )}
             <button
               type="button"
               className="btn btn-primary"
               onClick={() => {
                 const list = puzzlesFor(p.lang);
                 start(
-                  list[(list.indexOf(p) + 1) % list.length]!.id,
-                  mode === 'watch' ? 'watch' : 'play',
+                  (mode === 'play'
+                    ? list.find((x) => x.id !== p.id && saved.results[x.id] === undefined)?.id
+                    : undefined) ?? list[(list.indexOf(p) + 1) % list.length]!.id,
+                  mode,
                 );
               }}
               data-testid="ts-next"

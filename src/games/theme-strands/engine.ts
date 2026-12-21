@@ -187,3 +187,13 @@ export function isValidState(v: unknown): v is StrandsState {
     (s.status === 'playing' || s.status === 'won')
   );
 }
+
+// Public codes use append-only language positions. Internal IDs often reveal the theme.
+export function boardCode(p: StrandsPuzzle) {
+  return p.lang + '-' + (puzzlesFor(p.lang).findIndex((x) => x.id === p.id) + 1);
+}
+export function sharedBoard(code: string | undefined) {
+  const match = /^(en|es)-([1-9]\d{0,2})$/.exec(code ?? '');
+  if (!match) return undefined;
+  return puzzlesFor(match[1] === 'es' ? 'es' : 'en')[Number(match[2]) - 1];
+}
