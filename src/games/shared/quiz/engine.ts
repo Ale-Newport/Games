@@ -172,6 +172,27 @@ function matches(it: QuizItem, key: string, lang: Lang): boolean {
   return it.keys[lang].includes(key) || it.keys[lang === 'en' ? 'es' : 'en'].includes(key);
 }
 
+/** Call after a hit from live typing. Waiting on a prefix keeps longer
+ * answers reachable, even when the shorter one is an accepted alias.
+ * A committed action (Enter, a tap or an AI choice) always scores directly.
+ */
+export function canExtendAnswer(q: Quiz, s: QuizState, text: string): boolean {
+  if (q.format !== 'type' && q.format !== 'map-type') return false;
+  const key = normalize(text);
+  if (!key) return false;
+  const open = q.items.filter((_, i) => !s.found[i]);
+  const exact = open.filter((it) => matches(it, key, s.lang));
+  const longer = (k: string) => k.length > key.length && k.startsWith(key);
+  // Saturn should score immediately in English but leave room for Saturno
+  // in Spanish. Repeated answers can match different sets of open rows.
+  return open.some((it) => {
+    if (longer(normalize(it.display[s.lang]))) return true;
+    return [...it.keys.en, ...it.keys.es].some(
+      (k) => longer(k) && (!exact.includes(it) || exact.some((hit) => !matches(hit, k, s.lang))),
+    );
+  });
+}
+
 /**
  * Typed text. Free formats accept any open item it matches; slideshows only the current item.
  * Returns the item found, or null (no penalty: typing continues, as on the original sites).

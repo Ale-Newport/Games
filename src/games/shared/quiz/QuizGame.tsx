@@ -18,6 +18,7 @@ import type { CountryTone } from '../world/WorldMap';
 import { flagUrl } from '../world/world';
 import {
   MAX_STRIKES,
+  canExtendAnswer,
   click,
   clickCountry,
   currentItem,
@@ -147,6 +148,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
   const [saved, setSaved] = useState<Saved>({ attempt: null, bests: {} });
   const [state, setStateRaw] = useState<QuizState | null>(null);
   const [typed, setTyped] = useState('');
+  const [confirmable, setConfirmable] = useState(false);
   const [flash, setFlash] = useState<{ index: number; ok: boolean } | null>(null);
   const [mapWrong, setMapWrong] = useState<string | null>(null);
   const stateRef = useRef<QuizState | null>(null);
@@ -190,6 +192,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     setState(s);
     setMode(m);
     setTyped('');
+    setConfirmable(false);
     setFlash(null);
     setMapWrong(null);
     if (m === 'play') persist({ attempt: s });
@@ -265,11 +268,13 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, state?.status, state?.quizId]);
 
-  const onType = (text: string) => {
+  const onType = (text: string, live = false) => {
     const s = stateRef.current;
     if (!s || !quiz) return;
     const { state: next, hit } = typeAnswer(quiz, s, text);
-    if (hit !== null) {
+    const pending = hit !== null && live && canExtendAnswer(quiz, s, text);
+    setConfirmable(pending);
+    if (hit !== null && !pending) {
       servicesRef.current.playSound(QUIZ_SOUNDS.hit);
       setTyped('');
       apply(next);
@@ -458,12 +463,19 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
   const cellState = (i: number) => (s.found[i] ? 'found' : over ? 'missed' : 'open');
 
   let body: React.ReactNode;
-  const input = (
+  const pending = confirmable && !over;
+  const field = (
     <input
       ref={inputRef}
       className={`input ${styles.answer}`}
       value={typed}
-      onChange={(e) => onType(e.target.value)}
+      onChange={(e) => onType(e.target.value, true)}
+      onKeyDown={(e) => {
+        if (pending && e.key === 'Enter' && !e.nativeEvent.isComposing) {
+          e.preventDefault();
+          onType(typed);
+        }
+      }}
       placeholder={t('play.type')}
       disabled={over || mode === 'watch'}
       autoComplete="off"
@@ -473,6 +485,31 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
       data-testid="qz-input"
     />
   );
+
+  const input =
+    q.format === 'slideshow' ? (
+      field
+    ) : (
+      <div className={styles.row}>
+        {field}
+        {pending && (
+          <button
+            type="button"
+            className="btn btn-primary"
+            data-testid="qz-confirm"
+            onClick={() => {
+              onType(typed);
+              inputRef.current?.focus();
+            }}
+          >
+            {t('play.submit')}
+          </button>
+        )}
+        <span role="status" className="visually-hidden">
+          {pending ? t('play.choice') : ''}
+        </span>
+      </div>
+    );
 
   if (q.format === 'type') {
     body = (

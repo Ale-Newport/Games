@@ -38,3 +38,26 @@ test('Spanish capital clues keep the order of the shared challenge', async ({ pa
   await page.getByTestId('qz-challenge').click();
   await expect(prompt).toHaveText(first);
 });
+
+test('Spanish type-in keeps longer answers accessible and accepts a shorter one by tap', async ({
+  page,
+}) => {
+  await freshStart(page, '/game/world-quiz', 'es');
+  const el = (id: string) => page.getByTestId('qz-' + id);
+  await el('lang-es').click();
+  await el('start-countries-af').click();
+  const input = el('input');
+  await input.pressSequentially('Niger');
+  await expect(el('confirm')).toHaveText('Enviar');
+  await expectNoHorizontalOverflow(page);
+  await input.pressSequentially('ia');
+  await expect(input).toHaveValue('');
+  await expect(el('score')).toContainText('1/');
+  await input.pressSequentially('Guinea');
+  await el('confirm').click();
+  await expect(input).toBeFocused();
+  await expect(el('score')).toContainText('2/');
+  await input.pressSequentially('Guinea-Bissau');
+  await expect(el('score')).toContainText('3/');
+  await expectNoHorizontalOverflow(page);
+});

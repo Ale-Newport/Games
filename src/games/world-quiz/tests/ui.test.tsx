@@ -27,3 +27,26 @@ describe('World Quiz UI', () => {
     expect(calls.results[0]).toMatchObject({ score: 25, mode: 'countries-sa' });
   });
 });
+
+it('allows typing Nigeria before Niger and explicitly choosing shorter country names', async () => {
+  const { services } = createTestServices();
+  render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('qz-start-countries-af'));
+  const box = screen.getByTestId('qz-input') as HTMLInputElement;
+  const enter = (word: string) => {
+    for (const ch of word) fireEvent.change(box, { target: { value: box.value + ch } });
+  };
+  enter('Níger');
+  expect(box.value).toBe('Níger');
+  expect(screen.getByTestId('qz-score').textContent).toMatch(/^0\//);
+  enter('ia');
+  expect(box.value).toBe('');
+  expect(screen.getByTestId('qz-score').textContent).toMatch(/^1\//);
+  enter('Niger');
+  expect(box.value).toBe('');
+  enter('Guinea');
+  fireEvent.keyDown(box, { key: 'Enter' });
+  expect(box.value).toBe('');
+  enter('Guinea-Bissau');
+  expect(screen.getByTestId('qz-score').textContent).toMatch(/^4\//);
+});

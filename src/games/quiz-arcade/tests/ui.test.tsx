@@ -148,3 +148,30 @@ it('charges partial visible intervals but pauses while the tab is hidden', async
     hidden.mockRestore();
   }
 });
+
+it('accepts a longer Spanish name before its shorter alias without awarding the modern title', async () => {
+  const { services } = createTestServices();
+  render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('qz-start-world-cup'));
+  const box = screen.getByTestId('qz-input') as HTMLInputElement;
+  fireEvent.change(box, { target: { value: 'Alemania' } });
+  expect(screen.getByTestId('qz-confirm')).toBeTruthy();
+  fireEvent.change(box, { target: { value: 'Alemania occidental' } });
+  expect(screen.getByTestId('qz-score').textContent).toMatch(/^3\//);
+  expect(screen.queryByTestId('qz-confirm')).toBeNull();
+  fireEvent.change(box, { target: { value: 'Alemania' } });
+  expect(screen.getByTestId('qz-score').textContent).toMatch(/^4\//);
+});
+
+it('keeps the language-specific ending when a translation is shorter', async () => {
+  const { services } = createTestServices();
+  render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('qz-lang-es'));
+  fireEvent.click(screen.getByTestId('qz-start-planets'));
+  const box = screen.getByTestId('qz-input') as HTMLInputElement;
+  fireEvent.change(box, { target: { value: 'Saturn' } });
+  expect(box.value).toBe('Saturn');
+  fireEvent.change(box, { target: { value: 'Saturno' } });
+  expect(box.value).toBe('');
+  expect(screen.getByTestId('qz-score').textContent).toBe('1/8');
+});
