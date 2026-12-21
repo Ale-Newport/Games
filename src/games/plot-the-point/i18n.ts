@@ -38,7 +38,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'play.xAxis': '→ {title}',
     'play.log': 'log scale',
     'play.hint':
-      'Pick a country below, then tap or drag it onto the chart. Drag any marker again to adjust.',
+      'Choose a country, then tap the chart. To adjust overlapping markers, select one below and drag it.',
     'play.keys':
       'Keys: arrows move the selected marker (Shift ×5), Tab next country, Enter submits.',
     'play.place': 'Place all countries first.',
@@ -48,6 +48,10 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'play.end': 'End run',
     'play.menu': 'Menu',
     'play.unplaced': 'not placed',
+    'reveal.compare': 'Your estimates and the recorded values',
+    'reveal.country': 'Country',
+    'reveal.yours': 'You',
+    'reveal.actual': 'Actual',
     'reveal.score': 'Accuracy',
     'reveal.cpu': 'Computer (similar countries): {n}',
     'reveal.beat': 'You beat the computer!',
@@ -97,7 +101,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'play.xAxis': '→ {title}',
     'play.log': 'escala logarítmica',
     'play.hint':
-      'Elige un país abajo y tócalo o arrástralo a la gráfica. Puedes volver a arrastrar cualquier marcador.',
+      'Elige un país y toca la gráfica. Si dos marcadores coinciden, selecciona uno abajo y arrástralo.',
     'play.keys':
       'Teclas: flechas mueven el marcador elegido (Mayús ×5), Tab siguiente país, Intro envía.',
     'play.place': 'Coloca antes todos los países.',
@@ -107,6 +111,10 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'play.end': 'Terminar',
     'play.menu': 'Menú',
     'play.unplaced': 'sin colocar',
+    'reveal.compare': 'Tus estimaciones y los datos reales',
+    'reveal.country': 'País',
+    'reveal.yours': 'Tú',
+    'reveal.actual': 'Real',
     'reveal.score': 'Precisión',
     'reveal.cpu': 'Ordenador (países parecidos): {n}',
     'reveal.beat': '¡Le ganaste al ordenador!',

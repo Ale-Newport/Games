@@ -75,3 +75,42 @@ test('Plot the Point: keyboard placement and resume after a reload', async ({ pa
   await page.getByTestId('pp-end').click();
   await expect(page.getByTestId('pp-final')).toHaveText(/^\d+ \/ 100$/);
 });
+
+test('overlapping Spanish placements can be restored and adjusted individually', async ({
+  page,
+}) => {
+  await freshStart(page, '/game/plot-the-point?deal=8', 'es');
+  const el = (id: string) => page.getByTestId('pp-' + id);
+  await el('diff-easy').click();
+  await el('endless').click();
+  const chart = el('chart').locator('svg');
+  await chart.scrollIntoViewIfNeeded();
+  const box = (await chart.boundingBox())!;
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  for (let i = 0; i < 3; i++) await page.mouse.click(x, y);
+  await expect(el('marker-2')).toBeVisible();
+  await waitForStored(
+    page,
+    (v) => (v as { draft?: { placed?: unknown[] } })?.draft?.placed?.filter(Boolean).length === 3,
+  );
+  await page.reload();
+  await el('resume').click();
+  await expect(el('comparison')).toHaveCount(0);
+  await el('chip-0').click();
+  const initial = await el('marker-1').locator('circle').getAttribute('cx');
+  await expect(el('marker-0').locator('circle')).toHaveAttribute('cx', initial!);
+  await chart.scrollIntoViewIfNeeded();
+  const point = await el('marker-0').locator('circle').boundingBox();
+  await page.mouse.move(point!.x + point!.width / 2, point!.y + point!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(point!.x + 50, point!.y + 25);
+  await page.mouse.up();
+  await expect(el('marker-0').locator('circle')).not.toHaveAttribute('cx', initial!);
+  await expect(el('marker-1').locator('circle')).toHaveAttribute('cx', initial!);
+  await el('submit').click();
+  await expect(el('comparison').locator('tbody tr')).toHaveCount(3);
+  await expect(el('comparison')).toContainText('datos reales');
+  await expectNoHorizontalOverflow(page);
+  await screenshot(page, 'plot-comparison');
+});

@@ -105,11 +105,20 @@ export function ScatterChart({
     e.preventDefault();
     svg.current?.setPointerCapture?.(e.pointerId);
     owner.current = e.pointerId;
-    // Grab a placed marker near the pointer, otherwise place the active one.
+    // A new marker can share a location. Once placed, the selected marker
+    // wins ties and nearby taps, then the closest of the others can be dragged.
     let which = activeRef.current;
-    placedRef.current.forEach((q, i) => {
-      if (q && Math.hypot(px(q[0]) - px(p[0]), py(q[1]) - py(p[1])) < 16) which = i;
-    });
+    const distance = (q: [number, number]) => Math.hypot((q[0] - p[0]) * PW, (q[1] - p[1]) * PH);
+    const selected = placedRef.current[which];
+    if (selected && distance(selected) >= 16) {
+      let best = 16;
+      placedRef.current.forEach((q, i) => {
+        if (q && distance(q) < best) {
+          which = i;
+          best = distance(q);
+        }
+      });
+    }
     dragging.current = which;
     onActive(which);
     onPlace(which, p, true);
@@ -158,6 +167,47 @@ export function ScatterChart({
   const fmtX = (v: number) => formatValue(v, xi, locale, true);
   const fmtY = (v: number) => formatValue(v, yi, locale, true);
   const cur = placed[active];
+  // Paint the selected marker last so overlapping guesses remain editable.
+  const markers = placed.map((_, i) => i);
+  if (!revealed) markers.push(...markers.splice(active, 1));
+  const labels: { left: number; right: number; y: number }[] = [];
+  const nameLabel = (ent: number, x: number, y: number, answer = false) => {
+    const text = names(ent);
+    const width = Math.min(PW, text.length * (answer ? 7.4 : 6.1) + 4);
+    const left = Math.max(
+      M.left,
+      Math.min(M.left + PW - width, x + width + 9 > M.left + PW ? x - width - 8 : x + 8),
+    );
+    const right = left + width;
+    for (const dy of [-9, 14, -24, 29, -39, 44]) {
+      const baseline = y + dy;
+      if (
+        baseline < M.top + 10 ||
+        baseline > M.top + PH - 3 ||
+        labels.some((r) => Math.abs(r.y - baseline) < 15 && r.left < right && r.right > left)
+      )
+        continue;
+      labels.push({ left, right, y: baseline });
+      return (
+        <g>
+          {Math.abs(dy) > 15 && (
+            <line
+              className={styles.leader}
+              x1={x}
+              y1={y}
+              x2={Math.min(right, Math.max(left, x))}
+              y2={baseline - 4}
+            />
+          )}
+          <text x={left} y={baseline} className={answer ? styles.truthLabel : styles.dotLabel}>
+            {text}
+          </text>
+        </g>
+      );
+    }
+    return null;
+  };
+  const answers = truth?.map((t, i) => nameLabel(targets[i]!, px(t[0]), py(t[1]), true));
 
   return (
     <div
@@ -212,22 +262,20 @@ export function ScatterChart({
         {l.points
           .filter((p) => !targets.includes(p.ent))
           .map((p) => (
-            <g key={p.ent}>
-              <circle cx={px(toN(p.x, l.x))} cy={py(toN(p.y, l.y))} r={3.6} className={styles.dot}>
-                <title>{names(p.ent)}</title>
-              </circle>
-              {labelled.has(p.ent) && (
-                // Labels on the right half sit left of their dot so they stay inside the plot.
-                <text
-                  x={px(toN(p.x, l.x)) + (toN(p.x, l.x) > 0.6 ? -5 : 5)}
-                  y={py(toN(p.y, l.y)) - 5}
-                  textAnchor={toN(p.x, l.x) > 0.6 ? 'end' : 'start'}
-                  className={styles.dotLabel}
-                >
-                  {names(p.ent)}
-                </text>
-              )}
-            </g>
+            <circle
+              key={p.ent}
+              cx={px(toN(p.x, l.x))}
+              cy={py(toN(p.y, l.y))}
+              r={3.6}
+              className={styles.dot}
+            >
+              <title>{names(p.ent)}</title>
+            </circle>
+          ))}
+        {l.points
+          .filter((p) => labelled.has(p.ent))
+          .map((p) => (
+            <g key={p.ent}>{nameLabel(p.ent, px(toN(p.x, l.x)), py(toN(p.y, l.y)))}</g>
           ))}
         {/* Cross-hair for the active marker (keyboard users) */}
         {!revealed && cur && (
@@ -260,14 +308,13 @@ export function ScatterChart({
                   />
                 )}
                 <circle cx={px(t[0])} cy={py(t[1])} r={7} className={styles.truth} />
-                <text x={px(t[0]) + 9} y={py(t[1]) + 4} className={styles.truthLabel}>
-                  {names(targets[i]!)}
-                </text>
+                {answers?.[i]}
               </g>
             );
           })}
-        {placed.map((g, i) =>
-          g ? (
+        {markers.map((i) => {
+          const g = placed[i];
+          return g ? (
             <g
               key={`g${i}`}
               className={styles[`t${i}`]}
@@ -284,8 +331,8 @@ export function ScatterChart({
                 {i + 1}
               </text>
             </g>
-          ) : null,
-        )}
+          ) : null;
+        })}
       </svg>
     </div>
   );

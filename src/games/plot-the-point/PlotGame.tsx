@@ -21,13 +21,14 @@ import { randomSeed } from '../../core/game-engine/random';
 import type { GameProps } from '../../core/game-engine/types';
 import { createTranslator, type Translator } from '../../core/i18n';
 import { CountUp, dailyStreak } from '../shared/daily/daily';
-import { loadStats, type StatsData } from '../shared/stats/stats';
+import { formatValue, loadStats, type StatsData } from '../shared/stats/stats';
 import shared from '../shared/sudoku/SudokuGame.module.css';
 import {
   chartKey,
   countryName,
   current,
   dayNumber,
+  denorm,
   DIFFICULTIES,
   finish,
   indicatorOf,
@@ -274,6 +275,12 @@ export function PlotGame({ services }: GameProps) {
       .map((p) => p.ent),
   );
 
+  const coordinates = (point: [number, number]) => {
+    const x = formatValue(denorm(point[0], l.x), indicatorOf(pair.x), locale);
+    const y = formatValue(denorm(point[1], l.y), indicatorOf(pair.y), locale);
+    return `X ${x} · Y ${y}`;
+  };
+
   const select = (i: number) => {
     setActive(i);
     persist({ draft: { chart: chartKey(c), placed: placedRef.current, active: i } });
@@ -415,6 +422,10 @@ export function PlotGame({ services }: GameProps) {
         </div>
         {!revealed ? (
           <>
+            <p className={styles.readout} role="status" data-testid="pp-readout">
+              <strong>{name(c.targets[active]!)}</strong>
+              {shown[active] ? coordinates(shown[active]) : t('play.unplaced')}
+            </p>
             <p className={styles.hint}>{t('play.hint')}</p>
             <p className={styles.keys}>{t('play.keys')}</p>
             {warn && (
@@ -455,6 +466,27 @@ export function PlotGame({ services }: GameProps) {
                 </p>
               </div>
             </div>
+            <table className={styles.comparison} data-testid="pp-comparison">
+              <caption>{t('reveal.compare')}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{t('reveal.country')}</th>
+                  <th scope="col">{t('reveal.yours')}</th>
+                  <th scope="col">{t('reveal.actual')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {c.targets.map((ent, i) => (
+                  <tr key={ent}>
+                    <th scope="row">
+                      {i + 1}. {name(ent)}
+                    </th>
+                    <td>{coordinates(shown[i]!)}</td>
+                    <td>{coordinates(real![i]!)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
             <a
               className={styles.source}
               href={`https://data.worldbank.org/indicator/${pair.y}`}
