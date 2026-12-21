@@ -22,6 +22,9 @@ The production build generates 210 English guides and 210 Spanish guides, plus a
 
 ### Private replay checks
 
+- Try `#/game/category-letters?table=v5-31-es-12-120-1-1-3-hard-0-1` for twelve Ñ prompts. The final bit selects the full alphabet. The deck and accepted examples depend on the invitation version.
+- Compare `#/game/rare-answer-dive?set=v3-es-1-38-20-14-10-25-41-42` with its v2 equivalent in a second profile. The questions occupy the same slots. The five revised sheets use the v3 scoring list. The code also works for Crowd Answer Climb. Sharing omits responses.
+
 - Try `#/game/year-guess?compare=1-37-0` or `#/game/size-sense?compare=1-37-0`. After ten choices, copy the result. In a separate profile open the link, change the language and confirm the same questions appear without the earlier selections. Use set numbers 0–7.
 - Try `#/game/category-letters?table=v4-31-es-12-120-1-1-3-hard-0-1` for a Spanish table. Check the old v3 link separately. The deal version controls how bots handle scarce answers.
 - Try `#/game/word-groups?board=en-37` and `#/game/theme-strands?board=es-25`. Select the invitation. Numeric board positions avoid naming a hidden theme. Try a second profile and verify the link carries no words or saved progress.

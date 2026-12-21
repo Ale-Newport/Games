@@ -165,6 +165,12 @@ These are overlapping batches on local builds with two workers and zero retries.
 - The full run through fd6cc1b passed 5,498 tests in 637 files. After Scale Shift, 1,239 focused tests passed in 129 files, with lint and production build green. The large chunk warning remains.
 - Scale Shift passed 15 unit cases and 8 Chromium cases including conflicting tabs, v1, and v2 from English to Spanish. Tests evaluate each resource conversion in both languages and exercise every topic and difficulty. A one-off comparison of the original IDs, answers, rendered descriptions and 730 daily and 730 seeded draws before and after the pack matched SHA-256 `cbb0397658bdfef0658c70c0811709dc3fc12afeb91fddd02b31be1a56d8c0e4`.
 
+## Chart recovery and revised party content
+
+- Before 3a67459, five UI tests lost the saved edit on switching modes. The fixed chart and daily selection passed 166 tests in 17 files. The browser batch passed 56 cases across desktop and phone Chromium, including the five Spanish recovery cases, both difficulty changes and reload. The repository run started at the chart checkpoint and passed 5,507 tests in 639 files.
+- Category Letters passed 42 tests. A one-off hash of 2,000 rounds across v1–4, 50 seeds, two languages and five rounds per table stayed `b8df4592dbe48264bb98509915231ada1ca8b47c2dc13a123f97eecaf57fa745`. See the [content log](GAME_CONTENT_EXPANSION.md) for the bot replay results. The 16-case Category Letters browser selection is also covered by the 36-case batch below.
+- Through 428f411 the shared surveys and Category Letters passed 112 tests across seven files. The 36-case desktop and mobile Chromium batch passed both scoring versions, three Spanish Ñ tables, private sharing, rematches and both player handoffs. The 47-game selection including shared and platform cases passed 1,249 tests in 129 files. Production bundling, 420 guides, type checks, lint and nine roadmap tests passed.
+
 ## Open verification work
 
 The entire Playwright collection for non-target games, every accessibility and localisation path, long-session memory and render budgets, physical devices, VoiceOver, Safari, Firefox, native OS share delivery, concurrent tabs and deployed Pages behaviour remain unverified. Local counters were tested with synthetic actions. They provide no public traffic or conversion figures.

@@ -6,9 +6,9 @@ Use the [audit](GAME_QUALITY_AUDIT.md) and [content ledger](GAME_CONTENT_EXPANSI
 
 | Game               | Original researched | Rules fixed                           | Content expanded                        | UI improved                           | Sharing       | Tested         | Status      |
 | ------------------ | ------------------- | ------------------------------------- | --------------------------------------- | ------------------------------------- | ------------- | -------------- | ----------- |
-| rare-answer-dive   | Partial             | Timed draft recovery                  | +10 sheets, +425 answers                | Private handover                      | Challenge     | Unit + browser | IN PROGRESS |
-| crowd-answer-climb | Partial             | Timed draft recovery                  | Same 10 shared sheets                   | Private handover                      | Challenge     | Unit + browser | IN PROGRESS |
-| category-letters   | Partial             | Timers, voting, v4 bot passes         | +26 topics in full alphabet             | Examples and open voting              | v1–4 tables   | Unit + browser | IN PROGRESS |
+| rare-answer-dive   | Partial             | Timed draft recovery                  | +10 sheets, 5 revised, 2,544 answers    | Private handover                      | Challenge     | Unit + browser | IN PROGRESS |
+| crowd-answer-climb | Partial             | Timed draft recovery                  | Same 51 sheets, 5 revised               | Private handover                      | Challenge     | Unit + browser | IN PROGRESS |
+| category-letters   | Partial             | Timers, voting, v5 choice priority    | +26 topics and 103 examples             | Examples and open voting              | v1–5 tables   | Unit + browser | IN PROGRESS |
 | quiz-arcade        | Partial             | Timer, retries                        | +6 quizzes, +134 items                  | Missed items only                     | Challenge     | Unit + browser | IN PROGRESS |
 | world-quiz         | Partial             | Timer, retries                        | +9 quizzes, +297 items                  | Missed items only                     | Challenge     | Unit + browser | IN PROGRESS |
 | word-rank          | No                  | Bounded lookups, Ñ input              | Archive and two hint paths              | Optional clue filter                  | Dated         | Unit + browser | IN PROGRESS |

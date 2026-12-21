@@ -70,7 +70,7 @@ The classic die now deals categories with a known answer for the rolled letter. 
 
 ### Version 2 tables
 
-Ordinary new games draw from 67 bilingual topics. The ten additions use the shared survey expansion.
+Version 2 games draw from 67 bilingual topics. The ten additions use the shared survey expansion.
 When a letter has only alternative spellings or synonyms, bots may use one of those alternatives.
 Version 1 invitations, fixed `deal` links and the AI adapter retain 57 topics and their bot draws.
 Older saves without a version use the original shuffle. Versions are stored in the save and the
@@ -87,6 +87,10 @@ If a table is unfinished, starting another offers cancel, practice or replace. P
 
 ### Version 4 tables
 
-New whole-alphabet tables retain the 83-topic v3 deal. After a round is dealt, if bots have taken every listed answer to a prompt, they leave one normalized answer unused. A prompt with a single listed answer can therefore have no bot entries. This reduces difficulty on rare letters. Human duplicates still cancel, players can suggest unlisted answers and voting still applies. The adjustment uses separate randomness so subsequent topics stay stable. Existing v1–3 links and saves retain their old bot behavior. Exercise the same seed across versions in `tests/game.test.ts` before revising this rule.
+Version 4 tables retain the 83-topic v3 deal. After a round is dealt, if bots have taken every listed answer to a prompt, they leave one normalized answer unused. A prompt with a single listed answer can therefore have no bot entries. This reduces difficulty on rare letters. Human duplicates still cancel, players can suggest unlisted answers and voting still applies. The adjustment uses separate randomness so subsequent topics stay stable. Existing v1–3 links and saves retain their old bot behavior. Exercise the same seed across versions in `tests/game.test.ts` before revising this rule.
 
 Run `node --import tsx tools/check-category-bots.ts` to sample 100 matching seeds per initial. Each JSON line reports the number of prompts with one answer, prompts fully covered by bots, and total bot entries. A sharp decrease in entries indicates fewer opportunities for competition. See the [content ledger](../../../docs/GAME_CONTENT_EXPANSION.md) for the v3 and v4 measurements.
+
+### Version 5 tables
+
+New tables use [reviewed examples](reviewed.ts) and reward broader vocabulary. The standard pool has 67 topics and the full alphabet has 83. Unused supported categories come first. Within each tier, categories with multiple listed answers take priority. Both modes use the v4 bot reservation rule. Incorrect surveyed examples default to rejection and another person can still vote. The [content log](../../../docs/GAME_CONTENT_EXPANSION.md) records the first-round comparison across both languages and the remaining rare-letter gaps.
