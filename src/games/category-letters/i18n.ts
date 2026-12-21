@@ -19,6 +19,8 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'menu.humans': '{n} on this device',
     'menu.player': 'Player {n}',
     'menu.alliteration': 'Alliteration bonus (+1 per extra word with the letter)',
+    'menu.leaveChoice':
+      'Bots leave at least one example available per category. If there is only one, they pass.',
     'menu.allLetters': 'Use the whole alphabet (including hard letters)',
     'menu.keep': 'Keep your unfinished table?',
     'menu.practiceHint':
@@ -79,6 +81,8 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'menu.humans': '{n} en este dispositivo',
     'menu.player': 'Jugador {n}',
     'menu.alliteration': 'Bonus de aliteración (+1 por cada palabra extra con la letra)',
+    'menu.leaveChoice':
+      'Los bots dejan libre al menos un ejemplo por categoría. Si solo hay uno, pasan.',
     'menu.allLetters': 'Usar todo el alfabeto (incluidas letras difíciles)',
     'menu.keep': '¿Quieres conservar la mesa a medias?',
     'menu.practiceHint':

@@ -21,6 +21,7 @@ import {
   keyLetter,
   looksLikeWord,
   newGame,
+  normalize,
   roundPoints,
   scoreRound,
   setVote,
@@ -184,13 +185,14 @@ describe('Seeded category tables', () => {
       alliteration: true,
     };
     for (const seed of [0, 42, 0xffffffff])
-      for (const version of [1, 2, 3] as const)
+      for (const version of [1, 2, 3, 4] as const)
         expect(readTable(encodeTable(seed, settings, version))).toEqual({
           version,
           seed,
           settings,
         });
     for (const bad of [
+      'v4-1-es-6-60-1-1-2-hard-0-0',
       'v3-1-es-6-60-1-1-0-normal-0-0',
       'v1-0-en-12-120-3-5-5-normal-1-0',
       'v1-1-en-12-1-3-1-5-easy-1-0',
@@ -310,3 +312,51 @@ it('counts one vote per eligible judge, restores tied ballots and rejects self v
   game = confirmRound(game);
   expect(castVote(game, 0, 0, 1, true)).toBe(game);
 });
+
+it.each(['en', 'es'] as const)(
+  'leaves a bank answer for every %s prompt against five sharp bots without changing the deal',
+  (lang) => {
+    const settings = {
+      ...DEFAULT_SETTINGS,
+      lang,
+      allLetters: true,
+      rounds: 5 as const,
+      bots: 5,
+      skill: 'hard' as const,
+      size: 12 as const,
+    };
+    const letters = new Set(ALL_LETTERS[lang]);
+    let covered = 0;
+    for (let seed = 0; seed < 100 && letters.size; seed++) {
+      let legacy = newGame(settings, seed, [], 3);
+      let game = newGame(settings, seed, [], 4);
+      for (let turn = 0; turn < 5; turn++) {
+        const prev = currentRound(legacy);
+        const round = currentRound(game);
+        expect(round.letter).toBe(prev.letter);
+        expect(round.categories).toEqual(prev.categories);
+        expect(game.rng).toEqual(legacy.rng);
+        letters.delete(round.letter);
+        const words = round.categories.map((id, c) => {
+          const options = candidates(categoryById(id), lang, round.letter).filter((o) => o.key);
+          const taken = (lists: string[][]) => new Set(lists.slice(1).map((a) => normalize(a[c]!)));
+          const used = taken(round.answers);
+          const earlier = taken(prev.answers);
+          if (options.every((o) => earlier.has(o.key))) covered++;
+          else expect(used).toEqual(earlier);
+          const free = options.find((o) => !used.has(o.key));
+          expect(free, round.letter + ' ' + id).toBeDefined();
+          return free!.name;
+        });
+        game = submitList(game, words);
+        expect(roundPoints(game)[0]).toBe(12);
+        expect(isValidState(JSON.parse(JSON.stringify(game)))).toBe(true);
+        game = confirmRound(game);
+        legacy = confirmRound(submitList(legacy, []));
+      }
+    }
+    expect(letters.size).toBe(0);
+    expect(covered).toBeGreaterThan(0);
+  },
+  30000,
+);

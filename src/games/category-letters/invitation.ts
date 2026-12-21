@@ -22,16 +22,17 @@ export function readTable(
 ): { version: DealVersion; seed: number; settings: Settings } | null {
   if (!raw || raw.length > 55) return null;
   const match =
-    /^v[123]-(\d{1,10})-(en|es)-(\d+)-(\d+)-(\d+)-([1-4])-([0-5])-(easy|normal|hard)-([01])-([01])$/.exec(
+    /^v[1234]-(\d{1,10})-(en|es)-(\d+)-(\d+)-(\d+)-([1-4])-([0-5])-(easy|normal|hard)-([01])-([01])$/.exec(
       raw,
     );
   if (!match) return null;
+  const version = Number(raw[1]) as DealVersion;
   const [, seed, lang, n, t, r, humans, bots, skill, a, l] = match;
   const size = LIST_SIZES.find((v) => String(v) === n);
   const seconds = TIMERS.find((v) => String(v) === t);
   const rounds = ROUND_COUNTS.find((v) => String(v) === r);
   if (
-    (raw.startsWith('v3-') && l !== '1') ||
+    (version >= 3 && l !== '1') ||
     !size ||
     !seconds ||
     !rounds ||
@@ -41,7 +42,7 @@ export function readTable(
   )
     return null;
   return {
-    version: raw.startsWith('v3-') ? 3 : raw.startsWith('v2-') ? 2 : 1,
+    version,
     seed: Number(seed),
     settings: {
       size,

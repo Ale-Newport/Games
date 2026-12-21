@@ -253,7 +253,7 @@ it('uses the full alphabet pack only for new whole alphabet games', async () => 
   fireEvent.click(screen.getByTestId('cl-all-letters'));
   fireEvent.click(screen.getByTestId('cl-start'));
   await settle(1000);
-  expect(getSaved()).toMatchObject({ state: { dealVersion: 3, settings: { allLetters: true } } });
+  expect(getSaved()).toMatchObject({ state: { dealVersion: 4, settings: { allLetters: true } } });
 });
 
 it('keeps reference answers off the timed screen and shows examples on a blank Ñ review', async () => {

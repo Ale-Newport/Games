@@ -106,7 +106,7 @@ export function normalize(text: string): string {
 }
 
 export const BANK: readonly Category[] = [...surveyCategories(SHEETS), ...topics(EXTRA_CATEGORIES)];
-export type DealVersion = 1 | 2 | 3;
+export type DealVersion = 1 | 2 | 3 | 4;
 // Do not reorder either pool: even a single extra shuffle draw changes later letters.
 export const EXPANDED_BANK: readonly Category[] = [...BANK, ...surveyCategories(EXTRA_SHEETS)];
 export const ALPHABET_BANK: readonly Category[] = [...EXPANDED_BANK, ...topics(ALPHABET_TOPICS)];
@@ -243,8 +243,8 @@ export function newGame(
   humanNames: string[] = [],
   dealVersion: DealVersion = 1,
 ): CLState {
-  if (dealVersion === 3 && !settings.allLetters)
-    throw new RangeError('Full alphabet required for table v3');
+  if (dealVersion >= 3 && !settings.allLetters)
+    throw new RangeError('Full alphabet required for table v' + dealVersion);
   const humans = Math.max(1, Math.min(MAX_HUMANS, settings.humans));
   const bots = Math.max(0, Math.min(MAX_BOTS, settings.bots));
   const players: Player[] = [
@@ -311,13 +311,41 @@ function supportedCategories(lang: Lang, letter: string) {
   return ids;
 }
 
+// Bots commit before humans type. If they collectively cover every listed
+// answer, withdraw one normalized answer from all bots. A separate RNG keeps
+// later letters, categories and provisional bot draws identical to v3.
+function leaveChoice(
+  s: CLState,
+  letter: string,
+  categories: string[],
+  answers: string[][],
+  rng: Rng,
+) {
+  const bots = answers.filter((_, i) => s.players[i]!.bot);
+  if (!bots.length) return;
+  categories.forEach((id, c) => {
+    const choices = new Set(
+      candidates(categoryById(id), s.settings.lang, letter)
+        .map((a) => a.key)
+        .filter(Boolean),
+    );
+    if (!choices.size || choices.size > bots.length) return;
+    const taken = bots.map((a) => normalize(a[c]!));
+    if ([...choices].some((k) => !taken.includes(k))) return;
+    const free = rng.pick([...choices]);
+    bots.forEach((row, i) => {
+      if (taken[i] === free) row[c] = '';
+    });
+  });
+}
 function startRound(s: CLState): CLState {
   const rng = Rng.from(s.rng);
   const letters = s.settings.allLetters ? ALL_LETTERS[s.settings.lang] : DIE[s.settings.lang];
   const used = new Set(s.rounds.map((r) => r.letter));
   const fresh = [...letters].filter((l) => !used.has(l));
   const letter = rng.pick(fresh.length ? fresh : [...letters]);
-  const bank = s.dealVersion === 3 ? ALPHABET_BANK : s.dealVersion === 2 ? EXPANDED_BANK : BANK;
+  const bank =
+    (s.dealVersion ?? 1) >= 3 ? ALPHABET_BANK : s.dealVersion === 2 ? EXPANDED_BANK : BANK;
   const deck = rng.shuffle(bank.map((c) => c.id));
   if (s.dealVersion !== undefined) {
     // Stable sort preserves seeded random order inside each tier. In v3 every letter
@@ -331,16 +359,11 @@ function startRound(s: CLState): CLState {
   const answers = s.players.map((p) =>
     p.bot
       ? categories.map((id) =>
-          botAnswer(
-            categoryById(id),
-            s.settings,
-            letter,
-            rng,
-            s.dealVersion === 2 || s.dealVersion === 3,
-          ),
+          botAnswer(categoryById(id), s.settings, letter, rng, (s.dealVersion ?? 1) >= 2),
         )
       : categories.map(() => ''),
   );
+  if (s.dealVersion === 4) leaveChoice(s, letter, categories, answers, new Rng(rng.state));
   return {
     ...s,
     rng: rng.state,
@@ -507,11 +530,17 @@ export function isValidState(v: unknown): v is CLState {
     v.dealVersion !== undefined &&
     v.dealVersion !== 1 &&
     v.dealVersion !== 2 &&
-    v.dealVersion !== 3
+    v.dealVersion !== 3 &&
+    v.dealVersion !== 4
   )
     return false;
-  if (v.dealVersion === 3 && v.settings.allLetters !== true) return false;
-  const ids = v.dealVersion === 3 ? BY_ID : v.dealVersion === 2 ? EXPANDED_IDS : ORIGINAL_IDS;
+  if ((v.dealVersion === 3 || v.dealVersion === 4) && v.settings.allLetters !== true) return false;
+  const ids =
+    v.dealVersion === 3 || v.dealVersion === 4
+      ? BY_ID
+      : v.dealVersion === 2
+        ? EXPANDED_IDS
+        : ORIGINAL_IDS;
   const st = v.settings;
   if (st.lang !== 'en' && st.lang !== 'es') return false;
   if (!LIST_SIZES.includes(st.size as never) || !TIMERS.includes(st.seconds as never)) return false;

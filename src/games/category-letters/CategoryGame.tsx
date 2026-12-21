@@ -219,7 +219,7 @@ export function CategoryGame({
       { ...config, humans },
       invitation?.seed ?? fixedSeed ?? randomSeed() >>> 0,
       m === 'watch' ? ['AI'] : Array.from({ length: humans }, (_, i) => humanName(i)),
-      invitation?.version ?? (fixedSeed !== null ? 1 : config.allLetters ? 3 : 2),
+      invitation?.version ?? (fixedSeed !== null ? 1 : config.allLetters ? 4 : 2),
     );
     setState(s);
     setMode(m);
@@ -579,6 +579,9 @@ export function CategoryGame({
               />
               {t('menu.allLetters')}
             </label>
+            {settings.allLetters && settings.bots > 0 && fixedSeed === null && (
+              <p className={shared.hintText}>{t('menu.leaveChoice')}</p>
+            )}
             <p className={shared.hintText}>
               {stats?.played
                 ? t('menu.record', {
