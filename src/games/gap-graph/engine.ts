@@ -162,6 +162,7 @@ function pickBars(
   d: Difficulty,
   topic: Topic,
   avoid: ReadonlySet<string>,
+  daily = false,
 ): Chart | null {
   const codes = data.indicators.filter((c) => {
     const ind = INDICATOR_BY_CODE.get(c);
@@ -169,6 +170,21 @@ function pickBars(
   });
   if (!codes.length) return null;
   const known = byPopulation(data).slice(0, POPULOUS[d]);
+  function build(code: string, year: number, countries: number[]): Chart | null {
+    const vals = countries.map((e) => valueOf(data, code, e, year)!);
+    const ind = INDICATOR_BY_CODE.get(code)!;
+    // Bars need a common, readable scale: skip charts whose values span more than ×50.
+    if (!daily && new Set(vals).size < 2) return null;
+    const pos = vals.filter((v) => v > 0);
+    if (pos.length === vals.length && Math.max(...pos) / Math.min(...pos) > 50) return null;
+    const [lo, hi] = axis([...vals, ...(ind.signed ? [] : [0])], !!ind.signed, ind.max);
+    if (!(hi > lo)) return null;
+    const gaps = rng
+      .shuffle(countries.map((_, k) => k))
+      .slice(0, GAPS)
+      .sort((x, y) => x - y);
+    return { kind: 'bars', code, entity: -1, year, length: BARS, countries, gaps, lo, hi };
+  }
   for (let attempt = 0; attempt < 40; attempt++) {
     const code = rng.pick(codes);
     const year = 2000 + rng.int(25);
@@ -177,18 +193,33 @@ function pickBars(
     const have = known.filter((e) => valueOf(data, code, e, year) !== null);
     if (have.length < BARS * 2) continue;
     const countries = rng.shuffle(have).slice(0, BARS);
-    const vals = countries.map((e) => valueOf(data, code, e, year)!);
-    const ind = INDICATOR_BY_CODE.get(code)!;
-    // Bars need a common, readable scale: skip charts whose values span more than ×50.
-    const pos = vals.filter((v) => v > 0);
-    if (pos.length === vals.length && Math.max(...pos) / Math.min(...pos) > 50) continue;
-    const [lo, hi] = axis([...vals, ...(ind.signed ? [] : [0])], !!ind.signed, ind.max);
-    if (!(hi > lo)) continue;
-    const gaps = rng
-      .shuffle(countries.map((_, k) => k))
-      .slice(0, GAPS)
-      .sort((x, y) => x - y);
-    return { kind: 'bars', code, entity: -1, year, length: BARS, countries, gaps, lo, hi };
+    const chart = build(code, year, countries);
+    if (chart) return chart;
+  }
+  if (daily) return null;
+
+  // Exhaust unused indicator-years before recycling, oldest first. Adjacent
+  // groups in value order can rescue years with extreme outliers.
+  const recency = new Map([...avoid].map((key, i) => [key, i]));
+  const options = codes
+    .flatMap((code) =>
+      Array.from({ length: 25 }, (_, i) => {
+        const year = 2000 + i;
+        return { code, year, rank: recency.get(`bars:${code}:${year}`) ?? -1 };
+      }),
+    )
+    .sort((a, b) => a.rank - b.rank);
+  for (const { code, year } of options) {
+    const rows = known
+      .map((ent) => ({ ent, v: valueOf(data, code, ent, year) }))
+      .filter((r) => r.v !== null);
+    if (rows.length < BARS * 2) continue;
+    rows.sort((a, b) => a.v! - b.v!);
+    for (const start of rng.shuffle(Array.from({ length: rows.length - BARS + 1 }, (_, i) => i))) {
+      const countries = rng.shuffle(rows.slice(start, start + BARS).map((r) => r.ent));
+      const chart = build(code, year, countries);
+      if (chart) return chart;
+    }
   }
   return null;
 }
@@ -203,13 +234,14 @@ export function pickChart(
   d: Difficulty,
   topic: Topic,
   avoid: ReadonlySet<string> = new Set(),
+  daily = false,
 ): Chart {
   const pick = kind === 'line' ? pickLine : pickBars;
   const c =
-    pick(data, rng, d, topic, avoid) ??
-    pick(data, rng, d, topic, new Set()) ??
-    pick(data, rng, d, 'all', avoid) ??
-    pick(data, rng, d, 'all', new Set());
+    pick(data, rng, d, topic, avoid, daily) ??
+    pick(data, rng, d, topic, new Set(), daily) ??
+    pick(data, rng, d, 'all', avoid, daily) ??
+    pick(data, rng, d, 'all', new Set(), daily);
   if (!c) throw new Error('No chart could be picked');
   return c;
 }
@@ -257,9 +289,9 @@ function addRound(s: Session, data: StatsData, avoid: ReadonlySet<string>): Sess
     ...(s.mode === 'daily' ? [] : avoid),
     ...s.rounds.map((r) => chartKey(r.c)),
   ]);
-  const kind: Kind = s.rounds.length % 2 === 0 ? 'line' : 'bars';
+  const kind: Kind = s.count % 2 === 0 ? 'line' : 'bars';
   const topic = s.mode === 'daily' ? STAT_TOPICS[s.rounds.length % STAT_TOPICS.length]! : s.topic;
-  const c = pickChart(data, rng, kind, s.difficulty, topic, used);
+  const c = pickChart(data, rng, kind, s.difficulty, topic, used, s.mode === 'daily');
   const rounds = [...s.rounds, { c, guesses: c.gaps.map(() => null), points: null, score: null }];
   return { ...s, rng: rng.state, rounds: s.mode === 'daily' ? rounds : rounds.slice(-KEEP_ROUNDS) };
 }

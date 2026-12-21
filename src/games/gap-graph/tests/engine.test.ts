@@ -218,3 +218,41 @@ it('compares line histories using the saved entity index', () => {
   for (let i = 0; i < 30; i++) seen.add(draw(seen));
   expect(seen.size).toBe(30);
 });
+
+it('alternates after history truncation and reload throughout a 40-chart run', () => {
+  let s = newEndless(DATA, 17, 'normal', 'health');
+  const used = new Set<string>();
+  for (let i = 0; i < 40; i++) {
+    const c = current(s).c;
+    expect(c.kind).toBe(i % 2 ? 'bars' : 'line');
+    expect(used.has(chartKey(c))).toBe(false);
+    used.add(chartKey(c));
+    truth(DATA, c).forEach((v, k) => (s = setGap(s, k, v)));
+    s = next(JSON.parse(JSON.stringify(lock(s, DATA))), DATA, used);
+  }
+  expect(s.total).toBe(4000);
+});
+
+it('finds the last readable year before recycling the oldest eligible bar chart', () => {
+  const code = 'SP.DYN.LE00.IN';
+  const years = Array.from({ length: 25 }, (_, i) => 2000 + i);
+  const limited = {
+    ...DATA,
+    indicators: [code],
+    series: DATA.series
+      .filter((r) => DATA.indicators[r[0]] === code)
+      .map(([, e, y, v]): (typeof DATA.series)[number] => [0, e, y, v]),
+  };
+  const keys = years.map((y) => 'bars:' + code + ':' + y);
+  const last = keys.pop()!;
+  for (const d of ['easy', 'normal', 'hard'] as const) {
+    const rng = new Rng(8);
+    rng.int = () => 0;
+    const c = pickChart(limited, rng, 'bars', d, 'health', new Set(keys));
+    expect(chartKey(c)).toBe(last);
+    expect(new Set(c.countries).size).toBe(BARS);
+    expect(new Set(values(limited, c)).size).toBeGreaterThan(1);
+    const full = new Set(['line:irrelevant:5', keys[10]!, ...keys, last]);
+    expect(chartKey(pickChart(limited, rng, 'bars', d, 'health', full))).toBe(keys[10]);
+  }
+});
