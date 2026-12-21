@@ -1,3 +1,4 @@
+import { readNumber } from '../shared/daily/number';
 /** Values with their units for every kind of Rough Guess question. */
 import type { Translator } from '../../core/i18n';
 import type { Question } from './engine';
@@ -45,3 +46,15 @@ export function formatValue(
 
 export const unitLabel = (q: Pick<Question, 'kind' | 'unit'>, t: Translator) =>
   q.kind === 'price' ? t(`u.price.${q.unit}`) : t(`u.${q.kind}`);
+
+export function temperature(q: Pick<Question, 'kind'>) {
+  return q.kind === 'melting' || q.kind === 'boiling';
+}
+
+/** Scores and logarithmic controls always use absolute temperature. */
+export function parseEstimate(text: string, locale: string, q: Pick<Question, 'kind'>) {
+  const entered = readNumber(text, locale);
+  if (entered === null) return null;
+  const value = temperature(q) ? entered + 273.15 : entered;
+  return value > 0 ? value : null;
+}

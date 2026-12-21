@@ -30,6 +30,7 @@ describe('Clue Ladder UI', () => {
           expect(screen.getByTestId(`cl-rung-${rung + 1}`).getAttribute('data-open')).toBe('true');
         } else fireEvent.click(screen.getByTestId('cl-keep'));
       }
+      expect(screen.getByTestId('cl-potential-0').textContent).toContain('points');
       expect(screen.getByTestId('cl-answer').textContent).toMatch(/^Answer: /);
       expect(Number(screen.getByTestId('cl-score').textContent)).toBeGreaterThanOrEqual(0);
       fireEvent.click(screen.getByTestId('cl-next'));

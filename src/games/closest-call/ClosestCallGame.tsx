@@ -23,11 +23,11 @@ import { useLatest } from '../../core/game-engine/hooks';
 import { Rng, randomSeed } from '../../core/game-engine/random';
 import type { GameProps } from '../../core/game-engine/types';
 import { createTranslator, type Translator } from '../../core/i18n';
-import { parseNumber } from '../order-of-magnitude/OrderOfMagnitudeGame';
+
 import { dailyStreak } from '../shared/daily/daily';
 import shared from '../shared/sudoku/SudokuGame.module.css';
 import { domain, question, type Bank } from '../rough-guess/engine';
-import { formatValue, unitLabel } from '../rough-guess/format';
+import { formatValue, unitLabel, temperature, parseEstimate } from '../rough-guess/format';
 import styles from './ClosestCall.module.css';
 import {
   botGuess,
@@ -273,7 +273,7 @@ export function ClosestCallGame({ services }: GameProps) {
     if (!human) return;
     let v = value;
     if (typed.trim()) {
-      const parsed = parseNumber(typed, locale);
+      const parsed = parseEstimate(typed, locale, q);
       const l = parsed === null ? NaN : Math.log10(parsed);
       if (parsed === null || l < d[0] || l > d[1]) {
         setInvalid(true);
@@ -458,10 +458,13 @@ export function ClosestCallGame({ services }: GameProps) {
               data-testid="cc-slider"
             />
             <label className={styles.typed}>
-              <span>{t('play.type')}</span>
+              <span>
+                {t('play.type')}
+                {temperature(q) ? ' (°C)' : ''}
+              </span>
               <input
                 type="text"
-                inputMode="decimal"
+                inputMode={temperature(q) ? 'text' : 'decimal'}
                 value={typed}
                 onChange={(e) => {
                   setTyped(e.target.value);

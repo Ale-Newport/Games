@@ -26,9 +26,9 @@ import { useLatest } from '../../core/game-engine/hooks';
 import { randomSeed } from '../../core/game-engine/random';
 import type { GameProps } from '../../core/game-engine/types';
 import { createTranslator, type Translator } from '../../core/i18n';
-import { parseNumber } from '../order-of-magnitude/OrderOfMagnitudeGame';
+
 import { domain, question, type Question } from '../rough-guess/engine';
-import { formatValue, unitLabel } from '../rough-guess/format';
+import { formatValue, unitLabel, temperature, parseEstimate } from '../rough-guess/format';
 import { CountUp, dailyStreak } from '../shared/daily/daily';
 import shared from '../shared/sudoku/SudokuGame.module.css';
 import {
@@ -45,6 +45,7 @@ import {
   guess,
   isSession,
   keep,
+  keptScore,
   newDaily,
   newEndless,
   next,
@@ -322,7 +323,7 @@ export function LadderGame({ services }: GameProps) {
     if (!canGuess(session)) return;
     let v = value;
     if (typed.trim()) {
-      const parsed = parseNumber(typed, locale);
+      const parsed = parseEstimate(typed, locale, q);
       const l = parsed === null ? NaN : Math.log10(parsed);
       if (parsed === null || !(l >= sc[0] && l <= sc[1])) {
         setInvalid(true);
@@ -409,9 +410,16 @@ export function LadderGame({ services }: GameProps) {
         .filter(Boolean)
         .join(' · ');
     }
+    const prefix = temperature(q)
+      ? lang === 'es'
+        ? 'En kelvin (°C + 273,15) · '
+        : 'In kelvin (°C + 273.15) · '
+      : '';
     if (rung === 2)
-      return clues.digits === 0 ? t('clue.digits0') : t('clue.digits', { n: clues.digits });
-    if (rung === 3) return t('clue.leading', { d: clues.leading });
+      return (
+        prefix + (clues.digits === 0 ? t('clue.digits0') : t('clue.digits', { n: clues.digits }))
+      );
+    if (rung === 3) return prefix + t('clue.leading', { d: clues.leading });
     return t('clue.window', { lo: fmt(q, clues.window[0]), hi: fmt(q, clues.window[1]) });
   };
 
@@ -463,6 +471,12 @@ export function LadderGame({ services }: GameProps) {
                 {h && (
                   <span className={styles.fb} data-band={h.f.band} data-testid={`cl-fb-${i}`}>
                     {fmt(q, h.g)} — <FeedbackText f={h.f} t={t} />
+                    {over && (
+                      <strong data-testid={'cl-potential-' + i}>
+                        {' '}
+                        · {keptScore(h.g, q.value, i)} {lang === 'es' ? 'puntos' : 'points'}
+                      </strong>
+                    )}
                   </span>
                 )}
               </li>
@@ -492,6 +506,17 @@ export function LadderGame({ services }: GameProps) {
                 </p>
               </div>
             </div>
+            {r.guesses.length > 1 && (
+              <p data-testid="cl-tradeoff">
+                {lang === 'es'
+                  ? 'Cambio respecto al primer intento'
+                  : 'Change from the first guess'}{' '}
+                ·{' '}
+                {(r.score! - keptScore(r.guesses[0]!, q.value, 0)).toLocaleString(locale, {
+                  signDisplay: 'exceptZero',
+                })}
+              </p>
+            )}
             <a className={styles.source} href={sourceUrl} target="_blank" rel="noreferrer">
               {sourceText}
             </a>
@@ -569,10 +594,13 @@ export function LadderGame({ services }: GameProps) {
               data-testid="cl-slider"
             />
             <label className={styles.typed}>
-              <span>{t('play.type')}</span>
+              <span>
+                {t('play.type')}
+                {temperature(q) ? ' (°C)' : ''}
+              </span>
               <input
                 type="text"
-                inputMode="decimal"
+                inputMode={temperature(q) ? 'text' : 'decimal'}
                 value={typed}
                 onChange={(e) => {
                   setTyped(e.target.value);

@@ -21,6 +21,7 @@ describe('Rough Guess UI', () => {
         fireEvent.keyDown(screen.getByTestId('rg-handle-hi'), { key: 'ArrowLeft', shiftKey: true });
       expect(screen.getByTestId('rg-readout').textContent).not.toBe(before);
       fireEvent.click(screen.getByTestId('rg-lock'));
+      expect(screen.getByTestId('rg-risk').textContent).toContain('At stake');
       expect(screen.getByTestId('rg-answer').textContent).toMatch(/^Answer: /);
       expect(Number(screen.getByTestId('rg-score').textContent)).toBeGreaterThanOrEqual(0);
       fireEvent.click(screen.getByTestId('rg-next'));

@@ -97,7 +97,7 @@ export function cluesFor(bank: Bank, key: QKey, seed: number): Clues {
   below ??= pick(q.value / 30, q.value / 1.3);
   above ??= pick(q.value * 1.3, q.value * 30);
   const digits = q.value < 1 ? 0 : Math.floor(Math.log10(q.value)) + 1;
-  const leading = Number(q.value.toExponential(6)[0]);
+  const leading = Number(q.value.toExponential()[0]);
   // The answer lies at a random point of a window whose ends are 30 % apart.
   const t = 0.15 + rng.float() * 0.7;
   const lo = q.value / Math.pow(1.3, t);

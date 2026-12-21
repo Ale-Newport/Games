@@ -426,6 +426,28 @@ export function RoughGuessGame({ services }: GameProps) {
                 </strong>
               </div>
               <div className={styles.facts}>
+                <p data-testid="rg-risk">
+                  {locale === 'es' ? 'Amplitud' : 'Range width'} ×
+                  {(hiV / loV).toLocaleString(locale, { maximumSignificantDigits: 4 })} ·{' '}
+                  {locale === 'es' ? 'En juego' : 'At stake'} {potential}/100
+                  {!hit && (
+                    <>
+                      {' '}
+                      ·{' '}
+                      {q.value < loV
+                        ? locale === 'es'
+                          ? 'Por debajo'
+                          : 'Below range'
+                        : locale === 'es'
+                          ? 'Por encima'
+                          : 'Above range'}{' '}
+                      ×
+                      {Math.max(loV / q.value, q.value / hiV).toLocaleString(locale, {
+                        maximumSignificantDigits: 4,
+                      })}
+                    </>
+                  )}
+                </p>
                 <p data-testid="rg-answer">{t('reveal.answer', { value: fmt(q, q.value) })}</p>
                 {(q.kind === 'melting' || q.kind === 'boiling') && (
                   <p>

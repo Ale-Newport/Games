@@ -1,3 +1,4 @@
+import { readNumber } from '../shared/daily/number';
 /**
  * Order of Magnitude screens: menu (daily, endless with difficulty and topic, resume, record),
  * play (question card, scientific-notation answer box, magnitude ruler, guess history), reveal
@@ -118,15 +119,8 @@ export function formatBig(v: number, locale: string): string {
 
 /** Parses "3200000", "3,200,000", "3.200.000" (es), "3.2e6" or "3,2e6" (es). */
 export function parseNumber(text: string, locale: string): number | null {
-  const t = text.trim().replace(/\s+/g, '').toLowerCase();
-  if (!t) return null;
-  const [mant, exp] = t.split('e');
-  let m = mant ?? '';
-  if (locale === 'es') m = m.replace(/\./g, '').replace(',', '.');
-  else m = m.replace(/,/g, '');
-  if (!/^\d+(\.\d+)?$/.test(m) || (exp !== undefined && !/^-?\d+$/.test(exp))) return null;
-  const v = Number(m) * Math.pow(10, exp ? Number(exp) : 0);
-  return Number.isFinite(v) && v >= 1 ? v : null;
+  const value = readNumber(text, locale);
+  return value !== null && value >= 1 ? value : null;
 }
 
 function FeedbackText({ f, t }: { f: Feedback; t: Translator }) {
