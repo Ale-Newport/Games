@@ -53,6 +53,27 @@ CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{equation-g
 CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{year-guess,cell-arena,snake-arena,stack-duel,disc-soccer}.spec.ts --workers=2 --retries=0 --reporter=list
 ```
 
+## Fourth pass after 4398dce
+
+- After the Category Letters changes, all 1,151 targeted tests passed across 122 files in 192.06 seconds with three workers. This included all 47 game directories, the listed shared modules and platform tests. The roadmap passed 9/9. TypeScript and repository formatting passed. Repository lint passed, with separate lint checks for the later Aerial Eye, Code Words and Category Letters edits.
+- The first combined run finished with 1,140 passes and one Code Words timeout under load. Its 24-game comparison exceeded the existing 60-second limit. Before changing the search, two fixtures recorded eight English and Spanish decisions across skill levels and changing reveals. The optimized implementation passed both snapshots, the original comparison and all 25 Code Words tests in 25.45 seconds total with one worker. The 47-game rerun passed 1,143/1,143 across 121 files before the Category Letters expansion.
+- Four legacy Category Letters fixtures passed on the old pool and after expansion. They cover five rounds in each language with three hard bots and save restoration. The unversioned case starts from the same first round to isolate later draws. The expanded tests check all ten added topics, recognised alternatives, history, unsupported versions and save restoration. The focused run passed 33/33. After the final production rebuild, 4/4 Category Letters browser checks passed in 1.3 minutes with zero retries. The desktop and emulated phone both replayed the English v1 deal and recognised an unaccented Spanish v2 answer without exposing it in the copied challenge.
+- The Commons recheck matched 365 Aerial Eye records for 364 files and 277 Price Check records for 277 files. The check compares supplied metadata. It does not evaluate licence compliance or whether a particular photo is suitable for the question. A full hard all-category simulation checked the first 364 distinct views and the return to older images. Daily fixtures still matched.
+- The calendar tests now finish days 364 and 365 for all 16 estimation games, with serialized intermediate states and source data for both languages. These are engine tests. The browser cases below cover selected rendered games.
+- The first production Chromium run passed 26/26 in 3.6 minutes. It covered Plot the Point reloads and overlapping guesses, both photo games, Spanish prices and invitations, and survey sharing and notices. A second build passed 34/34 in 4.9 minutes, including the survey save prompt, party hand-offs, Code Words, Aerial Eye and Price Check. These runs overlap. Both used desktop Chrome and Pixel 7 emulation, two workers and zero retries.
+- The production build generated 420 linked guide pages with 265 launch targets. Vite still warns about large chunks. jsdom reports missing canvas contexts in the broad unit run. The browser tests exercise the actual chart canvas. The full unrelated game suite and physical phones were outside this pass.
+
+Reproduce the combined checks with the game IDs from [the continuation](GAME_CONTINUATION.md#reproduction-from-the-repository-root). Build before previewing, and keep dist unchanged during each run.
+
+```sh
+node_modules/.bin/vitest run --maxWorkers=3 --testTimeout=120000 src/games/${^ids}/ tests/platform src/games/shared/{survey,stats,quiz,world,daily,party,arcade}
+node_modules/.bin/vitest run --maxWorkers=1 src/games/code-words
+node --import tsx tools/check-photo-credits.ts
+CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{plot-the-point,price-check,aerial-eye}.spec.ts tests/e2e/survey.spec.ts --workers=2 --retries=0 --reporter=list
+CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/survey-saves.spec.ts tests/e2e/games/{code-words,rare-answer-dive,crowd-answer-climb,aerial-eye,price-check}.spec.ts tests/e2e/survey.spec.ts --workers=2 --retries=0 --timeout=90000 --reporter=list
+CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/category-letters.spec.ts --workers=2 --retries=0 --timeout=90000 --reporter=list
+```
+
 ## Open verification work
 
 The entire Playwright collection for non-target games, every accessibility and localisation path, long-session memory and render budgets, physical devices, VoiceOver, Safari, Firefox, native OS share delivery, concurrent tabs and deployed Pages behaviour remain unverified. Local counters were tested with synthetic actions. They provide no public traffic or conversion figures.

@@ -36,6 +36,12 @@ domain 53, CC BY-SA 3.0 41, CC BY 2.0 28, CC BY 3.0 17, CC0, FAL, GFDL…); ever
 author and licence and links the file page. Shrunk to 380 px JPEGs (quality 62, 33 KB on average,
 12 MB in all), loaded one at a time.
 
+365 places reference 364 distinct file names. Milan and Sforza Castle share a photo.
+Endless play uses unseen photos first within the eligible places, then unused targets,
+then the oldest eligible view. Daily deals remain independent of profile history.
+Run `node --import tsx tools/check-photo-credits.ts` to recheck the metadata against Commons.
+Review the attribution and licence on the file page before changing or republishing an image.
+
 ### Ruleset (`aerial-eye-6`)
 
 - Six options of the same kind: the answer and five others from the same pool, shuffled.

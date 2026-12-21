@@ -1,4 +1,4 @@
-# ASTRA 6.3 continuation through the third pass
+# ASTRA 6.3 continuation through the fourth pass
 
 This is an implementation checkpoint on main. Nothing was pushed, deployed, submitted to directories or posted. Keep the existing app and IDs. Start with the [matrix](GAME_IMPROVEMENT_PROGRESS.md), [baseline](GAME_QUALITY_AUDIT.md), [content ledger](GAME_CONTENT_EXPANSION.md), [tests](GAME_TEST_RESULTS.md) and [distribution plan](VIRAL_GROWTH_PLAN.md).
 
@@ -82,6 +82,27 @@ Start the next session with the priorities below. The [ledger](GAME_CONTENT_EXPA
 
 The new material is available from the relevant menus or in endless runs. I chose 1 January 2027 for the expanded daily rotations of One-Star Landmarks, Plot the Point, Theme Strands and the survey games, and for featured quiz eligibility. Avoid changing these boundaries after release. Earlier untagged calendar links resolve by date. This is separate from survey and board links. Year Guess text corrections also appear in past rounds.
 
+## Fourth pass after 4398dce
+
+The changes below are local on main. Use `git diff --stat 4398dce..98f3ae0` for the implementation files. See the [content ledger](GAME_CONTENT_EXPANSION.md) for source comparisons and versioning, and the [test log](GAME_TEST_RESULTS.md) for scope and commands.
+
+| Commit  | Scope                                                                                                  |
+| ------- | ------------------------------------------------------------------------------------------------------ |
+| 77c19f9 | Plot the Point saves unfinished positions and the selected country                                     |
+| fe5e459 | Plot the Point disambiguates overlapping markers and compares X and Y values in English and Spanish    |
+| 20e391b | tests/platform/daily-packs.test.ts plays and restores 16 estimation games across the 2026–27 boundary  |
+| ddc7be4 | Shared PhotoCredit, importers, Commons checker, creator and attribution updates for 642 entries        |
+| fbdabab | Price Check retains retail cents and uses the last visible adjustment                                  |
+| 09c9bbb | Price Check launch.ts, 24 configurations, four practice sets, source links and challenge sharing       |
+| 77bae62 | Price Check flags unsupported links and distinguishes two historical records from launch announcements |
+| 3877a55 | Both survey games protect active saves and retain the original party roster                            |
+| b786384 | Survey clocks pause on hidden tabs and delayed AI actions expire on exit                               |
+| cda6a56 | Aerial Eye prefers distinct source photos before using a second target from one view                   |
+| c70689a | Platform queues achievement notices and uses the phone header for the current one                      |
+| b302353 | Code Words reuses similarity values on one board and checks both languages against earlier decisions   |
+| 807bd67 | tests/platform/category-deals.test.ts pins five-round v1 and unversioned save continuations            |
+| 98f3ae0 | Category Letters v2 adds ten bilingual topics and accepts matching alternatives for bots               |
+
 ## Test and release state
 
 At 7a2f142 the local build, lint, type checks, 1,043 targeted tests and all 420 guide pages passed. The broad desktop and phone run passed 179 cases with seven intentional skips. On the rebuilt application a cold guide launch timed out once. Both layouts passed after waiting for the actual game content. No remaining failure was observed in the focused rechecks. See [test details and remaining coverage](GAME_TEST_RESULTS.md). The second pass below supersedes that local verification checkpoint. No public deployment has been performed.
@@ -90,16 +111,24 @@ The second pass target selection passed 1,075 tests in 116 files. The pass throu
 
 The third pass through 512dfbb passed 1,117 targeted tests across 117 files. The production build, all 420 guide pages, 265 launch targets, lint, formatting and nine roadmap checks passed. The focused run passed 78 desktop and mobile Chromium cases before the final Year Guess and arcade changes. Another 22 cases passed for those five games on the rebuilt app. The WDI import and bundle size warnings remain. See [the latest verification notes](GAME_TEST_RESULTS.md#third-pass-after-4a13e9f) for the browser batches. The repository-wide Vitest and Playwright collections were not rerun this pass.
 
+The fourth pass through 98f3ae0 passed 1,151 tests across 122 files. Three overlapping Chromium runs passed 26/26, 34/34 and 4/4 on desktop and an emulated Pixel 7. The final build, lint, formatting, type checks, roadmap and guide verification passed. The first 47-game suite run exceeded a 60-second Code Words test budget. The optimized bot passed with that budget unchanged. See [fourth-pass checks](GAME_TEST_RESULTS.md#fourth-pass-after-4398dce) for the later runs. Nothing has been published.
+
 ## Remaining games and next steps
 
 The first implementation pass now covers all 46 originals and the new game. No original title has finished the entire quality brief. The matrix and audit identify individual research, content, design and verification gaps. Continue in this order.
 
-1. In #231–246 extend the calendar fixtures to full translated rounds and unfinished saves before refreshing more data. The shared manifest and opening fixtures are in place. Inspect remaining ambiguous dates and labels with bilingual players. Verify historical Price Check records against their sources and recheck individual aerial photo licences. Calibrate chart difficulty and scoring, review dense scatter targets, test the year controls with VoiceOver and verify touch editing on real devices.
-2. In #201–205 review survey aliases and bands with players, check stacked achievement banners and offer a way to protect a saved solo run when starting another normal game. Invitations and rematches now have isolated state. Category Letters keeps the original 41-sheet source. Add versioned fixtures before adopting the new topics there. Review accuracy, map selection and language alternatives for the new quizzes.
+1. In #231–246 continue source and language review. The calendar fixtures now play all 16 through the year boundary. Add more dates and rendered bilingual checks before refreshing the datasets. Check historical Price Check prices by region, model and year, starting with console release dates. Keep old deals stable. The launch set has its own sources and prices. Inspect photo rights and crops individually after the metadata pass. Review dense Plot the Point labels with players, calibrate chart scoring, check year controls using VoiceOver and verify touch editing on physical devices.
+2. In #201–205 review survey aliases and estimated bands with players. Check the survey save prompt with assistive technology and verify mid-turn reload timing. New Category Letters v2 tables have 67 topics. Keep v1 and fixed seed links on 57. Test more full-alphabet cases, several human voters and timers during tab switches. Check map selection, accuracy and language alternatives in the expanded quizzes.
 3. In #206–212 check related-word hints, expand authored vocabulary, and verify two profiles, a mismatched device language, unfinished dailies and multiple tabs across midnight. Menus refresh at midnight and on visibility changes. Dated launches retain their original save scope. In #213–230 exercise all-human party rounds, bot fairness, copied summaries, real mobile tab switches, held controls, touch aim on devices and reloads. Profile both 3D games on physical phones. Expand prompts and classifiers after provenance review. There is no live matchmaking or synchronized play.
 4. For #265 review a sample of each source and broaden the 18 models. Freeze v1 identifiers, daily deals and wording before refreshing. Test two tabs, midnight transitions, keyboard readers and actual OS sharing. Daily locks depend on a single local profile and tab. Archive dates from 2026-12-01 were generated retrospectively. See [implementation](FERMI_IMPLEMENTATION.md).
 5. Recheck all 33 groups with player feedback. Cover more filter combinations, saved favourites, focus and browser back. Review [catalogue decisions](GAME_VARIANT_CONSOLIDATION.md). Extend guide content, per-game preview images and discovery ranking. Follow the [growth plan](VIRAL_GROWTH_PLAN.md) for unmeasured events and launch preparation.
-6. Re-run the entire suite in CI before release. Follow up baseline timeouts if they recur. Budget the large data chunks, run accessibility and device checks, and verify a real Pages preview after deployment authorization.
+6. Re-run the entire suite in CI before release. Follow up baseline timeouts if they recur. Measure initial requests for the large data chunks. Vite reports that static AI adapter imports of `src/games/shared/stats/wdi.json` prevent the dynamic import in `stats.ts` from isolating that file. Check the network waterfall before refactoring. Run accessibility and device checks and verify a real Pages preview after deployment authorization.
+
+### First checks for the next pass
+
+- Start in `src/games/price-check/items.json` with Q170325 and Q172742. Verify the territory and year for the specific USD package in each row against manufacturer material. These are review candidates, not confirmed errors. For confirmed differences add the source and explanation in `launch.ts`, test the dated question and reveal in both languages and preserve the original score fixtures. Avoid modifying rows used by shared daily links.
+- For #203 start with the one-minute Spanish example in [the sharing guide](VIRAL_GROWTH_PLAN.md). Test hiding a fill midway through a draft and returning after the original timeout. Inspect the deadline and roll callbacks in `CategoryGame.tsx` before changing the timer. Verify that only the next player sees the pass screen. Retest v1 and v2 invitations and the legacy fixtures.
+- For #201–202 the one-slot guard is deliberate. Practice leaves an existing save alone and does not award achievements. The survey slot stores accepted answers and attempts. Draft text and the exact remaining seconds on a hard reload are still open work. Add tests for that distinction before changing the save schema.
 
 ## Reproduction from the repository root
 
@@ -114,7 +143,7 @@ npm run validate:roadmap
 npm run build
 ids=($(node --import tsx --input-type=module -e "import {ROADMAP} from './src/data/roadmap.ts'; console.log(ROADMAP.filter(g=>(g.number>=201&&g.number<=246)||g.number===265).map(g=>g.id).join(' '))"))
 node_modules/.bin/vitest run --maxWorkers=4 src/games/${^ids}/ tests/platform src/games/shared/{survey,stats,quiz,world,daily,party,arcade}
-CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/${^ids}.spec.ts tests/e2e/{catalogue,platform,survey,discovery,archive,word-archive,arena-invite}.spec.ts --workers=4 --reporter=list
+CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/${^ids}.spec.ts tests/e2e/{catalogue,platform,survey,survey-saves,discovery,archive,word-archive,arena-invite}.spec.ts --workers=4 --reporter=list
 npm test -- --maxWorkers=4 --testTimeout=180000
 node_modules/.bin/vitest run --maxWorkers=1 src/games/iron-fields/tests/engine.test.ts
 CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{painted-night-ride,blocky-arena-fps}.spec.ts --project=desktop --grep 'watch the AI' --workers=1 --retries=0

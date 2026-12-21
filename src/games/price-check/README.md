@@ -25,7 +25,7 @@ properly licensed data).
   (games, DLC, bundles), consoles (and controllers), computers & parts, phones, cameras & audio,
   art & collectibles (paintings, sculptures, Fabergé eggs), aircraft, software and books.
   Checks: no part-qualified statements; preferred rank wins; the earliest dated price is the
-  launch price (its point in time, else publication, else inception year — undated prices are
+  recorded price (its point in time, else publication, else inception year — undated prices are
   dropped); same-year statements must agree within 5 %; plausible range per category (scaled per
   currency); categories other than books and games need at least one Wikipedia article (this
   removed self-promotional entries). Result: **1,149 items**. Tests check iPhone 12 (US$799, 2020) and Ouya (US$99).
@@ -47,7 +47,17 @@ properly licensed data).
 - Difficulty: Easy — pictured items from 1990 on with ≥ 10 sitelinks; Normal — pictured or ≥ 5
   sitelinks; Hard — all. Category drawn first (no category twice in a row).
 - Daily: six Normal items, Closest rule, seeded by date; Endless: rule × difficulty × category,
-  the last 800 items avoided.
+  unseen eligible items first, then the oldest eligible item.
+
+### Launch price challenges
+
+[launch.ts](launch.ts) has 24 bilingual US configurations from 11 manufacturer announcements.
+Version 1 shuffles the list by seed and assigns four sets of six. The end screen shares the set
+without storing a new score or replacing a live game. Each reveal links the announcement.
+Keep these values separate from the historical Wikidata scores. Two legacy questions explicitly
+ask for the recorded value and explain the launch discrepancy after the guess.
+See the [source ledger](../../../docs/GAME_CONTENT_EXPANSION.md) for the comparisons.
+Run `node --import tsx tools/check-photo-credits.ts` to recheck the 277 Commons photo credits.
 
 ### Interface and controls
 
