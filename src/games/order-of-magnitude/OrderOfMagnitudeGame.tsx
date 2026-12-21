@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 import { readNumber } from '../shared/daily/number';
 /**
  * Order of Magnitude screens: menu (daily, endless with difficulty and topic, resume, record),
@@ -157,7 +158,7 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
   const [sci, setSci] = useState<Sci>(START);
   const [typed, setTyped] = useState('');
   const [copied, setCopied] = useState(false);
-  const today = dayNumber();
+  const today = useDailyNumber(dayNumber());
   const savedRef = useLatest(saved);
   const sciRef = useLatest(sci);
 
@@ -210,7 +211,11 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, topic, seenSet()));
   };
   const copy = (text: string) =>
-    void copyResult('order-of-magnitude', text).then(
+    void copyResult(
+      'order-of-magnitude',
+      text,
+      view === 'menu' ? today : session?.mode === 'daily' ? session.day : undefined,
+    ).then(
       () => setCopied(true),
       () => setCopied(false),
     );
@@ -676,6 +681,7 @@ function Menu({
       <div className={shared.menuCard} data-testid="om-menu">
         <div>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
         {resumable && (

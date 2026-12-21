@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Number Line screens: menu (daily, endless by topic and difficulty, resume, record), the board
  * (indicator, year, the line with references and pins, the three mystery countries), the reveal
@@ -108,7 +109,7 @@ export function NumberLineGame({ services }: GameProps) {
   const savedRef = useLatest(saved);
   const sessionRef = useLatest(session);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const today = dayNumber();
+  const today = useDailyNumber(dayNumber());
 
   useEffect(() => {
     let alive = true;
@@ -166,7 +167,11 @@ export function NumberLineGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, topic, new Set(seen)));
   };
   const copy = (text: string) =>
-    void copyResult('number-line', text).then(
+    void copyResult(
+      'number-line',
+      text,
+      view === 'menu' ? today : session?.mode === 'daily' ? session.day : undefined,
+    ).then(
       () => setCopied(true),
       () => setCopied(false),
     );
@@ -521,6 +526,7 @@ function Menu({
       <div className={shared.menuCard} data-testid="nl-menu">
         <div>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
         {resumable && (

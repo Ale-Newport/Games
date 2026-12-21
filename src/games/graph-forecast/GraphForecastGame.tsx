@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Graph Forecast screens: menu (daily challenge, endless run with difficulty and topic, resume,
  * record), play (series card, drawing chart, submit), reveal (accuracy, computer comparison,
@@ -163,7 +164,7 @@ export function GraphForecastGame({ services }: GameProps) {
   const [draft, setDraft] = useState<Draft>([]);
   const [copied, setCopied] = useState(false);
   const [warn, setWarn] = useState(false);
-  const today = dayNumber();
+  const today = useDailyNumber(dayNumber());
   const savedRef = useLatest(saved);
   const nextRef = useRef<HTMLButtonElement>(null);
 
@@ -227,7 +228,7 @@ export function GraphForecastGame({ services }: GameProps) {
         onPick={(patch) => persist(patch)}
         copied={copied}
         onShare={(text) => {
-          void copyResult('graph-forecast', text).then(
+          void copyResult('graph-forecast', text, today).then(
             () => setCopied(true),
             () => setCopied(false),
           );
@@ -321,7 +322,11 @@ export function GraphForecastGame({ services }: GameProps) {
         lang={lang}
         copied={copied}
         onShare={() => {
-          void copyResult('graph-forecast', shareText(session, t('title'))).then(
+          void copyResult(
+            'graph-forecast',
+            shareText(session, t('title')),
+            session.mode === 'daily' ? session.day : undefined,
+          ).then(
             () => setCopied(true),
             () => setCopied(false),
           );
@@ -538,6 +543,7 @@ function Menu({
       <div className={shared.menuCard} data-testid="gf-menu">
         <div>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
         {resumable && (

@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Size Sense screens: menu (daily, endless with difficulty and category, units, resume, record),
  * play (object card, comparison stage, log slider, lock in), reveal (score, ratio, source) and
@@ -116,7 +117,7 @@ export function SizeSenseGame({ services }: GameProps) {
   const [session, setSession] = useState<Session | null>(null);
   const [guess, setGuess] = useState(1);
   const [copied, setCopied] = useState(false);
-  const today = dayNumber();
+  const today = useDailyNumber(dayNumber());
   const savedRef = useLatest(saved);
 
   useEffect(() => {
@@ -167,7 +168,11 @@ export function SizeSenseGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, topic, seenSet()));
   };
   const copy = (text: string) =>
-    void copyResult('size-sense', text).then(
+    void copyResult(
+      'size-sense',
+      text,
+      view === 'menu' ? today : session?.mode === 'daily' ? session.day : undefined,
+    ).then(
       () => setCopied(true),
       () => setCopied(false),
     );
@@ -486,6 +491,7 @@ function Menu({
       <div className={shared.menuCard} data-testid="ss-menu">
         <div>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
         {resumable && (

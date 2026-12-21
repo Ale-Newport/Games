@@ -39,3 +39,13 @@ it('copies a clean Pages URL without leaking the launch query or recording the s
   expect(fallback).toHaveBeenCalledOnce();
   expect(Object.values(activity()!)[0]?.totals.copy).toBe(1);
 });
+
+it('shares a calendar challenge without any incidental launch settings', async () => {
+  history.replaceState(null, '', '/Games/?campaign=test#/game/clue-ladder?deal=35');
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
+  await copyResult('clue-ladder', 'Day 100', 99);
+  expect(writeText).toHaveBeenCalledWith(
+    'Day 100\n' + location.origin + '/Games/#/game/clue-ladder?challengeDate=2026-04-10',
+  );
+});

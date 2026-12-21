@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Price Check screens: menu (daily, endless with difficulty, category and rule, resume, record),
  * play (item card with photo or illustration, year, description; price box with dial, slider and
@@ -147,7 +148,7 @@ export function PriceGame({ services }: GameProps) {
   const [invalid, setInvalid] = useState(false);
   const [copied, setCopied] = useState(false);
   const savedRef = useLatest(saved);
-  const today = dayNumber();
+  const today = useDailyNumber(dayNumber());
 
   useEffect(() => {
     let alive = true;
@@ -198,7 +199,11 @@ export function PriceGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, topic, rule, new Set(seen)));
   };
   const copy = (text: string) =>
-    void copyResult('price-check', text).then(
+    void copyResult(
+      'price-check',
+      text,
+      view === 'menu' ? today : session?.mode === 'daily' ? session.day : undefined,
+    ).then(
       () => setCopied(true),
       () => setCopied(false),
     );
@@ -592,6 +597,7 @@ function Menu({
       <div className={shared.menuCard} data-testid="pc-menu">
         <div>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
         {resumable && (

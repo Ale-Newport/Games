@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Trend Draw screens: menu (daily, endless by topic and difficulty, resume, record), the chart
  * (only the first point visible, the world's dotted curve as a guide, freehand or keyboard
@@ -110,7 +111,7 @@ export function TrendDrawGame({ services }: GameProps) {
   const [copied, setCopied] = useState(false);
   const savedRef = useLatest(saved);
   const nextRef = useRef<HTMLButtonElement>(null);
-  const today = dayNumber();
+  const today = useDailyNumber(dayNumber());
 
   useEffect(() => {
     let alive = true;
@@ -159,7 +160,11 @@ export function TrendDrawGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, topic, new Set(seen)));
   };
   const copy = (text: string) =>
-    void copyResult('trend-draw', text).then(
+    void copyResult(
+      'trend-draw',
+      text,
+      view === 'menu' ? today : session?.mode === 'daily' ? session.day : undefined,
+    ).then(
       () => setCopied(true),
       () => setCopied(false),
     );
@@ -488,6 +493,7 @@ function Menu({
       <div className={shared.menuCard} data-testid="td-menu">
         <div>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
         {resumable && (

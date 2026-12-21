@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Aerial Eye screens: menu (daily, endless by kind and difficulty, resume, record), play (the
  * photo, zoomed on its centre, and six options of the same kind), reveal (the whole photo, the
@@ -152,7 +153,7 @@ export function AerialGame({ services }: GameProps) {
   useEffect(() => {
     if (view === 'play') wrapRef.current?.focus({ preventScroll: true });
   }, [view]);
-  const today = dayNumber();
+  const today = useDailyNumber(dayNumber());
 
   useEffect(() => {
     let alive = true;
@@ -201,7 +202,11 @@ export function AerialGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, category, new Set(seen)));
   };
   const copy = (text: string) =>
-    void copyResult('aerial-eye', text).then(
+    void copyResult(
+      'aerial-eye',
+      text,
+      view === 'menu' ? today : session?.mode === 'daily' ? session.day : undefined,
+    ).then(
       () => setCopied(true),
       () => setCopied(false),
     );
@@ -538,6 +543,7 @@ function Menu({
       <div className={shared.menuCard} data-testid="ae-menu">
         <div>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
         {resumable && (

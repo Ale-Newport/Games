@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * One-Star Landmarks screens: menu (daily, endless by difficulty and region, resume, record),
  * play (the review card, the name search, hints for wrong guesses with distance and direction,
@@ -113,7 +114,7 @@ export function OneStarGame({ services }: GameProps) {
   const [copied, setCopied] = useState(false);
   const savedRef = useLatest(saved);
   const listId = useId();
-  const today = dayNumber();
+  const today = useDailyNumber(dayNumber());
   const km = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 
   useEffect(() => {
@@ -164,7 +165,11 @@ export function OneStarGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, region, new Set(seen)));
   };
   const copy = (s: string) =>
-    void copyResult('one-star-landmarks', s).then(
+    void copyResult(
+      'one-star-landmarks',
+      s,
+      view === 'menu' ? today : session?.mode === 'daily' ? session.day : undefined,
+    ).then(
       () => setCopied(true),
       () => setCopied(false),
     );
@@ -592,6 +597,7 @@ function Menu({
       <div className={shared.menuCard} data-testid="os-menu">
         <div>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
         {resumable && (

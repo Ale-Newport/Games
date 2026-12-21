@@ -1,3 +1,4 @@
+import { DatedGame } from '../../games/shared/daily/Archive';
 import { familyOf } from '../../data/families';
 import { ShareResult } from '../../components/ShareResult';
 import { count } from '../activity';
@@ -266,7 +267,11 @@ function LoadedGamePage({
           </div>
         ) : (
           <GameErrorBoundary message={t('game.error')} retry={t('game.reload')}>
-            <Game services={services} />
+            {manifest.number >= 231 && manifest.number <= 246 ? (
+              <DatedGame id={id} Game={Game} services={services} />
+            ) : (
+              <Game services={services} />
+            )}
           </GameErrorBoundary>
         )}
       </div>

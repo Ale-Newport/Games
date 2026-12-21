@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Plot the Point screens: menu (daily, endless by difficulty, resume, record), play (axes and
  * year, the scatter chart, the mystery-country chips, submit), reveal (true positions, points
@@ -104,7 +105,7 @@ export function PlotGame({ services }: GameProps) {
   const [copied, setCopied] = useState(false);
   const savedRef = useLatest(saved);
   const placedRef = useLatest(placed);
-  const today = dayNumber();
+  const today = useDailyNumber(dayNumber());
 
   useEffect(() => {
     let alive = true;
@@ -152,7 +153,11 @@ export function PlotGame({ services }: GameProps) {
   const startEndless = () =>
     begin(newEndless(data, seedFor(), savedRef.current.difficulty, new Set(savedRef.current.seen)));
   const copy = (text: string) =>
-    void copyResult('plot-the-point', text).then(
+    void copyResult(
+      'plot-the-point',
+      text,
+      view === 'menu' ? today : session?.mode === 'daily' ? session.day : undefined,
+    ).then(
       () => setCopied(true),
       () => setCopied(false),
     );
@@ -499,6 +504,7 @@ function Menu({
       <div className={shared.menuCard} data-testid="pp-menu">
         <div>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
         {resumable && (

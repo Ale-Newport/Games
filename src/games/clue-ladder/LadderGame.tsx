@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Clue Ladder screens: menu (daily, endless with difficulty and topic, resume, record), play (the
  * question, the ladder of clues — revealed rungs open, the rest locked — the guess box, then keep
@@ -134,7 +135,7 @@ export function LadderGame({ services }: GameProps) {
   const [invalid, setInvalid] = useState(false);
   const [copied, setCopied] = useState(false);
   const savedRef = useLatest(saved);
-  const today = dayNumber();
+  const today = useDailyNumber(dayNumber());
 
   useEffect(() => {
     let alive = true;
@@ -186,7 +187,11 @@ export function LadderGame({ services }: GameProps) {
     begin(newEndless(bank, seedFor(), difficulty, topic, new Set(seen)));
   };
   const copy = (text: string) =>
-    void copyResult('clue-ladder', text).then(
+    void copyResult(
+      'clue-ladder',
+      text,
+      view === 'menu' ? today : session?.mode === 'daily' ? session.day : undefined,
+    ).then(
       () => setCopied(true),
       () => setCopied(false),
     );
@@ -676,6 +681,7 @@ function Menu({
       <div className={shared.menuCard} data-testid="cl-menu">
         <div>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
         {resumable && (

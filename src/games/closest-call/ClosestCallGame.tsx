@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Closest Call screens: lobby (daily, custom line-up of people and computer contestants, resume,
  * record), the round (scoreboard, question, answers given so far, the answer box or a computer
@@ -117,7 +118,7 @@ export function ClosestCallGame({ services }: GameProps) {
   const savedRef = useLatest(saved);
   const gameRef = useLatest(game);
   const botRng = useRef(new Rng(randomSeed()));
-  const today = dayNumber();
+  const today = useDailyNumber(dayNumber());
 
   useEffect(() => {
     let alive = true;
@@ -250,7 +251,7 @@ export function ClosestCallGame({ services }: GameProps) {
           start(newGame(bank, lineup, seedFor()));
         }}
         onShare={(text) =>
-          void copyResult('closest-call', text).then(
+          void copyResult('closest-call', text, today).then(
             () => setCopied(true),
             () => setCopied(false),
           )
@@ -534,6 +535,7 @@ function Lobby({
       <div className={shared.menuCard} data-testid="cc-lobby">
         <div>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
         {resumable && (

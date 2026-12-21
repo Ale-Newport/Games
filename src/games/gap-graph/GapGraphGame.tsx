@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Gap Graph screens: menu (daily, endless by topic and difficulty, resume, record), the chart (a
  * line or bars with three gaps to fill), the reveal (real values, points per gap, source) and
@@ -105,7 +106,7 @@ export function GapGraphGame({ services }: GameProps) {
   const savedRef = useLatest(saved);
   const sessionRef = useLatest(session);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const today = dayNumber();
+  const today = useDailyNumber(dayNumber());
 
   useEffect(() => {
     let alive = true;
@@ -157,7 +158,11 @@ export function GapGraphGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, topic, new Set(seen)));
   };
   const copy = (text: string) =>
-    void copyResult('gap-graph', text).then(
+    void copyResult(
+      'gap-graph',
+      text,
+      view === 'menu' ? today : session?.mode === 'daily' ? session.day : undefined,
+    ).then(
       () => setCopied(true),
       () => setCopied(false),
     );
@@ -482,6 +487,7 @@ function Menu({
       <div className={shared.menuCard} data-testid="gg-menu">
         <div>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
         {resumable && (

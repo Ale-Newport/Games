@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Year Guess screens: menu (daily, endless with difficulty, era and topic, resume, record), play
  * (the event, the timeline, nudges and a typed year), reveal (answer, error, the event's
@@ -120,7 +121,7 @@ export function YearGuessGame({ services }: GameProps) {
   const [copied, setCopied] = useState(false);
   const savedRef = useLatest(saved);
   const draftRef = useLatest(draft);
-  const today = dayNumber();
+  const today = useDailyNumber(dayNumber());
 
   useEffect(() => {
     let alive = true;
@@ -174,7 +175,11 @@ export function YearGuessGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), difficulty, era, topic, new Set(seen)));
   };
   const copy = (text: string) =>
-    void copyResult('year-guess', text).then(
+    void copyResult(
+      'year-guess',
+      text,
+      view === 'menu' ? today : session?.mode === 'daily' ? session.day : undefined,
+    ).then(
       () => setCopied(true),
       () => setCopied(false),
     );
@@ -552,6 +557,7 @@ function Menu({
       <div className={shared.menuCard} data-testid="yg-menu">
         <div>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
         {resumable && (

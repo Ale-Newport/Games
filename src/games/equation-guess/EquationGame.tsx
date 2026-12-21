@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Equation Guess screens: menu (daily, endless by size, resume, record), the board (rows of
  * tiles, the guess being typed, the on-screen keypad coloured by what is known), the reveal and
@@ -104,7 +105,7 @@ export function EquationGame({ services }: GameProps) {
   const sessionRef = useLatest(session);
   const typedRef = useLatest(typed);
   const nextRef = useRef<HTMLButtonElement>(null);
-  const today = dayNumber();
+  const today = useDailyNumber(dayNumber());
 
   useEffect(() => {
     let alive = true;
@@ -244,7 +245,11 @@ export function EquationGame({ services }: GameProps) {
     begin(newEndless(data, seedFor(), size, new Set(seen)));
   };
   const copy = (text: string) =>
-    void copyResult('equation-guess', text).then(
+    void copyResult(
+      'equation-guess',
+      text,
+      view === 'menu' ? today : session?.mode === 'daily' ? session.day : undefined,
+    ).then(
       () => setCopied(true),
       () => setCopied(false),
     );
@@ -543,6 +548,7 @@ function Menu({
       <div className={shared.menuCard} data-testid="eq-menu">
         <div>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
         {resumable && (

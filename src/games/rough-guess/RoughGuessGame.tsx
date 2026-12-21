@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Rough Guess screens: menu (daily, endless with difficulty and topic, resume, record), play
  * (question card, range scale, lock in), reveal (hit or miss, answer, score, source) and results
@@ -122,7 +123,7 @@ export function RoughGuessGame({ services }: GameProps) {
   const [session, setSession] = useState<Session | null>(null);
   const [range, setRange] = useState<[number, number]>([0, 1]);
   const [copied, setCopied] = useState(false);
-  const today = dayNumber();
+  const today = useDailyNumber(dayNumber());
   const savedRef = useLatest(saved);
   const rangeRef = useLatest(range);
 
@@ -174,7 +175,11 @@ export function RoughGuessGame({ services }: GameProps) {
     begin(newEndless(bank, seedFor(), difficulty, topic, seenSet()));
   };
   const copy = (text: string) =>
-    void copyResult('rough-guess', text).then(
+    void copyResult(
+      'rough-guess',
+      text,
+      view === 'menu' ? today : session?.mode === 'daily' ? session.day : undefined,
+    ).then(
       () => setCopied(true),
       () => setCopied(false),
     );
@@ -517,6 +522,7 @@ function Menu({
       <div className={shared.menuCard} data-testid="rg-menu">
         <div>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
         {resumable && (

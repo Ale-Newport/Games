@@ -1,3 +1,4 @@
+import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Fact Match screens: menu (daily, endless with difficulty and topic, resume, record), the board
  * (five facts with slots, the tray of seven numbers, checks), the reveal (answers, when each
@@ -116,7 +117,7 @@ export function FactMatchGame({ services }: GameProps) {
   const [copied, setCopied] = useState(false);
   const savedRef = useLatest(saved);
   const sessionRef = useLatest(session);
-  const today = dayNumber();
+  const today = useDailyNumber(dayNumber());
 
   useEffect(() => {
     let alive = true;
@@ -166,7 +167,11 @@ export function FactMatchGame({ services }: GameProps) {
     begin(newEndless(bank, seedFor(), difficulty, topic, new Set(seen)));
   };
   const copy = (text: string) =>
-    void copyResult('fact-match', text).then(
+    void copyResult(
+      'fact-match',
+      text,
+      view === 'menu' ? today : session?.mode === 'daily' ? session.day : undefined,
+    ).then(
       () => setCopied(true),
       () => setCopied(false),
     );
@@ -611,6 +616,7 @@ function Menu({
       <div className={shared.menuCard} data-testid="fm-menu">
         <div>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
+          <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
         {resumable && (
