@@ -4,6 +4,12 @@ export const STRINGS: Record<Locale, Dictionary> = {
   en: {
     'launch.invalid':
       'This link is invalid or uses an unsupported version. Start a new set or ask for another link.',
+    'play.snapshot': 'What USD price is paired with this item in the {year} entry?',
+    'reveal.psp':
+      'The record uses 2004. Sony announced this US price for the PSP Value Pack that arrived in North America in March 2005.',
+    'reveal.nes':
+      'The 1983 date belongs to the Japanese Famicom. The NES reached North America in 1985. The record does not identify a US bundle for this price.',
+    'reveal.history': 'Manufacturer’s timeline',
     'play.recorded': 'What price did Wikidata record for {year}?',
     'reveal.note':
       'Your score uses the historical Wikidata entry. The announced US launch price was {price}.',
@@ -92,6 +98,12 @@ export const STRINGS: Record<Locale, Dictionary> = {
   es: {
     'launch.invalid':
       'El enlace no es válido o usa una versión incompatible. Empieza otra serie o pide un enlace nuevo.',
+    'play.snapshot': '¿Qué precio en USD figura en la ficha de {year}?',
+    'reveal.psp':
+      'La ficha usa 2004. Sony anunció este precio para el PSP Value Pack, que llegó a Norteamérica en marzo de 2005.',
+    'reveal.nes':
+      'La fecha de 1983 corresponde a la Famicom japonesa. La NES llegó a Norteamérica en 1985. La ficha no identifica el paquete estadounidense al que corresponde este precio.',
+    'reveal.history': 'Cronología del fabricante',
     'play.recorded': '¿Qué precio registró Wikidata para {year}?',
     'reveal.note':
       'La puntuación usa el dato histórico de Wikidata. El precio de lanzamiento anunciado en EE. UU. fue de {price}.',

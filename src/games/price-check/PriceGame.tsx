@@ -345,7 +345,9 @@ export function PriceGame({ services }: GameProps) {
   };
   const clampV = (v: number) => Math.min(Math.pow(10, sc[1]), Math.max(Math.pow(10, sc[0]), v));
   const credit = credits[it.id];
-  const todayMoney = inToday(data, it);
+  // A USD amount paired with the Japanese debut year cannot anchor US inflation.
+  const yearMismatch = note && 'context' in note;
+  const todayMoney = yearMismatch ? null : inToday(data, it);
 
   const lock = () => {
     if (revealed) return;
@@ -454,9 +456,18 @@ export function PriceGame({ services }: GameProps) {
             </h3>
             {it.description[lang] && <p className={styles.desc}>{it.description[lang]}</p>}
             <p className={styles.question} data-testid="pc-question">
-              {t(launch ? 'launch.question' : note ? 'play.recorded' : 'play.question', {
-                year: it.year,
-              })}
+              {t(
+                launch
+                  ? 'launch.question'
+                  : yearMismatch
+                    ? 'play.snapshot'
+                    : note
+                      ? 'play.recorded'
+                      : 'play.question',
+                {
+                  year: it.year,
+                },
+              )}
             </p>
             <p className={styles.unit}>
               {t('play.currency', { currency: it.currency })}
@@ -589,9 +600,11 @@ export function PriceGame({ services }: GameProps) {
             </div>
             {note && (
               <p className={styles.source} data-testid="pc-note">
-                {t('reveal.note', { price: money(note.usd, 'USD', locale) })}{' '}
+                {yearMismatch
+                  ? t('reveal.' + note.context)
+                  : t('reveal.note', { price: money(note.usd, 'USD', locale) })}{' '}
                 <a href={note.url} target="_blank" rel="noreferrer">
-                  {t('launch.source')}
+                  {t(yearMismatch ? 'reveal.history' : 'launch.source')}
                 </a>
               </p>
             )}

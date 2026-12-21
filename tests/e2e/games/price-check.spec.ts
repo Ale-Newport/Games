@@ -98,3 +98,32 @@ test('Spanish launch challenge preserves cents and shares only the six scores an
   await el('again').click();
   await expect(el('name')).not.toHaveText('Google Pixel Watch · LTE');
 });
+
+for (const locale of ['en', 'es'] as const) {
+  test(
+    'Price Check preserves USD archive scores and explains regional launch dates in ' + locale,
+    async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-12-21T12:00Z'));
+      const el = (id: string) => page.getByTestId('pc-' + id);
+      for (const [date, skip, year, release, price] of [
+        ['2026-10-26', 1, '2004', '2005', '249.99'],
+        ['2026-09-11', 2, '1983', '1985', '199.99'],
+      ] as const) {
+        await freshStart(page, '/game/price-check?challengeDate=' + date, locale);
+        await el('daily').click();
+        for (let i = 0; i < skip; i++) {
+          await el('lock').click();
+          await el('next').click();
+        }
+        await expect(el('question')).toContainText(year);
+        await expect(el('question')).toContainText(locale === 'es' ? 'ficha' : 'entry');
+        await el('typed').fill(locale === 'es' ? price.replace('.', ',') : price);
+        await el('lock').click();
+        await expect(el('score')).toHaveText('100');
+        await expect(el('note')).toContainText(release);
+        await expect(el('today')).toHaveCount(0);
+        await expectNoHorizontalOverflow(page);
+      }
+    },
+  );
+}

@@ -4,6 +4,7 @@ import { newEndless, type PriceData, type Category } from './engine';
 // Version 1 is ordered. Do not edit the sequence or the deal algorithm in place.
 // Prices are advertised US amounts, before sales tax, for the configuration shown.
 const sources = {
+  psp: 'https://sony.mediaroom.com/2005-02-03-PSP-PlayStation-Portable-Set-to-Release-on-March-24-Across-North-America',
   ipod: 'https://www.apple.com/newsroom/2001/11/09Apple-s-iPod-Available-in-Stores-Tomorrow/',
   mac: 'https://www.apple.com/newsroom/2003/06/23Apple-Unleashes-the-Worlds-Fastest-Personal-Computer-the-Power-Mac-G5/',
   ipad: 'https://www.apple.com/newsroom/2010/03/29iPad-Arrives-This-Saturday/',
@@ -19,7 +20,10 @@ const sources = {
 };
 // Older challenges must still score against the published snapshot. Explain known
 // differences after the guess, with links to the US announcements.
-export const historicalNotes: Partial<Record<string, { usd: number; url: string }>> = {
+type HistoricalNote = { url: string } & ({ usd: number } | { context: 'psp' | 'nes' });
+export const historicalNotes: Partial<Record<string, HistoricalNote>> = {
+  Q170325: { context: 'psp', url: sources.psp },
+  Q172742: { context: 'nes', url: 'https://press.nintendo.com/CompanyHistory' },
   Q8079: {
     usd: 249.99,
     url: 'https://www.nintendoworldreport.com/pr/12050/official-wii-launch-details',

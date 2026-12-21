@@ -143,3 +143,32 @@ it('flags an unsupported invitation before offering a fresh set', async () => {
   expect(screen.getByTestId('pc-launch').textContent).toContain('Empezar serie');
   expect(calls.saves).toHaveLength(0);
 });
+
+it.each(['en', 'es'] as const)(
+  'keeps the original USD score and explains market dates in %s',
+  async (locale) => {
+    for (const [deal, year, release, amount, host] of [
+      ['45', '2004', '2005', '249.99', 'sony.mediaroom.com'],
+      ['245', '1983', '1985', '199.99', 'press.nintendo.com'],
+    ] as const) {
+      const { services } = createTestServices({ locale, launchParams: { deal } });
+      const view = render(<Game services={services} />);
+      fireEvent.click(await screen.findByTestId('pc-topic-tech'));
+      fireEvent.click(screen.getByTestId('pc-endless'));
+      const question = screen.getByTestId('pc-question').textContent;
+      expect(question).toContain(year);
+      expect(question).toContain(locale === 'es' ? 'ficha' : 'entry');
+      expect(screen.queryByTestId('pc-note')).toBeNull();
+      fireEvent.change(screen.getByTestId('pc-typed'), {
+        target: { value: locale === 'es' ? amount.replace('.', ',') : amount },
+      });
+      fireEvent.click(screen.getByTestId('pc-lock'));
+      expect(screen.getByTestId('pc-score').textContent).toBe('100');
+      const note = screen.getByTestId('pc-note');
+      expect(note.textContent).toContain(release);
+      expect(note.querySelector('a')?.host).toBe(host);
+      expect(screen.queryByTestId('pc-today')).toBeNull();
+      view.unmount();
+    }
+  },
+);
