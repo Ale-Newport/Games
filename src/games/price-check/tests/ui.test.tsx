@@ -114,6 +114,7 @@ it('plays an invited set and another set without overwriting a live daily', asyn
 });
 
 it.each([
+  ['21', 'consoles', '189.99', '190', 'assets.analogue.co'],
   ['20', 'consoles', '249.99', '279.99', 'nintendoworldreport.com'],
   ['10', 'tech', '399.99', '399', 'blog.playstation.com'],
 ])(
@@ -170,5 +171,24 @@ it.each(['en', 'es'] as const)(
       expect(screen.queryByTestId('pc-today')).toBeNull();
       view.unmount();
     }
+  },
+);
+
+it.each(['en', 'es'] as const)(
+  'explains the Duo preorder without changing the saved hard deal in %s',
+  async (locale) => {
+    const { services } = createTestServices({ locale, launchParams: { deal: '5' } });
+    render(<Game services={services} />);
+    const id = (name: string) => screen.getByTestId('pc-' + name);
+    fireEvent.click(await screen.findByTestId('pc-topic-consoles'));
+    fireEvent.click(id('diff-hard'));
+    fireEvent.click(id('endless'));
+    expect(id('name').textContent).toContain('Analogue Duo');
+    expect(id('question').textContent).toContain(locale === 'es' ? 'ficha' : 'entry');
+    fireEvent.change(id('typed'), { target: { value: '199' } });
+    fireEvent.click(id('lock'));
+    expect(id('score').textContent).toBe('100');
+    expect(id('note').textContent).toMatch(/2023.*249/);
+    expect(screen.queryByTestId('pc-today')).toBeNull();
   },
 );

@@ -31,8 +31,22 @@ const sources = {
 };
 // Older challenges must still score against the published snapshot. Explain known
 // differences after the guess, with links to the US announcements.
-type HistoricalNote = { url: string } & ({ usd: number } | { context: 'psp' | 'nes' });
+type HistoricalNote = { url: string } & (
+  { usd: number } | { context: 'psp' | 'nes' | 'duo' | 'origami' | 'superNt' }
+);
 export const historicalNotes: Partial<Record<string, HistoricalNote>> = {
+  Q115162661: {
+    context: 'duo',
+    url: 'https://www.analogue.co/announcements/duo-preorder-may-19-2023',
+  },
+  Q94397518: {
+    context: 'origami',
+    url: 'https://www.nintendo.com/us/store/products/paper-mario-the-origami-king-us-110720/',
+  },
+  Q48965915: {
+    context: 'superNt',
+    url: 'https://assets.analogue.co/press/7-Super%20Nt/%2AIntroducing%20Super%20Nt.pdf#page=11',
+  },
   Q170325: { context: 'psp', url: sources.psp },
   Q172742: { context: 'nes', url: 'https://press.nintendo.com/CompanyHistory' },
   Q8079: {

@@ -357,8 +357,9 @@ export function PriceGame({ services }: GameProps) {
   };
   const clampV = (v: number) => Math.min(Math.pow(10, sc[1]), Math.max(Math.pow(10, sc[0]), v));
   const credit = credits[it.id];
-  // A USD amount paired with the Japanese debut year cannot anchor US inflation.
-  const yearMismatch = note && 'context' in note;
+  // A record dated before the advertised product cannot anchor US inflation.
+  const context = note && 'context' in note ? note.context : null;
+  const yearMismatch = context && context !== 'superNt';
   const todayMoney = yearMismatch ? null : inToday(data, it);
 
   const lock = () => {
@@ -613,7 +614,7 @@ export function PriceGame({ services }: GameProps) {
             </div>
             {note && (
               <p className={styles.source} data-testid="pc-note">
-                {yearMismatch
+                {'context' in note
                   ? t('reveal.' + note.context)
                   : t('reveal.note', { price: money(note.usd, 'USD', locale) })}{' '}
                 <a href={note.url} target="_blank" rel="noreferrer">

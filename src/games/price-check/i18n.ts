@@ -9,7 +9,12 @@ export const STRINGS: Record<Locale, Dictionary> = {
       'The record uses 2004. Sony announced this US price for the PSP Value Pack that arrived in North America in March 2005.',
     'reveal.nes':
       'The 1983 date belongs to the Japanese Famicom. The NES reached North America in 1985. The record does not identify a US bundle for this price.',
-    'reveal.history': 'Manufacturer’s timeline',
+    'reveal.duo': 'The score uses the 2022 entry. In May 2023 Analogue opened preorders at $249.',
+    'reveal.origami':
+      'The score uses the 2013 entry. Nintendo dates this Switch release to July 17, 2020.',
+    'reveal.superNt':
+      'The score uses the rounded Wikidata amount. Analogue listed the black Super Nt at $189.99.',
+    'reveal.history': 'Manufacturer’s record',
     'play.recorded': 'What price did Wikidata record for {year}?',
     'reveal.note':
       'Your score uses the historical Wikidata entry. The announced US launch price was {price}.',
@@ -106,7 +111,13 @@ export const STRINGS: Record<Locale, Dictionary> = {
       'La ficha usa 2004. Sony anunció este precio para el PSP Value Pack, que llegó a Norteamérica en marzo de 2005.',
     'reveal.nes':
       'La fecha de 1983 corresponde a la Famicom japonesa. La NES llegó a Norteamérica en 1985. La ficha no identifica el paquete estadounidense al que corresponde este precio.',
-    'reveal.history': 'Cronología del fabricante',
+    'reveal.duo':
+      'Se puntúa la ficha de 2022. En mayo de 2023 Analogue abrió las reservas a 249 USD.',
+    'reveal.origami':
+      'Se puntúa la ficha de 2013. Nintendo fecha el lanzamiento para Switch el 17 de julio de 2020.',
+    'reveal.superNt':
+      'Se puntúa el precio redondeado de Wikidata. Analogue anunció la Super Nt negra por 189,99 USD.',
+    'reveal.history': 'Fuente del fabricante',
     'play.recorded': '¿Qué precio registró Wikidata para {year}?',
     'reveal.note':
       'La puntuación usa el dato histórico de Wikidata. El precio de lanzamiento anunciado en EE. UU. fue de {price}.',

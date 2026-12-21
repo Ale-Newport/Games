@@ -106,6 +106,7 @@ for (const locale of ['en', 'es'] as const) {
       await page.clock.setFixedTime(new Date('2026-12-21T12:00Z'));
       const el = (id: string) => page.getByTestId('pc-' + id);
       for (const [date, skip, year, release, price] of [
+        ['2026-05-21', 0, '2013', '2020', '59.99'],
         ['2026-10-26', 1, '2004', '2005', '249.99'],
         ['2026-09-11', 2, '1983', '1985', '199.99'],
       ] as const) {
