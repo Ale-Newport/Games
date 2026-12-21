@@ -196,6 +196,7 @@ export function ArcadeShell<S, A extends string>({
   useEffect(() => {
     if (mode === 'menu' || !stateRef.current) return;
     const watchPolicy = Object.values(def.policies)[0]!;
+    const ctx = canvasRef.current?.getContext('2d');
     let lastHud = '';
     const loop = createFixedStepLoop({
       hz: def.hz,
@@ -223,7 +224,6 @@ export function ArcadeShell<S, A extends string>({
       render: () => {
         const s = stateRef.current;
         if (!s) return;
-        const ctx = canvasRef.current?.getContext('2d');
         if (ctx) def.draw(ctx, s, { reducedMotion, t: tRef.current });
         const h = def.hud(s);
         const key = JSON.stringify(h);
@@ -233,25 +233,34 @@ export function ArcadeShell<S, A extends string>({
         }
       },
     });
-    loop.start();
-    return () => loop.stop();
+    // Restarting the loop resets its clock. A suspended spectator tab must
+    // neither simulate offscreen nor catch up with a burst of steps on return.
+    const syncVisibility = () => {
+      if (document.hidden) {
+        loop.stop();
+        clearInputs();
+        if (mode === 'play') setPaused(true);
+      } else {
+        loop.start();
+      }
+    };
+    document.addEventListener('visibilitychange', syncVisibility);
+    syncVisibility();
+    return () => {
+      document.removeEventListener('visibilitychange', syncVisibility);
+      loop.stop();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, runId]);
 
-  // Leaving the tab pauses a run in progress.
   useEffect(() => {
-    const onHide = () => {
-      if (document.hidden && modeRef.current === 'play') setPaused(true);
-    };
     const blur = () => {
       clearInputs();
       if (modeRef.current === 'play') setPaused(true);
     };
     window.addEventListener('blur', blur);
-    document.addEventListener('visibilitychange', onHide);
     return () => {
       window.removeEventListener('blur', blur);
-      document.removeEventListener('visibilitychange', onHide);
     };
   }, [modeRef]);
 

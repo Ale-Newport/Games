@@ -67,3 +67,34 @@ it('opens an invitation and pauses the clock on focus loss', async () => {
   await settle(5000);
   expect(clock.textContent).not.toBe(time);
 });
+
+it('stops spectator time in a hidden tab and keeps a manual pause on return', async () => {
+  fake();
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+  const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  const { services, calls } = createTestServices({ launchParams: { mode: 'watch', deal: '81' } });
+  render(<Game services={services} />);
+  await settle(1800);
+  const clock = screen.getByTestId('ds-hud-hud.time');
+  const before = clock.textContent;
+  const requests = context.mock.calls.length;
+  expect(requests).toBeGreaterThan(0);
+  const hide = (value: boolean) => {
+    hidden.mockReturnValue(value);
+    fireEvent(document, new Event('visibilitychange'));
+  };
+  hide(true);
+  await settle(12000);
+  expect(clock.textContent).toBe(before);
+  hide(false);
+  await settle(4000);
+  expect(clock.textContent).not.toBe(before);
+  fireEvent.click(screen.getByTestId('ds-pause'));
+  const paused = clock.textContent;
+  hide(true);
+  hide(false);
+  await settle(4000);
+  expect(clock.textContent).toBe(paused);
+  expect(context.mock.calls.length).toBe(requests);
+  expect(calls.results).toHaveLength(0);
+});
