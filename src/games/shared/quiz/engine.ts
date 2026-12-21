@@ -52,6 +52,8 @@ export interface QuizItem {
 }
 
 export interface Quiz {
+  /** First YYYYMMDD for the daily recommendation. Direct links work immediately. */
+  featuredFrom?: number;
   id: string;
   title: LocalizedText;
   description: LocalizedText;
@@ -267,4 +269,8 @@ export function isValidAttempt(v: unknown, q: Quiz): v is QuizState {
     typeof v.seed === 'number' &&
     ['playing', 'won', 'gave-up', 'timeout'].includes(v.status as string)
   );
+}
+
+export function featuredQuiz(quizzes: readonly Quiz[], date: number) {
+  return new Rng(date).pick(quizzes.filter((q) => (q.featuredFrom ?? 0) <= date));
 }

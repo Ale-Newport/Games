@@ -7,7 +7,7 @@ clickable grids, pick-all grids and picture slideshows. Built on the shared quiz
 
 | File                                       | Role                                                                 |
 | ------------------------------------------ | -------------------------------------------------------------------- |
-| `quizzes.ts`                               | The 18 quizzes (English and Spanish answers)                         |
+| `quizzes.ts`                               | The 24 quizzes (English and Spanish answers)                         |
 | `../shared/quiz/engine.ts`                 | Pure rules: formats, matching, strikes, skips, clock, results        |
 | `../shared/quiz/environment.ts`            | `GameEnvironment` factory and knowledge agents                       |
 | `../shared/quiz/QuizGame.tsx` + CSS        | Menu with bests and quiz of the day, every format, results, watch AI |

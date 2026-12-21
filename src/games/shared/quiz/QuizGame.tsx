@@ -22,6 +22,7 @@ import {
   clickCountry,
   currentItem,
   foundCount,
+  featuredQuiz,
   giveUp,
   isValidAttempt,
   newAttempt,
@@ -195,7 +196,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     window.setTimeout(() => inputRef.current?.focus(), 0);
   };
 
-  const dailyQuiz = def.quizzes[new Rng(todayKey()).int(def.quizzes.length)]!;
+  const dailyQuiz = featuredQuiz(def.quizzes, todayKey());
 
   useEffect(() => {
     if (!loaded || launched.current) return;

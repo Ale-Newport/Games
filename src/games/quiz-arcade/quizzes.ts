@@ -519,4 +519,238 @@ export const QUIZZES: Quiz[] = [
       ['♙', '♙', 'pawn|peón'],
     ]),
   },
+  {
+    featuredFrom: 20270101,
+    id: 'elapsed-minutes',
+    category: 'maths',
+    format: 'slideshow',
+    shuffle: true,
+    seconds: 150,
+    title: L('Catch the train', 'A tiempo para el tren'),
+    description: L(
+      'How many minutes pass between the two times? Some journeys cross midnight.',
+      '¿Cuántos minutos pasan entre las dos horas? Algunos viajes cruzan la medianoche.',
+    ),
+    items: [
+      [8, 49, 26],
+      [13, 15, 85],
+      [23, 53, 14],
+      [11, 28, 47],
+      [16, 8, 105],
+      [19, 37, 29],
+      [0, 2, 58],
+      [22, 45, 150],
+      [5, 11, 49],
+      [9, 27, 64],
+      [14, 55, 17],
+      [23, 59, 61],
+      [7, 40, 120],
+      [12, 3, 44],
+      [18, 33, 97],
+      [21, 9, 83],
+    ].map(([h, m, n]) => {
+      const start = h! * 60 + m!;
+      const clock = (minutes: number) =>
+        String(Math.floor(minutes / 60) % 24).padStart(2, '0') +
+        ':' +
+        String(minutes % 60).padStart(2, '0');
+      const label = clock(start) + ' → ' + clock(start + n!);
+      return item(`${n}|${n}`, L(label, label));
+    }),
+  },
+  {
+    featuredFrom: 20270101,
+    id: 'binary',
+    category: 'maths',
+    format: 'slideshow',
+    shuffle: true,
+    seconds: 150,
+    title: L('Read the bits', 'Lee los bits'),
+    description: L(
+      'Write each binary number in base ten.',
+      'Escribe cada número binario en base diez.',
+    ),
+    items: [
+      2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 21, 24, 30, 31, 32, 42, 63, 64, 85,
+      127, 128, 255,
+    ].map((n) => item(`${n}|${n}`, L(n.toString(2), n.toString(2)))),
+  },
+  {
+    featuredFrom: 20270101,
+    id: 'pick-squares',
+    category: 'maths',
+    format: 'pick',
+    seconds: 90,
+    title: L('Perfect squares', 'Cuadrados perfectos'),
+    description: L(
+      'Pick every number that equals a whole number multiplied by itself.',
+      'Elige los números que se obtienen al multiplicar un entero por sí mismo.',
+    ),
+    items: Array.from({ length: 16 }, (_, i) => (i + 2) ** 2)
+      .flatMap((n, i) => [n, n + (i % 2 === 0 ? 1 : -1), n + i + 2])
+      .map((n) => ({ ...item(`${n}|${n}`), correct: Number.isInteger(Math.sqrt(n)) })),
+  },
+  {
+    featuredFrom: 20270101,
+    id: 'angles',
+    category: 'maths',
+    format: 'slideshow',
+    shuffle: true,
+    seconds: 135,
+    title: L('The missing angle', 'El ángulo que falta'),
+    description: L(
+      'Two interior angles of a triangle are given. Type the third in degrees.',
+      'Conoces dos ángulos interiores de un triángulo. Escribe el tercero en grados.',
+    ),
+    items: [
+      [90, 45],
+      [60, 60],
+      [15, 75],
+      [110, 32],
+      [17, 28],
+      [72, 72],
+      [35, 80],
+      [120, 30],
+      [88, 87],
+      [100, 39],
+      [25, 25],
+      [91, 47],
+      [30, 40],
+      [55, 69],
+      [44, 56],
+      [81, 26],
+      [45, 78],
+      [10, 12],
+      [53, 63],
+      [24, 87],
+    ].map(([a, b]) => {
+      const n = 180 - a! - b!;
+      const label = `${a}° + ${b}° + ? = 180°`;
+      return item(`${n}|${n}`, L(label, label));
+    }),
+  },
+  {
+    featuredFrom: 20270101,
+    id: 'music-makers',
+    category: 'culture',
+    format: 'click',
+    shuffle: true,
+    seconds: 120,
+    title: L('Name the instrument', '¿Qué instrumento es?'),
+    description: L(
+      'Match each clue to the instrument it describes.',
+      'Elige el instrumento que corresponde a cada pista.',
+    ),
+    items: hinted([
+      [
+        'A keyboard sets hammers in motion to strike strings',
+        'Un teclado acciona martillos que golpean cuerdas',
+        'piano|piano',
+      ],
+      [
+        'The player moves a long metal slide to change pitch',
+        'El músico mueve una larga vara metálica para cambiar de nota',
+        'trombone|trombón',
+      ],
+      [
+        'A string instrument played with a bow under the chin, smaller than a viola',
+        'Se toca con arco, se sujeta bajo la barbilla y es más pequeño que la viola',
+        'violin|violín',
+      ],
+      [
+        'Its strings stretch across an open triangular frame',
+        'Sus cuerdas cruzan un marco triangular abierto',
+        'harp|arpa',
+      ],
+      [
+        'Two small drums joined together, usually played with the hands',
+        'Dos pequeños tambores unidos que se tocan con las manos',
+        'bongos|bongós',
+      ],
+      [
+        'A bellows between two sets of keys or buttons',
+        'Un fuelle entre dos grupos de teclas o botones',
+        'accordion|acordeón',
+      ],
+      [
+        'A row of wooden bars struck with mallets',
+        'Una fila de láminas de madera que se golpean con baquetas',
+        'xylophone|xilófono',
+      ],
+      [
+        'A small four-string instrument associated with Hawaii',
+        'Pequeño instrumento de cuatro cuerdas asociado con Hawái',
+        'ukulele|ukelele',
+      ],
+      [
+        'A metal disc suspended vertically and struck with a padded mallet',
+        'Un disco metálico colgado en vertical que se golpea con una maza acolchada',
+        'gong|gong',
+      ],
+      [
+        'An air reservoir feeds pipes that play a melody and a drone',
+        'Una bolsa de aire alimenta tubos que emiten una melodía y una nota continua',
+        'bagpipes|gaita',
+      ],
+      [
+        'Metal discs that a player can clash together in pairs',
+        'Discos de metal que se entrechocan por parejas',
+        'cymbals|platillos',
+      ],
+      [
+        'A small frame drum with pairs of metal jingles around its rim',
+        'Pequeño tambor de marco con sonajas metálicas alrededor del aro',
+        'tambourine|pandereta',
+      ],
+    ]),
+  },
+  {
+    featuredFrom: 20270101,
+    id: 'kitchen-actions',
+    category: 'culture',
+    format: 'click',
+    shuffle: true,
+    seconds: 100,
+    title: L('In the kitchen', 'En la cocina'),
+    description: L(
+      'Which cooking verb matches each instruction?',
+      '¿Qué verbo corresponde a cada instrucción?',
+    ),
+    items: hinted([
+      [
+        'Push cheese across a rough metal surface to make shreds',
+        'Pasa queso por una superficie metálica áspera para hacer virutas',
+        'grate|rallar',
+      ],
+      ['Remove the skin from a potato', 'Quita la piel de una patata', 'peel|pelar'],
+      ['Work dough with the heels of your hands', 'Trabaja la masa con las manos', 'knead|amasar'],
+      ['Pass flour through a fine mesh', 'Pasa la harina por una malla fina', 'sift|tamizar'],
+      [
+        'Cook in hot water with bubbles breaking the surface',
+        'Cocina en agua caliente con burbujas que rompen la superficie',
+        'boil|hervir',
+      ],
+      [
+        'Soak an ingredient in seasoned liquid before cooking',
+        'Deja un ingrediente en un líquido condimentado antes de cocinarlo',
+        'marinate|marinar',
+      ],
+      [
+        'Cut vegetables into small cubes',
+        'Corta las verduras en cubos pequeños',
+        'dice|cortar en dados',
+      ],
+      [
+        'Remove the water from cooked pasta',
+        'Quita el agua de cocción de la pasta',
+        'drain|escurrir',
+      ],
+      [
+        'Turn solid butter into liquid with heat',
+        'Convierte mantequilla sólida en líquido con calor',
+        'melt|derretir',
+      ],
+      ['Cook in hot oil', 'Cocina en aceite caliente', 'fry|freír'],
+    ]),
+  },
 ];

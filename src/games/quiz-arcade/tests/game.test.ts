@@ -5,6 +5,7 @@ import {
   click,
   currentItem,
   foundCount,
+  featuredQuiz,
   giveUp,
   newAttempt,
   percent,
@@ -21,9 +22,9 @@ import { QUIZZES, toRoman } from '../quizzes';
 const quiz = (id: string) => QUIZZES.find((q) => q.id === id)!;
 
 describe('Quiz Arcade bank', () => {
-  it('has 18 bilingual quizzes with unique ids and answers for every item', () => {
-    expect(QUIZZES).toHaveLength(18);
-    expect(new Set(QUIZZES.map((q) => q.id)).size).toBe(18);
+  it('has 24 bilingual quizzes with unique ids and answers for every item', () => {
+    expect(QUIZZES).toHaveLength(24);
+    expect(new Set(QUIZZES.map((q) => q.id)).size).toBe(24);
     expect(quiz('elements').items).toHaveLength(118);
     for (const q of QUIZZES)
       for (const it of q.items) {
@@ -131,4 +132,30 @@ describeAdapterContract(env, {
   playouts: 3,
   maxSteps: 400,
   illegalActions: () => ['a:-1', 'a:9999', 'pass' as never],
+});
+
+it('keeps the original daily selections and checks new items in both languages', () => {
+  expect(featuredQuiz(QUIZZES, 20260101).id).toBe('world-cup');
+  expect(featuredQuiz(QUIZZES, 20261231).id).toBe('element-symbols-click');
+  for (const q of QUIZZES.filter((q) => q.featuredFrom)) {
+    for (const lang of ['en', 'es'] as const) {
+      let s = newAttempt(q, lang, 42);
+      if (q.format === 'pick') {
+        expect(new Set(q.items.map((it) => it.display.en)).size).toBe(q.items.length);
+        for (const [i, it] of q.items.entries())
+          if (Number.isInteger(Math.sqrt(Number(it.display.en)))) s = click(q, s, i).state;
+      } else {
+        for (let j = 0; j < q.items.length; j++) {
+          const i = currentItem(q, s)!;
+          const it = q.items[i]!;
+          expect(it.hint?.[lang]).toBeTruthy();
+          s =
+            q.format === 'slideshow'
+              ? typeAnswer(q, s, it.display[lang]).state
+              : click(q, s, i).state;
+        }
+      }
+      expect(s.status, q.id).toBe('won');
+    }
+  }
 });

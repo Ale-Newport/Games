@@ -7,8 +7,8 @@ export const manifest: GameManifest = {
   number: 204,
   title: { en: 'Quiz Arcade', es: 'Salón de tests' },
   tagline: {
-    en: 'Beat the clock on 18 trivia quizzes: type-ins, hint tables, clickables and picture slideshows.',
-    es: 'Gana al reloj en 18 tests de trivia: escribir, tablas con pistas, clic y diapositivas.',
+    en: 'Beat the clock on 24 trivia quizzes with typed answers, hint tables, tile grids and picture slideshows.',
+    es: 'Pon a prueba tus conocimientos en 24 tests contrarreloj con pistas, imágenes y respuestas rápidas.',
   },
   description: {
     en: 'A trivia quiz site in a cabinet: name all 118 elements from their symbols, every World Cup winner, the Olympian gods, painters by painting and more; click planets and symbols; pick the mammals or the primes; read Roman numerals and name polygons. Answers are accepted the moment you type them, in English or Spanish, with personal bests, a quiz of the day and an AI to watch.',
