@@ -223,3 +223,9 @@
     padding-bottom: 0;
   }
 }
+
+@media (max-width: 640px) {
+  .shell:has([data-notice]) .brandText {
+    opacity: 0;
+  }
+}

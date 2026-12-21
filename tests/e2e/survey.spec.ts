@@ -60,3 +60,30 @@ test('expanded Spanish invitations resolve the new IDs without overwriting an ac
   await el('resume').click();
   await expect(el('question')).toHaveText(saved, { useInnerText: true });
 });
+
+test('multiple achievements leave the score and phone controls clear', async ({ page }, info) => {
+  await page.clock.install();
+  await freshStart(page, '/game/rare-answer-dive?deal=42');
+  const el = (id: string) => page.getByTestId('sv-' + id);
+  await el('unlimited').click();
+  for (let i = 0; i < 7; i++) {
+    await page.clock.fastForward(3400);
+    const name = await el('question').textContent();
+    const sheet = ALL_SHEETS.find((s) => s.q.en === name)!;
+    await el('input').fill(sheet.entries.find((e) => e.band === 'f')!.name.en);
+    await el('input').press('Enter');
+    await el('next').click();
+  }
+  const toast = page.getByTestId('notice');
+  await expect(toast).toHaveCount(1);
+  await expect(toast).toContainText('+4');
+  await expect(el('total')).toBeVisible();
+  if (info.project.name === 'mobile') {
+    const header = await page.getByRole('banner').boundingBox();
+    const box = await toast.boundingBox();
+    expect(box!.y + box!.height).toBeLessThanOrEqual(header!.y + header!.height);
+  }
+  await toast.click();
+  await expect(toast).toContainText('+3');
+  await expectNoHorizontalOverflow(page);
+});

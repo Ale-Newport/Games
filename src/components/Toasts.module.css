@@ -61,13 +61,25 @@
   font-weight: 700;
 }
 
-/* On phones the bottom of the screen holds game controls: show toasts under the header instead. */
+.copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.more {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--accent-3);
+}
+
+/* On small screens use the space over the wordmark, between Home and Settings. */
 @media (max-width: 640px) {
   .region {
-    top: calc(var(--header-h) + var(--space-2));
+    top: 0;
+    height: var(--header-h);
+    justify-content: center;
     bottom: auto;
-    left: var(--space-3);
-    right: var(--space-3);
+    left: 66px;
+    right: 66px;
     align-items: center;
   }
 
@@ -75,6 +87,30 @@
     min-width: 0;
     width: 100%;
     animation-name: drop;
+    max-width: none;
+    padding: 4px 8px;
+    min-height: 46px;
+    gap: 6px;
+    box-shadow: inset 0 0 0 2px var(--accent-3);
+  }
+  .icon {
+    width: 28px;
+    height: 28px;
+  }
+  .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .body {
+    font-size: 0.875rem;
+    line-height: 1.15;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   @keyframes drop {

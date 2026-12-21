@@ -29,7 +29,8 @@ export interface Toast {
 }
 
 export class ToastBus {
-  private items: Toast[] = [];
+  private items: (Toast & { durationMs: number })[] = [];
+  private timer?: ReturnType<typeof setTimeout>;
   private next = 1;
   private readonly listeners = new Set<() => void>();
 
@@ -42,14 +43,24 @@ export class ToastBus {
 
   push(toast: Omit<Toast, 'id'>, durationMs = 4500): void {
     const id = this.next++;
-    this.items = [...this.items, { ...toast, id }];
+    this.items = [...this.items, { ...toast, id, durationMs }];
+    if (this.items.length === 1) this.startTimer();
     this.emit();
-    setTimeout(() => this.dismiss(id), durationMs);
   }
 
   dismiss(id: number): void {
+    if (!this.items.some((t) => t.id === id)) return;
+    const visible = this.items[0]?.id === id;
     this.items = this.items.filter((t) => t.id !== id);
+    if (visible) this.startTimer();
     this.emit();
+  }
+
+  // Each achievement receives its full display time, even on a multi-unlock turn.
+  private startTimer() {
+    clearTimeout(this.timer);
+    const current = this.items[0];
+    if (current) this.timer = setTimeout(() => this.dismiss(current.id), current.durationMs);
   }
 
   private emit() {
