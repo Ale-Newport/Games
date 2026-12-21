@@ -1,9 +1,9 @@
-import { LIST_SIZES, TIMERS, ROUND_COUNTS, type Settings } from './engine';
+import { LIST_SIZES, TIMERS, ROUND_COUNTS, type Settings, type DealVersion } from './engine';
 
 // The seed reproduces the category order and bot draws. Never serialize player-entered text.
-export function encodeTable(seed: number, s: Settings) {
+export function encodeTable(seed: number, s: Settings, version: DealVersion = 1) {
   return [
-    'v1',
+    'v' + version,
     seed,
     s.lang,
     s.size,
@@ -17,10 +17,12 @@ export function encodeTable(seed: number, s: Settings) {
   ].join('-');
 }
 
-export function readTable(raw?: string): { seed: number; settings: Settings } | null {
+export function readTable(
+  raw?: string,
+): { version: DealVersion; seed: number; settings: Settings } | null {
   if (!raw || raw.length > 55) return null;
   const match =
-    /^v1-(\d{1,10})-(en|es)-(\d+)-(\d+)-(\d+)-([1-4])-([0-5])-(easy|normal|hard)-([01])-([01])$/.exec(
+    /^v[12]-(\d{1,10})-(en|es)-(\d+)-(\d+)-(\d+)-([1-4])-([0-5])-(easy|normal|hard)-([01])-([01])$/.exec(
       raw,
     );
   if (!match) return null;
@@ -38,6 +40,7 @@ export function readTable(raw?: string): { seed: number; settings: Settings } | 
   )
     return null;
   return {
+    version: raw.startsWith('v2-') ? 2 : 1,
     seed: Number(seed),
     settings: {
       size,

@@ -1,5 +1,5 @@
-// Survey expansion for #201 and #202. Category Letters keeps its own original
-// category order. As in sheets.ts, every band is an editorial estimate.
+// Survey expansion for #201 and #202, also appended to Category Letters v2.
+// Order is part of shared deals. Each band is an editorial estimate.
 import type { SheetSource } from './sheets';
 export const EXTRA_SHEETS: readonly SheetSource[] = [
   {

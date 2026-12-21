@@ -5,6 +5,7 @@ import { Rng } from '../../../core/game-engine/random';
 import { applyCl, clActions, clEnv, pickAnswer } from '../ai-adapter';
 import {
   BANK,
+  EXPANDED_BANK,
   DEFAULT_SETTINGS,
   DIE,
   alliterationBonus,
@@ -176,8 +177,14 @@ describe('Seeded category tables', () => {
       alliteration: true,
     };
     for (const seed of [0, 42, 0xffffffff])
-      expect(readTable(encodeTable(seed, settings))).toEqual({ seed, settings });
+      for (const version of [1, 2] as const)
+        expect(readTable(encodeTable(seed, settings, version))).toEqual({
+          version,
+          seed,
+          settings,
+        });
     for (const bad of [
+      'v3-1-es-6-60-1-1-0-normal-0-0',
       'v1-0-en-12-120-3-5-5-normal-1-0',
       'v1-1-en-12-1-3-1-5-easy-1-0',
       encodeTable(0x100000000, settings),
@@ -185,4 +192,58 @@ describe('Seeded category tables', () => {
     ])
       expect(readTable(bad)).toBeNull();
   });
+});
+
+it.each(['en', 'es'] as const)(
+  'deals all ten additional %s topics, preserves them on reload and rejects incompatible saves',
+  (lang) => {
+    expect(BANK).toHaveLength(57);
+    expect(new Set(EXPANDED_BANK.map((c) => c.id)).size).toBe(67);
+    const added = new Set(EXPANDED_BANK.slice(BANK.length).map((c) => c.id));
+    const seen = new Set<string>();
+    const support = new Map(
+      [...DIE[lang]].map((letter) => [
+        letter,
+        EXPANDED_BANK.filter((c) => candidates(c, lang, letter).some((k) => k.key)),
+      ]),
+    );
+    for (let seed = 0; seed < 25; seed++) {
+      const settings = { ...DEFAULT_SETTINGS, lang, bots: 2, rounds: 5 as const };
+      const invitation = readTable(encodeTable(seed, settings, 2))!;
+      let game = newGame(invitation.settings, invitation.seed, [], invitation.version);
+      const played = new Set<string>();
+      while (game.phase !== 'done') {
+        const { letter, categories } = currentRound(game);
+        const supported = support.get(letter)!;
+        expect(categories.filter((id) => !played.has(id))).toHaveLength(
+          Math.min(settings.size, supported.filter((c) => !played.has(c.id)).length),
+        );
+        for (const id of categories) {
+          expect(supported.some((c) => c.id === id)).toBe(true);
+          played.add(id);
+          if (added.has(id)) {
+            seen.add(id);
+            expect(isValidState({ ...game, dealVersion: 1 })).toBe(false);
+          }
+        }
+        const restored: unknown = JSON.parse(JSON.stringify(game));
+        if (!isValidState(restored)) throw new Error('Rejected v2 table');
+        game = confirmRound(submitList(restored, []));
+      }
+      expect(isValidState({ ...game, dealVersion: 3 })).toBe(false);
+    }
+    expect(seen).toEqual(added);
+  },
+);
+
+it('allows a v2 bot to play the only matching Spanish alias for a workshop tool', () => {
+  const game = newGame(
+    { ...DEFAULT_SETTINGS, lang: 'es', size: 6, bots: 5, skill: 'hard' },
+    1,
+    [],
+    2,
+  );
+  const round = currentRound(game);
+  expect(round.categories[3]).toBe('workshop');
+  expect(round.answers.slice(1).map((a) => a[3])).toContain('berbiquí');
 });

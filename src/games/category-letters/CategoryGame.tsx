@@ -183,6 +183,7 @@ export function CategoryGame({
       { ...config, humans },
       invitation?.seed ?? fixedSeed ?? randomSeed() >>> 0,
       m === 'watch' ? ['AI'] : Array.from({ length: humans }, (_, i) => humanName(i)),
+      invitation?.version ?? (fixedSeed === null ? 2 : 1),
     );
     setState(s);
     setMode(m);
@@ -359,6 +360,13 @@ export function CategoryGame({
         <div className={shared.menuCard}>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
           <p className="muted">{t('menu.subtitle')}</p>
+          {services.launchParams.table !== undefined && !table && (
+            <p role="alert">
+              {locale === 'es'
+                ? 'El enlace de la mesa no es válido o usa una versión incompatible.'
+                : 'This table link is invalid or uses an unsupported version.'}
+            </p>
+          )}
           {table && (
             <>
               <button
@@ -571,7 +579,7 @@ export function CategoryGame({
               </li>
             ))}
           </ol>
-          {mode === 'play' && s.dealVersion === 1 && (
+          {mode === 'play' && s.dealVersion !== undefined && (
             <ShareResult
               gameId="category-letters"
               locale={locale}
@@ -590,7 +598,9 @@ export function CategoryGame({
                   ' · ' +
                   t('menu.bots', { n: s.settings.bots }),
               ]}
-              url={gameLink('category-letters', { table: encodeTable(s.seed, s.settings) })}
+              url={gameLink('category-letters', {
+                table: encodeTable(s.seed, s.settings, s.dealVersion),
+              })}
             />
           )}
           <div className={shared.menuActions}>

@@ -7,7 +7,8 @@
 import { Rng, type RngState } from '../../core/game-engine/random';
 import type { LocalizedText } from '../../core/i18n';
 import { normalize as surveyNormalize } from '../shared/survey/engine';
-import { SHEETS, type Band } from '../shared/survey/sheets';
+import { EXTRA_SHEETS } from '../shared/survey/extra-sheets';
+import { SHEETS, type Band, type SheetSource } from '../shared/survey/sheets';
 import { EXTRA_CATEGORIES } from './categories';
 
 export type Lang = 'en' | 'es';
@@ -49,9 +50,9 @@ function categoryName(q: string): string {
   return q.replace(/^(Name|Nombra)\s+/i, '').replace(/^./, (c) => c.toUpperCase());
 }
 
-function buildBank(): Category[] {
+function surveyCategories(sheets: readonly SheetSource[]): Category[] {
   const out: Category[] = [];
-  for (const sheet of SHEETS) {
+  for (const sheet of sheets) {
     const known: Record<Lang, Known[]> = { en: [], es: [] };
     for (const band of ['a', 'b', 'c', 'd', 'e', 'f'] as const) {
       for (const raw of sheet[band].split(';')) {
@@ -80,6 +81,11 @@ function buildBank(): Category[] {
       known,
     });
   }
+  return out;
+}
+
+function buildBank(): Category[] {
+  const out = surveyCategories(SHEETS);
   for (const c of EXTRA_CATEGORIES) {
     const known: Record<Lang, Known[]> = { en: [], es: [] };
     for (const lang of ['en', 'es'] as const)
@@ -99,13 +105,19 @@ export function normalize(text: string): string {
 }
 
 export const BANK: readonly Category[] = buildBank();
-const BY_ID = new Map(BANK.map((c) => [c.id, c]));
+export type DealVersion = 1 | 2;
+// Do not reorder either pool: even a single extra shuffle draw changes later letters.
+export const EXPANDED_BANK: readonly Category[] = [...BANK, ...surveyCategories(EXTRA_SHEETS)];
+const ORIGINAL_IDS = new Set(BANK.map((c) => c.id));
+const BY_ID = new Map(EXPANDED_BANK.map((c) => [c.id, c]));
 
 export function categoryById(id: string): Category {
   const c = BY_ID.get(id);
   if (!c) throw new Error(`Unknown category ${id}`);
   return c;
 }
+
+const articles = new Set(['THE', 'A', 'AN', 'EL', 'LA', 'LOS', 'LAS', 'UN', 'UNA', 'UNOS', 'UNAS']);
 
 /** First letter that counts: accents folded (Ñ kept), leading articles skipped. */
 export function keyLetter(answer: string): string {
@@ -117,19 +129,6 @@ export function keyLetter(answer: string): string {
     .join('')
     .split(/[^A-ZÑ0-9]+/)
     .filter(Boolean);
-  const articles = new Set([
-    'THE',
-    'A',
-    'AN',
-    'EL',
-    'LA',
-    'LOS',
-    'LAS',
-    'UN',
-    'UNA',
-    'UNOS',
-    'UNAS',
-  ]);
   while (words.length > 1 && articles.has(words[0]!)) words.shift();
   return words[0]?.[0] ?? '';
 }
@@ -216,7 +215,7 @@ export interface Round {
 
 export interface CLState {
   /** Absent in pre-1.1 saves, which keep the original random deal. */
-  dealVersion?: 1;
+  dealVersion?: DealVersion;
   settings: Settings;
   seed: number;
   rng: RngState;
@@ -233,7 +232,12 @@ export interface CLState {
 
 const BOT_NAMES = ['Ada', 'Bruno', 'Cleo', 'Dario', 'Elsa'];
 
-export function newGame(settings: Settings, seed: number, humanNames: string[] = []): CLState {
+export function newGame(
+  settings: Settings,
+  seed: number,
+  humanNames: string[] = [],
+  dealVersion: DealVersion = 1,
+): CLState {
   const humans = Math.max(1, Math.min(MAX_HUMANS, settings.humans));
   const bots = Math.max(0, Math.min(MAX_BOTS, settings.bots));
   const players: Player[] = [
@@ -244,7 +248,7 @@ export function newGame(settings: Settings, seed: number, humanNames: string[] =
     ...Array.from({ length: bots }, (_, i) => ({ name: BOT_NAMES[i]!, bot: true })),
   ];
   const base: CLState = {
-    dealVersion: 1,
+    dealVersion,
     settings: { ...settings, humans, bots },
     seed: seed >>> 0,
     rng: new Rng(seed >>> 0).state,
@@ -258,9 +262,22 @@ export function newGame(settings: Settings, seed: number, humanNames: string[] =
   return startRound(base);
 }
 
-function botAnswer(c: Category, s: Settings, letter: string, rng: Rng): string {
+function botAnswer(
+  c: Category,
+  s: Settings,
+  letter: string,
+  rng: Rng,
+  allowAliases: boolean,
+): string {
   const fill = { easy: 0.45, normal: 0.72, hard: 0.92 }[s.skill];
-  const list = candidates(c, s.lang, letter).filter((k) => k.weight > 0);
+  const matching = candidates(c, s.lang, letter);
+  const list = matching.filter((k) => k.weight > 0);
+  // Some letters only occur in an accepted alternative (e.g. berbiquí).
+  // Preserve the exact RNG stream for legacy tables.
+  if (!list.length && allowAliases) {
+    const alternatives = matching.filter((k) => k.key.length > 0);
+    return alternatives.length && rng.chance(fill) ? rng.pick(alternatives).name : '';
+  }
   if (list.length === 0 || !rng.chance(fill)) return '';
   const power = { easy: 1.6, normal: 1, hard: 0.15 }[s.skill];
   const weights = list.map((k) => Math.pow(k.weight, power));
@@ -278,7 +295,7 @@ function supportedCategories(lang: Lang, letter: string) {
   let ids = byLetter.get(key);
   if (!ids) {
     ids = new Set(
-      BANK.filter((c) => candidates(c, lang, letter).some((k) => k.key.length > 0)).map(
+      EXPANDED_BANK.filter((c) => candidates(c, lang, letter).some((k) => k.key.length > 0)).map(
         (c) => c.id,
       ),
     );
@@ -293,8 +310,9 @@ function startRound(s: CLState): CLState {
   const used = new Set(s.rounds.map((r) => r.letter));
   const fresh = [...letters].filter((l) => !used.has(l));
   const letter = rng.pick(fresh.length ? fresh : [...letters]);
-  const deck = rng.shuffle(BANK.map((c) => c.id));
-  if (s.dealVersion === 1) {
+  const bank = s.dealVersion === 2 ? EXPANDED_BANK : BANK;
+  const deck = rng.shuffle(bank.map((c) => c.id));
+  if (s.dealVersion === 1 || s.dealVersion === 2) {
     // Stable sort preserves seeded random order inside each tier. The full alphabet
     // can still require free answers and table votes for sparse letters such as Ñ.
     const previous = new Set(s.rounds.flatMap((r) => r.categories));
@@ -305,7 +323,9 @@ function startRound(s: CLState): CLState {
   const categories = deck.slice(0, s.settings.size);
   const answers = s.players.map((p) =>
     p.bot
-      ? categories.map((id) => botAnswer(categoryById(id), s.settings, letter, rng))
+      ? categories.map((id) =>
+          botAnswer(categoryById(id), s.settings, letter, rng, s.dealVersion === 2),
+        )
       : categories.map(() => ''),
   );
   return {
@@ -431,6 +451,8 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 export function isValidState(v: unknown): v is CLState {
   if (!isObj(v) || !isObj(v.settings) || !Array.isArray(v.players) || !Array.isArray(v.rounds))
     return false;
+  if (v.dealVersion !== undefined && v.dealVersion !== 1 && v.dealVersion !== 2) return false;
+  const ids = v.dealVersion === 2 ? BY_ID : ORIGINAL_IDS;
   const st = v.settings;
   if (st.lang !== 'en' && st.lang !== 'es') return false;
   if (!LIST_SIZES.includes(st.size as never) || !TIMERS.includes(st.seconds as never)) return false;
@@ -440,7 +462,7 @@ export function isValidState(v: unknown): v is CLState {
   if (v.phase !== 'fill' && v.phase !== 'review' && v.phase !== 'done') return false;
   for (const r of v.rounds) {
     if (!isObj(r) || typeof r.letter !== 'string' || !Array.isArray(r.categories)) return false;
-    if (!r.categories.every((c) => typeof c === 'string' && BY_ID.has(c))) return false;
+    if (!r.categories.every((c) => typeof c === 'string' && ids.has(c))) return false;
     if (!Array.isArray(r.answers) || r.answers.length !== v.players.length) return false;
     const size = r.categories.length;
     if (!r.answers.every((a) => Array.isArray(a) && a.length === size)) return false;

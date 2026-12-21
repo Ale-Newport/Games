@@ -20,7 +20,7 @@ answers nobody else wrote score.
 - **Letter die**: English A–W without Q, U, V, X, Y, Z (20 faces, like the classic die); Spanish
   without K, Ñ, Q, U, W, X, Y, Z. "Whole alphabet" adds every letter (Ñ in Spanish). A letter is
   not repeated within a game while fresh letters remain.
-- **List**: 6, 9 or 12 categories drawn at random from 56 (the 40 survey categories of
+- **List**: 6, 9 or 12 categories drawn from 67 in new tables (the 51 survey categories of
   #201/#202 plus 16 classics: names, cities, countries, things that fly, verbs, adjectives…).
 - **Timer**: 1:00, 1:30, 2:00 or 3:00. Lists are handed in when it ends or with "I'm done".
 - **Key letter**: accents folded (Ñ kept), leading articles ("the/a/an", "el/la/los/las/un/una…")
@@ -67,3 +67,12 @@ with the timer, watch mode), `tests/e2e/games/category-letters.spec.ts`.
 ### Version 1.1
 
 The classic die now deals categories with a known answer for the rolled letter. Unused supported categories have priority. Full alphabet play can still require free responses and table votes for sparse letters. Previous saves retain their deal algorithm. Share a new table from its results screen to replay the same seed and options without sending player names or typed answers. Watching or joining an invitation leaves your saved table alone.
+
+### Version 2 tables
+
+Ordinary new games draw from 67 bilingual topics. The ten additions use the shared survey expansion.
+When a letter has only alternative spellings or synonyms, bots may use one of those alternatives.
+Version 1 invitations, fixed `deal` links and the AI adapter retain 57 topics and their bot draws.
+Older saves without a version use the original shuffle. Versions are stored in the save and the
+`table` link. Unknown versions are rejected. Keep the pool order and weighted answers stable.
+See [legacy fixtures](../../../tests/platform/category-deals.test.ts) for five-round examples.

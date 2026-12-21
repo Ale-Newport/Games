@@ -108,3 +108,13 @@ it('preserves local progress when watching or joining a shared table', async () 
   fireEvent.click(screen.getByTestId('cl-resume'));
   expect((screen.getByTestId('cl-input-0') as HTMLInputElement).value).toBe('My draft');
 });
+
+it('uses the expanded pack for ordinary new tables', async () => {
+  vi.useFakeTimers();
+  const { services, getSaved } = createTestServices();
+  render(<Game services={services} />);
+  await settle(100);
+  fireEvent.click(screen.getByTestId('cl-start'));
+  await settle(1000);
+  expect(getSaved()).toMatchObject({ state: { dealVersion: 2 } });
+});

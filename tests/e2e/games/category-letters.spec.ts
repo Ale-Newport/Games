@@ -33,3 +33,26 @@ test('Category Letters: roll, fill the list and review against bots', async ({ p
   expect(await page.getByTestId('cl-fill').locator('label').allTextContents()).toEqual(labels);
   await expectNoHorizontalOverflow(page);
 });
+
+test('Spanish v2 challenge accepts an unaccented alternative and shares the same table', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  const table = 'v2-1-es-6-60-1-1-0-normal-0-0';
+  await freshStart(page, '/game/category-letters?table=' + table, 'es');
+  const el = (id: string) => page.getByTestId('cl-' + id);
+  await el('invite').click();
+  await expect(el('letter')).toHaveText('B');
+  await expect(el('fill')).toContainText('taller');
+  await el('input-3').fill('berbiqui');
+  await el('done-btn').click();
+  await expect(el('answer-0-3')).toHaveAttribute('data-verdict', 'known');
+  await el('next-round').click();
+  await page.getByRole('button', { name: 'Copiar reto' }).click();
+  const result = await page.getByLabel('Resultado', { exact: true }).inputValue();
+  expect(result).toContain('?table=' + table);
+  expect(result).not.toContain('berbiqui');
+  await expectNoHorizontalOverflow(page);
+});
