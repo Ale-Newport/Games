@@ -15,7 +15,7 @@ name, and name capitals and flags against the clock. Built on the shared quiz mo
 
 ### Ruleset (`world-quiz-21`)
 
-The quiz formats and matching are those of the shared quiz engine (#204): answers are accepted as
+The quiz formats and matching are those of the shared quiz engine (#204): unambiguous answers are accepted as
 they are typed, in English or Spanish, ignoring case, accents, punctuation and leading articles.
 Country names also accept common alternatives (USA/EE. UU., UK, Holland, Burma, Ivory Coast,
 Czech Republic…), generated from `i18n-iso-countries` plus a hand list.
@@ -45,7 +45,7 @@ turn green, missed ones red, a wrong click flashes orange (colorblind mode uses 
 
 ### Modes, saves, AI interface
 
-As #204: any quiz, quiz of the day, Watch the AI; `{ attempt, bests }` save; actions `a:<item>`,
+As #204: any quiz, quiz of the day, Watch the AI; `{ attempt, bests, paused? }` save; actions `a:<item>`,
 `skip`, `give-up`; agents random, casual, expert.
 
 ### Tests
@@ -58,3 +58,13 @@ shared world data tests in `../shared/world/tests/`.
 ### Practice and invitations
 
 After an incomplete round, choose Practice missed answers to retry only the remaining targets without a countdown or strike limit. Distractors remain available. Timed rounds and computer play pause in hidden tabs. The result card links to the same quiz, seed and language. Open that link and choose Play challenge to attempt the full set. Practice and friend rounds do not write to the saved attempt, records or achievements.
+
+### Typing and resuming
+
+If a complete answer can still grow into another accepted spelling or answer, keep typing or press Enter or Submit to accept the shorter one. For example, you can now finish Nigeria while Niger is still open. Unambiguous answers still score automatically.
+
+Open a saved card in its quiz language to recover its clock, responses and unfinished text. The main resume control returns to the most recent attempt. Timed solo quizzes can be paused independently. In the same browser profile, IndexedDB merges attempts across tabs and keeps the higher personal best. If another tab changed the same attempt, the menu shows the latest saved progress. Adapters without transactional updates cannot coordinate tabs. Practice, friend links and AI sessions stay outside the saved list.
+
+### Selecting countries
+
+Zoom the click maps to 2× or 4× and scroll to inspect small territories. The Coordinates control lists the remaining targets west to east by their map centres. Arrow keys move the highlight, Home and End go to the extremes, and Enter or Choose point submits. The coordinates are approximate navigation aids.

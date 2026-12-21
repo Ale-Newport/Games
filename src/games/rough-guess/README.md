@@ -1,10 +1,6 @@
 # #234 Rough Guess
 
-A range-estimation game (generic name; original design — no public rules for a game called
-“Roughly” could be found, so the mechanic follows the brief: real-world quantities, diverse
-categories, proximity scoring, unlimited play). The player answers every question with a range,
-“roughly between X and Y”, and is rewarded for ranges that are both right and narrow — a
-calibration game, distinct from #233's single-number powers of ten and #235's closest call.
+Give a lower and upper estimate for each quantity. A narrower interval earns more points if it still contains the answer.
 
 | File                      | Role                                                                      |
 | ------------------------- | ------------------------------------------------------------------------- |
@@ -85,3 +81,5 @@ validation, agent ordering, adapter contract); `tests/ui.test.tsx`; and
 Pause returns to the menu. Resume opens the most recent unfinished run. When several exist the saved games list opens each directly. Schema 1 reads older sessions and keeps an optional `paused` list for other dates and settings. The current and previous daily remain available, with one endless slot per difficulty and topic selection. A clock rollback hides later dates. Archive practice is separate.
 
 Both handles are stored as unrounded log positions in the current question domain. Invalid bounds fall back to the initial band. Locked rounds use the measured range from the round. An abrupt process kill can lose pending writes. See [the shared save hook](../shared/daily/useNumericSaves.ts) and [browser checks](../../../tests/e2e/estimate-saves.spec.ts).
+
+See the [gameplay comparisons](../../../docs/GAME_QUALITY_AUDIT.md#remaining-estimation-and-chart-comparisons) for related public rules and remaining research.

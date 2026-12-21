@@ -1,10 +1,6 @@
 # #242 Aerial Eye
 
-An aerial-photo identification game (generic name; original design — no public game called
-“Analyst Eye” could be found; similar games ask for a location from satellite views). Each round
-is a real aerial photograph of a place, zoomed in on its centre, with six places of the same kind
-to choose from; wrong picks zoom the photo out. Reading the ground — runway layouts, track shapes,
-coastlines, crater rims, street grids — is the skill.
+Identify the place in an aerial photograph from six similar locations. Each wrong answer zooms out to reveal more detail. Runway layouts, coastlines and street grids can all help.
 
 | File                           | Role                                                                      |
 | ------------------------------ | ------------------------------------------------------------------------- |
@@ -94,3 +90,5 @@ None known. Places are one photo each (the one Wikidata names as the aerial view
 Pause returns to the menu. Resume opens the most recent unfinished run. When several exist the saved games list opens each directly. Schema 1 reads older sessions and keeps an optional `paused` list for other dates and settings. The current and previous daily remain available, with one endless slot per difficulty and category selection. A clock rollback hides later dates. Archive practice is separate.
 
 The saved photo, choices and previous misses determine the zoom level. A revealed answer can be resumed without another score. An abrupt process kill can lose pending writes. See [the shared save hook](../shared/daily/useNumericSaves.ts) and [browser checks](../../../tests/e2e/estimate-saves.spec.ts).
+
+See the [gameplay comparisons](../../../docs/GAME_QUALITY_AUDIT.md#remaining-estimation-and-chart-comparisons) for related public rules and remaining research.

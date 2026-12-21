@@ -166,6 +166,15 @@ Price Check and One-Star Landmarks use the existing schema 1 session field and o
 | 3a67459          | Four chart games and Fact Match retain legacy edits, with independent daily and endless saves. Check shared/daily/useNumericSaves.ts and tests/e2e/estimate-saves.spec.ts.                 |
 | 8073df5          | Category Letters v5 adds 103 examples, six topic corrections and priority for prompts with multiple options. See category-letters/reviewed.ts.                                             |
 | 428f411          | Both surveys support five corrected sheets in shared/survey/revisions.ts. Historical links retain their score tables and display corrections.                                              |
+| 2de67f6          | Quiz Arcade and World Quiz defer ambiguous answers until confirmed in shared/quiz/engine.ts and QuizGame.tsx.                                                                              |
+| 3b291e0          | Separate saves by quiz and language with typed drafts. See tests/e2e/quiz-saves.spec.ts.                                                                                                   |
+| aa2343b          | World Quiz adds zoom and keyboard coordinates for the four click maps in shared/quiz/QuizMap.tsx.                                                                                          |
+| 54aa3d6          | Quiz Arcade adds two seeded arithmetic decks, sixteen templates and worked solutions in quiz-arcade/scenarios.ts.                                                                          |
+| 93b3883          | Size Sense clarifies six landmark heights in size-sense/landmarks.ts. Frozen scores and direct source links are in the ledger.                                                             |
+| fa8237e          | Independent quiz attempts now merge in IndexedDB. A stale tab editing the same language and quiz returns to the current menu. See shared/quiz/attempts.ts.                                 |
+| f8ab553          | Size Sense adds the Kyiv source check. Pack 3 and new endless rounds exclude four disputed heights. See shared/daily/packs.ts and size-sense/engine.ts.                                    |
+| d2fea48          | Year Guess offers five timed practice rounds, automatic submission and a hidden-tab pause. See year-guess/YearGuessGame.tsx and year-guess/tests/ui.test.tsx.                              |
+| 32e04c1          | Size Sense reports the larger-to-smaller ratio precisely. Rules and achievement text distinguish a 10% miss in each direction.                                                             |
 
 Relative game paths start in `src/games`. The [ledger](GAME_CONTENT_EXPANSION.md) lists dates, counts and source links. These changes remain local.
 
@@ -187,6 +196,12 @@ The seventh pass verified 5,491 tests in the full Vitest rerun and 1,228 targete
 
 Follow-up verification through 4cbc225 passed 1,239 targeted tests in 129 files, lint and the build. The full run through fd6cc1b passed 5,498 tests. See [test results](GAME_TEST_RESULTS.md) for overlapping browser batches and compatibility checks.
 
+Through f8ab553 the 47-game selection passed 1,264 tests in 130 files. The broad production Chromium run before the quiz updates passed 355 checks and intentionally skipped seven duplicate mobile catalogue checks. Later batches exercised the rebuilt quizzes, comparisons, archives and landmark annotations. See [the latest verification](GAME_TEST_RESULTS.md#quiz-and-landmark-checks) for coverage by build. All changes remain local.
+
+Through 32e04c1 the 47-game suite passed 1,266 tests in 130 files. A separate 42-case desktop and mobile run passed the new timed controls, comparisons and draft recovery tests. Check [test results](GAME_TEST_RESULTS.md#timed-history-practice-and-ratio-feedback) for the final production checks.
+
+The last full unit run passed 5,529 tests in 640 files and overlapped the final ratio edit. The latest targeted run and production build include that edit. All 38 final Chromium checks passed. TypeScript, lint, nine roadmap tests and verification of 420 guide pages for 265 launch targets passed. No unresolved test failure was observed in these selections. Vite still warns about large chunks. The next verification needs physical devices, human review and coverage beyond the selected Chromium specs.
+
 ## Remaining games and next steps
 
 The first implementation pass now covers all 46 originals and the new game. No original title has finished the entire quality brief. The matrix and audit identify individual research, content, design and verification gaps. Continue in this order.
@@ -200,9 +215,14 @@ The first implementation pass now covers all 46 originals and the new game. No o
 
 ### First checks for the next pass
 
+- The [estimation and chart comparisons](GAME_QUALITY_AUDIT.md#remaining-estimation-and-chart-comparisons) now cover the remaining eleven provisional references. A directory entry cannot establish who created a game or the full rules. Verify the direct sources for #237, #238, #240, #242 and #243. For #241, test delayed feedback as a separate challenge using the existing fact families. For #242, first check image rights, zoom levels and annotated target positions before adding a new input mode.
+
+- On #239, verify the timed mode with real keyboard and phone users. Try 44 BC, an unfinished year at expiry and switching tabs during a countdown. Compare bilingual reading time and preserve the untimed controls. Keep the practice timer independent of dated records. On #232 test the new ratio and near-match wording with both units. For research scope see [timing and ratio feedback](GAME_QUALITY_AUDIT.md#timing-and-ratio-feedback).
+
 - Stress interruptions across all 16 Guessing & Daily titles. Start with an in-progress pointer stroke when the OS suspends the tab and a second profile in archive practice. Committed edits in the four charts and Fact Match survive mode switches. Check same-run concurrency separately from the multi-slot behavior.
-- Check the Size Sense tower, landmark and sculpture pools for measurements of the wrong part, duplicate entities and unclear heights. Verify each flagged Wikidata statement and qualifiers. Use `?compare=1-37-0` for the first Year Guess and Size Sense sets. Have bilingual players review ambiguity and difficulty. Check real touch and VoiceOver, including fractional reference endpoints.
+- Seven Size Sense landmarks have [measurement notes](GAME_CONTENT_EXPANSION.md#seven-size-sense-landmarks). Continue with the Bunker Hill Monument (Q1009561) and the San Jacinto Monument (Q1111991). Check the remaining tower, landmark and sculpture pools for measurements of the wrong part, duplicate entities and unclear heights. Verify each flagged Wikidata statement and qualifiers. Use `?compare=1-37-0` for the first Year Guess and Size Sense sets. Have bilingual players review ambiguity and difficulty. Check real touch and VoiceOver, including fractional reference endpoints.
 - Price Check keeps the original scores for all 11 annotated rows. Seek primary sources that identify the exact US package for the SNES, Sega Astro City Mini V, NES and Evercade VS. The two latest notes cite contemporary reports and do not infer package identity. Keep both the historical IDs and the three launch deck orders stable.
+- On #204–205 test interrupted writes under storage pressure, real phone zoom, screen reader controls and ambiguous typed answers across languages. Preserve the existing daily schedules and both versioned arithmetic decks.
 - On #203 compare v3, v4 and `?table=v5-31-es-12-120-1-1-3-hard-0-1`. The updated first-round sample has 7,400 single choices in 63,600 prompts. Test three to five rounds with players. Assess rare-topic frequency, Ñ and X examples and bot difficulty. On #201–202 audit the remaining 46 sheets, starting with aliases and near matches. Historical links, seeded runs and 2026 dailies keep earlier scores with notes. Check OS suspension and assistive announcements.
 - Run `node --import tsx tools/check-semantic-games.ts --review > /tmp/astra-review.jsonl` for editorial review of compounds and multiple meanings. Keep the output private. On #208 and #210 verify simultaneous play of the same board, save errors and two profiles across midnight. Different boards already merge. Review the 32 new puzzles with native speakers and measure Spanish hint availability on partially solved grids.
 - Continue the party, arcade, Scale Shift and discovery items above. The matrix remains IN PROGRESS. No public posting, publishing or deployment took place.
@@ -223,7 +243,8 @@ node --import tsx tools/check-category-bots.ts
 npm run build
 ids=($(node --import tsx --input-type=module -e "import {ROADMAP} from './src/data/roadmap.ts'; console.log(ROADMAP.filter(g=>(g.number>=201&&g.number<=246)||g.number===265).map(g=>g.id).join(' '))"))
 node_modules/.bin/vitest run --maxWorkers=4 --testTimeout=120000 src/games/${^ids}/ tests/platform src/games/shared/{semantic,survey,stats,quiz,world,daily,party,arcade}
-CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/${^ids}.spec.ts tests/e2e/{catalogue,platform,survey,survey-saves,discovery,archive,estimate-saves,comparisons,board-tabs,board-picker,word-archive,stats-loading,arena-invite}.spec.ts --workers=4 --reporter=list
+CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/${^ids}.spec.ts tests/e2e/{catalogue,platform,survey,survey-saves,discovery,archive,estimate-saves,quiz-saves,comparisons,board-tabs,board-picker,word-archive,stats-loading,arena-invite}.spec.ts --workers=4 --reporter=list
+CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{year-guess,size-sense,quiz-arcade,world-quiz}.spec.ts tests/e2e/{quiz-saves,archive,estimate-saves,comparisons,platform}.spec.ts --workers=2 --timeout=90000 --retries=0 --reporter=list
 npm test -- --maxWorkers=4 --testTimeout=180000
 node_modules/.bin/vitest run --maxWorkers=1 src/games/iron-fields/tests/engine.test.ts
 CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{painted-night-ride,blocky-arena-fps}.spec.ts --project=desktop --grep 'watch the AI' --workers=1 --retries=0

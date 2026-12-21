@@ -100,3 +100,7 @@ For a given browser, compare results per open and successful copies or native ac
 Daily and weekly active users, first-visit cohorts returning on day 1 and 7, session depth, time to first play, abandonment, device breakdown, impressions, unlimited starts and referral attribution remain unmeasured across visitors. Count distinct consenting participants in each relevant window only if a future, independently reviewed collection design supports it. Keep client-only counters until governance, data minimisation, retention, withdrawal and hosting have been reviewed. No external monitoring or paid service has been configured.
 
 First candidate experiment after adequate baseline traffic and consent review is daily placement on the home page. Compare daily completions per eligible impression against current placement, watching error rate and time to first play. Define the observation window, minimum detectable effect and stop rule in advance. Do not infer lift from local test sessions.
+
+### Quiz Arcade challenges for private testing
+
+Open `#/game/quiz-arcade?challenge=garden-1&language=es&order=239` or `#/game/quiz-arcade?challenge=parcels-1&language=en&order=239` from the app. Each link fixes the figures and the order. The recipient can compare a result and retry missed questions without receiving someone's typed work. Check whether pairs can reproduce the same questions on two phones. No links have been posted and there are no measured referrals for these quizzes.

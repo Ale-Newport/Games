@@ -1,10 +1,6 @@
 # #243 Number Line
 
-A placement game over real data (generic name; original design — no public game called “Spanzo”
-could be found). One World Bank indicator in one year is drawn as a number line with three
-reference countries already placed; the player drags three mystery countries to where they
-belong. Distinct from #236 Plot the Point (two indicators, a scatter chart): here one axis, with
-anchors to reason from.
+Place three countries on a number line using a single World Bank indicator for the selected year. Three other countries are already marked as references.
 
 | File                 | Role                                                                       |
 | -------------------- | -------------------------------------------------------------------------- |
@@ -82,3 +78,5 @@ still exist in the data.
 Pause returns to the menu. Resume opens the most recent unfinished run. When several exist the saved games list opens each directly. Schema 1 reads older sessions and keeps an optional `paused` list for other dates and settings. The current and previous daily remain available, with one endless slot per difficulty and topic selection. A clock rollback hides later dates. Archive practice is separate.
 
 Every placement is saved with the board. On returning, the first unplaced pin receives the selection. Locked boards retain their scores. An abrupt process kill can lose pending writes. See [the shared save hook](../shared/daily/useNumericSaves.ts) and [browser checks](../../../tests/e2e/estimate-saves.spec.ts).
+
+See the [gameplay comparisons](../../../docs/GAME_QUALITY_AUDIT.md#remaining-estimation-and-chart-comparisons) for related public rules and remaining research.

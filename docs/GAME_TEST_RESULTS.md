@@ -171,6 +171,29 @@ These are overlapping batches on local builds with two workers and zero retries.
 - Category Letters passed 42 tests. A one-off hash of 2,000 rounds across v1–4, 50 seeds, two languages and five rounds per table stayed `b8df4592dbe48264bb98509915231ada1ca8b47c2dc13a123f97eecaf57fa745`. See the [content log](GAME_CONTENT_EXPANSION.md) for the bot replay results. The 16-case Category Letters browser selection is also covered by the 36-case batch below.
 - Through 428f411 the shared surveys and Category Letters passed 112 tests across seven files. The 36-case desktop and mobile Chromium batch passed both scoring versions, three Spanish Ñ tables, private sharing, rematches and both player handoffs. The 47-game selection including shared and platform cases passed 1,249 tests in 129 files. Production bundling, 420 guides, type checks, lint and nine roadmap tests passed.
 
+### Quiz and landmark checks
+
+These batches overlap. Counts are separate runs.
+
+- The broad Chromium run on the production build through 428f411 passed 355 of 362 selected cases in 18 minutes with retries disabled. The seven skips are the mobile duplicates of desktop-only catalogue registration tests. This covered all 47 target game specs and 13 shared or platform specs. It predates the following quiz and landmark edits.
+- #204–205 passed 76 tests after the ambiguous answer fix, 78 after saving drafts per language and quiz, 79 after map controls, and 80 after the seeded arithmetic decks. The corresponding production Chromium batches passed 12, 16, 18 and 22 cases. The emulated phone screenshot of Spanish map zoom and coordinates was visually checked. The [content log](GAME_CONTENT_EXPANSION.md#two-seeded-quiz-arcade-decks) records the arithmetic sweep.
+- A full Vitest run started at the quiz checkpoint and passed 5,523 tests across 639 files. After the six initial landmark notes the 47-game selection passed 1,260 tests. The production Chromium run passed 42 cases covering both quizzes, Year Guess, Size Sense, comparison links and quiz saves.
+- Two new desktop cases reproduced the missing planet draft after a second tab finished elements and the loss of the Africa quiz after a stale launch. After adding transactions, 83 tests in five files and 26 desktop and mobile checks passed. The final build also cancels a pending draft when starting any new attempt. Adapters without atomic updates and separate browser profiles have no cross-tab protection.
+- A before-and-after comparison across days 0–729 found all 3,650 Size Sense target and reference pairs byte-identical. Kyiv appeared 17 times, Winged Victory nine times and Venus five times. None of those or the Paris replica appeared in the sample of days 730–1099 after the filter. Tests include the old Kyiv reference on day 299, a target on day 674, the pack transition and replacement draws when every eligible ID has been seen.
+- Through f8ab553 the targeted selection passed 1,264 tests in 130 files. Lint and nine roadmap tests passed.
+
+The rebuilt production application through f8ab553 passed 50/50 desktop and mobile cases covering the archive, comparison links, Size Sense, both quizzes and two-tab saves. A second full run started at 93b3883 passed 5,523 tests across 639 files. It began before the two-tab and pack 3 changes.
+
+### Timed history practice and ratio feedback
+
+Year Guess passed 31 tests, including a simulated 30-second background interval, an expired typed BCE answer, invalid year fallback to the marker, manual locks, all five rounds, replay, exit and preservation of an unfinished endless draft. Size Sense passed 34 tests including the asymmetric percentage examples and exact, near and directional labels.
+
+The rebuilt timed practice, estimate drafts and pair comparisons passed 42 desktop and mobile checks. The final targeted suite through 32e04c1 passed 1,266 tests across 130 files. ESLint passed with zero warnings.
+
+The last repository-wide Vitest run passed 5,529 tests in 640 files. It began with timed practice in place and the Size Sense feedback change landed during the run. The separate 1,266-test selection above ran after both changes. The test environment still emits jsdom canvas warnings.
+
+On the final production build the 38-case Chromium run passed on desktop and emulated Pixel 7 with retries disabled. This covered Year Guess, Size Sense, both comparison modes and the platform tests including the AI worker. The build completed TypeScript, 420 guide pages and 265 launch targets. Vite warned about chunks over 600 kB and reported slow asset processing. No deployment was attempted.
+
 ## Open verification work
 
-The entire Playwright collection for non-target games, every accessibility and localisation path, long-session memory and render budgets, physical devices, VoiceOver, Safari, Firefox, native OS share delivery, concurrent tabs and deployed Pages behaviour remain unverified. Local counters were tested with synthetic actions. They provide no public traffic or conversion figures.
+The entire Playwright collection for non-target games, every accessibility and localisation path, long-session memory and render budgets, physical devices, VoiceOver, Safari, Firefox, native OS share delivery, concurrent edits beyond the tested cases and deployed Pages behaviour remain unverified. Local counters were tested with synthetic actions. They provide no public traffic or conversion figures.

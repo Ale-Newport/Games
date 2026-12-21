@@ -1,9 +1,6 @@
 # #236 Plot the Point
 
-A data-placement guessing game (generic name; original design — no public rules for a game
-called “Factual” could be found, so the game follows the brief: players position data points on a
-graph from their estimates, with correct coordinate systems, visual feedback, real datasets and
-accuracy scores).
+Plot the Point is a scatter chart game. Players estimate coordinates from real data, then compare their placements with the actual values and a computer estimate.
 
 | File               | Role                                                                           |
 | ------------------ | ------------------------------------------------------------------------------ |
@@ -83,3 +80,5 @@ chart, keyboard placement, resume; desktop + Pixel 7).
 ## Pausing a run
 
 Each plot keeps its markers and selected label. Pause to switch between today, an unfinished game from yesterday and one endless run per difficulty. Ending one run preserves the others. Older single-session saves open in the same menu. Saves are local to the current profile.
+
+See the [gameplay comparisons](../../../docs/GAME_QUALITY_AUDIT.md#remaining-estimation-and-chart-comparisons) for related public rules and remaining research.

@@ -1,10 +1,6 @@
 # #235 Closest Call
 
-A closest-to-the-value estimation contest (generic name; original design — no public rules for
-an estimation game called “Bullseye” could be found, so the game follows the brief: get as close
-as possible, with round progression, difficulty, scoring and feedback). It is the head-to-head
-member of the estimation family: 2–4 contestants answer in turn, see the answers already given,
-and score on a target.
+Two to four contestants take turns estimating a quantity. Each player sees earlier guesses. The closest estimate earns a bonus.
 
 | File                  | Role                                                                         |
 | --------------------- | ---------------------------------------------------------------------------- |
@@ -88,3 +84,5 @@ against three computers with fake timers; two people taking turns, invalid input
 ### Switching tables
 
 A profile can keep one unfinished custom game alongside the current and previous daily. Pause saves the current turn. The menu shows the mode and round of each available game. A new custom table or rematch asks before replacing an unfinished custom game. The optional schema 1 draft belongs to the active seat and is cleared by a submission. Names and draft numbers stay in local profile storage and are visible to people using the same profile. A shared device does not authenticate individual players. See [the browser scenarios](../../../tests/e2e/games/closest-call.spec.ts).
+
+See the [gameplay comparisons](../../../docs/GAME_QUALITY_AUDIT.md#remaining-estimation-and-chart-comparisons) for related public rules and remaining research.

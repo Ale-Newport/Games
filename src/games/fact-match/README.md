@@ -1,10 +1,6 @@
 # #241 Fact Match
 
-A matching puzzle over real data (generic name; original design — no public rules for a game
-called “Decoydle” could be found; the nearest, Nerdle's Decoy, is an anagram with a decoy tile).
-Here a board of five facts of one family must be matched with seven true numbers, two of which
-are decoys taken from the same family. Distinct from the other estimation games: no free-form
-answer, but ordering, elimination and deduction across three checks.
+Match five facts to seven numbers from the same subject. Two numbers are decoys. Use the feedback from each check to narrow the remaining choices.
 
 | File                | Role                                                                  |
 | ------------------- | --------------------------------------------------------------------- |
@@ -85,3 +81,5 @@ None known.
 ## Pausing a run
 
 The board keeps placements and previous checks. Pause to switch between today, an unfinished game from yesterday and one endless run per difficulty and topic. Ending one run preserves the others. Older single-session saves open in the same menu. Saves are local to the current profile.
+
+See the [gameplay comparisons](../../../docs/GAME_QUALITY_AUDIT.md#remaining-estimation-and-chart-comparisons) for related public rules and remaining research.
