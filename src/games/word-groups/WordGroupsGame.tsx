@@ -70,7 +70,8 @@ export function WordGroupsGame({
       }),
     [services],
   );
-  const [mode, setMode] = useState<'menu' | 'play' | 'watch'>(
+  const practised = useRef(new Set<string>());
+  const [mode, setMode] = useState<'menu' | 'play' | 'watch' | 'friend'>(
     services.launchParams.mode === 'watch' ? 'watch' : 'menu',
   );
   const [lang, setLang] = useState<'en' | 'es'>(locale === 'es' ? 'es' : 'en');
@@ -108,7 +109,7 @@ export function WordGroupsGame({
     void slot.save(next);
   };
 
-  const start = (puzzleId: string, m: 'play' | 'watch', resume?: GroupsState) => {
+  const start = (puzzleId: string, m: 'play' | 'watch' | 'friend', resume?: GroupsState) => {
     const s = resume ?? newGame(puzzleById(puzzleId), randomSeed() >>> 0);
     setState(s);
     setMode(m);
@@ -134,6 +135,7 @@ export function WordGroupsGame({
   const finished = (s: GroupsState) => {
     const svc = servicesRef.current;
     svc.playSound(s.status === 'won' ? GROUP_SOUNDS.win : GROUP_SOUNDS.lose);
+    if (mode === 'friend') practised.current.add(s.puzzleId);
     if (mode !== 'play') return;
     const results = {
       ...savedRef.current.results,
@@ -179,21 +181,24 @@ export function WordGroupsGame({
     apply(next);
   };
 
-  useKeyboard((e) => {
-    const s = stateRef.current;
-    if (mode !== 'play' || !s || s.status !== 'playing') return false;
-    const n = s.board.length;
-    const k = e.key.toLowerCase();
-    if (k === 'arrowright') setFocus((f) => (f + 1) % n);
-    else if (k === 'arrowleft') setFocus((f) => (f + n - 1) % n);
-    else if (k === 'arrowdown') setFocus((f) => Math.min(n - 1, f + 4));
-    else if (k === 'arrowup') setFocus((f) => Math.max(0, f - 4));
-    else if (k === ' ' || k === 'enter') tap(s.board[Math.min(focus, n - 1)]!);
-    else if (k === 's') doSubmit();
-    else if (k === 'd') apply(deselectAll(s));
-    else return false;
-    return true;
-  }, mode === 'play');
+  useKeyboard(
+    (e) => {
+      const s = stateRef.current;
+      if (mode === 'watch' || !s || s.status !== 'playing') return false;
+      const n = s.board.length;
+      const k = e.key.toLowerCase();
+      if (k === 'arrowright') setFocus((f) => (f + 1) % n);
+      else if (k === 'arrowleft') setFocus((f) => (f + n - 1) % n);
+      else if (k === 'arrowdown') setFocus((f) => Math.min(n - 1, f + 4));
+      else if (k === 'arrowup') setFocus((f) => Math.max(0, f - 4));
+      else if (k === ' ' || k === 'enter') tap(s.board[Math.min(focus, n - 1)]!);
+      else if (k === 's') doSubmit();
+      else if (k === 'd') apply(deselectAll(s));
+      else return false;
+      return true;
+    },
+    mode === 'play' || mode === 'friend',
+  );
 
   // Watch: the clusterer selects its four words one by one, then submits.
   useEffect(() => {
@@ -234,11 +239,18 @@ export function WordGroupsGame({
               data-testid="wg2-invite"
               onClick={() => {
                 setLang(invited.lang);
-                start(invited.id, 'play');
+                start(invited.id, 'friend');
               }}
             >
               {locale === 'es' ? 'Jugar al reto compartido' : 'Play shared puzzle'} · {invited.id}
             </button>
+          )}
+          {invited && (
+            <p className="muted">
+              {locale === 'es'
+                ? 'El reto y sus siguientes tableros no cambian tu partida guardada ni tus récords.'
+                : 'Shared puzzles and follow-up boards leave your save and records intact.'}
+            </p>
           )}
           {resume && (
             <button
@@ -343,7 +355,7 @@ export function WordGroupsGame({
               type="button"
               className={styles.tile}
               aria-pressed={s.selected.includes(w)}
-              data-focus={mode === 'play' && i === focus}
+              data-focus={mode !== 'watch' && i === focus}
               onClick={() => tap(w)}
               disabled={mode === 'watch'}
               data-testid={`wg2-tile-${w}`}
@@ -395,6 +407,17 @@ export function WordGroupsGame({
             >
               {t('play.submit')}
             </button>
+            <button
+              type="button"
+              className="btn"
+              data-testid="wg2-menu-btn"
+              onClick={() => {
+                setState(null);
+                setMode('menu');
+              }}
+            >
+              {t('end.menu')}
+            </button>
           </div>
         </>
       )}
@@ -411,7 +434,7 @@ export function WordGroupsGame({
             {shareGrid(s)}
           </pre>
           <div className={shared.menuActions}>
-            {mode === 'play' && (
+            {mode !== 'watch' && (
               <div data-testid="wg2-share">
                 <ShareResult
                   gameId="word-groups"
@@ -430,10 +453,16 @@ export function WordGroupsGame({
                 const list = puzzlesFor(p.lang);
                 start(
                   (
-                    (mode === 'play' && list.find((x) => x.id !== p.id && !saved.results[x.id])) ||
+                    (mode !== 'watch' &&
+                      list.find(
+                        (x) =>
+                          x.id !== p.id &&
+                          !saved.results[x.id] &&
+                          (mode === 'play' || !practised.current.has(x.id)),
+                      )) ||
                     list[(list.indexOf(p) + 1) % list.length]!
                   ).id,
-                  mode === 'watch' ? 'watch' : 'play',
+                  mode,
                 );
               }}
               data-testid="wg2-next"
