@@ -22,9 +22,13 @@ export function Rules({ locale }: { locale: Locale }) {
             quepa. Puedes ir de 1/40 a 40 veces la referencia.
           </li>
           <li>
-            «Fijar» revela el tamaño real (contorno discontinuo) y la fuente. La puntuación es
-            proporcional: 100 × e^(−1,152 × |ln(estimación/real)|). Exacto da 100; un 10 % de error,
-            90; la mitad o el doble, 45; diez veces menos o más, 7.
+            «Fijar» revela el tamaño real (contorno discontinuo) y la fuente. Divide la medida mayor
+            entre la menor. Una razón de 1 da 100 puntos y una de 2 da 45, tanto por exceso como por
+            defecto. El contador de precisión incluye las razones de hasta 1,1.
+          </li>
+          <li>
+            Si el objeto mide 100 m, una estimación de 110 m da 90 puntos y una de 90 m da 89. La
+            puntuación se redondea al entero más cercano tras calcular 100 × razón^(−1,152).
           </li>
         </ul>
         <h3>Modos</h3>
@@ -77,9 +81,13 @@ export function Rules({ locale }: { locale: Locale }) {
           from 1/40 to 40 times the reference.
         </li>
         <li>
-          “Lock in” reveals the real size (dashed outline) and its source. Scoring is proportional:
-          100 × e^(−1.152 × |ln(guess/actual)|). Exact scores 100; 10 % off, 90; half or double, 45;
-          ten times off, 7.
+          “Lock in” reveals the real size (dashed outline) and its source. Divide the larger
+          measurement by the smaller. A ratio of 1 earns 100 points. A ratio of 2 earns 45 whether
+          you guessed half or double. The accuracy counter includes ratios up to 1.1.
+        </li>
+        <li>
+          For a 100 m object, 110 m earns 90 points and 90 m earns 89. The score is 100 ×
+          ratio^(−1.152), rounded to the nearest whole point.
         </li>
       </ul>
       <h3>Modes</h3>

@@ -64,7 +64,7 @@ Refresh: `npx tsx tools/fetch-sizes.ts --force && npx tsx tools/generate-sizes.t
   object, so the 1,549 car models do not crowd the rest out; no family twice in a row.
 
 - **Guess**: from 1/40 to 40 times the reference, starting at the reference's size.
-- **Score**: `round(100 · e^(−1.152 · |ln(guess / actual)|))` — exact 100, ±10 % 90, ±25 % 77,
+- **Score**: `round(100 · e^(−1.152 · |ln(guess / actual)|))` — exact 100, 1.1× 90, 1.25× 77,
   half or double 45, a third or triple 28, ten times off 7.
 
 ### Modes
@@ -89,8 +89,8 @@ with the stage focused: `↑`/`→` +2 %, `↓`/`←` −2 % (`Shift`: 10 %), `E
 ### Saves, statistics, achievements
 
 One versioned slot: session (resumable), daily totals, seen objects, difficulty, category, units,
-record (objects, average, best, within 10 %). Results `daily` / `endless:<difficulty>`.
-Achievements: Measuring Up, Spot On (≥ 97), Human Tape Measure (25 within 10 %), Astronomer
+record (objects, average, best, ratio ≤ 1.1). Results `daily` / `endless:<difficulty>`.
+Achievements: Measuring Up, Spot On (≥ 97), Human Tape Measure (25 ratio ≤ 1.1), Astronomer
 (≥ 80 on a planet, moon or star), Sharp Eye (≥ 400 daily), Daily Measure (7-day streak).
 
 ### AI interface
@@ -119,3 +119,9 @@ Schema 1 still reads the latest session. The optional `paused` list keeps the ot
 A v1 invitation such as `?compare=1-37-0` contains a seed and zero-based set number. Each seed deals eight ten-pair sets. The 160 subjects have distinct IDs and labels per language. Reveals show the two values and sources. Players can review misses and share the same questions. Practice lives in memory and leaves the profile and normal runs alone. Freeze the snapshot, ordering, filters and shared dealer for existing codes when introducing another version.
 
 Endless uses difficulty and topic. Store the estimate in metres so a unit change never changes a pending answer. The keyboard range supports arrows, Page Up, Page Down, Home and End. Comparisons use ten families with ratios from 1.2 to 8. The 5,716-row snapshot is unchanged. [Altamira](https://www.wikidata.org/wiki/Q133575#P2048) has an unclear measurement scope and is excluded from new Endless draws and daily v2. Legacy dates keep both the recorded value and a warning. Recheck other landmarks individually before reclassifying.
+
+### Landmark measurements
+
+[landmarks.ts](landmarks.ts) clarifies seven targets and references in English and Spanish. The ruler and scope identify the measurement before a guess. The reveal includes institutional sources and explains conflicts with the original height. The score still uses the stored metres. Preserve the snapshot and version future changes to avoid breaking saves, daily scores and comparison links. See the [source ledger](../../../docs/GAME_CONTENT_EXPANSION.md#seven-size-sense-landmarks).
+
+The 2026 calendar uses pack 1. Pack 2 excludes Altamira from 2027. Pack 3 starts on 1 January 2028 and excludes four additional disputed heights for both targets and references. Endless rounds apply the latest filter. Existing rounds still use their original object IDs.

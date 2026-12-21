@@ -32,7 +32,7 @@ describe('Size Sense UI', () => {
       const score = Number(screen.getByTestId('ss-score').textContent);
       expect(score).toBeGreaterThanOrEqual(0);
       expect(score).toBeLessThanOrEqual(100);
-      expect(screen.getByTestId('ss-ratio').textContent).toMatch(/×|Spot on/);
+      expect(screen.getByTestId('ss-ratio').textContent).toMatch(/×|Spot on|Less than 0.5%/);
       fireEvent.click(screen.getByTestId('ss-next'));
     }
     const final = screen.getByTestId('ss-final').textContent!;

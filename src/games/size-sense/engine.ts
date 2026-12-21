@@ -304,7 +304,7 @@ export function pickTarget(
 }
 
 /**
- * Score 0–100 from the size ratio, symmetric in log space: exact → 100, ±10 % → 90, ±25 % → 77,
+ * Score 0–100 from the size ratio, symmetric in log space: exact → 100, 1.1× → 90, 1.25× → 77,
  * half or double → 45, a third or triple → 28, ten times off → 7.
  */
 export function scoreGuess(guess: number, actual: number): number {

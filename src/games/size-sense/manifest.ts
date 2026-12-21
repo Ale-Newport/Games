@@ -41,8 +41,8 @@ export const manifest: GameManifest = {
       id: 'tape-measure',
       title: { en: 'Human Tape Measure', es: 'Cinta métrica humana' },
       description: {
-        en: 'Guess 25 objects within 10 % of their real size.',
-        es: 'Acierta 25 objetos con menos de un 10 % de error.',
+        en: 'Make 25 guesses where the larger measurement is at most 1.1 times the smaller.',
+        es: 'Haz 25 estimaciones en las que la medida mayor sea como máximo 1,1 veces la menor.',
       },
     },
     {

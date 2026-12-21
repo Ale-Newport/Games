@@ -44,7 +44,7 @@ import {
   type SizeData,
   type Topic,
 } from './engine';
-import { toSlider, fromSlider, formatLength, ratioOf, type Units } from './format';
+import { toSlider, fromSlider, formatLength, ratioHint, ratioOf, type Units } from './format';
 import { STRINGS } from './i18n';
 import styles from './SizeSense.module.css';
 import { SOUNDS } from './sounds';
@@ -54,7 +54,7 @@ interface Tally {
   rounds: number;
   sum: number;
   best: number;
-  /** Guesses within 10 % of the real size. */
+  /** Guesses with a larger-to-smaller ratio of at most 1.1. */
   close: number;
 }
 type SavedRun = Session & { entry?: number };
@@ -198,7 +198,7 @@ export function SizeSenseGame({ services }: GameProps) {
     );
 
   const nf = new Intl.NumberFormat(locale === 'es' ? 'es-ES' : 'en-US', {
-    maximumFractionDigits: 1,
+    maximumFractionDigits: 2,
   });
 
   if (comparison)
@@ -501,11 +501,7 @@ export function SizeSenseGame({ services }: GameProps) {
                   </b>
                 </p>
                 <p data-testid="ss-ratio">
-                  {ratio < 1.005
-                    ? t('reveal.exact')
-                    : round.guess! < target.metres
-                      ? t('reveal.small', { x: nf.format(ratio) })
-                      : t('reveal.big', { x: nf.format(ratio) })}
+                  {t(ratioHint(round.guess!, target.metres), { x: nf.format(ratio) })}
                 </p>
               </div>
             </div>

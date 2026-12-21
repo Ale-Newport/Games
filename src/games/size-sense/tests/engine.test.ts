@@ -29,7 +29,7 @@ import {
   type Session,
   type SizeData,
 } from '../engine';
-import { formatLength } from '../format';
+import { formatLength, ratioHint } from '../format';
 import raw from '../objects.json';
 import { ASPECT } from '../Silhouettes';
 
@@ -77,6 +77,9 @@ describe('scoring and formatting', () => {
   it('is proportional and symmetric in log space', () => {
     expect(scoreGuess(100, 100)).toBe(100);
     expect(scoreGuess(110, 100)).toBe(90);
+    expect(scoreGuess(90, 100)).toBe(89);
+    expect(scoreGuess(125, 100)).toBe(77);
+    expect(scoreGuess(75, 100)).toBe(72);
     expect(scoreGuess(200, 100)).toBe(45);
     expect(scoreGuess(50, 100)).toBe(45);
     expect(scoreGuess(300, 100)).toBe(28);
@@ -298,4 +301,12 @@ it('preserves older monument draws and skips disputed targets and references fro
       if (i + 1 < DAILY_ROUNDS) s = next(play(s, 1), data);
     }
   }
+});
+
+it('distinguishes exact, near and directional estimates on the reveal', () => {
+  expect(ratioHint(100, 100)).toBe('reveal.exact');
+  expect(ratioHint(99.6, 100)).toBe('reveal.near');
+  expect(ratioHint(100.49, 100)).toBe('reveal.near');
+  expect(ratioHint(99.5, 100)).toBe('reveal.small');
+  expect(ratioHint(101, 100)).toBe('reveal.big');
 });
