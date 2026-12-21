@@ -255,3 +255,21 @@ it('uses the full alphabet pack only for new whole alphabet games', async () => 
   await settle(1000);
   expect(getSaved()).toMatchObject({ state: { dealVersion: 3, settings: { allLetters: true } } });
 });
+
+it('keeps reference answers off the timed screen and shows examples on a blank Ñ review', async () => {
+  vi.useFakeTimers();
+  const { services } = createTestServices({
+    locale: 'es',
+    launchParams: { table: 'v3-31-es-12-120-1-1-0-normal-0-1' },
+  });
+  render(<Game services={services} />);
+  await settle(100);
+  fireEvent.click(screen.getByTestId('cl-invite'));
+  await settle(1000);
+  expect(screen.queryByText('ñandutí')).toBeNull();
+  fireEvent.click(screen.getByTestId('cl-done-btn'));
+  expect(screen.getAllByTestId(/^cl-examples-/)).toHaveLength(12);
+  expect(screen.getByTestId('cl-examples-0').textContent).toContain('ñandutí');
+  fireEvent.click(screen.getByTestId('cl-next-round'));
+  expect(screen.getByTestId('cl-done').textContent).not.toContain('ñandutí');
+});

@@ -26,6 +26,7 @@ import {
   ROUND_COUNTS,
   TIMERS,
   categoryById,
+  candidates,
   confirmRound,
   currentRound,
   humanIndexes,
@@ -805,6 +806,16 @@ export function CategoryGame({
   // ---------------------------------------------------------------- review
   const scored = scoreRound(s);
   const pts = roundPoints(s);
+  const examples = round.categories.map((id, c) => {
+    if (!humans.some((i) => scored[i]![c]!.verdict !== 'known')) return [];
+    return [
+      ...new Set(
+        candidates(categoryById(id), s.settings.lang, round.letter)
+          .filter((k) => k.key)
+          .map((k) => k.name),
+      ),
+    ].slice(0, 3);
+  });
   const chip = (v: Verdict) => t(`verdict.${v}`);
   return (
     <div className={styles.wrap} data-testid="cl-review">
@@ -848,6 +859,12 @@ export function CategoryGame({
                 );
               })}
             </ul>
+            {examples[c]!.length > 0 && (
+              <details className={styles.examples} data-testid={'cl-examples-' + c}>
+                <summary>{t('review.examples', { letter: round.letter })}</summary>
+                <p lang={s.settings.lang}>{examples[c]!.join(' · ')}</p>
+              </details>
+            )}
           </li>
         ))}
       </ol>

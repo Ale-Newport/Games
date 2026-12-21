@@ -41,6 +41,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'play.done': "I'm done",
     'review.help':
       'Known answers count automatically. Answers nobody else at the table could check go to a vote; repeated answers cancel out.',
+    'review.examples': 'Show possible answers starting with {letter}',
     'review.accept': 'Accept',
     'review.reject': 'Reject',
     'review.next': 'Next round',
@@ -97,6 +98,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'play.done': 'He terminado',
     'review.help':
       'Las respuestas conocidas cuentan solas. Las que la mesa no puede comprobar se votan; las repetidas se anulan.',
+    'review.examples': 'Ver ejemplos con la {letter}',
     'review.accept': 'Aceptar',
     'review.reject': 'Rechazar',
     'review.next': 'Siguiente ronda',
