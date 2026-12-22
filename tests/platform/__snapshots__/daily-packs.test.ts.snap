@@ -86,7 +86,7 @@ exports[`finishes every estimation daily after reloads on day 364 1`] = `
 
 exports[`finishes every estimation daily after reloads on day 365 1`] = `
 {
-  "aerial-eye": "f65d2d110a6dc439c2ef",
+  "aerial-eye": "ae03fbb84c2cbeb4e255",
   "closest-call": "dc212ad48ac9a36fa2a6",
   "clue-ladder": "53e35e896fb973ae4b44",
   "equation-guess": "a14f89252b35be6ecef4",
@@ -97,7 +97,7 @@ exports[`finishes every estimation daily after reloads on day 365 1`] = `
   "one-star-landmarks": "4ea6e70ee9e717e27006",
   "order-of-magnitude": "76369b016a6e3d2e67cb",
   "plot-the-point": "afcfb301e673ec437aab",
-  "price-check": "e1c00aec5856dfe4a0f4",
+  "price-check": "a4801f072c43b40adb7c",
   "rough-guess": "2997ca0d39b17161bb81",
   "size-sense": "459bad3f6ea3e3cf3662",
   "trend-draw": "818c182262a2d23d32ab",
@@ -107,7 +107,7 @@ exports[`finishes every estimation daily after reloads on day 365 1`] = `
 
 exports[`finishes every estimation daily after reloads on day 729 1`] = `
 {
-  "aerial-eye": "116622588eb14938a3c7",
+  "aerial-eye": "4213baf021a0cfbbe20b",
   "closest-call": "12de9283a087dc22d942",
   "clue-ladder": "f71f58e3ef2692907967",
   "equation-guess": "a30bcdc48ba9244a9df2",
@@ -118,7 +118,7 @@ exports[`finishes every estimation daily after reloads on day 729 1`] = `
   "one-star-landmarks": "cff8f017da020c9aaad4",
   "order-of-magnitude": "1a98209568311bd13be1",
   "plot-the-point": "b1aeda70ee52510aba28",
-  "price-check": "ffb7918f1ec5e7f37c7c",
+  "price-check": "25b138c4370d78194e82",
   "rough-guess": "ae91fd4a65038e106b1f",
   "size-sense": "4d0a7d978871f559a664",
   "trend-draw": "442830f1ed4ef672b904",
@@ -128,7 +128,7 @@ exports[`finishes every estimation daily after reloads on day 729 1`] = `
 
 exports[`finishes every estimation daily after reloads on day 789 1`] = `
 {
-  "aerial-eye": "11e801972c28827a584a",
+  "aerial-eye": "f457ab38893f7b12b6d9",
   "closest-call": "a09d1f7f81635237f0e7",
   "clue-ladder": "9a688f36da05083c8f74",
   "equation-guess": "21d7d80d1e53e657829b",
@@ -139,7 +139,7 @@ exports[`finishes every estimation daily after reloads on day 789 1`] = `
   "one-star-landmarks": "8c3e47ca0180376eb56d",
   "order-of-magnitude": "303aa7d73830902b4020",
   "plot-the-point": "2b3962ced0245053dab1",
-  "price-check": "785b467eb84c63702bac",
+  "price-check": "ba63e08dd5e043dc24e7",
   "rough-guess": "4b65bb86497898a4c80f",
   "size-sense": "a496360cd1d4df6f3059",
   "trend-draw": "10db9be2a0469f583360",

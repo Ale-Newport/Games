@@ -102,3 +102,9 @@ See the [gameplay comparisons](../../../docs/GAME_QUALITY_AUDIT.md#remaining-est
 Open `?spot=1-37-0` for the first of three five-photo sets. [targets.ts](targets.ts) defines 15 bilingual prompts and points on the uncropped local images. Use the same seed with set 1 or 2 for the remaining photos. Results and guesses are transient. The shared link includes only the version, seed and set.
 
 Select the feature by tapping or clicking the image. Arrow keys move the pin one pixel, or ten with Shift. Locking a pin within 14 source pixels earns 100 points. Outside that ring each additional pixel or fraction costs a point, down to zero. The test checks the original dimensions in Chromium. A replacement image, even at the same size, requires visual review and versioning.
+
+### Photo calendar
+
+From January 1, 2027, pack 2 rotates all 277 distinct normal photos once per cycle. All five targets in each daily have different kinds, even if a cycle ends mid-game. Decoys come from the target's kind and can appear again before the photo is shown. Sessions without a calendar tag retain the original draw and option order.
+
+Before changing the normal pool, preserve the current row order for this calendar. Test the category spacing around the join and the old deals in tests/platform/daily-rotation.test.ts.

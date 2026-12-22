@@ -1,3 +1,5 @@
+import { dailyRotation } from '../shared/daily/dailyRotation';
+import { packFor, ROTATION_START } from '../shared/daily/packs';
 import { unseenFirst } from '../shared/daily/rotation';
 /**
  * Aerial Eye rules (pure). Each round shows an aerial photograph of a real place — an airport, a
@@ -124,6 +126,7 @@ export interface Round {
   score: number | null;
 }
 export interface Session {
+  calendar?: 2;
   mode: 'daily' | 'endless';
   day: number;
   difficulty: Difficulty;
@@ -144,8 +147,17 @@ export function dayNumber(date = new Date()): number {
 }
 const dailySeed = (day: number) => (Math.imul(day + 131, 2246822519) ^ 0x4e7e_a1e7) >>> 0;
 
-function addRound(s: Session, d: readonly PlaceRow[], avoid: ReadonlySet<number>): Session {
-  const rng = new Rng(s.rng);
+const dailyItem = dailyRotation<readonly PlaceRow[]>(
+  (d) => CATEGORIES.map((c) => pool(d, 'normal', c)),
+  5,
+  0xa447,
+);
+function originalTarget(
+  s: Session,
+  d: readonly PlaceRow[],
+  avoid: ReadonlySet<number>,
+  rng: Rng,
+): number {
   const usedCats = new Set(s.rounds.map((r) => d[r.target]![1]));
   let cats: Category[] = s.category === 'all' ? [...CATEGORIES] : [s.category];
   // The daily is the same for everyone: a player's history never changes it.
@@ -188,7 +200,16 @@ function addRound(s: Session, d: readonly PlaceRow[], avoid: ReadonlySet<number>
   }
   const cat = rng.pick(cats);
   const ids = pool(d, s.difficulty, cat);
-  const target = rng.pick(ids.filter((i) => available.has(i)));
+  return rng.pick(ids.filter((i) => available.has(i)));
+}
+
+function addRound(s: Session, d: readonly PlaceRow[], avoid: ReadonlySet<number>): Session {
+  const rng = new Rng(s.rng);
+  const target =
+    s.calendar === 2
+      ? dailyItem(d, (s.day - ROTATION_START) * DAILY_ROUNDS + s.rounds.length)
+      : originalTarget(s, d, avoid, rng);
+  const ids = pool(d, s.difficulty, d[target]![1]);
   const others = rng.shuffle(ids.filter((i) => i !== target)).slice(0, OPTIONS - 1);
   const options = rng.shuffle([target, ...others]);
   const rounds = [
@@ -208,6 +229,7 @@ function base(
 ): Session {
   return {
     mode,
+    ...(mode === 'daily' && packFor('aerial-eye', day) === '2' ? { calendar: 2 as const } : {}),
     day,
     difficulty: diff,
     category,
@@ -294,6 +316,11 @@ export function isSession(v: unknown, d?: readonly PlaceRow[]): v is Session {
   const ok = (i: unknown) => isNum(i) && Number.isInteger(i) && i >= 0 && (!d || i < d.length);
   return (
     (s.mode === 'daily' || s.mode === 'endless') &&
+    (s.calendar === undefined ||
+      (s.calendar === 2 &&
+        s.mode === 'daily' &&
+        s.day >= ROTATION_START &&
+        Number.isInteger(s.day))) &&
     DIFFICULTIES.includes(s.difficulty) &&
     CATEGORY_FILTERS.includes(s.category) &&
     [s.day, s.limit, s.count, s.total].every(isNum) &&

@@ -116,7 +116,7 @@ it('shows photographer and licence before revealing the location', async () => {
   const { services } = createTestServices(
     {},
     {
-      session: { ...newDaily(DATA, 415), day: dayNumber() },
+      session: { ...newDaily(DATA, 392), calendar: undefined, day: dayNumber() },
       daily: {},
       seen: [],
       difficulty: 'normal',

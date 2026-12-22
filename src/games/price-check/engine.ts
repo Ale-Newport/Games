@@ -1,3 +1,5 @@
+import { dailyRotation } from '../shared/daily/dailyRotation';
+import { packFor, ROTATION_START } from '../shared/daily/packs';
 import { spanishDescription } from './descriptions';
 import { readNumber } from '../shared/daily/number';
 import { unseenFirst } from '../shared/daily/rotation';
@@ -172,6 +174,7 @@ export interface Round {
   score: number | null;
 }
 export interface Session {
+  calendar?: 2;
   mode: 'daily' | 'endless';
   day: number;
   difficulty: Difficulty;
@@ -193,8 +196,12 @@ export function dayNumber(date = new Date()): number {
 }
 const dailySeed = (day: number) => (Math.imul(day + 61, 2246822519) ^ 0x5e11_ca7e) >>> 0;
 
-function addRound(s: Session, d: PriceData, avoid: ReadonlySet<number>): Session {
-  const rng = new Rng(s.rng);
+const dailyItem = dailyRotation<PriceData>(
+  (d) => CATEGORIES.map((c) => pool(d, 'normal', c)),
+  3,
+  0x9799,
+);
+function originalTarget(s: Session, d: PriceData, avoid: ReadonlySet<number>, rng: Rng): number {
   // The daily is the same for everyone: a player's history never changes it.
   const used = new Set([...(s.mode === 'daily' ? [] : avoid), ...s.rounds.map((r) => r.item)]);
   let ids = pool(d, s.difficulty, s.topic);
@@ -209,7 +216,15 @@ function addRound(s: Session, d: PriceData, avoid: ReadonlySet<number>): Session
   const last = s.rounds.length ? d.items[s.rounds[s.rounds.length - 1]!.item]![1] : null;
   let cats = [...byCat.keys()];
   if (cats.length > 1 && last) cats = cats.filter((c) => c !== last);
-  const item = rng.pick(byCat.get(rng.pick(cats))!);
+  return rng.pick(byCat.get(rng.pick(cats))!);
+}
+
+function addRound(s: Session, d: PriceData, avoid: ReadonlySet<number>): Session {
+  const rng = new Rng(s.rng);
+  const item =
+    s.calendar === 2
+      ? dailyItem(d, (s.day - ROTATION_START) * DAILY_ROUNDS + s.rounds.length)
+      : originalTarget(s, d, avoid, rng);
   const rounds = [...s.rounds, { item, guess: null, score: null }];
   return { ...s, rng: rng.state, rounds: rounds.slice(-KEEP_ROUNDS) };
 }
@@ -225,6 +240,7 @@ function base(
 ): Session {
   return {
     mode,
+    ...(mode === 'daily' && packFor('price-check', day) === '2' ? { calendar: 2 as const } : {}),
     day,
     difficulty: diff,
     topic,
@@ -307,6 +323,11 @@ export function isSession(v: unknown, d?: PriceData): v is Session {
   const s = v as Session;
   return (
     (s.mode === 'daily' || s.mode === 'endless') &&
+    (s.calendar === undefined ||
+      (s.calendar === 2 &&
+        s.mode === 'daily' &&
+        s.day >= ROTATION_START &&
+        Number.isInteger(s.day))) &&
     DIFFICULTIES.includes(s.difficulty) &&
     TOPICS.includes(s.topic) &&
     RULES.includes(s.rule) &&

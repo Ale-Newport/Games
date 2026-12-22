@@ -90,3 +90,9 @@ contract); `tests/ui.test.tsx`; `tests/e2e/games/price-check.spec.ts` (desktop +
 ### Secondary sources
 
 The SNES and Astro City Mini V questions keep Wikidata as the scoring target. After the guess, dated press coverage provides separate comparison figures. The source link identifies press coverage because neither link is a manufacturer announcement. The historical records do not specify the bundle. Recheck both the pre-guess wording and the post-guess links in English and Spanish when refreshing the snapshot.
+
+### Price calendar
+
+From January 1, 2027, pack 2 rotates all 332 normal items once per cycle. Each group of three consecutive slots comes from three categories. This reduces the previous bias toward vehicles with only five eligible rows. A cycle can end partway through a daily. Sessions without a calendar tag keep the previous algorithm. The archive test covers all six prices on the first new day.
+
+Before changing the normal pool, preserve the current row order for this calendar. Test the category spacing around the join and the old deals in tests/platform/daily-rotation.test.ts.
