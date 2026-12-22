@@ -11,3 +11,5 @@ After Scale Shift there are 265 registrations and 210 library entries before fil
 ## Returning to the catalogue
 
 [Navigation tests](../tests/e2e/library-return.spec.ts) exercise a variant, its parent and a game far down the library. Going Back restores the visible link and keyboard focus. A fresh library visit clears stale search text. The history entry stores only a card key. [Family checks](../tests/e2e/family-catalogue.spec.ts) enumerate each of the 33 selector destinations and all 265 game links on English desktop and Spanish mobile layouts. They also cover filtered favourites after reload. These checks cover membership and navigation. The editorial groupings still need player review.
+
+The [catalogue launch test](../tests/e2e/catalogue.spec.ts) also opens all 265 game routes on English desktop and Spanish emulated mobile. The seven mobile batches now run with their own language and viewport. Both layouts check page errors, heading, stage and horizontal overflow. A successful launch does not exercise all subsequent turns.

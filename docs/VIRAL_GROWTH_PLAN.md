@@ -114,3 +114,16 @@ The two challenge menus also support copying before play. The sender reserves th
 ## Survey invitations and rematches
 
 Include v4 survey invitations in private compatibility checks. Use both language settings and verify the same spelling maps to the same entry in each. Historical invites retain their older scoring. The link still carries only version, language, seat count and question indices. For Caption Battle, compare repeat play across short and long matches with the new scene rotation. Ask separately whether prompts remain clear when a player uses a screen reader. No conversion or retention data has been collected.
+
+## Bilingual practice previews
+
+Eight [local captures](media/practice/) show the first prompt of a clean practice session without a score, answer or player history. Each guide has a localized tip, expandable screenshot and link to view the full image. The same file appears in structured data and social metadata. External platforms can crop it or retain older copies. No public preview or distribution has been tested.
+
+| Guide       | English desktop                              | Spanish phone layout                         |
+| ----------- | -------------------------------------------- | -------------------------------------------- |
+| Year Guess  | [English](media/practice/year-guess-en.png)  | [Español](media/practice/year-guess-es.png)  |
+| Size Sense  | [English](media/practice/size-sense-en.png)  | [Español](media/practice/size-sense-es.png)  |
+| Clue Ladder | [English](media/practice/clue-ladder-en.png) | [Español](media/practice/clue-ladder-es.png) |
+| Fact Match  | [English](media/practice/fact-match-en.png)  | [Español](media/practice/fact-match-es.png)  |
+
+To refresh, build first and run `CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/practice-previews.spec.ts --workers=2 --retries=0`. Review the PNGs in the test result folders for legibility and spoilers before replacing the corresponding files here. Rebuild to copy them to the individual guide folders and check their bytes and metadata. Run `tests/e2e/guide-previews.spec.ts` on that build for keyboard disclosure and play links.
