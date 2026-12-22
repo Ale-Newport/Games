@@ -5,6 +5,10 @@ export function Rules({ locale }: { locale: Locale }) {
     return (
       <>
         <h3>Cómo se juega</h3>
+        <p>
+          Con dos a cuatro personas podéis elegir «Sin bots». En ese caso, el primer jugador obtiene
+          los logros del perfil.
+        </p>
         <ol>
           <li>
             Cada ronda aparece una ilustración. Todos escriben una frase (75 s); «arriba / abajo»
@@ -27,6 +31,10 @@ export function Rules({ locale }: { locale: Locale }) {
   return (
     <>
       <h3>How to play</h3>
+      <p>
+        With two to four people, choose No bots for a human vote. In that mode, the first seat earns
+        profile achievements.
+      </p>
       <ol>
         <li>
           Each round shows an illustration. Everyone writes a caption (75 s); “top / bottom” puts

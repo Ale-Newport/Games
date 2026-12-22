@@ -1,7 +1,7 @@
 # #216 Caption Battle
 
 The meme-captioning party game (generic name; every picture is an original SVG illustration, every
-bot caption is original), for up to four people on one device plus bots.
+bot caption is original), for up to four people on one device with optional bots. With two to four people, choose No bots to score only human votes. In that mode seat one counts toward profile results and achievements. Ties share the same podium rank. Solo and Watch still include bots.
 
 | File                    | Role                                                                |
 | ----------------------- | ------------------------------------------------------------------- |

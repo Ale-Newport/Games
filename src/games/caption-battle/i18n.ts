@@ -7,6 +7,9 @@ export const STRINGS: Record<Locale, Dictionary> = {
       'Everyone captions the same picture, then rates every other meme from one to five stars. Funniest caption, most stars.',
     'menu.lang': 'Language',
     'menu.table': 'Table',
+    'menu.local': 'No bots',
+    'menu.record':
+      'Pass the device between players. The first player earns the profile result and achievements.',
     'menu.humans': '{n} on this device',
     'menu.bots': '{n} bots',
     'menu.rounds': '{n} rounds',
@@ -37,6 +40,9 @@ export const STRINGS: Record<Locale, Dictionary> = {
       'Todos ponen texto a la misma imagen y luego puntúan los demás memes de una a cinco estrellas. La frase más graciosa, más estrellas.',
     'menu.lang': 'Idioma',
     'menu.table': 'Mesa',
+    'menu.local': 'Sin bots',
+    'menu.record':
+      'Pasad el dispositivo por turnos. El resultado y los logros del primer jugador se guardan en el perfil.',
     'menu.humans': '{n} en este dispositivo',
     'menu.bots': '{n} bots',
     'menu.rounds': '{n} rondas',

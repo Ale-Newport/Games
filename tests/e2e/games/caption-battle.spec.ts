@@ -73,3 +73,31 @@ test('two people can finish three private rounds in Spanish and copy only aggreg
   await el('again').click();
   await expect(el('pass')).toContainText('PruebaUno');
 });
+
+test('two people play without bots and share first place', async ({ page, isMobile }) => {
+  await freshStart(page, '/game/caption-battle', isMobile ? 'es' : 'en');
+  const el = (id: string) => page.getByTestId('cb-' + id);
+  await el('humans-2').click();
+  await el('bots-0').click();
+  await expectNoHorizontalOverflow(page);
+  await el('start').click();
+  for (let n = 0; n < 3; n++) {
+    for (let i = 0; i < 2; i++) {
+      await el('ready').click();
+      await el('input').fill('Caption ' + n + ' ' + i);
+      await el('submit').click();
+    }
+    for (let i = 0; i < 2; i++) {
+      await el('ready').click();
+      await expect(el('rate').getByRole('radiogroup')).toHaveCount(1);
+      await el('star-' + (1 - i) + '-4').click();
+      await el('rate-submit').click();
+    }
+    await expect(el('results').locator('figure[data-best="true"]')).toHaveCount(2);
+    await el('next').click();
+  }
+  await expect(el('podium').locator('li')).toHaveCount(2);
+  await expect(el('podium').locator('li span')).toHaveText(['🥇', '🥇']);
+  await expect(el('podium').locator('li em')).toHaveText(['21 ★', '21 ★']);
+  await expectNoHorizontalOverflow(page);
+});

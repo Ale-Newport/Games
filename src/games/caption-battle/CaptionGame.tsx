@@ -206,9 +206,15 @@ export function CaptionGame({
         const sc = totals(n);
         const best = Math.max(...sc);
         servicesRef.current.recordResult({
-          outcome: humansOf(n).some((i) => sc[i] === best) ? 'win' : 'loss',
+          outcome: (
+            n.players.some((p) => p.bot) ? humansOf(n).some((i) => sc[i] === best) : sc[0] === best
+          )
+            ? 'win'
+            : 'loss',
           score: sc[0],
-          mode: `players:${n.players.length}`,
+          mode: n.players.some((p) => p.bot)
+            ? `players:${n.players.length}`
+            : `local:${n.players.length}`,
         });
         onFinish(n, (id) => servicesRef.current.unlockAchievement(id));
       }
@@ -218,7 +224,10 @@ export function CaptionGame({
   const start = () => {
     void slot.save(settings);
     const humans = watch ? [] : Array.from({ length: settings.humans }, (_, i) => humanName(i));
-    const bots = Math.max(watch ? 3 : 2, Math.min(6, settings.bots));
+    const bots =
+      humans.length >= 2 && settings.bots === 0
+        ? 0
+        : Math.max(watch ? 3 : 2, Math.min(6, settings.bots));
     settle(
       newGame(settings.lang, humans, bots, settings.rounds, randomSeed() >>> 0, rotation.current),
     );
@@ -292,7 +301,13 @@ export function CaptionGame({
             key={v}
             type="button"
             aria-pressed={settings[key] === v}
-            onClick={() => setSettings({ ...settings, [key]: v })}
+            onClick={() =>
+              setSettings({
+                ...settings,
+                [key]: v,
+                ...(key === 'humans' && v === 1 && settings.bots === 0 ? { bots: 2 } : {}),
+              })
+            }
             data-testid={`cb-${key}-${v}`}
           >
             {label(v)}
@@ -324,7 +339,10 @@ export function CaptionGame({
           <fieldset className={shared.group}>
             <legend>{t('menu.table')}</legend>
             {seg('humans', [1, 2, 3, 4], (v) => t('menu.humans', { n: v }))}
-            {seg('bots', [2, 3, 4, 5, 6], (v) => t('menu.bots', { n: v }))}
+            {seg('bots', settings.humans > 1 ? [0, 2, 3, 4, 5, 6] : [2, 3, 4, 5, 6], (v) =>
+              v === 0 ? t('menu.local') : t('menu.bots', { n: v }),
+            )}
+            {settings.bots === 0 && <p className="muted">{t('menu.record')}</p>}
             {seg('rounds', ROUND_OPTIONS, (v) => t('menu.rounds', { n: v }))}
             {settings.humans > 1 && (
               <div className={styles.names}>
@@ -367,13 +385,17 @@ export function CaptionGame({
   // ---------------------------------------------------------------- podium
   if (s.phase === 'over') {
     const order = s.players.map((_, i) => i).sort((a, b) => sc[b]! - sc[a]!);
+    const medal = (i: number) => {
+      const rank = order.findIndex((j) => sc[j] === sc[i]);
+      return ['🥇', '🥈', '🥉'][rank] ?? `${rank + 1}.`;
+    };
     return (
       <div className={styles.podium} data-testid="cb-podium">
         <h2>{t('end.title')}</h2>
         <ol>
-          {order.map((i, k) => (
+          {order.map((i) => (
             <li key={i}>
-              <span>{['🥇', '🥈', '🥉'][k] ?? `${k + 1}.`}</span>
+              <span>{medal(i)}</span>
               <strong>{s.players[i]!.name}</strong>
               <em>{sc[i]} ★</em>
             </li>

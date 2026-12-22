@@ -4,7 +4,10 @@ import { roundScores, totals, type BattleState } from './engine';
 
 export function captionAchievements(s: BattleState, unlock: (id: string) => void) {
   unlock('first-battle');
-  const humans = s.players.flatMap((p, i) => (p.bot ? [] : [i]));
+  // The local-only table records the first seat. Mixed games retain their shared achievements.
+  const humans = s.players.some((p) => p.bot)
+    ? s.players.flatMap((p, i) => (p.bot ? [] : [i]))
+    : [0];
   const sc = totals(s);
   const best = Math.max(...sc);
   if (humans.some((i) => sc[i] === best)) unlock('champion');
