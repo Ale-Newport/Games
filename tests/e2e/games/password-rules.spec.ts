@@ -16,6 +16,7 @@ test('Password Rules: type until the sponsor rule, bold a vowel', async ({ page 
   await page.keyboard.press('Home');
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Shift+ArrowRight');
+  expect(await field.evaluate(() => window.getSelection()?.toString())).toBe('o');
   await page.getByTestId('pw-bold').click();
   await expect(field.locator('span[data-b="1"]')).toHaveText('o');
   await expectNoHorizontalOverflow(page);

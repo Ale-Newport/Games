@@ -162,7 +162,8 @@ export function RichEditor({
 
   const insertAt = (text: string) => {
     const cur = charsRef.current;
-    const sel = saved.current ?? { start: cur.length, end: cur.length };
+    const sel = (ref.current && getOffsets(ref.current)) ??
+      saved.current ?? { start: cur.length, end: cur.length };
     const start = Math.min(sel.start, cur.length);
     const end = Math.min(Math.max(sel.end, start), cur.length);
     const style = cur[start - 1] ?? cur[end] ?? charOf('');
@@ -173,7 +174,7 @@ export function RichEditor({
   useImperativeHandle(apiRef, () => ({
     format(f) {
       const cur = charsRef.current;
-      const sel = saved.current;
+      const sel = (ref.current && getOffsets(ref.current)) ?? saved.current;
       if (!sel || sel.start === sel.end) return;
       const picked = cur.slice(sel.start, sel.end);
       const next = cur.map((c, k) => (k >= sel.start && k < sel.end ? f(c, picked) : c));
@@ -208,6 +209,20 @@ export function RichEditor({
       }}
       onKeyDown={(e) => {
         if (e.key === 'Enter') e.preventDefault();
+        // This is a single-line textbox. Mobile WebKit can scroll the page on
+        // Home/End instead of moving the caret. Preserve the anchor for Shift.
+        if ((e.key === 'Home' || e.key === 'End') && !e.altKey && !e.nativeEvent.isComposing) {
+          e.preventDefault();
+          const el = e.currentTarget;
+          const end = e.key === 'Home' ? 0 : graphemes(el.textContent ?? '').length;
+          const selection = window.getSelection();
+          if (e.shiftKey && selection && getOffsets(el)) {
+            const [node, offset] = locate(el, end);
+            selection.extend(node, offset);
+          } else setOffsets(el, end, end);
+          saved.current = getOffsets(el);
+          return;
+        }
         const mod = e.ctrlKey || e.metaKey;
         if (mod && (e.key === 'b' || e.key === 'B' || e.key === 'i' || e.key === 'I')) {
           e.preventDefault();
