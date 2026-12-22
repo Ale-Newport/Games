@@ -1,3 +1,6 @@
+import { SpotGame, SpotStart } from './SpotGame';
+import { readFlight, type Flight } from './targets';
+import { usePhoto } from './usePhoto';
 import { useNumericSaves } from '../shared/daily/useNumericSaves';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
@@ -80,7 +83,6 @@ const isSaved = (d: unknown): d is Saved => {
     typeof s.record?.rounds === 'number'
   );
 };
-const IMAGES = import.meta.glob<string>('./images/*.jpg', { query: '?url', import: 'default' });
 const loadData = () =>
   Promise.all([import('./places.json'), import('./credits.json')]).then(([p, c]) => ({
     data: p.default as unknown as PlaceRow[],
@@ -89,21 +91,14 @@ const loadData = () =>
 const grade = (n: number) => (n >= 100 ? 3 : n >= 50 ? 2 : n > 0 ? 1 : 0);
 
 function Photo({ qid, zoom, label }: { qid: string; zoom: number; label: string }) {
-  const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => {
-    const load = IMAGES[`./images/${qid}.jpg`];
-    if (!load) return;
-    let alive = true;
-    void load().then((u) => alive && setUrl(u));
-    return () => {
-      alive = false;
-    };
-  }, [qid]);
+  const { url, failed, onError, retry } = usePhoto(qid);
+  if (failed) return <LoadError onRetry={retry} />;
   return (
     <div className={styles.frame} data-testid="ae-frame">
       {url ? (
         <img
           src={url}
+          onError={onError}
           alt={label}
           className={styles.photo}
           style={{ transform: `scale(${zoom})` }}
@@ -131,6 +126,7 @@ export function AerialGame({ services }: GameProps) {
   );
   const [view, setView] = useState<'menu' | 'play' | 'results'>('menu');
   const [session, setSession] = useState<Session | null>(null);
+  const [flight, setFlight] = useState<Flight | null>(null);
   const [copied, setCopied] = useState(false);
   const sessionRef = useLatest(session);
   // The board keeps keyboard focus: a struck option is disabled, which would drop focus to the page.
@@ -184,6 +180,22 @@ export function AerialGame({ services }: GameProps) {
     );
   const nameOf = (i: number) => data[i]![lang === 'es' ? 3 : 2];
 
+  if (flight)
+    return (
+      <SpotGame
+        key={flight.seed + '-' + flight.set}
+        code={flight}
+        name={(id) => nameOf(data.findIndex((row) => row[0] === id))}
+        credits={credits}
+        t={t}
+        locale={locale}
+        start={setFlight}
+        exit={() => setFlight(null)}
+        onScore={(n) =>
+          services.playSound(n >= 80 ? SOUNDS.great! : n >= 50 ? SOUNDS.good! : SOUNDS.poor!)
+        }
+      />
+    );
   if (view === 'menu' || !session)
     return (
       <Menu
@@ -191,6 +203,7 @@ export function AerialGame({ services }: GameProps) {
         saved={saved}
         today={today}
         copied={copied}
+        spot={<SpotStart t={t} start={setFlight} invite={readFlight(services.launchParams.spot)} />}
         onDaily={startDaily}
         onEndless={startEndless}
         onResume={begin}
@@ -515,6 +528,7 @@ function Menu({
   onDaily,
   onEndless,
   onResume,
+  spot,
   hasDaily,
   hasEndless,
   onPick,
@@ -527,6 +541,7 @@ function Menu({
   onDaily: () => void;
   onEndless: () => void;
   onResume: (run: SavedRun) => void;
+  spot: React.ReactNode;
   hasDaily: boolean;
   hasEndless: boolean;
   onPick: (p: Partial<Saved>) => void;
@@ -542,6 +557,7 @@ function Menu({
           <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
+        {spot}
         <ResumeRuns<SavedRun>
           prefix="ae"
           saved={saved}

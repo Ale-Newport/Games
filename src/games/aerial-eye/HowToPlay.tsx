@@ -18,6 +18,12 @@ export function Rules({ locale }: { locale: Locale }) {
         </p>
         <h3>Modos</h3>
         <p>
+          <b>Busca el detalle</b> te pide que marques un punto en la foto completa. Toca o usa las
+          flechas para ajustar la marca. Cada foto tiene 380 píxeles en el lado largo. Hasta 14
+          píxeles del centro ganas 100 puntos. Cada píxel adicional o fracción resta un punto, hasta
+          cero. Puedes compartir la misma serie de cinco fotos.
+        </p>
+        <p>
           <b>Diario</b>: cinco fotos de cinco tipos distintos, las mismas para todos (máximo 500).{' '}
           <b>Sin fin</b>: tipo de lugar y dificultad a elegir.
         </p>
@@ -49,6 +55,12 @@ export function Rules({ locale }: { locale: Locale }) {
         photo, where the place is on a map and who took the picture.
       </p>
       <h3>Modes</h3>
+      <p>
+        <b>Spot the detail</b> asks you to mark a feature in the whole photo. Tap or use the arrow
+        keys to adjust the pin. The long edge is 380 image pixels. Within 14 pixels of the target
+        centre you get 100 points. Each additional pixel or fraction costs one point, down to zero.
+        Share a set to play the same five photos.
+      </p>
       <p>
         <b>Daily</b>: five photos of five different kinds, the same for everyone (500 max).{' '}
         <b>Endless</b>: pick a kind of place and a difficulty.

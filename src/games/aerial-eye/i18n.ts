@@ -2,6 +2,20 @@ import type { Dictionary, Locale } from '../../core/i18n';
 
 export const STRINGS: Record<Locale, Dictionary> = {
   en: {
+    'spot.title': 'Spot the detail',
+    'spot.hint':
+      'Three sets of five photos. Pin the detail in each frame. Share a set or play all three without repeating a photo. Practice is unsaved.',
+    'spot.start': 'Find five details',
+    'spot.invite': 'Play shared set',
+    'spot.set': 'Set {n} of 3',
+    'spot.legend': 'Your pin is gold. The green ring marks the target.',
+    'spot.keys': 'Tap to move the pin or use the arrow keys. Shift moves ten pixels.',
+    'spot.position': 'Pin at {x} across, {y} down',
+    'spot.empty': 'Place a pin before locking in.',
+    'spot.lock': 'Lock pin',
+    'spot.distance': 'Your pin is {n} px from the centre. The green ring gives full points.',
+    'spot.more': 'Next set',
+    'spot.shuffle': 'Shuffle all photos',
     title: 'Aerial Eye',
     subtitle: 'Real aerial photographs, zoomed in. Which place is it?',
     loading: 'Loading the photographs…',
@@ -83,6 +97,20 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'q.river': 'Which river is this?',
   },
   es: {
+    'spot.title': 'Busca el detalle',
+    'spot.hint':
+      'Tres series de cinco fotos. Marca el detalle en cada imagen. Comparte una serie o juega las tres sin repetir fotos. La práctica no se guarda.',
+    'spot.start': 'Buscar cinco detalles',
+    'spot.invite': 'Jugar la serie compartida',
+    'spot.set': 'Serie {n} de 3',
+    'spot.legend': 'Tu marca es dorada. El círculo verde indica el objetivo.',
+    'spot.keys': 'Toca para mover la marca o usa las flechas. Con Mayús avanzas diez píxeles.',
+    'spot.position': 'Marca a {x} de la izquierda y {y} de arriba',
+    'spot.empty': 'Coloca una marca antes de confirmar.',
+    'spot.lock': 'Fijar marca',
+    'spot.distance': 'Tu marca está a {n} px del centro. El círculo verde da la puntuación máxima.',
+    'spot.more': 'Siguiente serie',
+    'spot.shuffle': 'Mezclar todas las fotos',
     title: 'Ojo aéreo',
     subtitle: 'Fotografías aéreas reales, ampliadas. ¿Qué lugar es?',
     loading: 'Cargando las fotografías…',

@@ -96,3 +96,9 @@ See the [gameplay comparisons](../../../docs/GAME_QUALITY_AUDIT.md#remaining-est
 ### Reviewed credit lines
 
 [Verona Arena](https://commons.wikimedia.org/wiki/File:Italy_-_Verona_-_Arena.jpg) has separate terms for the building and the photograph. The photo credit uses Arne Müseler / www.arne-mueseler.com and [CC BY-SA 3.0 Germany](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). All six of this photographer’s images show a linked credit during guessing. The [Nauru satellite view](https://commons.wikimedia.org/wiki/File:Nauru_satellite.jpg) includes the requested ARM credit. The importer and auditor share the two file-specific corrections in [commons-credit.ts](../../../tools/commons-credit.ts). Review any new metadata differences on the file page.
+
+### Spot the detail
+
+Open `?spot=1-37-0` for the first of three five-photo sets. [targets.ts](targets.ts) defines 15 bilingual prompts and points on the uncropped local images. Use the same seed with set 1 or 2 for the remaining photos. Results and guesses are transient. The shared link includes only the version, seed and set.
+
+Select the feature by tapping or clicking the image. Arrow keys move the pin one pixel, or ten with Shift. Locking a pin within 14 source pixels earns 100 points. Outside that ring each additional pixel or fraction costs a point, down to zero. The test checks the original dimensions in Chromium. A replacement image, even at the same size, requires visual review and versioning.
