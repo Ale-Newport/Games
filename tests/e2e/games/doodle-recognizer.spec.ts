@@ -26,3 +26,42 @@ test('Doodle Recognizer: draw on the pad and see the guesses', async ({ page }) 
   await page.getByTestId('dr-skip').click();
   await expect(page.getByTestId('dr-card')).toBeVisible({ timeout: 5000 });
 });
+
+test('undo removes just the latest mark and a cancelled stroke never enters the drawing', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await freshStart(page, '/game/doodle-recognizer?deal=4', 'es');
+  const el = (id: string) => page.getByTestId('dr-' + id);
+  await el('start').click();
+  await el('go').click();
+  const pad = el('pad');
+  const undo = el('undo');
+  await expect(undo).toHaveAccessibleName('Deshacer');
+  await expect(undo).toBeDisabled();
+  await pad.click({ position: { x: 50, y: 50 } });
+  await pad.click({ position: { x: 70, y: 50 } });
+  await expect(pad).toHaveAttribute('data-strokes', '2');
+  await undo.press('Enter');
+  await expect(pad).toHaveAttribute('data-strokes', '1');
+  const image = () => pad.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const before = await image();
+  await pad.hover({ position: { x: 101, y: 102 } });
+  await pad.evaluate((canvas: HTMLCanvasElement) =>
+    canvas.addEventListener('pointerdown', (e) => (canvas.dataset.pointer = String(e.pointerId)), {
+      once: true,
+    }),
+  );
+  await page.mouse.down();
+  await pad.evaluate((canvas: HTMLCanvasElement) => {
+    const id = Number(canvas.dataset.pointer);
+    if (!canvas.hasPointerCapture(id)) throw new Error('missing pointer capture');
+    canvas.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: id }));
+  });
+  await page.mouse.up();
+  await expect(pad).toHaveAttribute('data-strokes', '1');
+  expect(await image()).toBe(before);
+  await undo.click();
+  await expect(undo).toBeDisabled();
+  await expectNoHorizontalOverflow(page);
+});

@@ -51,7 +51,7 @@ describe('Doodle Recognizer UI', () => {
     });
     const doodle = doodles[word]![0]!;
     for (const [xs, ys] of doodle) {
-      fireEvent.pointerDown(pad, { clientX: xs[0], clientY: ys[0], pointerId: 1 });
+      fireEvent.pointerDown(pad, { clientX: xs[0], clientY: ys[0], pointerId: 1, isPrimary: true });
       for (let i = 1; i < xs.length; i++)
         fireEvent.pointerMove(pad, { clientX: xs[i], clientY: ys[i], pointerId: 1 });
       fireEvent.pointerUp(pad, { pointerId: 1 });

@@ -300,6 +300,15 @@ export function DoodleGame({ services }: GameProps) {
         <button
           type="button"
           className="btn"
+          onClick={() => setStrokes((old) => old.slice(0, -1))}
+          disabled={phase !== 'drawing' || strokes.length === 0}
+          data-testid="dr-undo"
+        >
+          {t('undo')}
+        </button>
+        <button
+          type="button"
+          className="btn"
           onClick={() => setStrokes([])}
           disabled={phase !== 'drawing'}
           data-testid="dr-clear"

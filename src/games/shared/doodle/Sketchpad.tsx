@@ -54,7 +54,7 @@ export function Sketchpad({
   testId?: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const current = useRef<Stroke | null>(null);
+  const current = useRef<{ id: number; stroke: Stroke } | null>(null);
   const strokesRef = useLatest(strokes);
 
   const paint = (list: readonly Stroke[]) => {
@@ -79,9 +79,10 @@ export function Sketchpad({
   };
 
   useEffect(() => {
-    paint(current.current ? [...strokes, current.current] : strokes);
+    if (!drawing) current.current = null;
+    paint(current.current ? [...strokes, current.current.stroke] : strokes);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [strokes, autoFit]);
+  }, [strokes, autoFit, drawing]);
 
   const point = (e: React.PointerEvent): [number, number] => {
     const r = canvasRef.current!.getBoundingClientRect();
@@ -92,15 +93,16 @@ export function Sketchpad({
   };
 
   const down = (e: React.PointerEvent) => {
-    if (!drawing) return;
-    (e.target as Element).setPointerCapture?.(e.pointerId);
+    if (!drawing || current.current || e.button !== 0 || e.isPrimary === false) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     const [x, y] = point(e);
-    current.current = [[x], [y]];
-    paint([...strokesRef.current, current.current]);
+    current.current = { id: e.pointerId, stroke: [[x], [y]] };
+    paint([...strokesRef.current, current.current.stroke]);
   };
   const move = (e: React.PointerEvent) => {
-    const c = current.current;
-    if (!drawing || !c) return;
+    const active = current.current;
+    if (!drawing || !active || active.id !== e.pointerId) return;
+    const c = active.stroke;
     const [x, y] = point(e);
     const lx = c[0][c[0].length - 1]!;
     const ly = c[1][c[1].length - 1]!;
@@ -109,10 +111,15 @@ export function Sketchpad({
     c[1].push(y);
     paint([...strokesRef.current, c]);
   };
-  const up = () => {
-    const c = current.current;
+  const finish = (e: React.PointerEvent) => {
+    const active = current.current;
+    if (!active || active.id !== e.pointerId) return;
     current.current = null;
-    if (c && onStrokes) onStrokes([...strokesRef.current, c]);
+    if (drawing && onStrokes && e.type === 'pointerup') {
+      onStrokes([...strokesRef.current, active.stroke]);
+    } else {
+      paint(strokesRef.current);
+    }
   };
 
   return (
@@ -126,8 +133,9 @@ export function Sketchpad({
       aria-label={label}
       onPointerDown={down}
       onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={up}
+      onPointerUp={finish}
+      onPointerCancel={finish}
+      onLostPointerCapture={finish}
       data-testid={testId}
       data-strokes={strokes.length}
     />
