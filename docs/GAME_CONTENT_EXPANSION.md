@@ -278,3 +278,69 @@ The Wikidata height statements reviewed lacked references. The game uses the ori
 The new check compares labels for the same dimension after removing case, diacritics, spaces and punctuation. It caught 131 affected rows in the 5,716-row snapshot. The [display names](../src/games/size-sense/names.ts) adjust 130 by item ID. The Peugeot 106 keeps its name. The Spanish prompt for the [Citroën Saxo](https://www.wikidata.org/wiki/Q938850) now identifies the right car. Other examples include Rainbow Bridge in [Tokyo](https://www.wikidata.org/wiki/Q1046736) and [Niagara Falls](https://www.wikidata.org/wiki/Q717285), four different Sky Towers, and two [Subaru models](https://www.subaru.co.jp/news/archives/03_10_12/03_12_08.htm) distinguished by a hyphen and model year.
 
 All 131 public Wikidata item records were retrieved for the review. The keys in the display file identify the source at `https://www.wikidata.org/wiki/<item>` (Wikidata, CC0). Identifiers include locations, hull numbers, model years and decades from the descriptions and linked article titles. Dates identify versions. They may refer to a launch or model name rather than entry into service. A planned tower is identified as a proposal. This review addresses identity. It leaves measured values, order, AI observation keys and all deal versions unchanged. Distinct names do not prove every physical measurement is correct or rule out duplicates filed under unrelated names.
+
+## Ninth pass after 630333b
+
+### Price Check vehicle announcements
+
+The two six-item US practice sets use the [manufacturer announcements](../src/games/price-check/launch.ts). The question gives the model year and identifies the trim. Score the announced starting MSRP in nominal US dollars. Only the reveal adds the announced delivery or destination fee. The subtotal excludes tax, registration, options and dealer adjustments. Year in the table means announcement year. Vehicle practice has a separate scale from $1,000 to $1,000,000.
+
+| US announcement                                                                                                                                   | Year | Base USD | Fee USD | Subtotal USD |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ---: | -------: | ------: | -----------: |
+| [Toyota Land Cruiser 1958](https://pressroom.toyota.com/the-evolution-of-a-legend-the-all-new-2024-land-cruiser/)                                 | 2024 |   55,950 |   1,395 |       57,345 |
+| [Nissan Versa S](https://usa.nissannews.com/en-US/releases/committed-to-value-class-leading-2024-nissan-versa-pricing-starts-at-16130)            | 2023 |   16,130 |   1,115 |       17,245 |
+| [Nissan Z Sport](https://usa.nissannews.com/en-US/releases/all-new-2023-nissan-z-msrp-to-start-at-40990)                                          | 2022 |   40,990 |   1,095 |       42,085 |
+| [Toyota Camry LE](https://pressroom.toyota.com/its-a-vibe-in-toyotas-all-new-2025-camry-campaign/)                                                | 2024 |   28,400 |   1,095 |       29,495 |
+| [Porsche 911 Carrera](https://newsroom.porsche.com/en_US/2024/products/porsche-new-911-world-premiere-hybrid-36337.html)                          | 2024 |  120,100 |   1,995 |      122,095 |
+| [Nissan LEAF S](https://usa.nissannews.com/en-US/releases/2024-nissan-leaf-pricing-starts-at-28140)                                               | 2023 |   28,140 |   1,115 |       29,255 |
+| [Nissan Frontier S](https://usa.nissannews.com/en-US/releases/2024-nissan-frontier-pricing-starts-at-29770)                                       | 2023 |   29,770 |   1,495 |       31,265 |
+| [Nissan GT-R NISMO](https://usa.nissannews.com/en-US/releases/release-7cbe21246a278271e35b71171c0122dd-2023-nissan-gt-r-pricing-starts-at-113540) | 2022 |  215,740 |   1,895 |      217,635 |
+| [Porsche Cayenne](https://newsroom.porsche.com/en_US/2023/products/Porsche_Presents_The_2024_Cayenne.html)                                        | 2023 |   79,200 |   1,650 |       80,850 |
+| [Porsche Panamera](https://newsroom.porsche.com/en_US/2023/products/The_new_2024_Panamera_More_digitai_more_luxurious_more_efficient-34461.html)  | 2023 |   99,900 |   1,650 |      101,550 |
+| [Toyota 4Runner](https://pressroom.toyota.com/the-all-new-2025-toyota-4runner-the-icon-that-inspires-exploration/)                                | 2024 |   40,770 |   1,450 |       42,220 |
+| [Nissan Pathfinder S](https://usa.nissannews.com/en-US/releases/ruggedly-refined-2024-nissan-pathfinder-starts-at-35810)                          | 2023 |   35,810 |   1,365 |       37,175 |
+
+Start with `?launch=v1-37-0` or `?launch=v1-37-1`. The vehicle code begins with the letter v. The earlier `1`, `g1` and `p1` deals retain their previous orders. These additions bring the four decks to 60 configurations. The 11 notes on the regular historical bank are separate.
+
+### Historical events
+
+Year Guess now has 20 more bilingual [event descriptions and links](../src/games/year-guess/milestones.ts). These apply to the existing rows, including in comparison practice, without changing scored dates. The [UN record](https://treaties.un.org/pages/ViewDetails.aspx?chapter=27&clang=_en&mtdsg_no=XXVII-7-d&src=treaty) distinguishes adoption of the Paris Agreement from the later signing. [NASA](https://science.nasa.gov/uranus/facts/) identifies Uranus as the seventh planet. The [Computer History Museum](https://www.computerhistory.org/revolution/birth-of-the-computer/4/78) documents ENIAC construction. The revised clues distinguish exactly which event the player is dating. The answer-specific links appear after locking. AI Lab excludes the renamed row from its own comparison group.
+
+### January 2027 calendar changes
+
+Only new dailies on or after 1 January 2027 in these games use pack 2. Existing untagged sessions retain their original draw. Preserve the eligible indices, category order, seeds and old dealer when changing data. The figures below compare every 2027 position against the prior dealer at the same dates. All 2026 positions still match the old sequences.
+
+| Game        | Positions | Distinct before | Distinct now | Most uses of one target before | Most uses now |
+| ----------- | --------: | --------------: | -----------: | -----------------------------: | ------------: |
+| Year Guess  |     1,825 |             999 |        1,337 |                             49 |             3 |
+| Price Check |     2,190 |             321 |          332 |                             70 |             7 |
+| Aerial Eye  |     1,825 |             273 |          277 |                             16 |             7 |
+
+Year Guess uses [54-day groups](../src/games/year-guess/calendar.ts) by period and keeps ten disputed discoveries out of the new calendar pending review. Price Check and Aerial Eye [rotate each category](../src/games/shared/daily/dailyRotation.ts) with a different shuffle per half and cycle. This guarantees full coverage even across days with a cycle boundary. In the 5,844-day sample starting in 2027, repeat dates were at least 28 days apart in both games. Aerial Eye distractors may recur earlier. The tests count actual photo files for targets. None of these intervals applies across the change from pack 1.
+
+### Ten disputed Year Guess dates
+
+The exclusion list is part of the 2027 calendar. Adding context does not reintroduce a row or change the scored year, order, AI observation or original data. Earlier draws and saved games can still show these records. The human prompt labels the target as an unverified archive entry and gives the corresponding century in calendar order, including BCE. The answer, source, screen reader description and recap distinguish the old score from the historical evidence. See [bilingual notes](../src/games/year-guess/archiveDates.ts) and [seeded tests](../src/games/year-guess/tests/archiveDates.test.tsx).
+
+| Subject                    | Archive score | Evidence shown after locking                                                                                                                                                                                                                                                 |
+| -------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Paper                      | 141 BCE       | [Library of Congress](https://blogs.loc.gov/international-collections/2021/06/the-history-of-printing-in-asia-according-to-library-of-congress-asian-collections-part-1/) describes writing on paper in China by the first century CE. An exact invention year is uncertain. |
+| Fluorine                   | 1810          | [Royal Society of Chemistry](https://periodic-table.rsc.org/element/9/) identifies isolation in 1886.                                                                                                                                                                        |
+| Boron                      | 1892          | [Royal Society of Chemistry](https://periodic-table.rsc.org/element/5/boron) describes separate 1808 extractions of impure material.                                                                                                                                         |
+| Praseodymium               | 1841          | [Royal Society of Chemistry](https://periodic-table.rsc.org/element/59/praseodymium) places the separation from neodymium in 1885.                                                                                                                                           |
+| Hammurabi                  | 1853          | The record names a king. The [Louvre](https://www.louvre.fr/en/the-code-of-hammurabi) dates the exhibition of his law stele to 1904. The intended event is unclear.                                                                                                          |
+| Internal combustion engine | 1924          | [DEUTZ](https://www.deutz.com/fileadmin/user_upload/investoren/veranstaltungen/hauptversammlung/2014/20140320_deutz_annual_report_2013_sec.pdf#page=12) dates Otto’s four-stroke design to 1876.                                                                             |
+| Coulomb’s law              | 1875          | [University of Texas](https://farside.ph.utexas.edu/teaching/em/lectures/node28.html) places the supporting experiments in 1785–1787.                                                                                                                                        |
+| Caesarean section          | 320 BCE       | [National Library of Medicine](https://www.nlm.nih.gov/exhibition/cesarean/preface.html) discusses ancient accounts. The evidence does not establish a first year.                                                                                                           |
+| Stainless steel            | 1872          | [worldstainless](https://worldstainless.org/wp-content/uploads/2025/02/History_of_Stainless_Steels.pdf#page=6) dates one of several different alloys to 1913.                                                                                                                |
+| Hydroponics                | 304           | [University of Arizona](https://ceac.arizona.edu/sites/default/files/Chapter%201_0.pdf#page=5) dates the term to 1937. Earlier cultivation practices have a separate history.                                                                                                |
+
+Keep these scores out of new packs. A future round about a specific well-documented milestone needs a separate identity. Do not silently substitute the year from the third column.
+
+### World practice and rotated invitations
+
+Country Shape has 172 eligible country codes, as counted in the [pinned v1 pool](../src/games/country-shape/tests/__snapshots__/rotation.test.ts.snap). Hot & Cold Globe and Flag Reveal each use 196. Ordinary practice excludes today's target and prefers unseen countries. Once all eligible entries have appeared, it samples the oldest fifth of the history. The [rotation tests](../src/games/shared/world/practice.test.ts) exercise four pool lengths in each game. A direct seeded deal or a spectator round still follows its original seed. Existing daily targets and guesses retain their keys.
+
+The newest unfinished round stays in the schema 1 state field. The other modes move to a paused list. Keep today's and yesterday's unfinished dailies, one standard practice, and in Country Shape one rotated practice. A new practice round replaces the previous practice of the same type. Country Shape bonus questions survive a reload. The shared rotation invitation does not write progress. See [the v1 contract](../src/games/country-shape/README.md#rotated-outline).
+
+Flag Reveal can describe broad colours on visible tiles, with no colour hints before a miss. See [limits on sampling](../src/games/flag-reveal/README.md#accessible-clues). In Hot & Cold Globe, use the arrows to turn, Shift for a larger step, plus or minus to zoom and Home to restore the initial view. These controls do not submit guesses.

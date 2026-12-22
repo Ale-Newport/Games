@@ -157,3 +157,29 @@ In #239, the Pioneer 10 date fits a [Jupiter encounter](https://science.nasa.gov
 - The five reference sites above for #237, #238, #240, #242 and #243 were checked directly using their public landing pages and instructions. They provide evidence for specific mechanics. No external account, submitted guess or imported question was used.
 - In #235 and #238, adjusting the dial after entering a number previously left that text in control of the submission. Both games now use the same validated quantity for display, adjustments, accessible labels and scoring. Invalid text remains editable and moving the slider explicitly replaces it. The calculator still scores temperatures in kelvin.
 - In #232, #234, #236, #239, #243 and #245 and the shared chart in #231 and #244, an interrupted drag ends on page hide or when the document becomes hidden. A late move cannot continue the stroke. The last sampled chart or point is committed once. This requires the browser to deliver the event and allow storage to finish. Abrupt process termination and actual phone suspension need separate checks.
+
+## Ninth pass after 630333b
+
+### Reference checks for word and geography games
+
+- [Worldle’s FAQ](https://worldle.teuteuf.fr/faq/) explains that a clue measures between country centres. In Country Shape the centre-to-centre distance and heading remain geographical even when the practice drawing is turned. The live v1 rotation snapshot contains **172** eligible shapes. This corrects the earlier inventory figure of 183. The area threshold and exclusions in the engine did not change.
+- [Flagle’s rules](https://www.flagle.io/rules) describe six attempts and geographical hints. Flag Reveal uses its own six-tile order. A screen reader previously encountered an up arrow regardless of its visual rotation. The updated feedback includes a named compass direction, degrees and distance. Colour names approximate visible areas. Small symbols and fine stripes still require the image.
+- [Globle’s instructions](https://globle-game.com/) describe a warmer colour for closer guesses. Hot & Cold Globe measures shortest border distance. This differs from the centroid used by the outline and flag games. The list supplies numeric feedback alongside the colours. The previous globe kept a frame callback running while still and lacked keyboard movement. Arrow keys, Shift, zoom and Home now control the view.
+- [TechRadar’s Connections walkthrough](https://www.techradar.com/gaming/nyt-connections-today-answers-hints-21-december-2026) describes sets of four with shared attributes. Word Groups retains its own authored boards and explanations. The guide now encourages looking for a plausible fifth member before submission.
+- [A secondary guide to Strands](https://awa.games/nyt-games/strands/howto/) describes the hint threshold and themed paths. Theme Strands keeps its own grids and bilingual dictionaries. The preview review exposed the misleading date label on shared boards. It now says “Board theme” or “Tema del tablero”.
+
+These are rules and presentation comparisons. They do not establish feature parity, difficulty or a playtest with the publishers. Neither reference puzzles nor answer lists were imported.
+
+### Save and measurement findings
+
+A stale browser tab could previously send the entire local snapshot, including old totals and a missing or obsolete active deal. All 16 original Guessing & Daily titles now check the individual run inside the profile transaction. The matching key is its date or practice settings. For Closest Call, a deliberate replacement still occupies the single custom table. A committed result updates the existing tallies. The fallback for adapters without transactions remains single-tab only. See the [verification notes](GAME_TEST_RESULTS.md#ninth-pass-after-630333b).
+
+Null score history previously passed several older save validators. The shared transaction hook now keeps finite scores and drops malformed entries while preserving the active draft. This is limited recovery. A broken game record or an invalid session may still fail validation.
+
+An archive run exposed a delayed callback taking keyboard focus from a Gap Graph handle. Gap Graph, Number Line and Aerial Eye now focus the mounted board immediately. All ten disputed Year Guess subjects now have [historical explanations](GAME_CONTENT_EXPANSION.md#ten-disputed-year-guess-dates) where they remain playable.
+
+The 2027 calendar simulation found a category selection bias in Price Check and Year Guess, and next-day repetitions in Aerial Eye. See the [before and after figures](GAME_CONTENT_EXPANSION.md#january-2027-calendar-changes). For Scale Shift, [13 more records](FERMI_IMPLEMENTATION.md#comparing-another-measurement) now have a second source or a caveat. This leaves most of the frozen bank without an independent check.
+
+### Code Words vocabulary
+
+The generated cards and the dictionary of clues differ. English pants and snowman and Spanish arcoíris, pantalones and tijeras failed an exact dictionary lookup. The hidden-card message now has priority for a matching label. Spanish semantic lookup already folds accents and tries singular forms. For the two English gaps both bots now use the mean association with a pair of related words. See the [clue rules and examples](../src/games/code-words/README.md#board-and-dictionary-coverage). Check how players interpret the resulting clues, particularly when several clothing or winter cards appear together.

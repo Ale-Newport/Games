@@ -117,13 +117,25 @@ Include v4 survey invitations in private compatibility checks. Use both language
 
 ## Bilingual practice previews
 
-Eight [local captures](media/practice/) show the first prompt of a clean practice session without a score, answer or player history. Each guide has a localized tip, expandable screenshot and link to view the full image. The same file appears in structured data and social metadata. External platforms can crop it or retain older copies. No public preview or distribution has been tested.
+Sixteen [local captures](media/practice/) show clean practice boards. Flag Reveal shows one deliberate miss to illustrate a clue. None displays a solution, real player history or a private profile. Each guide has a localized tip, expandable screenshot and link to view the full image. The same file appears in structured data and social metadata. External platforms can crop it or retain older copies. No public preview or distribution has been tested.
 
-| Guide       | English desktop                              | Spanish phone layout                         |
-| ----------- | -------------------------------------------- | -------------------------------------------- |
-| Year Guess  | [English](media/practice/year-guess-en.png)  | [Español](media/practice/year-guess-es.png)  |
-| Size Sense  | [English](media/practice/size-sense-en.png)  | [Español](media/practice/size-sense-es.png)  |
-| Clue Ladder | [English](media/practice/clue-ladder-en.png) | [Español](media/practice/clue-ladder-es.png) |
-| Fact Match  | [English](media/practice/fact-match-en.png)  | [Español](media/practice/fact-match-es.png)  |
+| Guide         | English desktop                                | Spanish phone layout                           |
+| ------------- | ---------------------------------------------- | ---------------------------------------------- |
+| Year Guess    | [English](media/practice/year-guess-en.png)    | [Español](media/practice/year-guess-es.png)    |
+| Size Sense    | [English](media/practice/size-sense-en.png)    | [Español](media/practice/size-sense-es.png)    |
+| Clue Ladder   | [English](media/practice/clue-ladder-en.png)   | [Español](media/practice/clue-ladder-es.png)   |
+| Fact Match    | [English](media/practice/fact-match-en.png)    | [Español](media/practice/fact-match-es.png)    |
+| Word Groups   | [English](media/practice/word-groups-en.png)   | [Español](media/practice/word-groups-es.png)   |
+| Theme Strands | [English](media/practice/theme-strands-en.png) | [Español](media/practice/theme-strands-es.png) |
+| Country Shape | [English](media/practice/country-shape-en.png) | [Español](media/practice/country-shape-es.png) |
+| Flag Reveal   | [English](media/practice/flag-reveal-en.png)   | [Español](media/practice/flag-reveal-es.png)   |
 
 To refresh, build first and run `CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/practice-previews.spec.ts --workers=2 --retries=0`. Review the PNGs in the test result folders for legibility and spoilers before replacing the corresponding files here. Rebuild to copy them to the individual guide folders and check their bytes and metadata. Run `tests/e2e/guide-previews.spec.ts` on that build for keyboard disclosure and play links.
+
+## Ninth-pass practice challenges
+
+- Share a [US vehicle price set](../src/games/price-check/launch.ts) with a group that enjoys cars. Start with `#/game/price-check?launch=v1-37-0`. Guess the base price first, then compare how delivery changes the subtotal. Set 1 opens the other six. Shared results include the pack, seed, set and scores. The announced prices stay in the reveal.
+- Invite a geography player to `#/game/country-shape?spin=1-13`. The shape is turned, but the distance arrows still use north at the top. The challenge reproduces the angle and bonus options. The result includes a direction grid and optional stars. Playing an invitation leaves existing saves and statistics alone.
+- Try both models in Scale Shift with the same three indices. Compare `?trio=v1-896-3385-4803` and `?trio=v2-896-3385-4803`. Open the measurement comparison after the first lock to see how much the result changes.
+
+These are private testing suggestions. Neither the screenshots nor the handoff links demonstrate referrals, retention or public traffic.
