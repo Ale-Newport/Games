@@ -86,6 +86,12 @@
   filter: brightness(0.8) sepia(0.4);
 }
 
+/* Thin coast and border strokes sit above the clickable hexagons. */
+.inner,
+.coast {
+  pointer-events: none;
+}
+
 .inner {
   fill: none;
   stroke: rgb(0 0 0 / 0.5);

@@ -16,10 +16,16 @@ test('Global Front: a turn for Varn — buy, attack by clicking the map, fight, 
   await page.getByTestId('gf-buy-artillery').click();
   await page.getByTestId('gf-next').click();
   // Tarsk's infantry attacks Dunrow.
-  await page.getByTestId('gf-loc-5').click({ force: true });
+  await expect(page.getByTestId('gf-map').locator(':scope > path').first()).toHaveCSS(
+    'pointer-events',
+    'none',
+  );
+  // A territory may be concave. Tap a real hexagon, not its bounding box.
+  await page.getByTestId('gf-loc-5').locator('polygon').first().click();
+  await expect(page.getByTestId('gf-loc-5')).toHaveAttribute('data-selected', 'true');
   await page.getByTestId('gf-send-infantry').click();
   await expect(page.getByTestId('gf-loc-9')).toHaveAttribute('data-target', 'true');
-  await page.getByTestId('gf-loc-9').click({ force: true });
+  await page.getByTestId('gf-loc-9').locator('polygon').first().click();
   await page.getByTestId('gf-next').click();
   await expect(page.getByTestId('gf-battle')).toBeVisible();
   await screenshot(page, 'global-front-battle');
@@ -43,7 +49,9 @@ test('Global Front: a turn for Varn — buy, attack by clicking the map, fight, 
     await page
       .locator('[data-testid^="gf-loc-"][data-target="true"]')
       .first()
-      .click({ force: true });
+      .locator('polygon')
+      .first()
+      .click();
   }
   await page.getByTestId('gf-next').click();
   // The computer plays Kelt; Ossia (ours) is next.
