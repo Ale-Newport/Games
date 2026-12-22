@@ -159,7 +159,9 @@ export function FlagRevealGame({
   }, [mode, state?.guesses.length, state?.status]);
 
   const units = (km: number) =>
-    saved.miles ? `${Math.round(km * 0.621371).toLocaleString()} mi` : `${km.toLocaleString()} km`;
+    saved.miles
+      ? `${Math.round(km * 0.621371).toLocaleString(lang)} mi`
+      : `${km.toLocaleString(lang)} km`;
 
   if (mode === 'menu' || !state) {
     const stats = services.getStats();

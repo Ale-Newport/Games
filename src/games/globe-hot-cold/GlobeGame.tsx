@@ -238,7 +238,7 @@ export function GlobeGame({
           />
           <p className={styles.closest} data-testid="gl-closest">
             {closest
-              ? t('play.closest', { name: name(closest.iso2), km: closest.km.toLocaleString() })
+              ? t('play.closest', { name: name(closest.iso2), km: closest.km.toLocaleString(lang) })
               : t('play.first')}
           </p>
         </>
@@ -300,7 +300,7 @@ export function GlobeGame({
                 ? '🌎'
                 : r.km === 0
                   ? t('play.touching')
-                  : `${r.km.toLocaleString()} km`}
+                  : `${r.km.toLocaleString(lang)} km`}
             </span>
           </li>
         ))}
