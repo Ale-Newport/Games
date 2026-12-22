@@ -47,7 +47,12 @@ export interface BombState {
 
 export type WordProblem = 'too-short' | 'missing-prompt' | 'used' | 'unknown' | null;
 
-export function pickPrompt(difficulty: Difficulty, turns: number, rng: Rng): string {
+export function pickPrompt(
+  difficulty: Difficulty,
+  turns: number,
+  rng: Rng,
+  prompts = PROMPTS,
+): string {
   const tier: 'easy' | 'medium' | 'hard' =
     difficulty === 'mixed'
       ? turns < 8
@@ -58,13 +63,14 @@ export function pickPrompt(difficulty: Difficulty, turns: number, rng: Rng): str
             ? 'medium'
             : 'hard'
       : difficulty;
-  return rng.pick(PROMPTS[tier])[0];
+  return rng.pick(prompts[tier])[0];
 }
 
 export function newGame(
   names: { name: string; bot: boolean; skill?: Player['skill'] }[],
   difficulty: Difficulty,
   seed: number,
+  prompts = PROMPTS,
 ): BombState {
   const rng = new Rng(seed >>> 0);
   const players = names.map((p) => ({ ...p, lives: START_LIVES, letters: '' }));
@@ -72,7 +78,7 @@ export function newGame(
   return {
     players,
     holder,
-    prompt: pickPrompt(difficulty, 0, rng),
+    prompt: pickPrompt(difficulty, 0, rng, prompts),
     used: [],
     fuse: FUSE_MIN + rng.float() * (FUSE_MAX - FUSE_MIN),
     difficulty,
@@ -108,7 +114,7 @@ export function wordProblem(
 }
 
 /** The holder plays a word (already checked). The bomb passes with a new prompt. */
-export function playWord(s: BombState, text: string): BombState {
+export function playWord(s: BombState, text: string, prompts = PROMPTS): BombState {
   const w = text.trim().toLowerCase();
   const rng = Rng.from(s.rng);
   const p = s.players[s.holder]!;
@@ -131,7 +137,7 @@ export function playWord(s: BombState, text: string): BombState {
     ...next,
     used: [...s.used, w],
     holder: nextAlive(next, s.holder),
-    prompt: pickPrompt(s.difficulty, s.turns + 1, rng),
+    prompt: pickPrompt(s.difficulty, s.turns + 1, rng, prompts),
     turns: s.turns + 1,
     rng: rng.state,
     event: { kind: 'word', player: s.holder, word: w, life },
@@ -139,7 +145,7 @@ export function playWord(s: BombState, text: string): BombState {
 }
 
 /** Burns the fuse; when it runs out the holder loses a life and a new bomb starts. */
-export function burn(s: BombState, seconds: number): BombState {
+export function burn(s: BombState, seconds: number, prompts = PROMPTS): BombState {
   if (s.status !== 'playing') return s;
   const fuse = s.fuse - seconds;
   if (fuse > 0) return { ...s, fuse };
@@ -151,7 +157,7 @@ export function burn(s: BombState, seconds: number): BombState {
   return {
     ...next,
     holder: nextAlive(next, s.holder),
-    prompt: pickPrompt(s.difficulty, s.turns, rng),
+    prompt: pickPrompt(s.difficulty, s.turns, rng, prompts),
     fuse: FUSE_MIN + rng.float() * (FUSE_MAX - FUSE_MIN),
     rng: rng.state,
   };

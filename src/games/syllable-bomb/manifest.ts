@@ -11,8 +11,8 @@ export const manifest: GameManifest = {
     es: 'Escribe una palabra con las letras de la bomba antes de que estalle: la mecha nunca se reinicia.',
   },
   description: {
-    en: 'The word bomb party game: a bomb with a hidden fuse passes round the table, and whoever holds it must type an unused dictionary word containing its prompt letters. Lose a life when it explodes, earn one back by using every bonus letter, outlast up to six bots with their own speed and vocabulary. Play with 2–8 people on one device. 217,000 English words, four prompt difficulties.',
-    es: 'El juego de la bomba de palabras: una bomba con mecha oculta pasa por la mesa y quien la tiene debe escribir una palabra del diccionario, sin repetir, que contenga sus letras. Pierdes una vida si estalla y recuperas una usando todas las letras extra; sobrevive a hasta seis bots con su propia velocidad y vocabulario. También pueden jugar de 2 a 8 personas en un dispositivo. 217 000 palabras en inglés y cuatro dificultades.',
+    en: 'The word bomb party game: a bomb with a hidden fuse passes round the table, and whoever holds it must type an unused dictionary word containing its prompt letters. Lose a life when it explodes, earn one back by using every bonus letter, outlast up to six bots with their own speed and vocabulary. Play with 2–8 people on one device. Choose an English or Spanish word list and one of four difficulty settings.',
+    es: 'El juego de la bomba de palabras: una bomba con mecha oculta pasa por la mesa y quien la tiene debe escribir una palabra del diccionario, sin repetir, que contenga sus letras. Pierdes una vida si estalla y recuperas una usando todas las letras extra; sobrevive a hasta seis bots con su propia velocidad y vocabulario. También pueden jugar de 2 a 8 personas en un dispositivo. Elige el vocabulario en inglés o español y una de cuatro dificultades.',
   },
   category: 'viral',
   genre: { en: 'Word / party', es: 'Palabras / fiesta' },

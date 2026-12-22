@@ -1,7 +1,6 @@
 # #217 Syllable Bomb
 
-The word-bomb party game (generic name; original look), against bots, with a 217,000-word English
-dictionary.
+The word-bomb party game (generic name; original look), with local tables, bots and English or Spanish word lists.
 
 | File                          | Role                                                          |
 | ----------------------------- | ------------------------------------------------------------- |
@@ -37,8 +36,11 @@ letters. Their words appear letter by letter.
 
 All lowercase 3–15 letter words of Webster's Second International (public domain, as shipped in
 `/usr/share/dict/web2`) plus the shared modern vocabulary, 217,415 words (2.2 MB, loaded on
-demand). **Simplification:** English only (no permissive Spanish dictionary of this size is
-available to the project); the interface is bilingual.
+demand). This remains the default and the AI adapter's only vocabulary.
+
+The optional Spanish table loads the [existing word list](../shared/semantic/words-es.txt) without the vectors. See [credits and CC BY-SA 3.0 terms](../../../docs/asset-licenses.md). The list is a corpus sample, includes names and misses valid words. It is not a curated dictionary. Filtering to 3–15 letters, folding accents and merging duplicate spellings gives 29,771 playable keys. Ñ stays distinct. The 21 bonus letters are unchanged. Spanish solo mode has its own mode key.
+
+Each unique two- or three-letter sequence counts once per key. Easy prompts require at least 450 matching keys including 50 in the first 4,000. Medium requires 100 and 10. Hard requires 25 and 3. Apply the first eligible tier, giving 162 easy, 504 medium and 761 hard prompts. Human and bot turns, passes and explosions all use the chosen pool.
 
 ### Saves
 

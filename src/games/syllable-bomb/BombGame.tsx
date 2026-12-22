@@ -14,11 +14,11 @@ import type { GameServices } from '../../core/game-engine/types';
 import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
 import { createTranslator } from '../../core/i18n';
-import { loadWordList } from '../shared/semantic/semantic';
+import { fold } from '../shared/semantic/semantic';
 import shared from '../shared/sudoku/SudokuGame.module.css';
 import styles from './Bomb.module.css';
 import { botPlan } from './bots';
-import { loadWords } from './dictionary';
+import { vocabularies } from './vocabulary';
 import {
   BONUS_LETTERS,
   burn,
@@ -62,12 +62,10 @@ export function BombGame({
   const [watch, setWatch] = useState(services.launchParams.mode === 'watch');
   const watchRef = useLatest(watch);
   const [settings, setSettings] = useState<Settings>({ bots: 3, difficulty: 'mixed' });
-  const words = useAsset(() => Promise.all([loadWords(), loadWordList()]));
-  const all = words.value?.[0] ?? null;
-  const common = useMemo(
-    () => words.value?.[1].filter((x) => /^[a-z]{3,15}$/.test(x)) ?? null,
-    [words.value],
-  );
+  const [language, setLanguage] = useState<'en' | 'es'>('en');
+  const words = useAsset(vocabularies[language], language);
+  const { all, common, prompts, spellings } = words.value ?? {};
+  const display = (word: string) => spellings?.get(word) ?? word;
   const [state, setStateRaw] = useState<BombState | null>(null);
   const [typed, setTyped] = useState('');
   const [botTyping, setBotTyping] = useState('');
@@ -121,7 +119,7 @@ export function BombGame({
     setMessage('');
     setTyped('');
     setBotTyping('');
-    setState(newGame(players, settings.difficulty, randomSeed() >>> 0));
+    setState(newGame(players, settings.difficulty, randomSeed() >>> 0, prompts));
   };
 
   useEffect(() => {
@@ -150,7 +148,7 @@ export function BombGame({
         svc.recordResult({
           outcome: next.winner === 0 ? 'win' : 'loss',
           score: next.used.length,
-          mode: `${next.difficulty}:${next.players.length}`,
+          mode: `${language === 'es' ? 'es:' : ''}${next.difficulty}:${next.players.length}`,
         });
         onFinish(next, (id) => svc.unlockAchievement(id));
       }
@@ -166,7 +164,7 @@ export function BombGame({
       const dt = (now - last) / 1000;
       last = now;
       const s = stateRef.current;
-      if (s && s.status === 'playing') apply(burn(s, dt));
+      if (s && s.status === 'playing') apply(burn(s, dt, prompts));
     }, 100);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -189,7 +187,7 @@ export function BombGame({
       for (let i = 1; i <= w.length; i++)
         timers.push(
           window.setTimeout(
-            () => setBotTyping(w.slice(0, i)),
+            () => setBotTyping(display(w).slice(0, i)),
             typeStart + (i * 1000) / (holder.skill?.cps ?? 6),
           ),
         );
@@ -199,7 +197,7 @@ export function BombGame({
           if (!cur || cur.holder !== s.holder || cur.turns !== s.turns || cur.status !== 'playing')
             return;
           setBotTyping('');
-          apply(playWord(cur, w));
+          apply(playWord(cur, w, prompts));
         }, plan.seconds * 1000),
       );
     }
@@ -212,7 +210,8 @@ export function BombGame({
     const s = stateRef.current;
     if (passing || paused || !s || !dict || s.status !== 'playing' || s.players[s.holder]!.bot)
       return;
-    const p = wordProblem(s, typed, (w) => dict.has(w));
+    const answer = language === 'es' ? fold(typed, 'es') : typed;
+    const p = wordProblem(s, answer, (w) => dict.has(w));
     if (p) {
       setMessage(t(`problem.${p}`, { prompt: s.prompt.toUpperCase() }));
       setShake((n) => n + 1);
@@ -221,7 +220,7 @@ export function BombGame({
     }
     setMessage('');
     setTyped('');
-    const next = playWord(s, typed);
+    const next = playWord(s, answer, prompts);
     if (!local && next.event?.kind === 'word' && next.event.word.length >= 12)
       servicesRef.current.unlockAchievement('long-word');
     if (!local && next.event?.kind === 'word' && next.event.life)
@@ -231,10 +230,19 @@ export function BombGame({
 
   if (!all || !common)
     return words.error ? (
-      <LoadError onRetry={words.retry} />
+      <>
+        <LoadError onRetry={words.retry} />
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setLanguage(language === 'en' ? 'es' : 'en')}
+        >
+          {language === 'en' ? 'Español' : 'English'}
+        </button>
+      </>
     ) : (
       <p className="muted" data-testid="sb-loading">
-        {t('loading')}
+        {t(language === 'es' ? 'loading.es' : 'loading')}
       </p>
     );
 
@@ -311,7 +319,27 @@ export function BombGame({
               ))}
             </div>
           </fieldset>
-          <p className={shared.hintText}>{t('menu.english')}</p>
+          <fieldset className={shared.group}>
+            <legend>{t('menu.language')}</legend>
+            <div className={shared.segmented}>
+              {(['en', 'es'] as const).map((lang) => (
+                <button
+                  type="button"
+                  key={lang}
+                  data-testid={'sb-lang-' + lang}
+                  aria-pressed={lang === language}
+                  onClick={() => setLanguage(lang)}
+                >
+                  {lang === 'en' ? 'English' : 'Español'}
+                </button>
+              ))}
+            </div>
+            <p className={shared.hintText}>
+              {language === 'en'
+                ? t('menu.english')
+                : t('menu.spanish', { n: all.length.toLocaleString(locale) })}
+            </p>
+          </fieldset>
           <div className={shared.menuActions}>
             <button
               type="button"
@@ -392,7 +420,7 @@ export function BombGame({
                 </span>
               )}
               {s.event?.kind === 'word' && s.event.player === i && (
-                <span className={styles.lastWord}>{s.event.word}</span>
+                <span className={styles.lastWord}>{display(s.event.word)}</span>
               )}
             </div>
           );
@@ -427,6 +455,7 @@ export function BombGame({
             }
             disabled={!myTurn}
             autoFocus
+            lang={language}
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}

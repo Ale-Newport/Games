@@ -4,6 +4,10 @@ export const STRINGS: Record<Locale, Dictionary> = {
   en: {
     title: 'Syllable Bomb',
     you: 'You',
+    'loading.es': 'Loading Spanish words…',
+    'menu.language': 'Word list',
+    'menu.spanish':
+      '{n} Spanish entries from the local vocabulary. Accents are optional. Ñ and N are different. Some names are included and some valid words are missing.',
     player: 'Player {n}',
     'menu.solo': 'Against bots',
     'menu.local': 'Pass and play',
@@ -47,6 +51,10 @@ export const STRINGS: Record<Locale, Dictionary> = {
   es: {
     title: 'Bomba de sílabas',
     you: 'Tú',
+    'loading.es': 'Cargando palabras en español…',
+    'menu.language': 'Vocabulario',
+    'menu.spanish':
+      '{n} entradas del vocabulario local en español. Las tildes son opcionales. La Ñ y la N son distintas. Incluye algunos nombres y no recoge todas las palabras válidas.',
     player: 'Jugador {n}',
     'menu.solo': 'Contra bots',
     'menu.local': 'Por turnos',

@@ -11,11 +11,16 @@ export function Rules({ locale }: { locale: Locale }) {
           mecha se pausa durante el relevo y continúa con el tiempo restante al pulsar «Empezar
           turno».
         </p>
+        <p>
+          Escoge inglés o español en la sala. En español puedes omitir tildes y diéresis. La Ñ
+          cuenta como una letra distinta y no es obligatoria para el bonus. «Árbol» y «arbol»
+          cuentan como la misma palabra.
+        </p>
         <h3>Reglas</h3>
         <ul>
           <li>
-            Quien tiene la bomba debe escribir una palabra (en inglés, 3+ letras) que contenga las
-            letras de la bomba y que nadie haya usado en la partida.
+            Quien tiene la bomba debe escribir una palabra (3 letras o más) que contenga las letras
+            de la bomba y que nadie haya usado en la partida.
           </li>
           <li>
             Con una palabra válida, la bomba pasa al siguiente con letras nuevas. La mecha (oculta,
@@ -26,7 +31,7 @@ export function Rules({ locale }: { locale: Locale }) {
             nueva con el siguiente.
           </li>
           <li>
-            Usa en tus palabras todas las letras extra (todas menos K, W, X, Y, Z) para ganar una
+            Usa en tus palabras todas las letras extra (todas menos K, Ñ, W, X, Y, Z) para ganar una
             vida.
           </li>
         </ul>
@@ -41,11 +46,16 @@ export function Rules({ locale }: { locale: Locale }) {
         Pass and play supports 2–8 people. Hand the device to the indicated player. The fuse pauses
         during the handoff and resumes with its remaining time when they press Ready.
       </p>
+      <p>
+        Choose English or Spanish in the lobby. In Spanish accents and the diaeresis are optional. Ñ
+        is separate from N and is not required for the bonus. “Árbol” and “arbol” count as the same
+        word.
+      </p>
       <h3>Rules</h3>
       <ul>
         <li>
-          Whoever holds the bomb must type a word (English, 3+ letters) containing the letters on it
-          that nobody has used this game.
+          Whoever holds the bomb must type a word (3+ letters) containing the letters on it that
+          nobody has used this game.
         </li>
         <li>
           A valid word passes the bomb on with new letters. The fuse (hidden, 10–30 s) keeps burning

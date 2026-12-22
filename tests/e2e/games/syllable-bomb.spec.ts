@@ -88,3 +88,33 @@ test('eight local seats fit and show no bots on a compact phone', async ({ page 
     }),
   ).toBe(true);
 });
+
+test('Spanish words work on an English device through passes and an explosion', async ({
+  page,
+}) => {
+  const { vocabularies } = await import('../../../src/games/syllable-bomb/vocabulary');
+  const { all, prompts } = await vocabularies.es();
+  const es = new Set(prompts.hard.map(([s]) => s));
+  await page.clock.install();
+  await freshStart(page, '/game/syllable-bomb');
+  const el = (id: string) => page.getByTestId('sb-' + id);
+  await el('lang-es').click();
+  await expect(el('menu')).toContainText('29,771 Spanish entries');
+  await el('local').click();
+  await el('diff-hard').click();
+  await el('start').click();
+  await el('ready').click();
+  const prompt = async () => (await el('prompt').innerText()).toLowerCase();
+  const p = await prompt();
+  expect(es.has(p)).toBe(true);
+  await expect(el('input')).toHaveAttribute('lang', 'es');
+  const w = all.find((w) => w.includes(p))!;
+  await el('input').fill(w.toUpperCase());
+  await el('input').press('Enter');
+  await el('ready').click();
+  expect(es.has(await prompt())).toBe(true);
+  await page.clock.fastForward(31000);
+  await el('ready').click();
+  expect(es.has(await prompt())).toBe(true);
+  await expectNoHorizontalOverflow(page);
+});
