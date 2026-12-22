@@ -115,14 +115,18 @@ export function TelephoneGame({
   /** Bots hand in their seats for the current step. */
   const playBots = (s: TelephoneState): TelephoneState => {
     let next = s;
+    const used = new Set<string>();
     s.players.forEach((p, i) => {
       if (!p.bot || next.done.includes(i) || next.step !== s.step) return;
       const rng = new Rng((i * 7919 + s.step * 104729 + randomSeed()) >>> 0);
       const kind = stepKind(s.step);
       const got = received(next, i);
       let entry: Entry;
-      if (kind === 'write') entry = { kind: 'text', text: botSentence(s.lang, rng).text, by: i };
-      else if (kind === 'draw')
+      if (kind === 'write') {
+        const { subject, text } = botSentence(s.lang, rng, used);
+        used.add(subject);
+        entry = { kind: 'text', text, by: i };
+      } else if (kind === 'draw')
         entry = {
           kind: 'drawing',
           strokes: botDraw(got?.kind === 'text' ? got.text : '', doodles ?? {}, vectors, rng),

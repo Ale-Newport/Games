@@ -1,15 +1,41 @@
 import { describe, expect, it } from 'vitest';
 import { describeAdapterContract } from '../../../ai/protocols/contract-suite';
 import { Rng } from '../../../core/game-engine/random';
-import { loadDoodles, loadModel } from '../../shared/doodle/doodle';
+import { CLASSES, loadDoodles, loadModel } from '../../shared/doodle/doodle';
 import { loadVectors } from '../../shared/semantic/semantic';
 import { applyChain, env } from '../ai-adapter';
-import { botDescribe, botDraw, botSentence, subjectOf } from '../bots';
+import { botDescribe, botDraw, botSentence, promptFor, SCENES, subjectOf } from '../bots';
 import { chainFor, cleanText, handIn, newGame, received, stepKind, type Entry } from '../engine';
 
 const people = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `P${i}`, bot: false }));
 
 describe('Draw Telephone rules', () => {
+  it('keeps the subject in every generated scene, even with a second drawable prop', () => {
+    for (const lang of ['en', 'es'] as const) {
+      const prompts = new Set<string>();
+      const rng = new Rng(55);
+      for (const cls of CLASSES) {
+        for (const scene of SCENES) {
+          const text = promptFor(cls, lang, scene);
+          expect(cleanText(text, 'blank')).toBe(text);
+          expect(subjectOf(text, null, rng), text).toBe(cls);
+          prompts.add(text);
+        }
+      }
+      expect(prompts.size).toBe(1888);
+      const used = new Set<string>();
+      for (let i = 0; i < 8; i++) used.add(botSentence(lang, rng, used).subject);
+      expect(used.size).toBe(8);
+    }
+    const rng = new Rng(77);
+    expect(subjectOf('A whale playing guitar', null, rng)).toBe('whale');
+    expect(subjectOf('Dos peces bajo un árbol', null, rng)).toBe('fish');
+    expect(subjectOf('Gafas y muñecos de nieve', null, rng)).toBe('snowman');
+    expect(subjectOf('un paraguas en el autobús', null, rng)).toBe('umbrella');
+    expect(promptFor('apple', 'en', SCENES[0]!)).toBe('An apple on holiday');
+    expect(promptFor('pants', 'en', SCENES[0]!)).toBe('A pair of pants on holiday');
+  });
+
   it('passes every chain round the table, alternating draw and describe', () => {
     let s = newGame('en', people(4));
     expect(stepKind(0)).toBe('write');

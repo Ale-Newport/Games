@@ -24,8 +24,7 @@ real human doodles from the Quick, Draw! dataset, Google, CC BY 4.0).
 
 ### Bots
 
-- Write: "a {subject} on holiday", "a giant {subject}"… with a drawable subject (Spanish
-  templates avoid gendered words).
+- Each opening bot chooses a different drawable subject and one of 32 bilingual scenes. With 59 subjects this gives 1,888 prompts per language. The first named subject takes priority over later props.
 - Draw: find a drawable subject named in the sentence (either language, plurals); otherwise the
   subject closest in meaning to any of its words (shared vectors in the chain's language, so "a
   happy puppy" and "un cachorro ladrando" both become a dog); then replay a real human doodle of it.
