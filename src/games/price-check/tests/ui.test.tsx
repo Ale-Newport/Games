@@ -1,20 +1,31 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTestServices } from '../../../core/game-engine/test-services';
 import { money } from '../PriceGame';
 import { Game } from '../Game';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe('Price Check UI', () => {
   it('plays the daily challenge with buttons, keys and typing, then records it', async () => {
+    // Day 355 includes a price with a source note, then five ordinary entries.
+    // Freeze local time so this remains a reproducible test of both question styles.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 22, 12));
+    const questions = [
+      'What price did Wikidata record for 2019?',
+      ...[1976, 2021, 2018, 2007, 1903].map((year) => `What did it cost in ${year}?`),
+    ];
     const { services, calls } = createTestServices();
     render(<Game services={services} />);
     fireEvent.click(await screen.findByTestId('pc-daily', {}, { timeout: 15_000 }));
     for (let round = 1; round <= 6; round++) {
       expect(screen.getByTestId('pc-round').textContent).toBe(`Item ${round} / 6`);
-      expect(screen.getByTestId('pc-question').textContent).toMatch(/What did it cost in \d{4}\?/);
+      expect(screen.getByTestId('pc-question').textContent).toBe(questions[round - 1]);
       const before = screen.getByTestId('pc-value').textContent;
       if (round === 1) {
         fireEvent.change(screen.getByTestId('pc-typed'), { target: { value: 'nope' } });
