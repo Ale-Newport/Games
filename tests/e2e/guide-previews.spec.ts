@@ -2,6 +2,10 @@ import { expect, test } from '@playwright/test';
 import { expectNoHorizontalOverflow } from './helpers';
 
 for (const game of [
+  'price-check',
+  'plot-the-point',
+  'rough-guess',
+  'order-of-magnitude',
   'year-guess',
   'size-sense',
   'fact-match',

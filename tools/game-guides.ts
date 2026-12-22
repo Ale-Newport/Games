@@ -106,6 +106,46 @@ const practice: Partial<Record<string, Record<'en' | 'es', { alt: string; tip: s
       tip: 'Empieza con una estimación. Si fallas, compara el coste de la siguiente pista con el riesgo de conservar tu respuesta.',
     },
   },
+  'order-of-magnitude': {
+    en: {
+      alt: 'A scale from ten to the power of zero to ten to the power of sixteen for the length of the Verrazzano-Narrows Bridge.',
+      tip: 'Think in metres. Start with a power of ten, then adjust the leading figure. In Easy you have three guesses to narrow the range.',
+    },
+    es: {
+      alt: 'Escala de diez elevado a cero a diez elevado a dieciséis para la longitud del puente Verrazzano-Narrows.',
+      tip: 'Piensa en metros. Elige primero la potencia de diez y ajusta la cifra inicial. En Fácil tienes tres intentos para acotar el intervalo.',
+    },
+  },
+  'plot-the-point': {
+    en: {
+      alt: 'A 1984 scatter plot of age groups with Spain, Japan and Pakistan still to place.',
+      tip: 'Read across for the share of children aged 0–14 and up for the share aged 65 or older. Select a country before you place its marker.',
+    },
+    es: {
+      alt: 'Gráfica de dispersión de 1984 por edades con España, Japón y Pakistán aún sin colocar.',
+      tip: 'Busca el porcentaje de población de 0 a 14 años en el eje horizontal y el de 65 años o más en el vertical. Selecciona un país antes de colocar su marcador.',
+    },
+  },
+  'rough-guess': {
+    en: {
+      alt: 'Two handles mark a possible range for the height of Mount Rainier above sea level.',
+      tip: 'Set a low and a high estimate in metres. A narrower range earns more points if it still contains the summit height.',
+    },
+    es: {
+      alt: 'Dos tiradores delimitan un intervalo de altitudes para el monte Rainier sobre el nivel del mar.',
+      tip: 'Marca una altitud mínima y otra máxima en metros. Cuanto más estrecho sea el intervalo, más puntos ganas si incluye la altitud de la cima.',
+    },
+  },
+  'price-check': {
+    en: {
+      alt: 'The first camera challenge asks for the 2025 US price of a Fujifilm X-E5 without a lens.',
+      tip: 'Estimate just the camera body in US dollars. In the second set, the same six cameras return with a lens. How much does that change your guess?',
+    },
+    es: {
+      alt: 'El primer reto de cámaras pide el precio en Estados Unidos de una Fujifilm X-E5 sin objetivo en 2025.',
+      tip: 'Calcula en dólares cuánto costaba solo el cuerpo. En la segunda serie vuelven las mismas seis cámaras con un objetivo. ¿Cuánto cambia tu estimación?',
+    },
+  },
   'fact-match': {
     en: {
       alt: 'Five empty slots for distances from Delhi and seven numbers to choose from.',

@@ -4,6 +4,10 @@ import { expectNoHorizontalOverflow, freshStart } from './helpers';
 // Reproducible, answer-free practice cards. Use a new browser context per
 // example so recent subjects, profile names and old guesses never enter a card.
 for (const [game, id, params, actions, ready] of [
+  ['price-check', 'pc', 'launch=c1-37-0', ['cameras'], 'lock'],
+  ['plot-the-point', 'pp', 'deal=84', ['diff-easy', 'endless'], 'chart'],
+  ['order-of-magnitude', 'om', 'deal=74', ['diff-easy', 'endless'], 'guess'],
+  ['rough-guess', 'rg', 'deal=625', ['diff-easy', 'endless'], 'lock'],
   ['word-groups', 'wg2', 'board=en-17', ['invite'], 'submit'],
   ['theme-strands', 'ts', 'board=en-9', ['invite'], 'count'],
   ['country-shape', 'cs', 'deal=9', ['random'], 'input'],
@@ -36,7 +40,13 @@ for (const [game, id, params, actions, ready] of [
     if (id === 'ts')
       await expect(el('play')).toContainText(isMobile ? 'Tema del tablero' : 'Board theme');
     await expect(el('reveal')).toHaveCount(0);
-    await expect(el('answer')).toHaveCount(0);
+    // For PC and OM, 'answer' is the player's input panel.
+    const solution = id === 'pc' ? 'price' : id === 'om' ? 'answer-value' : 'answer';
+    await expect(el(solution)).toHaveCount(0);
+    if (id === 'pc') {
+      await expect(el('name')).toContainText('X-E5');
+      await expect(el('play')).not.toContainText(/1[., ]?699/);
+    }
     await expect(el('play')).not.toContainText(/\b(?:NaN|undefined|Infinity)\b/);
     await page.evaluate(() => document.fonts.ready.then(() => true));
     await expectNoHorizontalOverflow(page);

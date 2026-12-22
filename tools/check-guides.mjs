@@ -64,7 +64,7 @@ for (const url of pages.slice(1)) {
     }
   }
 }
-assert.equal(previews, 16);
+assert.equal(previews, 24);
 for (const ids of Object.values(launches))
   assert.deepEqual(ids.sort(), ROADMAP.map((g) => g.id).sort());
 console.log(
