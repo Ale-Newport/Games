@@ -6,6 +6,11 @@ export function Rules({ locale }: { locale: Locale }) {
       <>
         <h3>Objetivo</h3>
         <p>Ser el último jugador con vidas.</p>
+        <p>
+          Por turnos pueden jugar de 2 a 8 personas. Pasa el dispositivo al jugador indicado. La
+          mecha se pausa durante el relevo y continúa con el tiempo restante al pulsar «Empezar
+          turno».
+        </p>
         <h3>Reglas</h3>
         <ul>
           <li>
@@ -32,6 +37,10 @@ export function Rules({ locale }: { locale: Locale }) {
     <>
       <h3>Goal</h3>
       <p>Be the last player with lives left.</p>
+      <p>
+        Pass and play supports 2–8 people. Hand the device to the indicated player. The fuse pauses
+        during the handoff and resumes with its remaining time when they press Ready.
+      </p>
       <h3>Rules</h3>
       <ul>
         <li>

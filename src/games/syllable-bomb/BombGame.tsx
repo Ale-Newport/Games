@@ -57,6 +57,8 @@ export function BombGame({
       }),
     [services],
   );
+  const [localSeats, setLocalSeats] = useState(0);
+  const [passing, setPassing] = useState(false);
   const [watch, setWatch] = useState(services.launchParams.mode === 'watch');
   const watchRef = useLatest(watch);
   const [settings, setSettings] = useState<Settings>({ bots: 3, difficulty: 'mixed' });
@@ -78,7 +80,11 @@ export function BombGame({
     setStateRaw(s);
   };
 
-  const { paused, control, cover } = useIntermission(state?.status === 'playing', locale);
+  const local = localSeats > 0 && !watch;
+  const { paused, control, cover } = useIntermission(
+    state?.status === 'playing' && !passing,
+    locale,
+  );
   useEffect(() => {
     let alive = true;
     void slot.load().then((d) => alive && d && setSettings(d));
@@ -105,7 +111,13 @@ export function BombGame({
     );
     const players = spectate
       ? bots
-      : [{ name: services.profileName || t('you'), bot: false }, ...bots];
+      : localSeats
+        ? Array.from({ length: localSeats }, (_, i) => ({
+            name: t('player', { n: i + 1 }),
+            bot: false,
+          }))
+        : [{ name: services.profileName || t('you'), bot: false }, ...bots];
+    setPassing(!spectate && localSeats > 0);
     setMessage('');
     setTyped('');
     setBotTyping('');
@@ -126,12 +138,15 @@ export function BombGame({
     const svc = servicesRef.current;
     if (next.event && next.event !== before?.event) {
       setBotTyping('');
+      setTyped('');
+      setMessage('');
+      if (local && next.status === 'playing') setPassing(true);
       if (next.event.kind === 'boom') svc.playSound(BOMB_SOUNDS.boom);
       else svc.playSound(next.event.life ? BOMB_SOUNDS.life : BOMB_SOUNDS.word);
     }
     if (before?.status === 'playing' && next.status === 'over') {
       svc.playSound(BOMB_SOUNDS.end);
-      if (!watchRef.current) {
+      if (!watchRef.current && !local) {
         svc.recordResult({
           outcome: next.winner === 0 ? 'win' : 'loss',
           score: next.used.length,
@@ -144,7 +159,7 @@ export function BombGame({
 
   // The fuse: burns continuously while the game runs.
   useEffect(() => {
-    if (paused || !state || state.status !== 'playing') return;
+    if (passing || paused || !state || state.status !== 'playing') return;
     let last = performance.now();
     const id = window.setInterval(() => {
       const now = performance.now();
@@ -155,7 +170,7 @@ export function BombGame({
     }, 100);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paused, state?.status]);
+  }, [passing, paused, state?.status]);
 
   // Bots: think, then type their word letter by letter.
   const livesKey = state?.players.map((p) => p.lives).join();
@@ -195,7 +210,8 @@ export function BombGame({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const s = stateRef.current;
-    if (!s || !dict || s.status !== 'playing' || s.players[s.holder]!.bot) return;
+    if (passing || paused || !s || !dict || s.status !== 'playing' || s.players[s.holder]!.bot)
+      return;
     const p = wordProblem(s, typed, (w) => dict.has(w));
     if (p) {
       setMessage(t(`problem.${p}`, { prompt: s.prompt.toUpperCase() }));
@@ -206,9 +222,9 @@ export function BombGame({
     setMessage('');
     setTyped('');
     const next = playWord(s, typed);
-    if (next.event?.kind === 'word' && next.event.word.length >= 12)
+    if (!local && next.event?.kind === 'word' && next.event.word.length >= 12)
       servicesRef.current.unlockAchievement('long-word');
-    if (next.event?.kind === 'word' && next.event.life)
+    if (!local && next.event?.kind === 'word' && next.event.life)
       servicesRef.current.unlockAchievement('bonus-life');
     apply(next);
   };
@@ -232,18 +248,55 @@ export function BombGame({
           <fieldset className={shared.group}>
             <legend>{t('menu.room')}</legend>
             <div className={shared.segmented}>
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-pressed={settings.bots === n}
-                  onClick={() => setSettings({ ...settings, bots: n })}
-                  data-testid={`sb-bots-${n}`}
-                >
-                  {t('menu.bots', { n })}
-                </button>
-              ))}
+              <button
+                type="button"
+                aria-pressed={!localSeats}
+                data-testid="sb-solo"
+                onClick={() => setLocalSeats(0)}
+              >
+                {t('menu.solo')}
+              </button>
+              <button
+                type="button"
+                aria-pressed={!!localSeats}
+                data-testid="sb-local"
+                onClick={() => setLocalSeats(localSeats || 2)}
+              >
+                {t('menu.local')}
+              </button>
             </div>
+            {localSeats ? (
+              <>
+                <label className={styles.players}>
+                  {t('menu.people')}
+                  <select
+                    className="input"
+                    value={localSeats}
+                    data-testid="sb-count"
+                    onChange={(e) => setLocalSeats(Number(e.currentTarget.value))}
+                  >
+                    {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+                      <option key={n}>{n}</option>
+                    ))}
+                  </select>
+                </label>
+                <p>{t('menu.handoff')}</p>
+              </>
+            ) : (
+              <div className={shared.segmented}>
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-pressed={settings.bots === n}
+                    onClick={() => setSettings({ ...settings, bots: n })}
+                    data-testid={`sb-bots-${n}`}
+                  >
+                    {t('menu.bots', { n })}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className={shared.segmented}>
               {(['easy', 'medium', 'hard', 'mixed'] as const).map((d) => (
                 <button
@@ -268,14 +321,16 @@ export function BombGame({
             >
               <Play size={16} /> {t('menu.start')}
             </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => start(true)}
-              data-testid="sb-watch"
-            >
-              <Bot size={16} /> {t('menu.watch')}
-            </button>
+            {!localSeats && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => start(true)}
+                data-testid="sb-watch"
+              >
+                <Bot size={16} /> {t('menu.watch')}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -285,7 +340,29 @@ export function BombGame({
   const s = state;
   const holder = s.players[s.holder]!;
   const myTurn = !holder.bot && s.status === 'playing';
-  const me = watch ? null : s.players[0]!;
+  const me = watch ? null : local ? holder : s.players[0]!;
+  if (passing) {
+    return (
+      <section className={shared.menu} data-testid="sb-handoff">
+        <div className={shared.menuCard}>
+          <h2>{t('pass.to', { name: holder.name })}</h2>
+          {s.event?.kind === 'boom' && (
+            <p>{t('play.boom', { name: s.players[s.event.player]!.name })}</p>
+          )}
+          <p>{t('pass.wait')}</p>
+          <button
+            type="button"
+            autoFocus
+            className="btn btn-primary"
+            data-testid="sb-ready"
+            onClick={() => setPassing(false)}
+          >
+            {t('pass.ready')}
+          </button>
+        </div>
+      </section>
+    );
+  }
   const n = s.players.length;
 
   return (
@@ -337,6 +414,7 @@ export function BombGame({
       </div>
       {s.status === 'playing' ? (
         <form onSubmit={submit} className={styles.form}>
+          {local && <strong>{holder.name}</strong>}
           <input
             key={shake}
             className={`input ${styles.input} ${shake ? styles.shake : ''}`}
@@ -355,6 +433,11 @@ export function BombGame({
             aria-label={t('play.input')}
             data-testid="sb-input"
           />
+          {myTurn && (
+            <button type="submit" className="btn btn-primary" data-testid="sb-send">
+              {t('play.send')}
+            </button>
+          )}
         </form>
       ) : (
         <div className={styles.result} data-testid="sb-result">
@@ -363,7 +446,9 @@ export function BombGame({
               ? t('end.winner', { name: s.players[s.winner]!.name })
               : t('end.none')}
           </strong>
-          <span>{t('end.words', { n: s.used.length })}</span>
+          <span>
+            {s.used.length === 1 ? t('end.oneWord') : t('end.words', { n: s.used.length })}
+          </span>
           <div className={shared.menuActions}>
             <Recap
               result={{ id: 'syllable-bomb', words: s.used.length, players: s.players.length }}
@@ -392,7 +477,7 @@ export function BombGame({
               ? t('play.life', { name: s.players[s.event.player]!.name })
               : '')}
       </p>
-      {me && (
+      {me && s.status === 'playing' && (
         <div className={styles.alphabet} aria-label={t('play.bonus')} data-testid="sb-alphabet">
           {[...BONUS_LETTERS].map((c) => (
             <span key={c} data-used={me.letters.includes(c)}>

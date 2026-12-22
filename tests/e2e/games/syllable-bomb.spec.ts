@@ -16,3 +16,75 @@ test('Syllable Bomb: play a word containing the prompt', async ({ page }) => {
   await input.press('Enter');
   await expect(page.getByTestId('sb-message')).not.toHaveText('');
 });
+
+test('two local players hand off privately, pass a valid word, lose lives and rematch', async ({
+  page,
+}) => {
+  const { loadWords } = await import('../../../src/games/syllable-bomb/dictionary');
+  const words = await loadWords();
+  await page.clock.install();
+  await freshStart(page, '/game/syllable-bomb', 'es');
+  const el = (id: string) => page.getByTestId('sb-' + id);
+  await el('local').click();
+  await expect(el('watch')).toHaveCount(0);
+  await el('start').click();
+  await expect(el('handoff')).toContainText('Turno de Jugador');
+  const first = (await el('handoff').locator('h2').textContent())!;
+  await page.clock.fastForward(80000);
+  await expect(el('handoff').locator('h2')).toHaveText(first);
+  await expect(el('prompt')).toHaveCount(0);
+  await el('ready').click();
+  const prompt = (await el('prompt').innerText()).toLowerCase();
+  const word = words.find((w) => w.includes(prompt))!;
+  await el('input').fill(word);
+  await el('send').click();
+  await expect(el('handoff').locator('h2')).not.toHaveText(first);
+  await expect(el('input')).toHaveCount(0);
+  await expect(el('prompt')).toHaveCount(0);
+  for (let i = 0; i < 3; i++) {
+    await el('ready').click();
+    await expect(el('input')).toHaveValue('');
+    await el('input').fill('secret');
+    await page.clock.fastForward(31000);
+    if (i < 2) {
+      await expect(el('handoff')).toContainText('pierde una vida');
+      await expect(el('handoff')).not.toContainText('secret');
+    }
+  }
+  await expect(el('result')).toContainText('1 palabra jugada');
+  await el('again').click();
+  await expect(el('handoff')).toBeVisible();
+  await el('ready').click();
+  await expect(page.getByTestId(/^sb-seat-/)).toHaveCount(2);
+  await expectNoHorizontalOverflow(page);
+});
+
+test('eight local seats fit and show no bots on a compact phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await freshStart(page, '/game/syllable-bomb');
+  const el = (id: string) => page.getByTestId('sb-' + id);
+  await el('local').click();
+  await el('count').selectOption('8');
+  await el('start').click();
+  await el('ready').click();
+  const seats = page.getByTestId(/^sb-seat-/);
+  await expect(seats).toHaveCount(8);
+  await expect(el('play')).not.toContainText('🤖');
+  await expectNoHorizontalOverflow(page);
+  expect(
+    await seats.evaluateAll((nodes) => {
+      const boxes = nodes.map((n) => n.getBoundingClientRect());
+      return boxes.every((box, i) =>
+        boxes
+          .slice(i + 1)
+          .every(
+            (b) =>
+              b.left >= box.right ||
+              b.right <= box.left ||
+              b.top >= box.bottom ||
+              b.bottom <= box.top,
+          ),
+      );
+    }),
+  ).toBe(true);
+});

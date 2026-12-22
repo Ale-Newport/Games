@@ -20,7 +20,7 @@
 
 .seat {
   position: absolute;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -71,7 +71,7 @@
   place-items: center;
   width: 30%;
   aspect-ratio: 1;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
   border: 4px solid #000;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #5a5a6a, #141418 70%);
@@ -101,7 +101,7 @@
 
 @keyframes pulse {
   50% {
-    transform: translate(-50%, -50%) scale(1.05);
+    transform: scale(1.05);
   }
 }
 
@@ -127,6 +127,7 @@
 
 .input {
   width: 100%;
+  min-width: 0;
   font-size: 1.3rem;
   text-transform: uppercase;
   text-align: center;
@@ -187,4 +188,41 @@
 :root[data-motion='reduce'] .spark,
 :root[data-motion='reduce'] .shake {
   animation: none;
+}
+
+.players,
+.form {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.seat {
+  max-width: 32%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 520px) {
+  .table {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    border-radius: 14px;
+    aspect-ratio: auto;
+    padding: 10px;
+  }
+  .seat {
+    position: static;
+    translate: none;
+    min-width: 0;
+    max-width: none;
+  }
+  .bomb {
+    position: relative;
+    grid-column: 1/-1;
+    left: 0;
+    top: 0;
+    translate: none;
+    justify-self: center;
+    width: 88px;
+    margin: 10px;
+  }
 }

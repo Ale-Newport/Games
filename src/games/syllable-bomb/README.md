@@ -16,7 +16,7 @@ dictionary.
 
 ### Ruleset (`syllable-bomb-classic`)
 
-- 2–8 players (you and 1–6 bots; 2–7 bots when watching). Each starts with 2 lives (max 3).
+- Play solo against 1–6 bots, watch 2–7 bots, or pass one device between 2–8 people. Each starts with 2 lives (max 3).
 - The bomb shows a 2–3 letter prompt. Its holder must type an unused word of 3+ letters
   containing the prompt that is in the dictionary. A valid word passes the bomb to the next
   living player with a new prompt.
@@ -41,6 +41,8 @@ demand). **Simplification:** English only (no permissive Spanish dictionary of t
 available to the project); the interface is bilingual.
 
 ### Saves
+
+Local tables show a handover screen before each turn and pause the fuse without refilling it. A pass or explosion clears the draft. The current seat sees its own bonus letters. Local results and words stay out of personal stats and achievements. The recap includes only word and player counts.
 
 Lobby settings (schema 1). Games are real-time and not resumed.
 

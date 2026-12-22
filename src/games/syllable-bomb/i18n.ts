@@ -4,6 +4,16 @@ export const STRINGS: Record<Locale, Dictionary> = {
   en: {
     title: 'Syllable Bomb',
     you: 'You',
+    player: 'Player {n}',
+    'menu.solo': 'Against bots',
+    'menu.local': 'Pass and play',
+    'menu.people': 'Players on this device',
+    'menu.handoff':
+      'Pass the device between turns. Group games do not count towards personal records or achievements.',
+    'pass.to': 'Pass to {name}',
+    'pass.wait': 'The fuse is paused. The next letters stay hidden until you are ready.',
+    'pass.ready': 'Ready',
+    'play.send': 'Play word',
     loading: 'Loading 217,000 words…',
     lives: '{n} lives',
     'menu.subtitle':
@@ -29,6 +39,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'problem.unknown': 'Not in the dictionary.',
     'end.winner': '{name} is the last one standing!',
     'end.none': 'Nobody survived.',
+    'end.oneWord': '1 word played',
     'end.words': '{n} words played',
     'end.again': 'Play again',
     'end.lobby': 'Lobby',
@@ -36,6 +47,16 @@ export const STRINGS: Record<Locale, Dictionary> = {
   es: {
     title: 'Bomba de sílabas',
     you: 'Tú',
+    player: 'Jugador {n}',
+    'menu.solo': 'Contra bots',
+    'menu.local': 'Por turnos',
+    'menu.people': 'Jugadores en este dispositivo',
+    'menu.handoff':
+      'Pasad el dispositivo en cada turno. En grupo no se registran récords ni logros personales.',
+    'pass.to': 'Turno de {name}',
+    'pass.wait': 'La mecha está en pausa. Las letras seguirán ocultas hasta que empieces.',
+    'pass.ready': 'Empezar turno',
+    'play.send': 'Enviar palabra',
     loading: 'Cargando 217 000 palabras…',
     lives: '{n} vidas',
     'menu.subtitle':
@@ -62,6 +83,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'problem.unknown': 'No está en el diccionario.',
     'end.winner': '¡{name} es el último en pie!',
     'end.none': 'No sobrevivió nadie.',
+    'end.oneWord': '1 palabra jugada',
     'end.words': '{n} palabras jugadas',
     'end.again': 'Jugar otra vez',
     'end.lobby': 'Sala',
