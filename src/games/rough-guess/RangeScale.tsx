@@ -5,6 +5,7 @@
  * the band turns green (hit) or red (miss).
  */
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useInterruptedDrag } from '../shared/daily/useInterruptedDrag';
 import { useLatest } from '../../core/game-engine/hooks';
 import styles from './RoughGuess.module.css';
 
@@ -89,12 +90,15 @@ export function RangeScale({
     if (!ctm) return null;
     return toV(new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse()).x);
   };
+  const owner = useRef<number | null>(null);
   const down = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== null) return;
     if (disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const v = pointerV(e);
     if (v === null) return;
     e.preventDefault();
-    svg.current?.setPointerCapture(e.pointerId);
+    svg.current?.setPointerCapture?.(e.pointerId);
+    owner.current = e.pointerId;
     const [lo, hi] = rangeRef.current;
     const px = x(v);
     const dLo = Math.abs(px - x(lo));
@@ -108,6 +112,7 @@ export function RangeScale({
     }
   };
   const move = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== e.pointerId) return;
     const g = drag.current;
     if (!g || disabled) return;
     const v = pointerV(e);
@@ -121,8 +126,13 @@ export function RangeScale({
       set([nlo, nlo + w]);
     }
   };
-  const up = () => {
+  const finishDrag = () => {
+    owner.current = null;
     drag.current = null;
+  };
+  useInterruptedDrag(svg, owner, finishDrag);
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current === e.pointerId) finishDrag();
   };
 
   const keyFor = (part: 'lo' | 'hi') => (e: KeyboardEvent<SVGGElement>) => {
@@ -180,6 +190,7 @@ export function RangeScale({
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
+        onLostPointerCapture={up}
         data-disabled={disabled}
       >
         <rect width={W} height={H} rx={8} className={styles.scaleBg} />

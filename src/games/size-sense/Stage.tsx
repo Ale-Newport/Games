@@ -13,6 +13,7 @@ import {
   type PointerEvent,
   type WheelEvent,
 } from 'react';
+import { useInterruptedDrag } from '../shared/daily/useInterruptedDrag';
 import { useLatest } from '../../core/game-engine/hooks';
 import type { Translator } from '../../core/i18n';
 import { archivedHeight, axisOf, type Thing } from './engine';
@@ -172,12 +173,16 @@ export function Stage({
     const m = toMetres(e);
     if (m) onGuess(m);
   };
-  const up = (e: PointerEvent<SVGSVGElement>) => {
-    if (owner.current !== e.pointerId) return;
+  const finishDrag = () => {
     owner.current = null;
     // Ending the drag re-runs the easing effect towards the new fit.
     dragRef.current = false;
     setDragging(false);
+  };
+  useInterruptedDrag(svgRef, owner, finishDrag);
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== e.pointerId) return;
+    finishDrag();
   };
   const guessRef = useLatest(guess);
   const key = (e: KeyboardEvent<HTMLDivElement>) => {

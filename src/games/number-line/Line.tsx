@@ -6,6 +6,7 @@
  * joined to the pin.
  */
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useInterruptedDrag } from '../shared/daily/useInterruptedDrag';
 import { useLatest } from '../../core/game-engine/hooks';
 import { niceTicks } from '../shared/stats/stats';
 import type { Axis } from './engine';
@@ -107,10 +108,14 @@ export function Line({
     const p = posFromEvent(e);
     if (p !== null) onPlace(drag.current, p);
   };
-  const up = (e: PointerEvent<SVGSVGElement>) => {
-    if (owner.current !== e.pointerId) return;
+  const finishDrag = () => {
     owner.current = null;
     drag.current = null;
+  };
+  useInterruptedDrag(svg, owner, finishDrag);
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== e.pointerId) return;
+    finishDrag();
   };
   const keyFor = (i: number) => (e: KeyboardEvent<SVGGElement>) => {
     if (locked) return;

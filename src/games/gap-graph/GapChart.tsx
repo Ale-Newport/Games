@@ -5,6 +5,7 @@
  * appears in green next to the guess.
  */
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useInterruptedDrag } from '../shared/daily/useInterruptedDrag';
 import { useLatest } from '../../core/game-engine/hooks';
 import { niceTicks } from '../shared/stats/stats';
 import type { Chart } from './engine';
@@ -103,10 +104,14 @@ export function GapChart({
     const p = point(e);
     if (p) onSet(drag.current, vAt(p.y));
   };
-  const up = (e: PointerEvent<SVGSVGElement>) => {
-    if (owner.current !== e.pointerId) return;
+  const finishDrag = () => {
     owner.current = null;
     drag.current = null;
+  };
+  useInterruptedDrag(svg, owner, finishDrag);
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== e.pointerId) return;
+    finishDrag();
   };
   const keyFor = (i: number) => (e: KeyboardEvent<SVGGElement>) => {
     if (locked) return;

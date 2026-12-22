@@ -5,6 +5,7 @@
  * the stretch between guess and answer shaded. In recap mode it shows every round of a session.
  */
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useInterruptedDrag } from '../shared/daily/useInterruptedDrag';
 import { useLatest } from '../../core/game-engine/hooks';
 import { astro, fromAstro, MAX_YEAR, MIN_YEAR, positionOf, yearAt } from './engine';
 import styles from './YearGuess.module.css';
@@ -88,10 +89,14 @@ export function Timeline({ value, onChange, answer, disabled, label, format, mar
     const yr = pointerYear(e);
     if (yr !== null) set(yr);
   };
-  const up = (e: PointerEvent<SVGSVGElement>) => {
-    if (owner.current !== e.pointerId) return;
+  const finishDrag = () => {
     owner.current = null;
     dragging.current = false;
+  };
+  useInterruptedDrag(svg, owner, finishDrag);
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== e.pointerId) return;
+    finishDrag();
   };
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     if (disabled) return;
