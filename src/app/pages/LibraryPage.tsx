@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { rememberCard } from '../libraryFocus';
+import { useMemo, useEffect, useRef } from 'react';
 import { GameCard, GameGrid } from '../../components/GameCard';
 import gridStyles from '../../components/GameCard.module.css';
 import { pickText } from '../../core/i18n';
@@ -69,6 +70,11 @@ export function LibraryPage({ route }: { route: Route }) {
   const locale = useLocale();
   const profile = useProfile();
   const q = route.query.get('q') ?? '';
+  const search = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    // A navigation can clear the query without remounting this page.
+    if (search.current && search.current.value !== q) search.current.value = q;
+  }, [q]);
   const category = (route.query.get('category') as CategoryId | null) ?? null;
   const sort = (route.query.get('sort') as Sort | null) ?? 'number';
   const filter = (route.query.get('players') as PlayerFilter | null) ?? null;
@@ -127,7 +133,7 @@ export function LibraryPage({ route }: { route: Route }) {
     const matches = new Set(results.map((m) => m.id));
     variants.sort((a, b) => Number(matches.has(b.id)) - Number(matches.has(a.id)));
     return (
-      <div className="page">
+      <div className="page" onClick={rememberCard}>
         <a className="btn btn-ghost" href={href('/library', query)}>
           ← {t('game.back')}
         </a>
@@ -137,13 +143,14 @@ export function LibraryPage({ route }: { route: Route }) {
     );
   }
   return (
-    <div className="page">
+    <div className="page" onClick={rememberCard}>
       <h1 className="page-title">{t('library.title')}</h1>
       <div className={styles.toolbar}>
         <label htmlFor="library-search" className="visually-hidden">
           {t('search.label')}
         </label>
         <input
+          ref={search}
           id="library-search"
           className={`input ${styles.searchInput}`}
           style={{ maxWidth: 360 }}

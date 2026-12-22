@@ -80,7 +80,9 @@ export function GameCard({
           {t(`category.${manifest.category}`)} · {pickText(manifest.genre, locale)}
         </p>
         <h3 className={styles.title}>
-          <a href={gameHref}>{title}</a>
+          <a data-library-title={family ? `family-${family.id}` : manifest.id} href={gameHref}>
+            {title}
+          </a>
         </h3>
         <p className={styles.tagline}>{pickText(manifest.tagline, locale)}</p>
         <ul className={styles.meta}>

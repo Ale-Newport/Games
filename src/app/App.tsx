@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { restoreCard } from './libraryFocus';
 import { AppShell } from './layout/AppShell';
 import { AiLabPage } from './pages/AiLabPage';
 import { GamePage } from './pages/GamePage';
@@ -19,9 +20,12 @@ export function App() {
   const launchParams = useMemo(() => Object.fromEntries(route.query.entries()), [route.query]);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (first !== 'library' || !restoreCard()) window.scrollTo(0, 0);
+  }, [routeKey, first]);
+
+  useEffect(() => {
     if (first !== 'game') document.title = t('brand.name');
-  }, [routeKey, first, t]);
+  }, [first, t]);
 
   let page;
   if (!first) page = <HomePage />;
