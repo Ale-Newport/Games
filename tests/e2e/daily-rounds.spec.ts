@@ -74,35 +74,40 @@ async function play(page: Page, id: Prefix, round: number) {
   }
 }
 
-for (const [game, id, en, es] of archiveGames) {
-  test(
-    game + ' completes every archived round and leaves today untouched',
-    async ({ page, isMobile }) => {
-      test.setTimeout(120000);
-      await page.clock.setFixedTime(new Date('2027-01-05T12:00Z'));
-      await freshStart(page, '/game/' + game + '?challengeDate=2027-01-02', isMobile ? 'es' : 'en');
-      const el = (key: string) => page.getByTestId(id + '-' + key);
-      await el('daily').click();
-      const total =
-        id === 'rg' ? 10 : id === 'cc' ? 8 : id === 'pc' ? 6 : id === 'fm' || id === 'eq' ? 3 : 5;
-      for (let round = 1; round <= total; round++) {
-        await test.step('round ' + round, async () => {
-          await expect(el('round')).toHaveText((isMobile ? es : en) + ' ' + round + ' / ' + total);
-          await expect(el('reveal')).toHaveCount(0);
-          await play(page, id, round);
-          await expect(el('reveal')).toBeVisible({ timeout: 15000 });
-          await expect(el('play')).not.toContainText(
-            /\b(?:NaN|undefined|Infinity)\b|\{[a-zA-Z]+\}/,
-          );
-          await expectNoHorizontalOverflow(page);
-          if (id !== 'cc' || round < total) await el('next').click();
-        });
-      }
-      await expect(el('final')).toBeVisible();
-      await expectNoHorizontalOverflow(page);
-      await page.goto('./#/game/' + game);
-      await expect(el('daily')).toBeEnabled();
-      await expect(el('resume')).toHaveCount(0);
-    },
-  );
+// Swap locales for leap day so every layout also sees the other language.
+for (const date of ['2027-01-02', '2028-02-29']) {
+  for (const [game, id, en, es] of archiveGames) {
+    test(
+      game + ' completes every archived round and leaves today untouched on ' + date,
+      async ({ page, isMobile }) => {
+        test.setTimeout(120000);
+        const spanish = date === '2027-01-02' ? isMobile : !isMobile;
+        await page.clock.setFixedTime(new Date('2028-03-02T12:00Z'));
+        await freshStart(page, '/game/' + game + '?challengeDate=' + date, spanish ? 'es' : 'en');
+        await expect(page.getByTestId('challenge-date')).toContainText(date);
+        const el = (key: string) => page.getByTestId(id + '-' + key);
+        await el('daily').click();
+        const total =
+          id === 'rg' ? 10 : id === 'cc' ? 8 : id === 'pc' ? 6 : id === 'fm' || id === 'eq' ? 3 : 5;
+        for (let round = 1; round <= total; round++) {
+          await test.step('round ' + round, async () => {
+            await expect(el('round')).toHaveText((spanish ? es : en) + ' ' + round + ' / ' + total);
+            await expect(el('reveal')).toHaveCount(0);
+            await play(page, id, round);
+            await expect(el('reveal')).toBeVisible({ timeout: 15000 });
+            await expect(el('play')).not.toContainText(
+              /\b(?:NaN|undefined|Infinity)\b|\{[a-zA-Z]+\}/,
+            );
+            await expectNoHorizontalOverflow(page);
+            if (id !== 'cc' || round < total) await el('next').click();
+          });
+        }
+        await expect(el('final')).toBeVisible();
+        await expectNoHorizontalOverflow(page);
+        await page.goto('./#/game/' + game);
+        await expect(el('daily')).toBeEnabled();
+        await expect(el('resume')).toHaveCount(0);
+      },
+    );
+  }
 }
