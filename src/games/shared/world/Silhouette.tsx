@@ -2,9 +2,10 @@
  * A country's silhouette, drawn with an azimuthal equal-area projection centred on it (so its
  * shape is true, whatever its latitude) and scaled to fill the box.
  */
+import { useShapes } from './useShapes';
+import { MapRetry } from './MapRetry';
 import { geoAzimuthalEqualArea, geoPath } from 'd3-geo';
-import { useEffect, useState } from 'react';
-import { centroidOf, loadShapes, type Shapes } from './world';
+import { centroidOf } from './world';
 
 export function Silhouette({
   iso2,
@@ -19,14 +20,8 @@ export function Silhouette({
   className?: string;
   label: string;
 }) {
-  const [shapes, setShapes] = useState<Shapes | null>(null);
-  useEffect(() => {
-    let alive = true;
-    void loadShapes().then((s) => alive && setShapes(s));
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const { shapes, retry } = useShapes();
+  if (retry) return <MapRetry retry={retry} />;
   const f = shapes?.features.get(iso2);
   let d = '';
   if (f) {

@@ -2,10 +2,12 @@
  * An SVG world (or regional) map of Natural Earth shapes. Countries can be coloured by state and
  * clicked. Small countries get a dot so they stay clickable. Shapes load lazily.
  */
+import { useShapes } from './useShapes';
+import { MapRetry } from './MapRetry';
 import type { GeoPermissibleObjects } from 'd3-geo';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
-import { useEffect, useMemo, useState } from 'react';
-import { country, loadShapes, type Shapes } from './world';
+import { useMemo } from 'react';
+import { country } from './world';
 import styles from './WorldMap.module.css';
 
 export type CountryTone = 'found' | 'missed' | 'target' | 'wrong' | 'active' | 'muted';
@@ -53,14 +55,7 @@ export function WorldMap({
   label: string;
   testId?: string;
 }) {
-  const [shapes, setShapes] = useState<Shapes | null>(null);
-  useEffect(() => {
-    let alive = true;
-    void loadShapes().then((s) => alive && setShapes(s));
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const { shapes, retry } = useShapes();
 
   const drawn = useMemo(() => {
     if (!shapes) return null;
@@ -93,6 +88,7 @@ export function WorldMap({
     });
   }, [shapes, region]);
 
+  if (retry) return <MapRetry retry={retry} />;
   if (!drawn) {
     return (
       <div className={styles.loading} data-testid={`${testId}-loading`}>

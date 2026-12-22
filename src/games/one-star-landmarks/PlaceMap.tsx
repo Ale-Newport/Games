@@ -3,10 +3,11 @@
  * numbered pins and, once the round is over, the answer as a star with a dashed line from each
  * guess. It frames the points it shows, so a European round zooms into Europe.
  */
+import { useShapes } from '../shared/world/useShapes';
+import { MapRetry } from '../shared/world/MapRetry';
 import type { GeoPermissibleObjects } from 'd3-geo';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
-import { useEffect, useMemo, useState } from 'react';
-import { loadShapes, type Shapes } from '../shared/world/world';
+import { useMemo } from 'react';
 import styles from './OneStar.module.css';
 
 const W = 640;
@@ -53,14 +54,7 @@ export function PlaceMap({
   answer: Pin | null;
   label: string;
 }) {
-  const [shapes, setShapes] = useState<Shapes | null>(null);
-  useEffect(() => {
-    let alive = true;
-    void loadShapes().then((s) => alive && setShapes(s));
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const { shapes, retry } = useShapes();
   const all = useMemo(() => (answer ? [...pins, answer] : pins), [pins, answer]);
   const drawn = useMemo(() => {
     if (!shapes) return null;
@@ -76,6 +70,7 @@ export function PlaceMap({
     return { countries: shapes.collection.features.map((f) => path(f) ?? ''), at };
   }, [shapes, all]);
 
+  if (retry) return <MapRetry retry={retry} />;
   if (!drawn)
     return (
       <div className={styles.mapLoading} aria-hidden>

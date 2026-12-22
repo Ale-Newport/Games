@@ -4,6 +4,7 @@
  * Pure helpers except `loadShapes` / `flagUrl`, which load assets on demand.
  */
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
+import { fetchChecked, memoizeUntilFailure } from '../../../core/assets/load';
 import { editDistance, normalize } from '../survey/engine';
 import { BORDER_KM_B64, CENTROID, ORDER } from './geo-facts';
 import { COUNTRY_META, type Continent, type CountryMeta } from './meta';
@@ -124,60 +125,64 @@ export interface Shapes {
   outline: Map<string, [number, number][]>;
 }
 
-let shapesPromise: Promise<Shapes> | null = null;
+// Module loaders may cache a failed dynamic import for the page lifetime.
+// Fetch the bundled topology as data so a transient failure can be retried.
+async function topology() {
+  if (!import.meta.env?.PROD) return (await import('./world-50m.json')).default;
+  const response = await fetchChecked(new URL('./world-50m.json', import.meta.url).href);
+  return response.json() as Promise<unknown>;
+}
 
 /** Loads and decodes the Natural Earth 1:50m shapes once. */
-export function loadShapes(): Promise<Shapes> {
-  shapesPromise ??= (async () => {
-    const [{ feature }, { geoCentroid, geoArea }, topo] = await Promise.all([
-      import('topojson-client'),
-      import('d3-geo'),
-      import('./world-50m.json'),
-    ]);
-    const t = topo.default as unknown as Parameters<typeof feature>[0];
-    const collection = feature(
-      t,
-      (t as unknown as { objects: { countries: Parameters<typeof feature>[1] } }).objects.countries,
-    ) as unknown as FeatureCollection<Geometry>;
-    const features = new Map<string, Feature<Geometry>>();
-    const centroid = new Map<string, [number, number]>();
-    const outline = new Map<string, [number, number][]>();
-    for (const f of collection.features) {
-      const id = String(f.id);
-      features.set(id, f);
-      // Centroid of the largest polygon, so overseas parts do not pull it into the sea.
-      let main: Feature<Geometry> = f;
-      const pts: [number, number][] = [];
-      if (f.geometry.type === 'MultiPolygon') {
-        let bestArea = -1;
-        for (const poly of f.geometry.coordinates) {
-          const part: Feature<Geometry> = {
-            type: 'Feature',
-            properties: {},
-            geometry: { type: 'Polygon', coordinates: poly },
-          };
-          const a = geoArea(part);
-          if (a > bestArea) {
-            bestArea = a;
-            main = part;
-          }
-          for (const ring of poly) for (const p of ring) pts.push(p as [number, number]);
+export const loadShapes = memoizeUntilFailure(async (): Promise<Shapes> => {
+  const [{ feature }, { geoCentroid, geoArea }, topo] = await Promise.all([
+    import('topojson-client'),
+    import('d3-geo'),
+    topology(),
+  ]);
+  const t = topo as Parameters<typeof feature>[0];
+  const collection = feature(
+    t,
+    (t as unknown as { objects: { countries: Parameters<typeof feature>[1] } }).objects.countries,
+  ) as unknown as FeatureCollection<Geometry>;
+  const features = new Map<string, Feature<Geometry>>();
+  const centroid = new Map<string, [number, number]>();
+  const outline = new Map<string, [number, number][]>();
+  for (const f of collection.features) {
+    const id = String(f.id);
+    features.set(id, f);
+    // Centroid of the largest polygon, so overseas parts do not pull it into the sea.
+    let main: Feature<Geometry> = f;
+    const pts: [number, number][] = [];
+    if (f.geometry.type === 'MultiPolygon') {
+      let bestArea = -1;
+      for (const poly of f.geometry.coordinates) {
+        const part: Feature<Geometry> = {
+          type: 'Feature',
+          properties: {},
+          geometry: { type: 'Polygon', coordinates: poly },
+        };
+        const a = geoArea(part);
+        if (a > bestArea) {
+          bestArea = a;
+          main = part;
         }
-      } else if (f.geometry.type === 'Polygon') {
-        for (const ring of f.geometry.coordinates)
-          for (const p of ring) pts.push(p as [number, number]);
+        for (const ring of poly) for (const p of ring) pts.push(p as [number, number]);
       }
-      centroid.set(id, geoCentroid(main) as [number, number]);
-      const step = Math.max(1, Math.floor(pts.length / 200));
-      outline.set(
-        id,
-        pts.filter((_, i) => i % step === 0),
-      );
+    } else if (f.geometry.type === 'Polygon') {
+      for (const ring of f.geometry.coordinates)
+        for (const p of ring) pts.push(p as [number, number]);
     }
-    return { features, collection, centroid, outline };
-  })();
-  return shapesPromise;
-}
+    centroid.set(id, geoCentroid(main) as [number, number]);
+    const step = Math.max(1, Math.floor(pts.length / 200));
+    outline.set(
+      id,
+      pts.filter((_, i) => i % step === 0),
+    );
+  }
+  if (COUNTRIES.some(({ iso2 }) => !features.has(iso2))) throw new Error('Incomplete map data');
+  return { features, collection, centroid, outline };
+});
 
 /** Approximate shortest distance between two countries' borders in km (0 when they touch). */
 export function borderDistance(shapes: Shapes, a: string, b: string): number {

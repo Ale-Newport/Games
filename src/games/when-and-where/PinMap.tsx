@@ -3,9 +3,10 @@
  * and drag to pan when zoomed; a click (not a drag) places the pin. After a guess it also shows the
  * true place and a great-circle line between the two.
  */
+import { useShapes } from '../shared/world/useShapes';
+import { MapRetry } from '../shared/world/MapRetry';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { loadShapes, type Shapes } from '../shared/world/world';
+import { useMemo, useRef, useState } from 'react';
 import styles from './WhenWhere.module.css';
 
 const W = 960;
@@ -30,7 +31,7 @@ export function PinMap({
   locale: string;
   instruction: string;
 }) {
-  const [shapes, setShapes] = useState<Shapes | null>(null);
+  const { shapes, retry } = useShapes();
   const [view, setView] = useState({ k: 1, x: W / 2, y: H / 2 });
   const svgRef = useRef<SVGSVGElement | null>(null);
   const drag = useRef<{
@@ -41,13 +42,6 @@ export function PinMap({
     vx: number;
     vy: number;
   } | null>(null);
-  useEffect(() => {
-    let alive = true;
-    void loadShapes().then((s) => alive && setShapes(s));
-    return () => {
-      alive = false;
-    };
-  }, []);
   const projection = useMemo(
     () =>
       geoNaturalEarth1().fitExtent(
@@ -112,6 +106,7 @@ export function PinMap({
     );
   };
 
+  if (retry) return <MapRetry retry={retry} />;
   return (
     <>
       <div className={styles.mapBox}>

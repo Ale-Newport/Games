@@ -3,9 +3,11 @@
  * Drag (mouse or touch) to rotate, buttons or the wheel to zoom; it turns to face the latest
  * guess. Countries are filled by a colour function; the rest stay pale.
  */
+import { useShapes } from '../shared/world/useShapes';
+import { MapRetry } from '../shared/world/MapRetry';
 import { geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
 import { useEffect, useRef, useState } from 'react';
-import { centroidOf, loadShapes, type Shapes } from '../shared/world/world';
+import { centroidOf } from '../shared/world/world';
 import styles from './Globe.module.css';
 
 export function Globe({
@@ -24,7 +26,7 @@ export function Globe({
   reducedMotion: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [shapes, setShapes] = useState<Shapes | null>(null);
+  const { shapes, retry } = useShapes();
   const rotation = useRef<[number, number]>([-10, -20]);
   const moving = useRef(false);
   const [scale, setScale] = useState(1);
@@ -32,14 +34,6 @@ export function Globe({
     null,
   );
   const [tick, setTick] = useState(0);
-
-  useEffect(() => {
-    let alive = true;
-    void loadShapes().then((s) => alive && setShapes(s));
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   // Draw only while approaching a new guess. A manual adjustment cancels
   // automatic motion, including a frame queued before the key or pointer.
@@ -173,6 +167,7 @@ export function Globe({
     setTick((n) => n + 1);
   };
 
+  if (retry) return <MapRetry retry={retry} />;
   return (
     <div className={styles.box}>
       <canvas

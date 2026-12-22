@@ -68,3 +68,30 @@ test('rotated practice fits the silhouette, survives reload and shares only the 
   await el('resume-1').click();
   await expect(outline).toHaveAttribute('data-angle', '0');
 });
+
+test('a failed outline can be retried without losing the country or typed guess', async ({
+  page,
+  isMobile,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  let requests = 0;
+  await page.route(/world-50m[^/]*\.json/, (route) => {
+    requests++;
+    return requests === 1 ? route.fulfill({ status: 503, body: 'Unavailable' }) : route.continue();
+  });
+  await freshStart(page, '/game/country-shape?deal=9', isMobile ? 'es' : 'en');
+  await page.getByTestId('cs-random').click();
+  const retry = page.getByTestId('map-retry');
+  await expect(retry).toHaveText(isMobile ? 'Reintentar' : 'Try again');
+  const input = page.getByTestId('cs-input');
+  await input.fill('Jap');
+  await retry.click();
+  await expect(page.getByTestId('silhouette')).toHaveAttribute('data-ready', 'true', {
+    timeout: 15000,
+  });
+  await expect(input).toHaveValue('Jap');
+  await expect(retry).toHaveCount(0);
+  expect(requests).toBe(2);
+  expect(errors).toEqual([]);
+});
