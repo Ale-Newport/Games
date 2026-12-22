@@ -275,6 +275,33 @@ Checks ran locally on 22 December 2026. Browser counts below refer to overlappin
 - The final targeted run on the Code Words build passed 1,406 tests in 147 files. It covered all 47 titles, the shared game utilities, platform tests and the Renju rule file. This selection includes both earlier failures. The production build passed TypeScript and guide validation for 420 pages and 265 launch targets per language. The warning about chunks over 600 kB remains.
 - All 26 production Chromium checks after the Code Words fix passed with retries disabled. This run covered the catalogue selector, Code Words, Year Guess and both photo inventories. Repository lint passed with zero warnings. The repository formatting check passed and subsequent edits were checked separately. No release, live analytics collection, public posts or deployment were attempted.
 
+## Tenth pass after cb925e3
+
+These runs overlap. Counts are per command. Do not add them together as unique tests. Browser profiles run locally against a built copy. The Pixel 7 and iPhone 13 profiles emulate mobile browsers.
+
+### Content and compatibility
+
+- Price Check passed 64 unit tests after adding the two camera rounds and 80 after the eight historical notes. Each deal was exercised in English and Spanish. The initial browser batches passed 8 camera and launch checks and 56 Price Check, archive and simultaneous-tab scenarios.
+- Size Sense, Scale Shift and related measurements passed 84 unit tests in seven files and 60 Chromium checks. The [comparison fixture](../src/games/scale-shift/tests/measurements.test.ts) tests both models per record. These checks cover arithmetic and display. They cannot establish that the historical quantity was measured correctly.
+- Word Groups passed 31 unit tests and 26 focused Chromium checks. Seven groups duplicated earlier solutions during drafting. They were replaced before commit. Theme Strands passed 28 unit tests after regeneration, then 29 with the regression for dictionary reuse. The combined word, picker and archive browser batch passed 58 checks.
+- For both board games I loaded the engine and puzzle arrays from `git show cb925e3` in temporary modules against the same RNG. All 88 original Word Groups and 64 original Theme Strands records compared equal, including the letter grids and paths. Comparing daily IDs on each of days 0 through 1095 in both languages gave 4,384 matches. The new 2029 cycles were checked separately.
+- Eight fresh-board and keyboard checks passed. The first run of the four new guide captures expected a lock control on the initial Order of Magnitude attempt and treated the Price Check input panel as a revealed answer. After targeting the actual submit button and solution fields, all eight captures passed. I reviewed those eight images. The combined guide, fresh-board and picker batch passed 58 Chromium checks.
+
+### Party and cross-browser findings
+
+- The human-only Caption Battle scenarios passed 25 unit and six browser checks. The ballot changes passed 27 unit and six browser checks. The longer bot rotation passed 28 unit checks including mixed-size draws across three cycles. A sole player still needs bots. Tests simulate the people taking turns.
+- The initial Firefox and mobile WebKit sample passed 21 of 24. WebKit scrolling changed the viewport during two picker checks. Comparing both cells in one layout snapshot now verifies direction and focus without depending on scroll position. In the third case the Spanish Caption Battle table extended to 431 px on a 390 px viewport. I reproduced it at 320 px too. The fix allows the fieldset and name inputs to shrink and wraps the choices. All 24 picker and Caption Battle cases passed across desktop Chromium, mobile Chromium, Firefox and mobile WebKit after correction. The width check covers 320, 390 and 540 px.
+- A separate 16-case batch passed the narrow lobby and timer checks in those four profiles. Each timer test reloads the setting, waits behind the handoff, hides the draft, advances the clock, resumes, then checks automatic or manual submission. The 75-second and 120-second turns expire. Untimed turns wait for manual submission.
+- A broader Chromium batch passed 137 of 138. In the mobile camera test the trace showed the result list growing under the pointer. The control for the next set moved between frames. The fix puts actions above the itemised list and gives the names and amounts explicit font sizes. The camera test now checks all six rows and the position of the next action before advancing.
+- After that fix, the complete Caption Battle and Price Check pair passed 50 Chromium checks, with no retries. The twelve-item camera sequence also passed three repeated runs each in Firefox and emulated mobile WebKit. Each run checked scores, package labels, links, input reset and the location of the next-set button.
+- The [Pages prefix test](../tests/e2e/pages-prefix.spec.ts) passed in all four profiles. Its first harness tried to fetch the complete asset graph through a second client and hit local preview connection resets. The test now serves files from the exact `dist` inventory under `/Games/`, records missing and off-prefix requests and checks guide image decode, launch and a refreshed camera invitation. This is a local path test. A deployed Pages preview is still outstanding.
+
+### Repository checks
+
+The first full Vitest run passed 5,670 tests in 656 files, clearing the prior Code Words and Renju follow-ups. A later run overlapped the ballot edits and combined tests for the new ballot with the earlier engine. It failed two tests in Caption Battle. Both passed in a fresh process. The full rerun passed 5,694 tests in 659 files. After the final turn-clock and result layout edits the six affected game directories and shared daily and party code passed 293 tests in 32 files. Some jsdom tests still warn about unavailable canvas contexts.
+
+Nine roadmap cases passed. Semantic checks found 332 English and 317 Spanish rank secrets, 2,988 and 2,853 hints, and 292 and 228 warmth secrets. ESLint passed and a focused rerun covered later game and browser edits. The production build checked 420 guide pages and 265 game targets per language. Vite still warns about chunks larger than 600 kB.
+
 ## Open verification work
 
 A full browser rerun on the latest revision, exhaustive accessibility and localisation coverage, long-session memory and render budgets, physical devices, VoiceOver, Safari, Firefox, native OS share delivery, concurrent edits beyond the tested cases and deployed Pages behaviour remain unverified. Local counters were tested with synthetic actions. They provide no public traffic or conversion figures.

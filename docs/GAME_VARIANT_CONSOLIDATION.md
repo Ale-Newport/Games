@@ -17,3 +17,7 @@ The [catalogue launch test](../tests/e2e/catalogue.spec.ts) also opens all 265 g
 ## Selector order and filter announcements
 
 In the ninth pass the combined filter test found that sorting by name showed Crowd Answer Climb on the Survey Trivia card while opening the card put Rare Answer Dive first. The selector now uses the filtered library order for matches. It appends nonmatching members in their original family order. The language, search, category, sort and player filters are exercised together in [the family browser tests](../tests/e2e/family-catalogue.spec.ts), including recent order after a reload and keyboard focus on return. The live result count now uses singular labels for one card and the play mode group has its own accessible name. Screen reader testing with players remains open.
+
+## Tenth-pass catalogue decisions
+
+The camera pairs are sets within Price Check. Word Groups and Theme Strands add boards within their existing pickers. A human-only Caption Battle is a table setting within the same game. Each addition keeps its existing game ID and guide, with no change to the 33 selector groups or to saved favourites. The [practice guide checks](../tests/e2e/guide-previews.spec.ts) verify direct launch from the illustrated pages.

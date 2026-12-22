@@ -183,3 +183,21 @@ The 2027 calendar simulation found a category selection bias in Price Check and 
 ### Code Words vocabulary
 
 The generated cards and the dictionary of clues differ. English pants and snowman and Spanish arcoíris, pantalones and tijeras failed an exact dictionary lookup. The hidden-card message now has priority for a matching label. Spanish semantic lookup already folds accents and tries singular forms. For the two English gaps both bots now use the mean association with a pair of related words. See the [clue rules and examples](../src/games/code-words/README.md#board-and-dictionary-coverage). Check how players interpret the resulting clues, particularly when several clothing or winter cards appear together.
+
+## Tenth pass after cb925e3
+
+### Measurement and configuration review
+
+The [height ledger](GAME_CONTENT_EXPANSION.md#landmark-height-comparisons) distinguishes measurements to an antenna, an observation deck or the top of a structure. Size Sense describes the intended target before the estimate. Scale Shift shows a second calculation only when the comparison gives a different number. Neither game changes the archived target. Review the [Empire State Building](https://www.esbnyc.com/about/facts-figures) and [The Shard](https://www.the-shard.com/about/) examples with players to see whether they understand which figure is scored.
+
+Price Check needed to distinguish a camera body from a lens kit and a discounted activation price from a general offer. The [new sources](GAME_CONTENT_EXPANSION.md#camera-pairs-and-us-price-history) support 12 camera configurations and eight separate archive explanations. The [Canon announcement](https://www.usa.canon.com/newsroom/2023/20230207-camera) gives two estimates in 2023. It cannot establish the configuration behind the later 2025 record. Keep the historical notes visible and preserve the original score.
+
+### Board selection and search
+
+The board pickers required players to scan dozens of entries for fresh puzzles. Both now show one shortcut that considers language, results, active and paused play and the local date. Word Groups validation caught seven repeated sets during authoring. They were replaced before commit. Theme Strands cached other boards’ answers in its dictionary search. With an empty dictionary, searching Desserts before Orchestra wrongly returned TART on Orchestra. The [new regression](../src/games/theme-strands/tests/search.test.ts) tests both an empty dictionary and one that accepts TART. Rules still check words on submission. This was an enumeration defect, not evidence that a player received invalid hint credit.
+
+### Caption Battle
+
+Every table previously included at least two bots. A voter could infer authors from the seating order. Unrated cards showed no stars even though submission awarded three. The new local option uses two to four human seats, and the first seat controls profile credit. Voters see a shuffled ballot with the existing three-star default selected. The voting order stays fixed as stars change. The new line rotation retains indices only. The table still depends on participants keeping their turns private. A shuffle cannot hide writing style or the only possible author at a two-person table. Test comprehension of the three-star default, rating bias and joke quality with actual groups in both languages.
+
+The [Make it Meme help centre](https://makeitmeme.com/help/) describes a same-template option, configurable caption time and private online lobbies. Caption Battle uses original illustrations, one shared device, individual star ratings and an optional bot table. The timing comparison prompted a review of the fixed 75-second deadline. There is no network lobby, buddy mechanic or public chat. The table now offers 75 seconds, 120 seconds or no limit per player. Direct play with independent groups remains unverified.

@@ -122,6 +122,6 @@ Endless uses difficulty and topic. Store the estimate in metres so a unit change
 
 ### Landmark measurements
 
-[landmarks.ts](landmarks.ts) clarifies nine targets and references in English and Spanish. The ruler and scope identify the measurement before a guess. The reveal includes institutional sources and explains conflicts with the original height. The score still uses the stored metres. Preserve the snapshot and version future changes to avoid breaking saves, daily scores and comparison links. See the [US monument checks](../../../docs/GAME_CONTENT_EXPANSION.md#two-us-monuments) and the [source ledger](../../../docs/GAME_CONTENT_EXPANSION.md#seven-size-sense-landmarks).
+[landmarks.ts](landmarks.ts) clarifies 20 targets and references in English and Spanish. The ruler and scope identify the measurement before a guess. The reveal includes institutional sources and explains conflicts with the original height. The score still uses the stored metres. Preserve the snapshot and version future changes to avoid breaking saves, daily scores and comparison links. See the [US monument checks](../../../docs/GAME_CONTENT_EXPANSION.md#two-us-monuments) and the [source ledger](../../../docs/GAME_CONTENT_EXPANSION.md#seven-size-sense-landmarks).
 
 The 2026 calendar uses pack 1. Pack 2 excludes Altamira from 2027. Pack 3 starts on 1 January 2028 and excludes four additional disputed heights for both targets and references. Endless rounds apply the latest filter. Existing rounds still use their original object IDs.

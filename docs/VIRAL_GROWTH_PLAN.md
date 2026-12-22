@@ -117,18 +117,22 @@ Include v4 survey invitations in private compatibility checks. Use both language
 
 ## Bilingual practice previews
 
-Sixteen [local captures](media/practice/) show clean practice boards. Flag Reveal shows one deliberate miss to illustrate a clue. None displays a solution, real player history or a private profile. Each guide has a localized tip, expandable screenshot and link to view the full image. The same file appears in structured data and social metadata. External platforms can crop it or retain older copies. No public preview or distribution has been tested.
+Twenty-four [local captures](media/practice/) show clean practice boards. Flag Reveal shows one deliberate miss to illustrate a clue. None displays a solution, real player history or a private profile. Each guide has a localized tip, expandable screenshot and link to view the full image. The same file appears in structured data and social metadata. External platforms can crop it or retain older copies. No public preview or distribution has been tested.
 
-| Guide         | English desktop                                | Spanish phone layout                           |
-| ------------- | ---------------------------------------------- | ---------------------------------------------- |
-| Year Guess    | [English](media/practice/year-guess-en.png)    | [Español](media/practice/year-guess-es.png)    |
-| Size Sense    | [English](media/practice/size-sense-en.png)    | [Español](media/practice/size-sense-es.png)    |
-| Clue Ladder   | [English](media/practice/clue-ladder-en.png)   | [Español](media/practice/clue-ladder-es.png)   |
-| Fact Match    | [English](media/practice/fact-match-en.png)    | [Español](media/practice/fact-match-es.png)    |
-| Word Groups   | [English](media/practice/word-groups-en.png)   | [Español](media/practice/word-groups-es.png)   |
-| Theme Strands | [English](media/practice/theme-strands-en.png) | [Español](media/practice/theme-strands-es.png) |
-| Country Shape | [English](media/practice/country-shape-en.png) | [Español](media/practice/country-shape-es.png) |
-| Flag Reveal   | [English](media/practice/flag-reveal-en.png)   | [Español](media/practice/flag-reveal-es.png)   |
+| Guide              | English desktop                                     | Spanish phone layout                                |
+| ------------------ | --------------------------------------------------- | --------------------------------------------------- |
+| Year Guess         | [English](media/practice/year-guess-en.png)         | [Español](media/practice/year-guess-es.png)         |
+| Size Sense         | [English](media/practice/size-sense-en.png)         | [Español](media/practice/size-sense-es.png)         |
+| Clue Ladder        | [English](media/practice/clue-ladder-en.png)        | [Español](media/practice/clue-ladder-es.png)        |
+| Fact Match         | [English](media/practice/fact-match-en.png)         | [Español](media/practice/fact-match-es.png)         |
+| Word Groups        | [English](media/practice/word-groups-en.png)        | [Español](media/practice/word-groups-es.png)        |
+| Theme Strands      | [English](media/practice/theme-strands-en.png)      | [Español](media/practice/theme-strands-es.png)      |
+| Country Shape      | [English](media/practice/country-shape-en.png)      | [Español](media/practice/country-shape-es.png)      |
+| Price Check        | [English](media/practice/price-check-en.png)        | [Español](media/practice/price-check-es.png)        |
+| Rough Guess        | [English](media/practice/rough-guess-en.png)        | [Español](media/practice/rough-guess-es.png)        |
+| Order of Magnitude | [English](media/practice/order-of-magnitude-en.png) | [Español](media/practice/order-of-magnitude-es.png) |
+| Plot the Point     | [English](media/practice/plot-the-point-en.png)     | [Español](media/practice/plot-the-point-es.png)     |
+| Flag Reveal        | [English](media/practice/flag-reveal-en.png)        | [Español](media/practice/flag-reveal-es.png)        |
 
 To refresh, build first and run `CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/practice-previews.spec.ts --workers=2 --retries=0`. Review the PNGs in the test result folders for legibility and spoilers before replacing the corresponding files here. Rebuild to copy them to the individual guide folders and check their bytes and metadata. Run `tests/e2e/guide-previews.spec.ts` on that build for keyboard disclosure and play links.
 
@@ -139,3 +143,10 @@ To refresh, build first and run `CI=1 E2E_PORT=4218 node_modules/.bin/playwright
 - Try both models in Scale Shift with the same three indices. Compare `?trio=v1-896-3385-4803` and `?trio=v2-896-3385-4803`. Open the measurement comparison after the first lock to see how much the result changes.
 
 These are private testing suggestions. Neither the screenshots nor the handoff links demonstrate referrals, retention or public traffic.
+
+## Tenth-pass practice and invitations
+
+- Open `#/game/price-check?launch=c1-37-0` for six camera bodies. Continue to the matching kit round or send `#/game/price-check?launch=c1-37-1` to play that half independently. The [announcement ledger](GAME_CONTENT_EXPANSION.md#camera-pairs-and-us-price-history) explains what changes. Keep prices out of invitations.
+- The [Word Groups](../src/games/word-groups/README.md) and [Theme Strands](../src/games/theme-strands/README.md) guides lead to the same games. From the game menu, open the latest unplayed board or choose a specific board. Try `#/game/word-groups?board=es-56` and `#/game/theme-strands?board=en-42` to check a shared puzzle. Shared play leaves personal drafts and results alone.
+- For Caption Battle, choose two to four people on one device and select No bots. Share only the built-in aggregate recap. No written captions, names, photos or ballots are needed. Do not promise anonymity at a two-person table, where each player can identify the other caption.
+- Four more guides now have bilingual practice images and tips. These pages have local navigation tests. We have no measurements of search ranking, click-through or return visits from this change. Nothing was posted or distributed.
