@@ -3,6 +3,13 @@ import type { Dictionary, Locale } from '../../core/i18n';
 export const STRINGS: Record<Locale, Dictionary> = {
   en: {
     title: 'When & Where',
+    route: 'Route',
+    classic: 'Classic · five random scenes',
+    tour: 'World Tour · leg {n} of {m}',
+    tourHint:
+      'Start at leg one to visit all 100 scenes without repeats. Each leg has its own score. Copy the challenge to replay this leg.',
+    continueTour: 'Next leg',
+    tourEnd: 'Final leg complete',
     intro:
       'Five illustrated street scenes from around the world and across 175 years. Look around, then pin the place on the map and pick the year.',
     timer: 'Time per round',
@@ -40,6 +47,13 @@ export const STRINGS: Record<Locale, Dictionary> = {
   },
   es: {
     title: 'Cuándo y dónde',
+    route: 'Ruta',
+    classic: 'Clásico · cinco escenas al azar',
+    tour: 'Vuelta al mundo · etapa {n} de {m}',
+    tourHint:
+      'Empieza por la primera etapa para ver las 100 escenas sin repetir. Cada etapa se puntúa por separado. Copia el reto para repetir esta etapa.',
+    continueTour: 'Siguiente etapa',
+    tourEnd: 'Última etapa completada',
     intro:
       'Cinco escenas callejeras ilustradas de todo el mundo y de 175 años de historia. Mira a tu alrededor, marca el lugar en el mapa y elige el año.',
     timer: 'Tiempo por ronda',

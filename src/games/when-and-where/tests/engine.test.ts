@@ -10,22 +10,55 @@ import {
   ROUNDS,
   submit,
   total,
+  tourLeg,
+  TOUR_LEGS,
   yearScore,
 } from '../engine';
 import { eraOf } from '../era';
-import { SCENES, YEAR_MAX, YEAR_MIN } from '../scenes';
+import { SCENES, TOUR_SCENES, YEAR_MAX, YEAR_MIN } from '../scenes';
 
 describe('When & Where scenes', () => {
   it('every scene is in range, with signs, and unique', () => {
-    expect(new Set(SCENES.map((s) => s.id)).size).toBe(SCENES.length);
-    expect(SCENES.length).toBeGreaterThanOrEqual(30);
-    for (const s of SCENES) {
+    expect(new Set(TOUR_SCENES.map((s) => s.id)).size).toBe(100);
+    expect(SCENES).toHaveLength(94);
+    for (const s of TOUR_SCENES) {
       expect(s.year).toBeGreaterThanOrEqual(YEAR_MIN);
       expect(s.year).toBeLessThanOrEqual(YEAR_MAX);
       expect(Math.abs(s.lat)).toBeLessThan(90);
       expect(Math.abs(s.lon)).toBeLessThanOrEqual(180);
       expect(s.signs.length).toBeGreaterThan(0);
     }
+  });
+
+  it('mixes five eras without repeating any of the 100 stops and preserves classic links', () => {
+    expect(newPlay(3, 0).scenes).toEqual([
+      'moshi-2010',
+      'sanfrancisco-1910',
+      'manila-1975',
+      'berlin-1989',
+      'zanzibar-1998',
+    ]);
+    expect(tourLeg(3, 0, 1).scenes).toEqual([
+      'mexico-1968',
+      'santiago-2022',
+      'toronto-1977',
+      'dawson-1898',
+      'capetown-1999',
+    ]);
+    const ordered = [...TOUR_SCENES].sort((a, b) => a.year - b.year).map((s) => s.id);
+    for (let seed = 1; seed <= 50; seed++) {
+      const stops = new Set<string>();
+      for (let leg = 1; leg <= TOUR_LEGS; leg++) {
+        const trip = tourLeg(seed, 60, leg);
+        expect(tourLeg(seed, 0, leg).scenes).toEqual(trip.scenes);
+        expect(new Set(trip.scenes.map((s) => Math.floor(ordered.indexOf(s) / 20))).size).toEqual(
+          5,
+        );
+        for (const id of trip.scenes) stops.add(id);
+      }
+      expect(stops).toEqual(new Set(ordered));
+    }
+    for (const n of [0, 21, 1.2, NaN]) expect(() => tourLeg(2, 0, n)).toThrow(RangeError);
   });
 
   it('eras follow the year', () => {

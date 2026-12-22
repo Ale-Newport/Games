@@ -6,7 +6,7 @@ painted procedurally in the browser from a list of clues, so there are no image 
 
 | File            | Role                                                                                   |
 | --------------- | -------------------------------------------------------------------------------------- |
-| `scenes.ts`     | 94 scenes: place, year, flag, style, landmark, terrain, climate, script, signs, extras |
+| `scenes.ts`     | 100 scenes: place, year, flag, style, landmark, terrain, climate, script, signs, extras |
 | `era.ts`        | Era cues derived from the year: vehicles, lamps, clothes, antennas, dishes, phones     |
 | `painter.ts`    | Paints a 3,600 × 640 panorama from a scene (sky to traffic)                            |
 | `Panorama.tsx`  | The draggable 360° view                                                                |
@@ -64,7 +64,7 @@ and drag to pan; the year slider and ± buttons.
 ### Simplifications
 
 Illustrations instead of photographs, so scenes are recognisable by their clues rather than
-exact streets; 94 scenes (the deck repeats across games). A flag is shown only when the
+exact streets; 94 classic scenes and six additions for World Tour. A flag is shown only when the
 country's present flag had been adopted by that year (older flags are not drawn).
 
 ### Achievements
@@ -81,3 +81,12 @@ before it was built, every scene painted with finite coordinates), `tests/ui.tes
 ### Placing pins
 
 Tab to the map and press an arrow to place a pin or move it a degree. Shift moves ten degrees. Zoom in for steps of a tenth of a degree. Home returns to the equator and prime meridian. The readout follows the active language, with O for oeste. Pin placement ignores cancelled or unpaired pointers and off-globe corners. Each reveal and subsequent round starts at the whole-world view.
+
+
+## World Tour
+
+Start at leg one and use Next leg on the results screen to visit all 100 scenes without repeating a scene. Each leg mixes five time periods. After the last leg, return to the menu for another tour. Copy a challenge to keep the current leg, seed and clock. A link resumes at the beginning of that leg. Scores apply to each five-scene leg and the tour does not save partial guesses.
+
+The six new scenes are original illustrations of imagined streets. The dates set the era of the visual clues. They do not refer to documented photographs. City coordinates rounded to hundredths of a degree come from GeoNames (CC BY 4.0), [Vienna](https://www.geonames.org/2761369), [Dublin](https://www.geonames.org/2964574/dublin.html), [Copenhagen](https://www.geonames.org/2618424/copenhagen.html), [Helsinki](https://www.geonames.org/658225/helsinki.html), [Santiago](https://www.geonames.org/3871336), [Kigali](https://www.geonames.org/202061/kigali.html). See [GeoNames attribution](https://www.geonames.org/about.html).
+
+Keep both the classic 94-scene order and the 100-scene v1 tour order fixed. A new series needs another route version. The original AI deals still draw from the classic list.

@@ -5,7 +5,7 @@
  * running out of time scores what was entered (nothing for a missing pin).
  */
 import { Rng } from '../../core/game-engine/random';
-import { BY_SCENE, SCENES, YEAR_MAX, YEAR_MIN } from './scenes';
+import { BY_SCENE, SCENES, TOUR_SCENES, YEAR_MAX, YEAR_MIN } from './scenes';
 
 export const ROUNDS = 5;
 export const MAX_PART = 5000;
@@ -35,6 +35,22 @@ export interface Play {
 export function newPlay(seed: number, limit: number): Play {
   const scenes = new Rng(seed >>> 0).shuffle(SCENES.map((s) => s.id)).slice(0, ROUNDS);
   return { seed, scenes, results: [], limit };
+}
+
+export const TOUR_LEGS = 20;
+export const tourOptions = Array.from({ length: TOUR_LEGS }, (_, i) => 'v1-' + (i + 1));
+// Five chronological groups, shuffled independently. Each leg takes one item
+// from each group. Shuffle the leg too so order never gives away the era.
+const chronological = [...TOUR_SCENES].sort((a, b) => a.year - b.year).map((s) => s.id);
+export function tourLeg(seed: number, limit: number, leg: number): Play {
+  if (!Number.isInteger(leg) || leg < 1 || leg > TOUR_LEGS)
+    throw new RangeError('Invalid tour leg');
+  const rng = new Rng(seed >>> 0);
+  const five = Array.from(
+    { length: ROUNDS },
+    (_, i) => rng.shuffle(chronological.slice(i * TOUR_LEGS, (i + 1) * TOUR_LEGS))[leg - 1]!,
+  );
+  return { seed, limit, scenes: rng.shuffle(five), results: [] };
 }
 
 export const currentScene = (p: Play) =>

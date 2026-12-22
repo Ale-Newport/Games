@@ -183,3 +183,15 @@
   gap: 12px;
   text-align: center;
 }
+
+.route {
+  display: grid;
+  gap: 6px;
+  max-width: 100%;
+}
+.route select {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+}

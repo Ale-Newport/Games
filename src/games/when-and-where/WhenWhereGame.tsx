@@ -13,6 +13,9 @@ import {
   ROUNDS,
   submit,
   total,
+  tourLeg,
+  tourOptions,
+  TOUR_LEGS,
   type Play,
 } from './engine';
 import { STRINGS } from './i18n';
@@ -36,7 +39,15 @@ export function WhenWhereGame({ services }: GameProps) {
   const { locale } = services;
   const t = useMemo(() => createTranslator(STRINGS, locale), [locale]);
   const choices = [{ id: 'seconds', values: ['0', '60', '120'], initial: '120' }];
-  const { seedFor, invite } = useChallenge('when-and-where', services, choices);
+  const tourChoice = { id: 'tour', values: ['classic', ...tourOptions], initial: 'classic' };
+  const [leg, setLeg] = useState(
+    () => tourOptions.indexOf(readOptions([tourChoice], services.launchParams).tour!) + 1,
+  );
+  const { seedFor, invite } = useChallenge(
+    'when-and-where',
+    services,
+    leg ? [...choices, tourChoice] : choices,
+  );
   const [limit, setLimit] = useState(() =>
     Number(readOptions(choices, services.launchParams).seconds),
   );
@@ -102,9 +113,11 @@ export function WhenWhereGame({ services }: GameProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paused, play, revealed, left]);
 
-  const start = () => {
-    const seed = seedFor();
-    setPlay(newPlay(seed, limit));
+  const settings = { seconds: String(limit), tour: tourOptions[leg - 1] ?? 'classic' };
+  const label = (n: number) => t('tour', { n, m: TOUR_LEGS });
+  const start = (seed: number, stage: number) => {
+    setLeg(stage);
+    setPlay(stage ? tourLeg(seed, limit, stage) : newPlay(seed, limit));
     setPin(null);
     setYear(1950);
     setRevealed(false);
@@ -124,6 +137,22 @@ export function WhenWhereGame({ services }: GameProps) {
       <div className={styles.menu} data-testid="ww-menu">
         <h2>{t('title')}</h2>
         <p>{t('intro')}</p>
+        <label className={styles.route}>
+          {t('route')}
+          <select
+            value={leg}
+            onChange={(e) => setLeg(Number(e.target.value))}
+            data-testid="ww-route"
+          >
+            <option value={0}>{t('classic')}</option>
+            {tourOptions.map((id, i) => (
+              <option key={id} value={i + 1}>
+                {label(i + 1)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {leg > 0 && <p>{t('tourHint')}</p>}
         <fieldset>
           <legend>{t('timer')}</legend>
           {[0, 60, 120].map((s) => (
@@ -139,9 +168,14 @@ export function WhenWhereGame({ services }: GameProps) {
             </button>
           ))}
         </fieldset>
-        {invite({ seconds: String(limit) })}
+        {invite(settings)}
         {best !== undefined && <p className="muted">{t('best', { n: nf.format(best) })}</p>}
-        <button type="button" className="btn btn-primary" onClick={start} data-testid="ww-start">
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => start(seedFor(), leg)}
+          data-testid="ww-start"
+        >
           {t('start')}
         </button>
       </div>
@@ -150,15 +184,13 @@ export function WhenWhereGame({ services }: GameProps) {
   if (finished(play) && !revealed)
     return (
       <div className={styles.wrap} data-testid="ww-summary">
-        {invite(
-          { seconds: String(limit) },
-          {
-            seed: play.seed,
-            score:
-              t('title') + ' · ' + nf.format(total(play)) + '/' + nf.format(ROUNDS * MAX_PART * 2),
-          },
-        )}
+        {invite(settings, {
+          seed: play.seed,
+          score:
+            t('title') + ' · ' + nf.format(total(play)) + '/' + nf.format(ROUNDS * MAX_PART * 2),
+        })}
         <h2>{t('total', { n: nf.format(total(play)), m: nf.format(ROUNDS * 2 * MAX_PART) })}</h2>
+        {leg > 0 && <p>{label(leg)}</p>}
         <table className={styles.table}>
           <thead>
             <tr>
@@ -187,6 +219,19 @@ export function WhenWhereGame({ services }: GameProps) {
             })}
           </tbody>
         </table>
+        {leg > 0 &&
+          (leg < TOUR_LEGS ? (
+            <button
+              className="btn btn-primary"
+              type="button"
+              data-testid="ww-continue"
+              onClick={() => start(play.seed, leg + 1)}
+            >
+              {t('continueTour')}
+            </button>
+          ) : (
+            <strong>{t('tourEnd')}</strong>
+          ))}
         <button
           type="button"
           className="btn btn-primary"
@@ -208,6 +253,7 @@ export function WhenWhereGame({ services }: GameProps) {
     <div className={styles.wrap} data-testid="ww-play">
       {control}
       <div className={styles.bar}>
+        {leg > 0 && <span data-testid="ww-leg">{label(leg)}</span>}
         <span>{t('round', { n: roundNo, m: ROUNDS })}</span>
         <span data-testid="ww-total">{t('score', { n: nf.format(total(play)) })}</span>
         {play.limit > 0 && !revealed && (
