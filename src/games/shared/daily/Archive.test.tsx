@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { GameProps } from '../../../core/game-engine/types';
 import { createTestServices } from '../../../core/game-engine/test-services';
@@ -55,4 +55,55 @@ it.each<Record<string, string>>([
   expect(screen.getByRole('alert')).toBeTruthy();
   expect(screen.queryByTestId('number')).toBeNull();
   expect(screen.getByText('Back to today').getAttribute('href')).toBe('#/game/year-guess');
+});
+
+it('never confirms a different date when a delayed copy finishes', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2027, 0, 1, 12));
+  let finish!: () => void;
+  const writeText = vi.fn(
+    () =>
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
+  try {
+    const { services } = createTestServices({ launchParams: { deal: 'private' } });
+    render(<DatedGame id="year-guess" Game={Day} services={services} />);
+    const date = screen.getByLabelText('Challenge date');
+    fireEvent.change(date, { target: { value: '2026-02-02' } });
+    fireEvent.click(screen.getByText('Copy challenge link'));
+    expect(writeText).toHaveBeenCalledWith(
+      location.origin + location.pathname + '#/game/year-guess?challengeDate=2026-02-02&pack=1',
+    );
+    fireEvent.change(date, { target: { value: '2026-02-03' } });
+    await act(async () => finish());
+    expect(screen.queryByText('Link copied')).toBeNull();
+    fireEvent.change(date, { target: { value: '' } });
+    expect(screen.queryByText('Copy challenge link')).toBeNull();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it('preserves the vocabulary and offers a selectable URL when clipboard access fails', async () => {
+  const { services } = createTestServices({
+    locale: 'es',
+    launchParams: { challengeDate: '2026-04-04', wordLang: 'en' },
+  });
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2027, 0, 1, 12));
+  function Menu() {
+    return <ArchivePicker lang="en" />;
+  }
+  render(<DatedGame id="word-rank" Game={Menu} services={services} />);
+  fireEvent.click(screen.getByText('Copiar enlace del reto'));
+  const box = await screen.findByLabelText<HTMLInputElement>('Enlace del reto');
+  expect(box.value).toBe(
+    location.origin +
+      location.pathname +
+      '#/game/word-rank?challengeDate=2026-04-03&pack=1&wordLang=en',
+  );
+  expect(box.readOnly).toBe(true);
 });

@@ -23,6 +23,12 @@
   min-width: 0;
   max-width: 100%;
 }
+.picker input[readonly] {
+  flex: 1 0 100%;
+}
+.picker [role='status']:empty {
+  position: absolute;
+}
 .banner {
   padding: 12px 16px;
   justify-content: center;

@@ -2,7 +2,8 @@ import { useLocalDay } from './useLocalDay';
 import { createContext, useContext, useMemo, useState, type ComponentType } from 'react';
 import { CalendarDays } from 'lucide-react';
 import type { GameProps } from '../../../core/game-engine/types';
-import { href, navigate } from '../../../app/router';
+import { gameLink, href, navigate } from '../../../app/router';
+import { count } from '../../../app/activity';
 import { dailyRecord, dateOf, localDay, readDate, practiceServices } from './calendar';
 import { challengeParams, packFor } from './packs';
 import styles from './Archive.module.css';
@@ -85,6 +86,48 @@ export function DatedGame({
   );
 }
 
+// Remount per URL so a delayed clipboard response cannot label another date as copied.
+function ArchiveLink({ id, url, es }: { id: string; url: string; es: boolean }) {
+  const [status, setStatus] = useState<'pending' | 'copied' | 'manual'>();
+  async function copy() {
+    count('shareClick', id);
+    setStatus('pending');
+    try {
+      await navigator.clipboard.writeText(url);
+      count('copy', id);
+      setStatus('copied');
+    } catch {
+      setStatus('manual');
+    }
+  }
+  return (
+    <>
+      <button
+        className="btn"
+        type="button"
+        disabled={status === 'pending'}
+        onClick={() => void copy()}
+      >
+        {es ? 'Copiar enlace del reto' : 'Copy challenge link'}
+      </button>
+      <span role="status">
+        {status === 'copied' && (es ? 'Enlace copiado' : 'Link copied')}
+        {status === 'manual' && (es ? 'Selecciona y copia el enlace' : 'Select and copy the link')}
+      </span>
+      {status === 'manual' && (
+        <input
+          className="input"
+          type="text"
+          readOnly
+          aria-label={es ? 'Enlace del reto' : 'Challenge link'}
+          value={url}
+          onFocus={(event) => event.currentTarget.select()}
+        />
+      )}
+    </>
+  );
+}
+
 export function ArchivePicker({
   history,
   lang,
@@ -95,6 +138,7 @@ export function ArchivePicker({
   if (!context || context.now < 1) return null;
   const { es, now, id } = context;
   const target = readDate(date, now - 1);
+  const url = target === null ? null : gameLink(id, challengeParams(id, target, lang));
   const { streak, result } = dailyRecord(history ?? {}, now, lang);
   return (
     <>
@@ -138,6 +182,7 @@ export function ArchivePicker({
           >
             {es ? 'Abrir archivo' : 'Open archive'}
           </button>
+          {url && <ArchiveLink key={url} id={id} es={es} url={url} />}
         </div>
       </details>
     </>
