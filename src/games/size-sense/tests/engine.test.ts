@@ -250,8 +250,13 @@ it('retains the archived cave measurement only in the original calendar', () => 
   expect(current(newEndless(data, 1, 'normal', 'all', allOthers)).target).not.toBe(cave);
 });
 
-it('keeps twenty annotated landmarks on their original values and avoids numerical hints', () => {
+it('keeps twenty-five annotated landmarks on their original values and avoids numerical hints', () => {
   const values: Record<string, number> = {
+    Q29294: 442.1,
+    Q83063: 452,
+    Q18547: 632,
+    Q16318627: 300,
+    Q83101: 508,
     Q12495: 828,
     Q9188: 457.2,
     Q11245: 541.3,

@@ -11,6 +11,71 @@ interface Height {
 }
 
 export const structureHeights: Partial<Record<string, Height>> = {
+  Q29294: {
+    source: 'Skidmore, Owings & Merrill',
+    url: 'https://www.som.com/projects/willis-tower-formerly-sears-tower/',
+    value: 441.96,
+    scope: {
+      en: 'Estimate the height of the Chicago building itself, excluding rooftop antennas.',
+      es: 'Estima la altura del edificio de Chicago sin las antenas de la azotea.',
+    },
+    after: {
+      en: 'The architects give 1,450 ft, or 441.96 m. The archive uses 442.1 m.',
+      es: 'Los arquitectos indican 1450 pies, equivalentes a 441,96 m. El archivo usa 442,1 m.',
+    },
+  },
+  Q83063: {
+    source: 'PETRONAS Twin Towers',
+    url: 'https://www.petronastwintowers.com.my/the-towers/the-stories/',
+    value: 451.9,
+    scope: {
+      en: 'Estimate the height of one Kuala Lumpur tower up to its pinnacle.',
+      es: 'Calcula la altura de una de las torres de Kuala Lumpur hasta el pináculo.',
+    },
+    after: {
+      en: 'The towers reach 451.9 m each. The archive rounds this to 452 m.',
+      es: 'Cada torre mide 451,9 m. El archivo redondea esta altura a 452 m.',
+    },
+  },
+  Q18547: {
+    source: 'Gensler',
+    url: 'https://www.gensler.com/projects/shanghai-tower',
+    value: 632,
+    scope: {
+      en: 'Measure the full height of the spiralling tower in Shanghai.',
+      es: 'Estima la altura total de la torre en espiral de Shanghái.',
+    },
+    after: {
+      en: 'Gensler, the design firm, gives a height of 632 m.',
+      es: 'Gensler, el estudio de arquitectura, indica una altura de 632 m.',
+    },
+  },
+  Q16318627: {
+    source: 'Abeno Harukas',
+    url: 'https://www.abenoharukas-300.jp/en/',
+    value: 300,
+    scope: {
+      en: 'Use the full height above ground of the Osaka skyscraper.',
+      es: 'Calcula la altura total sobre el suelo del rascacielos de Osaka.',
+    },
+    after: {
+      en: 'The complex puts the top of the building at 300 m above ground.',
+      es: 'El complejo sitúa la parte superior del edificio a 300 m del suelo.',
+    },
+  },
+  Q83101: {
+    source: 'Taipei Financial Center Corporation',
+    url: 'https://ws.taipei-101.com.tw/upload/charity/20251201/ab5fc87173084e3aaa33893afc215292/ab5fc87173084e3aaa33893afc215292.pdf#page=8',
+    value: 508,
+    scope: {
+      en: 'Estimate the full height of the Taipei skyscraper, including the spire.',
+      es: 'Calcula la altura total del rascacielos de Taipéi, incluida la aguja.',
+    },
+    after: {
+      en: 'The company describes a design height of 508 m for the Taipei tower.',
+      es: 'La empresa indica una altura de diseño de 508 m para la torre de Taipéi.',
+    },
+  },
   Q12495: {
     source: 'Burj Khalifa',
     value: 828,

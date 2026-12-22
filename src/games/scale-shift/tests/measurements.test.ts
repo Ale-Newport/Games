@@ -3,6 +3,11 @@ import { bank } from '../questions';
 import { compareMeasurement } from '../measurements';
 
 const cases = [
+  ['building-height:Q29294:building-height', 442.1, 441.96],
+  ['building-height:Q83063:building-height', 452, 451.9],
+  ['building-height:Q18547:building-height', 632, 632],
+  ['building-height:Q16318627:building-height', 300, 300],
+  ['building-height:Q83101:building-height', 508, 508],
   ['body-diameter:Q308:body-diameter', 4879, 4879],
   ['building-height:Q12495:building-height', 828, 828],
   ['building-height:Q9188:building-height', 457.2, 443],
