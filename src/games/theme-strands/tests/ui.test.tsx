@@ -7,6 +7,11 @@ import { Game } from '../Game';
 
 afterEach(() => cleanup());
 
+const tap = (cell: number) => {
+  fireEvent.pointerDown(screen.getByTestId('ts-cell-' + cell), { pointerId: 1, isPrimary: true });
+  fireEvent.pointerUp(window, { pointerId: 1, isPrimary: true });
+};
+
 describe('Theme Strands UI', () => {
   it('traces theme words by tapping and finishes a puzzle', async () => {
     const { services, calls } = createTestServices();
@@ -19,9 +24,7 @@ describe('Theme Strands UI', () => {
     const words = [p.spangram, ...p.words];
     for (const w of words) {
       const path = p.paths[w]!;
-      for (const c of path) fireEvent.pointerDown(screen.getByTestId(`ts-cell-${c}`));
-      fireEvent.pointerDown(screen.getByTestId(`ts-cell-${path.at(-1)}`));
-      fireEvent.pointerUp(window);
+      for (const c of [...path, path.at(-1)!]) tap(c);
     }
     expect(screen.getByTestId('ts-result')).toBeTruthy();
     expect(calls.achievements).toEqual(
@@ -41,9 +44,7 @@ it('shares a finished foreign-language board without replacing an unfinished sav
   const p = puzzleById('es-aeropuerto');
   expect(screen.getByTestId('ts-clue').textContent).toBe(p.clue);
   for (const path of Object.values(p.paths)) {
-    for (const c of path) fireEvent.pointerDown(screen.getByTestId('ts-cell-' + c));
-    fireEvent.pointerDown(screen.getByTestId('ts-cell-' + path.at(-1)));
-    fireEvent.pointerUp(window);
+    for (const c of [...path, path.at(-1)!]) tap(c);
   }
   expect(screen.getByTestId('ts-share')).toBeTruthy();
   fireEvent.click(screen.getByTestId('ts-next'));
@@ -58,8 +59,7 @@ it('restores found words from a legacy slot after switching boards and reloading
   const { services, getSaved } = createTestServices();
   const view = render(<Game services={services} />);
   fireEvent.click(await screen.findByTestId('ts-pick-en-desserts'));
-  for (const c of [4, 3, 2, 7, 7]) fireEvent.pointerDown(screen.getByTestId('ts-cell-' + c));
-  fireEvent.pointerUp(window);
+  for (const c of [4, 3, 2, 7, 7]) tap(c);
   const { state, results } = getSaved() as { state: unknown; results: unknown };
   view.unmount();
   const old = createTestServices({}, { state, results });
@@ -78,4 +78,29 @@ it('allows native keyboard activation of the menu button', async () => {
   const menu = screen.getByTestId('ts-menu-btn');
   menu.focus();
   for (const key of ['Enter', ' ']) expect(fireEvent.keyDown(menu, { key })).toBe(true);
+});
+
+it('exposes keyboard position and rolls back an interrupted second stroke', async () => {
+  const { services } = createTestServices();
+  render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('ts-daily'));
+  const grid = screen.getByRole('grid');
+  const cell = (n: number) => screen.getByTestId('ts-cell-' + n);
+  expect(screen.getAllByRole('row')).toHaveLength(8);
+  expect(screen.getAllByRole('gridcell')).toHaveLength(48);
+  grid.focus();
+  fireEvent.keyDown(grid, { key: 'ArrowRight' });
+  fireEvent.keyDown(grid, { key: ' ' });
+  expect(grid.getAttribute('aria-activedescendant')).toBe(cell(1).id);
+  expect(cell(1).getAttribute('aria-selected')).toBe('true');
+  fireEvent.pointerDown(cell(2), { pointerId: 2, isPrimary: true });
+  fireEvent.pointerDown(cell(3), { pointerId: 3, isPrimary: false });
+  fireEvent.pointerUp(window, { pointerId: 3 });
+  expect(cell(2).getAttribute('aria-selected')).toBe('true');
+  expect(cell(3).getAttribute('aria-selected')).toBe('false');
+  fireEvent.pointerCancel(window, { pointerId: 2 });
+  expect(cell(1).getAttribute('aria-selected')).toBe('true');
+  expect(cell(2).getAttribute('aria-selected')).toBe('false');
+  tap(2);
+  expect(cell(2).getAttribute('aria-selected')).toBe('true');
 });

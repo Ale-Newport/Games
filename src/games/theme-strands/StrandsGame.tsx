@@ -111,6 +111,7 @@ export function StrandsGame({
   const stateRef = useRef<StrandsState | null>(null);
   /** Cells entered by dragging during the current press (a tap enters none). */
   const draggedRef = useRef(0);
+  const pointer = useRef<{ id: number; before: number[] } | null>(null);
   const traceRef = useLatest(trace);
 
   const setState = (s: StrandsState | null) => {
@@ -138,6 +139,7 @@ export function StrandsGame({
     setTrace([]);
     setFeedback(null);
     setCursor(0);
+    pointer.current = null;
     setDragging(false);
   };
 
@@ -198,7 +200,8 @@ export function StrandsGame({
   };
 
   const onDown = (cell: number, e: RPointerEvent) => {
-    if (mode === 'watch') return;
+    if (mode === 'watch' || e.isPrimary === false || pointer.current) return;
+    setCursor(cell);
     // Touch input captures the pointer on the first cell; release it so the drag reaches others.
     const el = e.target as Element;
     if (el.hasPointerCapture?.(e.pointerId)) el.releasePointerCapture(e.pointerId);
@@ -207,6 +210,7 @@ export function StrandsGame({
       commit(cur);
       return;
     }
+    pointer.current = { id: e.pointerId, before: cur };
     draggedRef.current = 0;
     setDragging(true);
     extend(cell);
@@ -214,14 +218,29 @@ export function StrandsGame({
 
   useEffect(() => {
     if (!dragging) return;
-    const up = () => {
+    const up = (e: PointerEvent) => {
+      if (!pointer.current || e.pointerId !== pointer.current.id) return;
+      pointer.current = null;
       setDragging(false);
       const cur = traceRef.current;
       // Releasing after a drag submits; releasing after a tap keeps building the trace.
       if (draggedRef.current > 0 && cur.length >= 2) commit(cur);
     };
+    const cancel = (e: PointerEvent | Event) => {
+      const active = pointer.current;
+      if (!active || ('pointerId' in e && e.pointerId !== active.id)) return;
+      pointer.current = null;
+      setTrace(active.before);
+      setDragging(false);
+    };
     window.addEventListener('pointerup', up);
-    return () => window.removeEventListener('pointerup', up);
+    window.addEventListener('pointercancel', cancel);
+    window.addEventListener('blur', cancel);
+    return () => {
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', cancel);
+      window.removeEventListener('blur', cancel);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dragging]);
 
@@ -476,7 +495,17 @@ export function StrandsGame({
         aria-label={t('play.grid')}
         data-dict={dict ? 'ready' : 'loading'}
         data-testid="ts-grid"
-        onPointerLeave={() => dragging && setDragging(false)}
+        tabIndex={mode !== 'watch' && !over ? 0 : undefined}
+        aria-activedescendant={mode !== 'watch' && !over ? 'ts-position-' + cursor : undefined}
+        aria-rowcount={ROWS}
+        aria-colcount={COLS}
+        aria-multiselectable="true"
+        onPointerLeave={(e) => {
+          if (pointer.current && e.pointerId === pointer.current.id) {
+            pointer.current = null;
+            setDragging(false);
+          }
+        }}
       >
         {s.found.map((w) => (
           <path
@@ -486,47 +515,56 @@ export function StrandsGame({
           />
         ))}
         {trace.length > 1 && <path d={pathD(trace)} className={styles.traceLine} />}
-        {Array.from({ length: COLS * ROWS }, (_, c) => {
-          const word = s.found.find((w) => p.paths[w]!.includes(c));
-          const state = word
-            ? word === p.spangram
-              ? 'span'
-              : 'theme'
-            : trace.includes(c)
-              ? 'trace'
-              : 'free';
-          const hintIndex = hintCells.indexOf(c);
-          return (
-            <g
-              key={c}
-              className={styles.cell}
-              data-state={state}
-              data-cursor={mode !== 'watch' && c === cursor}
-              onPointerDown={(e) => onDown(c, e)}
-              onPointerEnter={() => {
-                if (!dragging) return;
-                draggedRef.current++;
-                extend(c);
-              }}
-              role="gridcell"
-              aria-label={letterAt(p, c)}
-              data-testid={`ts-cell-${c}`}
-            >
-              <circle cx={cx(c)} cy={cy(c)} r={CELL * 0.4} />
-              {hintIndex >= 0 && !word && (
-                <circle cx={cx(c)} cy={cy(c)} r={CELL * 0.46} className={styles.hintRing} />
-              )}
-              <text x={cx(c)} y={cy(c)} dy="0.35em">
-                {letterAt(p, c)}
-              </text>
-              {hintIndex >= 0 && s.hint?.spelled && !word && (
-                <text x={cx(c) + CELL * 0.3} y={cy(c) - CELL * 0.26} className={styles.order}>
-                  {hintIndex + 1}
-                </text>
-              )}
-            </g>
-          );
-        })}
+        {Array.from({ length: ROWS }, (_, row) => (
+          <g role="row" key={row} aria-rowindex={row + 1}>
+            {Array.from({ length: COLS }, (_, col) => {
+              const c = row * COLS + col;
+              const word = s.found.find((w) => p.paths[w]!.includes(c));
+              const state = word
+                ? word === p.spangram
+                  ? 'span'
+                  : 'theme'
+                : trace.includes(c)
+                  ? 'trace'
+                  : 'free';
+              const hintIndex = hintCells.indexOf(c);
+              return (
+                <g
+                  key={c}
+                  className={styles.cell}
+                  data-state={state}
+                  data-cursor={mode !== 'watch' && c === cursor}
+                  onPointerDown={(e) => onDown(c, e)}
+                  onPointerEnter={(event) => {
+                    if (!dragging || pointer.current?.id !== event.pointerId) return;
+                    draggedRef.current++;
+                    extend(c);
+                  }}
+                  role="gridcell"
+                  id={'ts-position-' + c}
+                  aria-colindex={col + 1}
+                  aria-selected={state === 'trace'}
+                  aria-disabled={!!word || mode === 'watch' || over}
+                  aria-label={letterAt(p, c)}
+                  data-testid={`ts-cell-${c}`}
+                >
+                  <circle cx={cx(c)} cy={cy(c)} r={CELL * 0.4} />
+                  {hintIndex >= 0 && !word && (
+                    <circle cx={cx(c)} cy={cy(c)} r={CELL * 0.46} className={styles.hintRing} />
+                  )}
+                  <text x={cx(c)} y={cy(c)} dy="0.35em">
+                    {letterAt(p, c)}
+                  </text>
+                  {hintIndex >= 0 && s.hint?.spelled && !word && (
+                    <text x={cx(c) + CELL * 0.3} y={cy(c) - CELL * 0.26} className={styles.order}>
+                      {hintIndex + 1}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </g>
+        ))}
       </svg>
       {!over && (
         <div className={shared.controls}>
