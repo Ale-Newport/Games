@@ -21,14 +21,13 @@ interface Trie {
 
 const tries = new WeakMap<Set<string>, Trie>();
 
-function trieOf(words: Set<string>, extra: string[]): Trie {
+function trieOf(words: Set<string>): Trie {
   let t = tries.get(words);
   if (!t) {
     t = { end: false, next: new Map() };
     tries.set(words, t);
     for (const w of words) add(t, w);
   }
-  for (const w of extra) add(t, w);
   return t;
 }
 
@@ -48,34 +47,35 @@ function add(t: Trie, w: string) {
 /** Every legal path (4+ letters) through free cells that spells a word of the dictionary. */
 export function findPaths(s: StrandsState, dict: Set<string>, maxLen = 12): number[][] {
   const p = puzzleById(s.puzzleId);
-  const root = trieOf(dict, answers(p));
+  // Only the dictionary is shared. Adding answers to its cached trie made
+  // results depend on which puzzles were searched earlier in the session.
+  const root = trieOf(dict);
+  const local: Trie = { end: false, next: new Map() };
+  for (const w of answers(p)) add(local, w);
   const used = usedCells(s);
   const out: number[][] = [];
-  const seen = new Set<string>();
-  const rec = (path: number[], node: Trie) => {
-    if (node.end && path.length >= 4) {
-      const key = path.join(',');
-      if (!seen.has(key)) {
-        seen.add(key);
-        out.push([...path]);
-      }
-    }
+  const rec = (path: number[], node: Trie | undefined, answer: Trie | undefined) => {
+    if ((node?.end || answer?.end) && path.length >= 4) out.push([...path]);
     if (path.length >= maxLen) return;
     const last = path[path.length - 1]!;
     for (let c = 0; c < COLS * ROWS; c++) {
       if (used.has(c) || path.includes(c) || !adjacent(last, c)) continue;
-      const n = node.next.get(letterAt(p, c));
-      if (n) {
+      const letter = letterAt(p, c);
+      const n = node?.next.get(letter);
+      const a = answer?.next.get(letter);
+      if (n || a) {
         path.push(c);
-        rec(path, n);
+        rec(path, n, a);
         path.pop();
       }
     }
   };
   for (let c = 0; c < COLS * ROWS; c++) {
     if (used.has(c)) continue;
-    const n = root.next.get(letterAt(p, c));
-    if (n) rec([c], n);
+    const letter = letterAt(p, c);
+    const n = root.next.get(letter);
+    const a = local.next.get(letter);
+    if (n || a) rec([c], n, a);
   }
   return out;
 }
