@@ -5,6 +5,20 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'launch.invalid':
       'This link is invalid or uses an unsupported version. Start a new set or ask for another link.',
     'play.snapshot': 'What USD price is paired with this item in the {year} entry?',
+    'reveal.iphone12':
+      'Apple’s $799 starting price included a $30 discount for activation with AT&T or Verizon.',
+    'reveal.eos':
+      'The score uses the 2025 record. In 2023 Canon estimated $679.99 for the body or $799.99 with the RF-S 18–45 mm lens. The record leaves the configuration open.',
+    'reveal.gfx':
+      'Fujifilm announced a US price of $7,499.95 for the camera. The archive records $7,499, a difference of 95 cents.',
+    'reveal.specialOled':
+      'Nintendo’s $359.99 edition included the themed console. The game was sold separately.',
+    'reveal.controller':
+      'Sony listed the standalone DualSense at $69.99 in the US. This is the price for one controller.',
+    'reveal.seriesX': 'The 2020 US announcement pairs the $499 Xbox Series X with a 1 TB SSD.',
+    'reveal.seriesS': 'The 2020 US announcement pairs the $299 Xbox Series S with a 512 GB SSD.',
+    'reveal.switchLite':
+      'The game uses the 2019 entry. Nintendo also listed $199.99 for the blue version announced in 2021. The entry does not specify a colour.',
     'reveal.psp':
       'The record uses 2004. Sony announced this US price for the PSP Value Pack that arrived in North America in March 2005.',
     'reveal.nes':
@@ -128,6 +142,22 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'launch.invalid':
       'El enlace no es válido o usa una versión incompatible. Empieza otra serie o pide un enlace nuevo.',
     'play.snapshot': '¿Qué precio en USD figura en la ficha de {year}?',
+    'reveal.iphone12':
+      'El precio inicial de 799 USD de Apple incluía un descuento de 30 USD por activar el teléfono con AT&T o Verizon.',
+    'reveal.eos':
+      'Se puntúa con la ficha de 2025. En 2023 Canon estimó 679,99 USD por el cuerpo y 799,99 USD con el objetivo RF-S de 18–45 mm. La ficha no especifica la configuración.',
+    'reveal.gfx':
+      'Fujifilm anunció un precio de 7499,95 USD por la cámara en EE. UU. El archivo registra 7499 USD, una diferencia de 95 centavos.',
+    'reveal.specialOled':
+      'La edición de Nintendo de 359,99 USD incluía la consola decorada. El juego se vendía por separado.',
+    'reveal.controller':
+      'Sony anunció un precio de 69,99 USD en EE. UU. por un mando DualSense comprado por separado.',
+    'reveal.seriesX':
+      'El anuncio estadounidense de 2020 indica que la Xbox Series X de 499 USD llevaba una unidad SSD de 1 TB.',
+    'reveal.seriesS':
+      'El anuncio estadounidense de 2020 indica que la Xbox Series S de 299 USD llevaba una unidad SSD de 512 GB.',
+    'reveal.switchLite':
+      'Se puntúa con la ficha de 2019. Nintendo también indicó 199,99 USD para la versión azul anunciada en 2021. La ficha no indica el color.',
     'reveal.psp':
       'La ficha usa 2004. Sony anunció este precio para el PSP Value Pack, que llegó a Norteamérica en marzo de 2005.',
     'reveal.nes':

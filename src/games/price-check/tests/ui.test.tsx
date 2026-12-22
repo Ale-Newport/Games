@@ -292,3 +292,36 @@ it('keeps the illustration until the photo loads and restores it on failure', as
   expect(card.querySelector('svg[role="img"]')).toBeTruthy();
   expect(screen.queryByTestId('pc-photo')).toBeNull();
 });
+
+for (const locale of ['en', 'es'] as const) {
+  it.each([
+    ['81', 'gadgets', '799', '2020', 'Verizon', 'www.apple.com'],
+    ['237', 'gadgets', '779.99', '2025', '2023', 'www.usa.canon.com'],
+    ['21', 'gadgets', '7499', '2023', '95', 'newsroom-us.fujifilm.com'],
+    ['28', 'consoles', '359.99', '2023', 'Nintendo', 'www.nintendo.com'],
+    ['4', 'consoles', '69.99', '2020', 'DualSense', 'blog.playstation.com'],
+    ['123', 'tech', '499', '2020', '1 TB', 'news.xbox.com'],
+    ['11', 'tech', '299', '2020', '512 GB', 'news.xbox.com'],
+    ['49', 'tech', '199.99', '2019', '2021', 'www.nintendo.com'],
+  ] as const)(
+    'keeps the recorded price and explains the US configuration in ' + locale + ' on deal %s',
+    async (deal, topic, amount, year, token, host) => {
+      const { services } = createTestServices({ locale, launchParams: { deal } });
+      render(<Game services={services} />);
+      const el = (key: string) => screen.getByTestId('pc-' + key);
+      fireEvent.click(await screen.findByTestId('pc-diff-hard'));
+      fireEvent.click(el('topic-' + topic));
+      fireEvent.click(el('endless'));
+      expect(el('question').textContent).toContain(year);
+      expect(screen.queryByTestId('pc-note')).toBeNull();
+      fireEvent.change(el('typed'), {
+        target: { value: locale === 'es' ? amount.replace('.', ',') : amount },
+      });
+      fireEvent.click(el('lock'));
+      expect(el('score').textContent).toBe('100');
+      expect(el('note').textContent).toContain(token);
+      expect(el('note').querySelector('a')?.host).toBe(host);
+      if (year === '2025') expect(screen.queryByTestId('pc-today')).toBeNull();
+    },
+  );
+}

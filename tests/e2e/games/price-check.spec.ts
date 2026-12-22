@@ -338,3 +338,26 @@ test('cameras revisit six bodies in lens kits without disclosing prices in invit
   await expect(el('kit')).toHaveCount(0);
   await expect(el('typed')).toHaveValue('');
 });
+
+for (const [seed, price, match] of [
+  ['237', '779.99', '2023'],
+  ['81', '799', 'Verizon'],
+] as const) {
+  test(
+    'Price Check explains the historical price only on reveal for deal ' + seed,
+    async ({ page, isMobile }) => {
+      await freshStart(page, '/game/price-check?deal=' + seed, isMobile ? 'es' : 'en');
+      const el = (key: string) => page.getByTestId('pc-' + key);
+      await el('diff-hard').click();
+      await el('topic-gadgets').click();
+      await el('endless').click();
+      await expect(el('note')).toHaveCount(0);
+      await el('typed').fill(isMobile ? price.replace('.', ',') : price);
+      await el('lock').click();
+      await expect(el('score')).toHaveText('100');
+      await expect(el('note')).toContainText(match);
+      if (seed === '237') await expect(el('today')).toHaveCount(0);
+      await expectNoHorizontalOverflow(page);
+    },
+  );
+}

@@ -68,9 +68,47 @@ const sources = {
 type HistoricalNote = { url: string; yearMismatch?: boolean } & (
   | { context: 'snes' | 'astro'; press: true }
   | { usd: number }
-  | { context: 'psp' | 'nes' | 'duo' | 'origami' | 'superNt' | 'megaSg' | 'evercade' }
+  | {
+      context:
+        | 'psp'
+        | 'nes'
+        | 'duo'
+        | 'origami'
+        | 'superNt'
+        | 'megaSg'
+        | 'evercade'
+        | 'iphone12'
+        | 'eos'
+        | 'gfx'
+        | 'specialOled'
+        | 'controller'
+        | 'seriesX'
+        | 'seriesS'
+        | 'switchLite';
+    }
 );
 export const historicalNotes: Partial<Record<string, HistoricalNote>> = {
+  Q96608989: {
+    context: 'iphone12',
+    url: 'https://www.apple.com/newsroom/2020/10/apple-announces-iphone-12-and-iphone-12-mini-a-new-era-for-iphone-with-5g/',
+  },
+  Q116742920: {
+    context: 'eos',
+    yearMismatch: true,
+    url: 'https://www.usa.canon.com/newsroom/2023/20230207-camera',
+  },
+  Q122731264: {
+    context: 'gfx',
+    url: 'https://newsroom-us.fujifilm.com/press-releases/press-release-details/2023/Fujifilm-Bolsters-its-Flagship-Camera-Lineup-with-Launch-of-FUJIFILM-GFX100-II-Mirrorless-Digital-Camera-09-12-2023/default.aspx',
+  },
+  Q118274569: {
+    context: 'specialOled',
+    url: 'https://www.nintendo.com/us/whatsnew/nintendo-switch-oled-model-the-legend-of-zelda-tears-of-the-kingdom-edition-launches-on-april-28/',
+  },
+  Q89695113: { context: 'controller', url: sources.ps },
+  Q64513817: { context: 'seriesX', url: sources.xbox },
+  Q98967383: { context: 'seriesS', url: sources.xbox },
+  Q65458682: { context: 'switchLite', url: sources.lite },
   Q183259: {
     context: 'snes',
     press: true,

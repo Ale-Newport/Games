@@ -55,7 +55,7 @@ properly licensed data).
 
 The camera pack uses the same model order twice. Try `?launch=c1-37-0` for six bodies and `?launch=c1-37-1` for those cameras with the specified lenses. The second reveal compares the complete kit with the original body price. The difference is the cost of upgrading the bundle. Retail lens prices may differ.
 
-Keep these values separate from the historical Wikidata scores. Eleven legacy questions explicitly ask for the recorded value. Four omit the US inflation estimate because the cited dates do not align.
+Keep these values separate from the historical Wikidata scores. Nineteen legacy questions explicitly ask for the recorded value. Five omit the US inflation estimate because the cited dates do not align.
 See the [source ledger](../../../docs/GAME_CONTENT_EXPANSION.md) for the comparisons.
 Run `node --import tsx tools/check-photo-credits.ts` to recheck the 277 Commons photo credits.
 
