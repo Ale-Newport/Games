@@ -17,7 +17,7 @@ bot caption is original), for up to four people on one device with optional bots
 - Each 3- or 5-round match deals distinct scenes. While the game stays open, rematches use the remaining scenes before starting a new rotation. A fresh cycle never opens with the previous scene. Only scene IDs carry over.
 - Captioning: 75 seconds; up to 90 characters; "top / bottom" splits the text like classic memes;
   an empty caption becomes "…".
-- Rating: every player rates every other caption 1–5 stars. A caption scores the stars it
+- Rating: every player rates every other caption 1–5 stars. The ballot order is shuffled for each voter. Each card starts at three visible stars. Use the arrow keys, Home or End to change a vote. A caption scores the stars it
   receives; the round's best (ties share) gets +3. Highest total after the last round wins.
 
 ### Bots

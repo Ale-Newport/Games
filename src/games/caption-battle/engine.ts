@@ -100,16 +100,23 @@ export function setCaption(s: BattleState, player: number, text: string): Battle
   return captions.every((c) => c !== null) ? { ...next, phase: 'rate' } : next;
 }
 
+// Give each voter a stable order without consuming randomness from the game.
+export function ballot(s: BattleState, voter: number): number[] {
+  const authors = s.players.map((_, i) => i).filter((i) => i !== voter);
+  return new Rng(((s.rng[0] ?? 0) ^ ((voter + 1) * 7919)) >>> 0).shuffle(authors);
+}
+
 export function setRating(
   s: BattleState,
   rater: number,
   author: number,
   stars: number,
 ): BattleState {
-  if (s.phase !== 'rate' || rater === author || stars < 1 || stars > 5) return s;
+  if (s.phase !== 'rate' || rater === author || !Number.isInteger(stars) || stars < 1 || stars > 5)
+    return s;
   const r = round(s);
   const ratings = r.ratings.map((row, i) =>
-    i === rater ? row.map((v, j) => (j === author ? Math.round(stars) : v)) : row,
+    i === rater ? row.map((v, j) => (j === author ? stars : v)) : row,
   );
   const next = { ...s, history: [...s.history.slice(0, -1), { ...r, ratings }] };
   const complete = ratings.every((row, i) => row.every((v, j) => i === j || v !== null));

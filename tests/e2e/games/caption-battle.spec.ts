@@ -90,7 +90,14 @@ test('two people play without bots and share first place', async ({ page, isMobi
     for (let i = 0; i < 2; i++) {
       await el('ready').click();
       await expect(el('rate').getByRole('radiogroup')).toHaveCount(1);
-      await el('star-' + (1 - i) + '-4').click();
+      const button = (k: number) => el('star-' + (1 - i) + '-' + k);
+      await expect(button(3)).toHaveAttribute('aria-checked', 'true');
+      await expect(el('rate').locator('[role=radio][tabindex="0"]')).toHaveCount(1);
+      await button(3).press('End');
+      await expect(button(5)).toBeFocused();
+      await button(5).press('ArrowLeft');
+      await expect(button(4)).toBeFocused();
+      await expect(button(4)).toHaveAttribute('aria-checked', 'true');
       await el('rate-submit').click();
     }
     await expect(el('results').locator('figure[data-best="true"]')).toHaveCount(2);

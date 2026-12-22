@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ballot,
   botCaption,
   botRating,
   newGame,
@@ -123,4 +124,24 @@ describeAdapterContract(env, {
   playouts: 3,
   maxSteps: 3,
   illegalActions: () => ['c:99' as never, 'c:-1' as never],
+});
+
+it('shuffles each ballot reproducibly and never includes the voter or changes game randomness', () => {
+  const orders = new Set<string>();
+  for (let seed = 0; seed < 32; seed++) {
+    const s = newGame('en', ['A', 'B', 'C', 'D'], 0, 3, seed);
+    const before = JSON.stringify(s);
+    for (let seat = 0; seat < 4; seat++) {
+      const order = ballot(s, seat);
+      expect(order).toEqual(ballot(s, seat));
+      expect([...order].sort()).toEqual([0, 1, 2, 3].filter((i) => i !== seat));
+      if (!seat) orders.add(order.join(''));
+    }
+    expect(JSON.stringify(s)).toBe(before);
+  }
+  expect(orders.size).toBeGreaterThan(3);
+});
+it('rejects invalid votes without corrupting the scoreboard', () => {
+  const s = setCaption(setCaption(newGame('en', ['A', 'B'], 0, 3, 2), 0, 'One'), 1, 'Two');
+  for (const n of [NaN, Infinity, -1, 0, 1.5, 6]) expect(setRating(s, 0, 1, n)).toBe(s);
 });

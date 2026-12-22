@@ -16,6 +16,7 @@ import shared from '../shared/sudoku/SudokuGame.module.css';
 import styles from './CaptionBattle.module.css';
 import {
   ROUND_OPTIONS,
+  ballot,
   botCaption,
   botRating,
   newGame,
@@ -512,36 +513,55 @@ export function CaptionGame({
     <div className={styles.results} data-testid="cb-rate">
       {control}
       <h2>{t('play.rateTitle', { name })}</h2>
+      <p className="muted">{t('play.initial')}</p>
       <div className={styles.gallery}>
-        {r.captions.map((c, i) =>
-          i === seat ? null : (
-            <figure key={i} className={styles.card}>
-              <Meme
-                lang={locale === 'es' ? 'es' : 'en'}
-                scene={r.scene}
-                caption={c ?? ''}
-                label={t('play.meme')}
-              />
-              <div className={styles.stars} role="radiogroup" aria-label={t('play.rate')}>
-                {[1, 2, 3, 4, 5].map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    role="radio"
-                    aria-checked={(stars[i] ?? 0) === k}
-                    aria-label={`${k}`}
-                    className={styles.star}
-                    data-on={(stars[i] ?? 0) >= k}
-                    onClick={() => setStars({ ...stars, [i]: k })}
-                    data-testid={`cb-star-${i}-${k}`}
-                  >
-                    <Star size={22} />
-                  </button>
-                ))}
-              </div>
-            </figure>
-          ),
-        )}
+        {ballot(s, seat).map((i, index) => (
+          <figure key={i} className={styles.card}>
+            <Meme
+              lang={locale === 'es' ? 'es' : 'en'}
+              scene={r.scene}
+              caption={r.captions[i] ?? ''}
+              label={t('play.meme')}
+            />
+            <div
+              className={styles.stars}
+              role="radiogroup"
+              aria-label={t('play.rate', { n: index + 1 })}
+            >
+              {[1, 2, 3, 4, 5].map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="radio"
+                  aria-checked={(stars[i] ?? 3) === k}
+                  tabIndex={(stars[i] ?? 3) === k ? 0 : -1}
+                  onKeyDown={(e) => {
+                    const move: Record<string, number> = {
+                      ArrowLeft: k === 1 ? 5 : k - 1,
+                      ArrowRight: k === 5 ? 1 : k + 1,
+                      ArrowUp: k === 1 ? 5 : k - 1,
+                      ArrowDown: k === 5 ? 1 : k + 1,
+                      Home: 1,
+                      End: 5,
+                    };
+                    const next = move[e.key];
+                    if (!next || e.altKey || e.ctrlKey || e.metaKey) return;
+                    e.preventDefault();
+                    setStars({ ...stars, [i]: next });
+                    e.currentTarget.parentElement?.querySelectorAll('button')[next - 1]?.focus();
+                  }}
+                  aria-label={`${k}`}
+                  className={styles.star}
+                  data-on={(stars[i] ?? 3) >= k}
+                  onClick={() => setStars({ ...stars, [i]: k })}
+                  data-testid={`cb-star-${i}-${k}`}
+                >
+                  <Star size={22} />
+                </button>
+              ))}
+            </div>
+          </figure>
+        ))}
       </div>
       <button
         type="button"

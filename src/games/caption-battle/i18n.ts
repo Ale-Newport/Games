@@ -25,7 +25,9 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'play.slash': 'Tip: “top text / bottom text” splits the caption.',
     'play.submit': 'Send caption',
     'play.rateTitle': '{name}, rate the memes',
-    'play.rate': 'Stars',
+    'play.rate': 'Meme {n}, stars',
+    'play.initial':
+      'Each caption starts at three stars. Tap a star or use the arrow keys to change your vote.',
     'play.meme': 'Meme',
     'play.submitRatings': 'Send ratings',
     'results.title': 'Round {n} of {of}',
@@ -58,7 +60,9 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'play.slash': 'Truco: «texto de arriba / texto de abajo» divide la frase.',
     'play.submit': 'Enviar frase',
     'play.rateTitle': '{name}, puntúa los memes',
-    'play.rate': 'Estrellas',
+    'play.rate': 'Meme {n}, estrellas',
+    'play.initial':
+      'Cada frase empieza con tres estrellas. Toca una estrella o usa las flechas para cambiar tu voto.',
     'play.meme': 'Meme',
     'play.submitRatings': 'Enviar puntuaciones',
     'results.title': 'Ronda {n} de {of}',
