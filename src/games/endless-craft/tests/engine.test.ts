@@ -41,8 +41,8 @@ describe('Endless Craft recipe book', () => {
   });
 
   it('is a large book with distinct, complete names in both languages', () => {
-    expect(ELEMENT_IDS.length).toBeGreaterThanOrEqual(450);
-    expect(RECIPES.size).toBeGreaterThanOrEqual(850);
+    expect(ELEMENT_IDS.length).toBeGreaterThanOrEqual(539);
+    expect(RECIPES.size).toBeGreaterThanOrEqual(979);
     const en = new Set<string>();
     const es = new Set<string>();
     for (const line of ELEMENT_ROWS.trim().split('\n')) {
@@ -59,6 +59,24 @@ describe('Endless Craft recipe book', () => {
       es.add(e.es.toLowerCase());
       if (!BASICS.includes(e.id)) expect(MADE_FROM.get(e.id), e.id).toBeDefined();
     }
+  });
+
+  it('adds two routes per discovery and lets old saves retry previously unknown pairs', () => {
+    const additions = ELEMENT_IDS.slice(491, 539);
+    expect(additions).toHaveLength(48);
+    for (const id of additions) {
+      const pairs = MADE_FROM.get(id)!;
+      expect(pairs.length, id).toBeGreaterThanOrEqual(2);
+      for (const [a, b] of pairs) {
+        expect([a, b]).not.toContain(id);
+        expect(combine(b, a)).toBe(id);
+      }
+    }
+    const previous = { ...newCraft(), found: ELEMENT_IDS.slice(0, 491), tried: ['paper+wind'] };
+    expect(isCraft(previous)).toBe(true);
+    const next = combineIds(previous, 'wind', 'paper');
+    expect(next.found).toEqual([...previous.found, 'kite']);
+    expect(next.tried).toEqual(previous.tried);
   });
 
   it('combines in either order', () => {

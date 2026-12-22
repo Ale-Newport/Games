@@ -6,21 +6,23 @@ every pair; this static version uses a hand-written book, so not every pair make
 
 | File            | Role                                                                   |
 | --------------- | ---------------------------------------------------------------------- |
-| `data.ts`       | The recipe book: 491 elements (emoji, English, Spanish), 883 recipes   |
+| `data.ts`       | The recipe book: 539 elements (emoji, English, Spanish), 979 recipes   |
 | `engine.ts`     | Pure rules: workspace chips, combining, discoveries, reachability      |
 | `CraftGame.tsx` | Crafting space, drag and drop, list with search and sort, hints, saves |
 | `ai-adapter.ts` | Environment (600 combinations per episode) and three agents            |
 
 ## Specification
 
-### Ruleset (`endless-craft-book-2`)
+Book 3 appends 48 elements and 96 combinations across recording, stage shows, the seaside, baking, astronomy and textiles. All earlier pairs retain their results. Saved discoveries and the workspace keep schema 1. Previously unsuccessful pairs can now work, even if they appear in the attempt history.
+
+### Ruleset (`endless-craft-book-3`)
 
 - You start with Water, Fire, Wind and Earth (as chips on the space and in the list).
 - Dropping a chip onto another (centres within 46 px) combines the two elements: if the recipe
   book has the pair (in either order), both chips become the result where the target chip was; a
   result not in your list is a discovery and joins it. Otherwise nothing happens.
-- Every one of the 491 elements is reachable from the four basics (checked by a test); the book
-  has 883 recipes, with alternatives for most elements. It covers nature, weather and seasons,
+- Every one of the 539 elements is reachable from the four basics (checked by a test); the book
+  has 979 recipes, with alternatives for most elements. It covers nature, weather and seasons,
   plants and animals, food, materials and tools, buildings, transport, technology, science,
   space, music, sport and folklore.
 - Chips can be moved, duplicated (double click or D), removed (right click, Delete, or dragging
@@ -38,7 +40,7 @@ untried pairs of discovered elements (`a+b`); an episode ends when everything is
 ### Agents
 
 Random (any untried pair), Curious (tries everything with its newest discovery first) and Recipe
-book (knows the book — an upper bound that finds all 491 within the budget).
+book (knows the book — an upper bound that finds all 539 within the budget).
 
 ### Controls
 
@@ -55,7 +57,7 @@ a new discovery and nothing happening. All names in English and Spanish (search 
 
 ### Simplifications
 
-A fixed recipe book instead of a language model: 883 working pairs rather than an
+A fixed recipe book instead of a language model: 979 working pairs rather than an
 unbounded space, so most random pairs do nothing (the hint helps). No global "first discovery"
 across players.
 
