@@ -108,3 +108,26 @@ test('two people play without bots and share first place', async ({ page, isMobi
   await expect(el('podium').locator('li em')).toHaveText(['21 ★', '21 ★']);
   await expectNoHorizontalOverflow(page);
 });
+
+test('Caption Battle keeps all seat and bot choices inside a narrow Spanish table', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await freshStart(page, '/game/caption-battle', 'es');
+  const el = (id: string) => page.getByTestId('cb-' + id);
+  await el('humans-4').click();
+  await el('bots-0').click();
+  for (const width of [320, 390, 540]) {
+    await page.setViewportSize({ width, height: 780 });
+    await expectNoHorizontalOverflow(page);
+    const clipped = await el('menu')
+      .locator('button,input,fieldset')
+      .evaluateAll((elements) =>
+        elements
+          .filter((e) => e.scrollWidth > e.clientWidth + 1)
+          .map((e) => e.getAttribute('data-testid') || e.tagName),
+      );
+    expect(clipped).toEqual([]);
+  }
+  await expect(el('menu').getByRole('textbox')).toHaveCount(4);
+});

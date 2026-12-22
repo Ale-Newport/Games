@@ -96,6 +96,31 @@
   color: #ffc93c;
 }
 
+/* Safari otherwise sizes the fieldset to a single row of every seat option. */
+.table,
+.names input {
+  min-width: 0;
+}
+.names input {
+  width: 100%;
+}
+.options {
+  flex-wrap: wrap;
+}
+.table .options button {
+  min-height: 44px;
+  flex-basis: 70px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 540px) {
+  .table .seats button {
+    flex-basis: 45%;
+  }
+  .table .bots button {
+    flex-basis: 30%;
+  }
+}
+
 .names {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));

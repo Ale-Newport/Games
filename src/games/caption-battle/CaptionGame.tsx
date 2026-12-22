@@ -292,7 +292,9 @@ export function CaptionGame({
       values: readonly number[],
       label: (v: number) => string,
     ) => (
-      <div className={shared.segmented}>
+      <div
+        className={`${shared.segmented} ${styles.options} ${key === 'humans' ? styles.seats : key === 'bots' ? styles.bots : ''}`}
+      >
         {values.map((v) => (
           <button
             key={v}
@@ -333,7 +335,7 @@ export function CaptionGame({
               ))}
             </div>
           </fieldset>
-          <fieldset className={shared.group}>
+          <fieldset className={`${shared.group} ${styles.table}`}>
             <legend>{t('menu.table')}</legend>
             {seg('humans', [1, 2, 3, 4], (v) => t('menu.humans', { n: v }))}
             {seg('bots', settings.humans > 1 ? [0, 2, 3, 4, 5, 6] : [2, 3, 4, 5, 6], (v) =>
