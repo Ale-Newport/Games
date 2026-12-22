@@ -6,6 +6,7 @@ import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
  * (five facts with slots, the tray of seven numbers, checks), the reveal (answers, when each
  * locked, what the decoys were, source) and results.
  */
+import { ChallengeLaunch } from '../shared/daily/ChallengeLaunch';
 import { ShareResult } from '../../components/ShareResult';
 import { gameLink } from '../../app/router';
 import { copyResult } from '../../app/copy-result';
@@ -104,6 +105,8 @@ const LETTERS = 'ABCDE';
 const cap = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 const grade = (n: number) => (n >= 80 ? 3 : n >= 50 ? 2 : n > 0 ? 1 : 0);
 
+const matchLink = (seed: number) => gameLink('fact-match', { match: '1-' + seed });
+
 export function FactMatchGame({ services }: GameProps) {
   const { locale } = services;
   const lang = locale === 'es' ? 'es' : 'en';
@@ -184,14 +187,18 @@ export function FactMatchGame({ services }: GameProps) {
               {t('challenge.title')}
             </h3>
             <p className={shared.hintText}>{t('challenge.hint')}</p>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => startChallenge(invite)}
-              data-testid="fm-challenge"
-            >
-              {t(invite !== undefined ? 'challenge.invite' : 'challenge.start')}
-            </button>
+            <ChallengeLaunch
+              gameId="fact-match"
+              testId="fm-challenge"
+              locale={locale}
+              key={invite ?? 'free'}
+              invite={invite}
+              fresh={() => randomSeed() >>> 0}
+              link={matchLink}
+              label={t('challenge.start')}
+              sharedLabel={t('challenge.invite')}
+              start={startChallenge}
+            />
           </section>
         }
         onDaily={startDaily}
@@ -277,7 +284,7 @@ export function FactMatchGame({ services }: GameProps) {
               lines={session.boards.map((board) =>
                 board.locked.map((l) => (l ? '🟩' : '⬛')).join(''),
               )}
-              url={gameLink('fact-match', { match: '1-' + session.challengeSeed })}
+              url={matchLink(session.challengeSeed!)}
             />
           )}
           <div className={shared.menuActions}>

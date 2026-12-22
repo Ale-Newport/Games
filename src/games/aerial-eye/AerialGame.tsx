@@ -203,7 +203,14 @@ export function AerialGame({ services }: GameProps) {
         saved={saved}
         today={today}
         copied={copied}
-        spot={<SpotStart t={t} start={setFlight} invite={readFlight(services.launchParams.spot)} />}
+        spot={
+          <SpotStart
+            t={t}
+            locale={locale}
+            start={setFlight}
+            invite={readFlight(services.launchParams.spot)}
+          />
+        }
         onDaily={startDaily}
         onEndless={startEndless}
         onResume={begin}

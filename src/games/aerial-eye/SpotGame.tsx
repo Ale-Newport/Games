@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from 'react';
 import { Crosshair } from 'lucide-react';
 import { gameLink } from '../../app/router';
+import { ChallengeLaunch } from '../shared/daily/ChallengeLaunch';
 import { ShareResult } from '../../components/ShareResult';
 import { LoadError } from '../../components/LoadError';
 import { randomSeed } from '../../core/game-engine/random';
@@ -25,7 +26,9 @@ import { usePhoto } from './usePhoto';
 const fresh = (): Flight => ({ seed: randomSeed() >>> 0, set: 0 });
 type Options = { locale: Locale; t: Translator; start: (code: Flight) => void };
 
-export function SpotStart({ invite, t, start }: Omit<Options, 'locale'> & { invite?: Flight }) {
+const spotLink = (code: Flight) =>
+  gameLink('aerial-eye', { spot: '1-' + code.seed + '-' + code.set });
+export function SpotStart({ invite, t, start, locale }: Options & { invite?: Flight }) {
   return (
     <section className={styles.modeCard}>
       <h3>
@@ -33,14 +36,18 @@ export function SpotStart({ invite, t, start }: Omit<Options, 'locale'> & { invi
         {t('spot.title')}
       </h3>
       <p className={shared.hintText}>{t('spot.hint')}</p>
-      <button
-        type="button"
-        className="btn btn-primary"
-        data-testid="spot-start"
-        onClick={() => start(invite ?? fresh())}
-      >
-        {t(invite ? 'spot.invite' : 'spot.start')}
-      </button>
+      <ChallengeLaunch
+        gameId="aerial-eye"
+        testId="spot-start"
+        locale={locale}
+        key={invite ? spotLink(invite) : 'free'}
+        invite={invite}
+        fresh={fresh}
+        link={spotLink}
+        label={t('spot.start')}
+        sharedLabel={t('spot.invite')}
+        start={start}
+      />
     </section>
   );
 }
@@ -94,7 +101,7 @@ export function SpotGame({
               scores.map((s) => (s === 100 ? '🟩' : s >= 50 ? '🟨' : s ? '🟧' : '⬛')).join(''),
             ]}
             locale={locale}
-            url={gameLink('aerial-eye', { spot: '1-' + code.seed + '-' + code.set })}
+            url={spotLink(code)}
           />
           <div className={shared.menuActions}>
             <button
