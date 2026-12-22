@@ -52,6 +52,19 @@ export default defineConfig(({ mode }) => {
     build: {
       target: 'es2022',
       sourcemap: true,
+      // Keep card artwork lazy even for small SVGs. A direct game link needs no catalogue art.
+      assetsInlineLimit: (path) => (path.endsWith('/assets/preview.svg') ? false : undefined),
+      // The registry already needs all manifests and ruleset IDs on every visit.
+      // Share this static data without one module preload per game's rules-meta.
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'catalogue', test: /\/src\/games\/[^/]+\/(?:manifest|rules-meta)\.ts$/ },
+            ],
+          },
+        },
+      },
       chunkSizeWarningLimit: 600,
     },
     worker: {

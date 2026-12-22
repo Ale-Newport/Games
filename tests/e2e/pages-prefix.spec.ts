@@ -1,6 +1,21 @@
 import { readdirSync } from 'node:fs';
 import { sep } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
+
+// WebKit can change currentSrc after a lazy image enters the viewport.
+// Wait for a loaded image before asking the browser to decode that source.
+async function decodedUrl(locator: Locator) {
+  await locator.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      locator.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
+    )
+    .toBe(true);
+  return locator.evaluate(async (image: HTMLImageElement) => {
+    await image.decode();
+    return image.currentSrc;
+  });
+}
 
 // Exercise the same static build under the repository prefix, without
 // depending on the public deployment or a server-side route fallback.
@@ -36,7 +51,7 @@ test('a nested Pages guide loads its assets and launches a refreshable camera ch
   const guide = 'guide/price-check/' + (isMobile ? 'es/' : '');
   await page.goto(root.href + guide);
   await page.locator('summary').click();
-  await page.locator('details img').evaluate((node: HTMLImageElement) => node.decode());
+  expect(await decodedUrl(page.locator('details img'))).toBe(root.href + guide + 'round.png');
   expect(files.has(guide + 'round.png')).toBe(true);
   await page.locator('a.play').click();
   await expect(page).toHaveURL(root.href + '#/game/price-check');
@@ -60,5 +75,16 @@ test('a nested Pages guide loads its assets and launches a refreshable camera ch
   await page.getByTestId('ww-map').press('Home');
   await page.getByTestId('ww-guess').click();
   await expect(page.getByTestId('ww-reveal')).toContainText('1968');
+  // Shared ruleset IDs must not trigger a request per game before the first turn.
+  expect([...files].filter((file) => file.startsWith('assets/rules-meta-'))).toEqual([]);
+  // A direct game visit needs no catalogue artwork. The small SVG used to
+  // be embedded in the entry script even when the library was never opened.
+  expect([...files].some((file) => file.startsWith('assets/preview-'))).toBe(false);
+  await page.goto(root.href + '#/library?q=price-check');
+  const cover = page.getByTestId('game-card-price-check').locator('img');
+  await expect(cover).toHaveAttribute('loading', 'lazy');
+  const url = await decodedUrl(cover);
+  expect(url.startsWith(root.href + 'assets/preview-')).toBe(true);
+  expect(files.has(url.slice(root.href.length))).toBe(true);
   expect(broken).toEqual([]);
 });
