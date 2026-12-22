@@ -4,6 +4,9 @@ export const STRINGS: Record<Locale, Dictionary> = {
   en: {
     found: 'Discoveries {n} / {total}',
     search: 'Search {n} items…',
+    'search.none': 'No matches. Try an English or Spanish name.',
+    'search.place': 'Press Enter to add {e}.',
+    'search.matches': '{n} matches',
     'sort.time': 'Discovery order',
     'sort.name': 'Name',
     hint: 'Hint',
@@ -33,6 +36,9 @@ export const STRINGS: Record<Locale, Dictionary> = {
   es: {
     found: 'Descubrimientos {n} / {total}',
     search: 'Buscar entre {n} elementos…',
+    'search.none': 'Sin resultados. Prueba con un nombre en español o en inglés.',
+    'search.place': 'Pulsa Intro para añadir {e}.',
+    'search.matches': '{n} resultados',
     'sort.time': 'Orden de descubrimiento',
     'sort.name': 'Nombre',
     hint: 'Pista',

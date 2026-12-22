@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTestServices } from '../../../core/game-engine/test-services';
-import { ELEMENT_IDS } from '../engine';
+import { ELEMENT_IDS, combineIds, goalHint, newCraft, isCraft, GOALS } from '../engine';
 import { Game } from '../Game';
 
 const count = (n: number) => new RegExp(`${n} / ${ELEMENT_IDS.length}`);
@@ -94,3 +94,65 @@ describe('Endless Craft UI', () => {
     expect(screen.getByTestId('ec-count').textContent).toMatch(count(4));
   });
 });
+
+it('continues a 500-element collection across languages and searches either spelling', async () => {
+  let c = newCraft();
+  // Only use legal discoveries, including recipes with two identical inputs.
+  for (const id of ELEMENT_IDS) {
+    while (!c.found.includes(id) && c.found.length < 500) {
+      const pair = goalHint(c.found, id);
+      expect(pair, id).toBeTruthy();
+      c = combineIds(c, ...pair!);
+      expect(c.last?.fresh).toBe(true);
+    }
+    if (c.found.length === 500) break;
+  }
+  expect(c.found).toHaveLength(500);
+  const goal = GOALS.find((g) => !c.found.includes(g))!;
+  expect(goal).toBeTruthy();
+  c.goal = goal;
+  expect(isCraft(c)).toBe(true);
+  const first = createTestServices({ locale: 'en' }, structuredClone(c));
+  const view = render(<Game services={first.services} />);
+  const el = (k: string) => screen.getByTestId('ec-' + k);
+  await screen.findByText(count(500));
+  expect((el('goal') as HTMLSelectElement).value).toBe(goal);
+  fireEvent.click(el('hint'));
+  fireEvent.click(el('hint'));
+  const change = (value: string) => fireEvent.change(el('search'), { target: { value } });
+  const enter = () => fireEvent.keyDown(el('search'), { key: 'Enter' });
+  change('no such discovery');
+  enter();
+  expect(el('matches').textContent).toContain('No matches');
+  change('a');
+  enter();
+  expect(first.getSaved()).toMatchObject({ chips: c.chips });
+  change('  ARCOIRIS ');
+  expect(el('list').textContent).toContain('Rainbow');
+  expect(el('item-rainbow').getAttribute('role')).not.toBe('listitem');
+  enter();
+  expect(el('chip-rainbow')).toBeTruthy();
+  expect(first.calls.results).toHaveLength(0);
+  view.unmount();
+  const again = createTestServices({ locale: 'es' }, first.getSaved());
+  render(<Game services={again.services} />);
+  await screen.findByText(count(500));
+  expect(el('chip-rainbow').textContent).toContain('Arcoíris');
+  change('rainbow');
+  expect(el('list').textContent).toContain('Arcoíris');
+  change('arcoi\u0301ris');
+  expect(el('item-rainbow')).toBeTruthy();
+  fireEvent.click(el('item-rainbow'), { detail: 0 });
+  expect(screen.getAllByTestId('ec-chip-rainbow')).toHaveLength(2);
+  expect((el('goal') as HTMLSelectElement).value).toBe(goal);
+  for (const id of ELEMENT_IDS) {
+    while (!c.found.includes(id)) {
+      const pair = goalHint(c.found, id);
+      expect(pair, id).toBeTruthy();
+      c = combineIds(c, ...pair!);
+      expect(c.last?.fresh).toBe(true);
+    }
+  }
+  expect(c.found).toHaveLength(ELEMENT_IDS.length);
+  expect(isCraft(c)).toBe(true);
+}, 15000);

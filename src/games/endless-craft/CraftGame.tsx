@@ -65,6 +65,13 @@ interface Drag {
   moved: boolean;
 }
 
+const searchKey = (s: string) => s.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+const spellings = new Map(
+  ELEMENT_IDS.map(
+    (id) => [id, [searchKey(ELEMENTS[id]!.en), searchKey(ELEMENTS[id]!.es)]] as const,
+  ),
+);
+
 export function CraftGame({ services }: GameProps) {
   const { locale } = services;
   const t = useMemo(() => createTranslator(STRINGS, locale), [locale]);
@@ -291,12 +298,11 @@ export function CraftGame({ services }: GameProps) {
     }
   };
 
-  const itemKey = (e: KeyboardEvent<HTMLElement>, id: string) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault();
+  const placeItem = (id: string) => {
     const c = craftRef.current;
     const [x, y] = freeSpot(c);
     apply(place(c, id, x, y));
+    servicesRef.current.playSound(SOUNDS.place!);
   };
 
   const hint = () => {
@@ -343,13 +349,13 @@ export function CraftGame({ services }: GameProps) {
   };
 
   const label = (id: string) => (locale === 'es' ? ELEMENTS[id]!.es : ELEMENTS[id]!.en);
-  const q = query.trim().toLowerCase();
-  const items = craft.found
-    .filter(
-      (id) =>
-        !q || label(id).toLowerCase().includes(q) || ELEMENTS[id]!.en.toLowerCase().includes(q),
-    )
-    .sort(sort === 'name' ? (a, b) => label(a).localeCompare(label(b), locale) : () => 0);
+  const q = searchKey(query);
+  const items = useMemo(() => {
+    const ids = craft.found.filter((id) => !q || spellings.get(id)!.some((key) => key.includes(q)));
+    if (sort === 'name')
+      ids.sort((a, b) => ELEMENTS[a]![locale].localeCompare(ELEMENTS[b]![locale], locale));
+    return ids;
+  }, [craft.found, locale, q, sort]);
   const ghostFor = drag && drag.moved && drag.uid === null ? drag : null;
   return (
     <div className={styles.root} data-testid="ec-root">
@@ -470,7 +476,23 @@ export function CraftGame({ services }: GameProps) {
             placeholder={t('search', { n: craft.found.length })}
             aria-label={t('search', { n: craft.found.length })}
             data-testid="ec-search"
+            aria-controls="ec-discoveries"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing && q && items.length === 1) {
+                e.preventDefault();
+                if (!e.repeat) placeItem(items[0]!);
+              }
+            }}
           />
+          {q && (
+            <span role="status" data-testid="ec-matches">
+              {items.length === 0
+                ? t('search.none')
+                : items.length === 1
+                  ? t('search.place', { e: label(items[0]!) })
+                  : t('search.matches', { n: items.length })}
+            </span>
+          )}
           <div className={styles.sortRow}>
             <button
               type="button"
@@ -489,18 +511,26 @@ export function CraftGame({ services }: GameProps) {
               {t('sort.name')}
             </button>
           </div>
-          <div className={styles.list} role="list" aria-label={t('list')} data-testid="ec-list">
+          <div
+            id="ec-discoveries"
+            className={styles.list}
+            role="group"
+            aria-label={t('list')}
+            data-testid="ec-list"
+          >
             {items.map((id) => (
               <button
                 type="button"
-                role="listitem"
                 key={id}
                 className={styles.chip}
                 onPointerDown={(e) => startDrag(e, null, id)}
                 onPointerMove={moveDrag}
                 onPointerUp={endDrag}
                 onPointerCancel={() => setDrag(null)}
-                onKeyDown={(e) => itemKey(e, id)}
+                onClick={(e) => {
+                  // Physical clicks already placed or dragged the chip on pointerup.
+                  if (e.detail === 0) placeItem(id);
+                }}
                 aria-label={t('item.help', { e: label(id) })}
                 data-testid={`ec-item-${id}`}
               >

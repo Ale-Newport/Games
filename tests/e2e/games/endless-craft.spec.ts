@@ -53,3 +53,27 @@ test('saved goals reveal an ingredient, then a pair, and survive a reload', asyn
   await goal.selectOption('');
   await expect(page.getByTestId('ec-item-steam')).toBeVisible();
 });
+
+test('Spanish collection search accepts either language and places one chip per action', async ({
+  page,
+}) => {
+  await freshStart(page, '/game/endless-craft', 'es');
+  const el = (key: string) => page.getByTestId('ec-' + key);
+  const search = el('search');
+  await search.fill('fuego');
+  await expect(el('matches')).toContainText('Intro');
+  await search.press('Enter');
+  await expect(el('chip-fire')).toHaveCount(2);
+  await search.fill('water');
+  await expect(el('matches')).toContainText('Agua');
+  const water = el('list').getByRole('button', { name: /Agua/ });
+  await water.press('Enter');
+  await expect(el('chip-water')).toHaveCount(2);
+  await water.click();
+  await expect(el('chip-water')).toHaveCount(3);
+  await search.fill('nada de nada');
+  await search.press('Enter');
+  await expect(el('matches')).toContainText('Sin resultados');
+  await expect(el('count')).toContainText(/4 \/ \d+/);
+  await expectNoHorizontalOverflow(page);
+});
