@@ -1,3 +1,5 @@
+import { describeTiles } from './palette';
+import { LastClue, bearingLabel } from '../shared/world/LastClue';
 import { useWorldRuns, WorldResume } from '../shared/world/useWorldRuns';
 import { practiceTarget } from '../shared/world/practice';
 import { RunNotice } from '../shared/daily/useRunSaves';
@@ -60,6 +62,25 @@ export function FlagRevealGame({
   );
   const [state, setStateRaw] = useState<FlagState | null>(null);
   const [url, setUrl] = useState('');
+  const [describe, setDescribe] = useState(false);
+  const [ready, setReady] = useState(false);
+  const flag = useRef<HTMLImageElement>(null);
+  const [tiles, setTiles] = useState<string[]>([]);
+  useEffect(() => {
+    const img = flag.current;
+    if (!state || !ready || !img || state.status !== 'playing' || !state.guesses.length) return;
+    const update = () => {
+      try {
+        setTiles(describeTiles(img, revealed(state), lang));
+      } catch {
+        setTiles([]);
+      }
+    };
+    update();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    observer?.observe(img);
+    return () => observer?.disconnect();
+  }, [state, ready, lang]);
   const [copied, setCopied] = useState(false);
   const stateRef = useRef<FlagState | null>(null);
 
@@ -86,6 +107,8 @@ export function FlagRevealGame({
     Number.isInteger(asked) && asked > 0 ? randomGame(asked) : fresh(seedFor());
   const start = (s: FlagState, m: 'play' | 'watch') => {
     setUrl('');
+    setReady(false);
+    setTiles([]);
     setState(s);
     setMode(m);
     setCopied(false);
@@ -193,6 +216,17 @@ export function FlagRevealGame({
               ? t('menu.record', { wins: stats.wins, played: stats.played, streak: stats.streak })
               : t('menu.unplayed')}
           </p>
+          <label className={shared.hintText}>
+            <input
+              type="checkbox"
+              checked={describe}
+              onChange={(event) => setDescribe(event.target.checked)}
+              data-testid="fr-describe"
+            />{' '}
+            {lang === 'es'
+              ? 'Mostrar colores aproximados de las casillas abiertas'
+              : 'Show approximate colours of open tiles'}
+          </label>
           <div className={shared.menuActions}>
             <button
               type="button"
@@ -233,7 +267,16 @@ export function FlagRevealGame({
   return (
     <div className={styles.wrap} data-testid="fr-play">
       <div className={styles.flagBox} aria-label={t('play.flag')} role="img">
-        {url && <img src={url} alt="" className={styles.flag} data-testid="fr-flag" />}
+        {url && (
+          <img
+            ref={flag}
+            onLoad={() => setReady(true)}
+            src={url}
+            alt=""
+            className={styles.flag}
+            data-testid="fr-flag"
+          />
+        )}
         <div className={styles.tiles}>
           {Array.from({ length: TILES }, (_, i) => (
             <span
@@ -263,6 +306,22 @@ export function FlagRevealGame({
           </p>
         </>
       )}
+      {!over && (
+        <div
+          aria-live="polite"
+          aria-atomic="true"
+          data-testid="fr-colours"
+          className={describe ? styles.left : 'visually-hidden'}
+        >
+          {tiles.length > 0 && (
+            <strong>{lang === 'es' ? 'Colores aproximados' : 'Approximate colours'}</strong>
+          )}
+          {tiles.map((text) => (
+            <div key={text}>{text}</div>
+          ))}
+        </div>
+      )}
+      <LastClue guess={s.guesses.at(-1)} target={s.target} lang={lang} units={units} />
       <ol className={styles.rows} data-testid="fr-rows">
         {s.guesses.map((g, i) => {
           const c = clue(g, s.target);
@@ -277,6 +336,14 @@ export function FlagRevealGame({
               <span>{units(c.km)}</span>
               <span
                 className={styles.arrow}
+                role="img"
+                aria-label={
+                  g === s.target
+                    ? lang === 'es'
+                      ? 'Acierto'
+                      : 'Correct'
+                    : bearingLabel(c.bearing, lang)
+                }
                 style={{ transform: g === s.target ? undefined : `rotate(${c.bearing}deg)` }}
               >
                 {g === s.target ? '🎉' : '⬆'}
@@ -302,6 +369,17 @@ export function FlagRevealGame({
       {over && (
         <div className={styles.result} data-testid="fr-result" data-status={s.status}>
           <strong>{s.status === 'won' ? t('end.won', { name }) : t('end.lost', { name })}</strong>
+          <label className={shared.hintText}>
+            <input
+              type="checkbox"
+              checked={describe}
+              onChange={(event) => setDescribe(event.target.checked)}
+              data-testid="fr-describe"
+            />{' '}
+            {lang === 'es'
+              ? 'Mostrar colores aproximados de las casillas abiertas'
+              : 'Show approximate colours of open tiles'}
+          </label>
           <div className={shared.menuActions}>
             <button
               type="button"

@@ -1,3 +1,4 @@
+import { LastClue, bearingLabel } from '../shared/world/LastClue';
 import { useWorldRuns, WorldResume } from '../shared/world/useWorldRuns';
 import { practiceTarget } from '../shared/world/practice';
 import { RunNotice } from '../shared/daily/useRunSaves';
@@ -326,6 +327,7 @@ export function CountryShapeGame({
           </p>
         </>
       )}
+      <LastClue guess={s.guesses.at(-1)} target={s.target} lang={lang} units={units} />
       <ol className={styles.rows} data-testid="cs-rows">
         {Array.from({ length: MAX_GUESSES }, (_, i) => {
           const g = s.guesses[i];
@@ -342,8 +344,15 @@ export function CountryShapeGame({
               <span>{units(c.km)}</span>
               <span
                 className={styles.arrow}
+                role="img"
+                aria-label={
+                  g === s.target
+                    ? lang === 'es'
+                      ? 'Acierto'
+                      : 'Correct'
+                    : bearingLabel(c.bearing, lang)
+                }
                 style={{ transform: g === s.target ? undefined : `rotate(${c.bearing}deg)` }}
-                aria-label={`${Math.round(c.bearing)}°`}
               >
                 {g === s.target ? '🎉' : '⬆'}
               </span>

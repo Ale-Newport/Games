@@ -32,3 +32,9 @@ never the flag image); it solves at least 26 of 30 seeded games in tests.
 
 `tests/game.test.ts` (tiles, win/loss, share, targets, triangulator, adapter contract),
 `tests/ui.test.tsx`, `tests/e2e/games/flag-reveal.spec.ts`.
+
+### Accessible clues
+
+The status region announces the most recent guess, distance, direction, bearing and proximity. Another region describes open tile positions and approximate colours. Enable the colour option in the menu to show these descriptions visually. It applies for this visit.
+
+The [palette sampler](palette.ts) uses the displayed centre crop of the local SVG. Only open tile interiors contribute pixels. It reports up to three broad colour names covering at least five percent each, in descending order of area. Fine outlines and symbols may be missed. If the browser cannot read canvas pixels, the ordinary picture and geographic clues remain playable.
