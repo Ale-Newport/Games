@@ -5,10 +5,17 @@ test('Aerial Eye: a full daily, zooming out on misses, with the photo credit and
   page,
 }) => {
   test.setTimeout(120_000);
+  // The River Dee panorama (380 × 106) starts this daily. The first two options miss.
+  await page.clock.setFixedTime(new Date(2027, 1, 3, 12));
   await freshStart(page, '/game/aerial-eye');
   await page.getByTestId('ae-daily').click();
   await expect(page.getByTestId('ae-photo')).toBeVisible({ timeout: 15_000 });
   await expectNoHorizontalOverflow(page);
+  const photo = page.getByTestId('ae-photo');
+  await expect(photo).toHaveCSS('object-fit', 'cover');
+  await expect
+    .poll(() => photo.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]))
+    .toEqual([380, 106]);
   await screenshot(page, 'aerial-eye-start');
   for (let round = 1; round <= 5; round++) {
     await expect(page.getByTestId('ae-round')).toHaveText(`Photo ${round} / 5`);
@@ -19,13 +26,20 @@ test('Aerial Eye: a full daily, zooming out on misses, with the photo credit and
       const option = page.getByTestId(`ae-option-${i}`);
       if (await option.isDisabled()) continue;
       await option.click();
-      if (i === 0 && round === 1 && !(await page.getByTestId('ae-reveal').isVisible())) {
+      if (i === 1 && round === 1) {
+        await expect(page.getByTestId('ae-reveal')).toHaveCount(0);
+        await expect(photo).toHaveAttribute('data-zoom', '1');
+        await expect(photo).toHaveCSS('object-fit', 'contain');
+      }
+      if (i === 0 && round === 1) {
+        await expect(photo).toHaveCSS('object-fit', 'cover');
         await expect(page.getByTestId('ae-photo')).toHaveAttribute('data-zoom', '1.5');
         await expect(page.getByTestId('ae-wrong')).toBeVisible();
       }
     }
     await expect(page.getByTestId('ae-reveal')).toBeVisible();
-    await expect(page.getByTestId('ae-photo')).toHaveAttribute('data-zoom', '1');
+    await expect(photo).toHaveAttribute('data-zoom', '1');
+    await expect(photo).toHaveCSS('object-fit', 'contain');
     await expect(page.getByTestId('ae-credit')).toContainText('Wikimedia Commons');
     await expect(page.getByTestId('os-map')).toBeVisible();
     if (round === 1) {
