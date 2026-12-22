@@ -154,3 +154,51 @@ test('resource planning resumes and shares an answer-free v2 trio in both langua
   await expectNoHorizontalOverflow(tab);
   await tab.close();
 });
+
+for (const pack of ['v1', 'v2'] as const) {
+  test(
+    pack + ' compares measurements only after locking and preserves the scored answer',
+    async ({ page, isMobile }) => {
+      const es = isMobile;
+      const ids = [896, 3385, 4803];
+      const run = {
+        ids: ids.map((i) => (pack === 'v2' ? i + 5008 : i)),
+        guesses: [1000, 1000, 1000],
+      };
+      await freshStart(
+        page,
+        '/game/scale-shift?trio=' + pack + '-' + ids.join('-'),
+        es ? 'es' : 'en',
+      );
+      const button = (name: string) => page.getByRole('button', { name, exact: true });
+      await button(es ? 'Jugar al reto compartido' : 'Play shared challenge').click();
+      for (const [index, domain] of ['esbnyc.com', 'epa.gov', 'chara.gsu.edu'].entries()) {
+        const info = page.getByTestId('ss-comparison');
+        await expect(info).toHaveCount(0);
+        await page.locator('#estimate').fill('1000');
+        await page.locator('#estimate').press('Enter');
+        await info.locator('summary').click();
+        await expect(info.locator('a')).toHaveAttribute(
+          'href',
+          new RegExp(domain.replaceAll('.', '\\.')),
+        );
+        await expect(info).toContainText(es ? 'medida' : 'measurement');
+        if (index === 0)
+          await expect(page.getByTestId('ss-alternative')).toContainText(
+            es ? 'puntuación' : 'score',
+          );
+        else await expect(page.getByTestId('ss-alternative')).toHaveCount(0);
+        await expectNoHorizontalOverflow(page);
+        await button(
+          index === 2 ? (es ? 'Resultados' : 'Results') : es ? 'Siguiente' : 'Next',
+        ).click();
+      }
+      await expect(page.getByTestId('ss-score')).toHaveText(
+        score(run).toLocaleString(es ? 'es' : 'en', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }) + '×',
+      );
+    },
+  );
+}

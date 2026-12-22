@@ -8,6 +8,7 @@ import { ShareResult } from '../../components/ShareResult';
 import { gameLink } from '../../app/router';
 import { dailyStreak } from '../shared/daily/daily';
 import { DIFFICULTIES, TOPICS, type Difficulty, type Topic } from '../order-of-magnitude/engine';
+import { compareMeasurement } from './measurements';
 import { bank, describeQuestion } from './questions';
 import {
   calculate,
@@ -348,6 +349,7 @@ export function Game({ services }: GameProps) {
   const i = reveal ? n - 1 : n;
   const q = bank[run.ids[i]!]!;
   const { prompt, unit, title: subject, method } = describeQuestion(q, locale);
+  const comparison = reveal ? compareMeasurement(q) : undefined;
   const value = calculate(guess);
   const locked = run.guesses[i]!;
   const lock = async () => {
@@ -446,6 +448,33 @@ export function Game({ services }: GameProps) {
           <a href={q.url} target="_blank" rel="noreferrer">
             {q.source} ↗
           </a>
+          {comparison && (
+            <details className={styles.comparison} data-testid="ss-comparison">
+              <summary>
+                {t('How does the measurement compare?', '¿Cómo se compara la medida?')}
+              </summary>
+              <p>{t(comparison.en, comparison.es)}</p>
+              <a href={comparison.url} target="_blank" rel="noreferrer">
+                {comparison.source}
+                {comparison.value !== null &&
+                  ' · ' + comparison.value.toLocaleString(locale) + ' ' + comparison.unit}{' '}
+                ↗
+              </a>
+              {comparison.alternative !== null && (
+                <p data-testid="ss-alternative">
+                  {t('Using that value, the model gives ', 'Con ese valor, el modelo da ')}
+                  <strong>
+                    {fmt(comparison.alternative)} {unit}
+                  </strong>
+                  .
+                  {t(
+                    ' Your score uses the original reference.',
+                    ' Tu puntuación usa la referencia original.',
+                  )}
+                </p>
+              )}
+            </details>
+          )}
           <button
             className="btn btn-primary"
             onClick={() => {

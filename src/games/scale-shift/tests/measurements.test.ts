@@ -1,0 +1,34 @@
+import { expect, test } from 'vitest';
+import { bank } from '../questions';
+import { compareMeasurement } from '../measurements';
+
+const cases = [
+  ['body-diameter:Q308:body-diameter', 4879, 4879],
+  ['building-height:Q12495:building-height', 828, 828],
+  ['building-height:Q9188:building-height', 457.2, 443],
+  ['country-area:Q16', 9985000, 9984670],
+  ['island-area:Q193896', 246, 246.5],
+  ['lake-area:Q1066', 82350, 82100],
+  ['lake-area:Q1169', 57750, 57800],
+  ['lake-area:Q1383', 59600, 59600],
+  ['lake-area:Q5492', 25740, 25700],
+  ['mountain-elev:Q130018', 6190, 6190],
+  ['river-length:Q1653', 2850, 2857],
+  ['ship-length:Q191888:ship-length', 345, 345],
+  ['star-diameter:Q12975:star-diameter', 2365000, null],
+] as const;
+test.each(cases)('keeps the original base and compares both models for %s', (id, base, value) => {
+  for (const prefix of ['', 'resources:']) {
+    const question = bank.find((q) => q.id === prefix + id)!;
+    expect(question.base).toBe(base);
+    const comparison = compareMeasurement(question)!;
+    expect(comparison.value).toBe(value);
+    expect(comparison.url).toMatch(/^https:\/\//);
+    expect(comparison.es).not.toEqual(comparison.en);
+    if (value === null || value === base) expect(comparison.alternative).toBeNull();
+    else expect(comparison.alternative! / question.answer).toBeCloseTo(value / base, 10);
+  }
+});
+test('does not attach a comparison to a neighbouring row', () => {
+  expect(bank.filter(compareMeasurement)).toHaveLength(cases.length * 2);
+});
