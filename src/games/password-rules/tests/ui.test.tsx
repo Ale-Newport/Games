@@ -74,7 +74,48 @@ it('keeps new puzzles in memory until chosen and erases saved copies on opt-out'
   fireEvent.click(screen.getByTestId('pw-save'));
   expect(getSaved()).toBeTruthy();
   fireEvent.click(screen.getByTestId('pw-save'));
+  await act(async () => {});
   type('fiction2');
   expect(getSaved()).toBeNull();
   expect(screen.getByTestId('pw-length').textContent).toBe('8');
+});
+
+it('finishes a delayed write before clearing and offers a retry if deletion fails', async () => {
+  const { services } = createTestServices({ locale: 'es' });
+  const operations: string[] = [];
+  let release!: () => void;
+  let fail = true;
+  const wait = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  services.saveSlot = () => ({
+    load: async () => null,
+    save: async () => {
+      await wait;
+      operations.push('write');
+    },
+    clear: async () => {
+      operations.push('clear');
+      if (fail) throw new Error('offline');
+    },
+  });
+  render(<Game services={services} />);
+  await act(async () => {});
+  type('fake');
+  fireEvent.click(screen.getByTestId('pw-save'));
+  type('edited');
+  fireEvent.click(screen.getByTestId('pw-save'));
+  const state = () => screen.getByTestId('pw-storage').dataset.state;
+  expect(state()).toBe('clearing');
+  expect(operations).toEqual([]);
+  await act(async () => release());
+  expect(operations).toEqual(['write', 'clear']);
+  expect(state()).toBe('clearError');
+  fail = false;
+  await act(async () => {
+    fireEvent.click(screen.getByTestId('pw-clear-retry'));
+  });
+  expect(operations).toEqual(['write', 'clear', 'clear']);
+  expect(state()).toBe('cleared');
+  expect(screen.getByTestId('pw-input').textContent).toBe('edited');
 });

@@ -37,11 +37,13 @@ test('draft storage needs opt-in and can be cleared without ending the puzzle', 
   await expect(input).toHaveText('');
   await input.fill('fictional');
   await save.check();
+  await expect(page.getByTestId('pw-storage')).toHaveAttribute('data-state', 'saved');
   await expect(save).toBeChecked();
   await page.reload();
   await expect(save).toBeChecked();
   await expect(input).toHaveText('fictional');
   await save.uncheck();
+  await expect(page.getByTestId('pw-storage')).toHaveAttribute('data-state', 'cleared');
   await expect(input).toHaveText('fictional');
   await page.reload();
   await expect(save).toBeEnabled();

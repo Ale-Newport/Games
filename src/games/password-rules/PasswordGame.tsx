@@ -124,6 +124,21 @@ function Captcha({ text, label }: { text: string; label: string }) {
   );
 }
 
+const draftStatus = {
+  saving: { en: 'Saving draft…', es: 'Guardando borrador…' },
+  saved: { en: 'Draft saved on this device.', es: 'Borrador guardado en este dispositivo.' },
+  clearing: { en: 'Deleting draft…', es: 'Borrando borrador…' },
+  cleared: { en: 'Saved draft deleted.', es: 'Borrador guardado eliminado.' },
+  saveError: {
+    en: 'Could not save your latest changes.',
+    es: 'No se pudieron guardar los últimos cambios.',
+  },
+  clearError: {
+    en: 'The draft may still be on this device.',
+    es: 'El borrador podría seguir en este dispositivo.',
+  },
+};
+
 export function PasswordGame({ services }: GameProps) {
   const t = useMemo(() => createTranslator(STRINGS, services.locale), [services.locale]);
   const slot = useMemo(() => services.saveSlot<Pw>({ schema: 1, validate: isPw }), [services]);
@@ -131,6 +146,38 @@ export function PasswordGame({ services }: GameProps) {
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
   const [pw, setPw] = useState<Pw>(() => newPw(seedFor(), clockOf(new Date())));
   const [saveDraft, setSaveDraft] = useState(false);
+  const [storage, setStorage] = useState<
+    'idle' | 'saving' | 'saved' | 'clearing' | 'cleared' | 'saveError' | 'clearError'
+  >('idle');
+  // A slow write must finish before deleting a draft. Coalesce obsolete
+  // snapshots, but never report success until the storage operation resolves.
+  const pending = useRef<Promise<void> | null>(null);
+  const revision = useRef(0);
+  const persist = (draft: Pw | null) => {
+    const current = ++revision.current;
+    const run = async () => {
+      if (current !== revision.current) return;
+      try {
+        if (draft) await slot.save(draft);
+        else await slot.clear();
+        if (current === revision.current) setStorage(draft ? 'saved' : 'cleared');
+      } catch {
+        if (current === revision.current) setStorage(draft ? 'saveError' : 'clearError');
+      }
+    };
+    const previous = pending.current;
+    const task = previous ? previous.then(run) : run();
+    pending.current = task;
+    void task.then(() => {
+      if (pending.current === task) pending.current = null;
+    });
+  };
+  const clearDraft = () => {
+    setSaveDraft(false);
+    setStorage('clearing');
+    persist(null);
+  };
+  const persistRef = useLatest(persist);
   const [loaded, setLoaded] = useState(false);
   const [asking, setAsking] = useState(false);
   const [retype, setRetype] = useState('');
@@ -148,6 +195,7 @@ export function PasswordGame({ services }: GameProps) {
       if (d && !d.won && !d.lost) {
         setPw(d);
         setSaveDraft(true);
+        setStorage('saved');
       }
       setLoaded(true);
     });
@@ -157,8 +205,8 @@ export function PasswordGame({ services }: GameProps) {
   }, [slot]);
 
   useEffect(() => {
-    if (loaded && saveDraft && !pw.won && !pw.lost) void slot.save(pw);
-  }, [pw, loaded, slot, saveDraft]);
+    if (loaded && saveDraft && !pw.won && !pw.lost) persistRef.current(pw);
+  }, [pw, loaded, slot, saveDraft, persistRef]);
 
   const update = (next: Pw) => {
     const prev = pwRef.current;
@@ -173,7 +221,7 @@ export function PasswordGame({ services }: GameProps) {
     if (next.fire === 'out' && prev.fire === 'burning') svc.unlockAchievement('fire');
     if (next.lost && !prev.lost) {
       svc.recordResult({ outcome: 'loss', score: metCount(next), mode: 'classic' });
-      void slot.clear();
+      if (saveDraft) clearDraft();
     }
     if (next.won && !prev.won) {
       svc.unlockAchievement('win');
@@ -184,7 +232,7 @@ export function PasswordGame({ services }: GameProps) {
         timeMs: next.t * 1000,
         mode: 'classic',
       });
-      void slot.clear();
+      if (saveDraft) clearDraft();
     }
     if (!next.final) setAsking(false);
   };
@@ -205,8 +253,7 @@ export function PasswordGame({ services }: GameProps) {
     setAsking(false);
     setRetype('');
     setMismatch(false);
-    setSaveDraft(false);
-    if (saveDraft) void slot.clear();
+    if (saveDraft) clearDraft();
     update(newPw(seedFor(), clockOf(new Date())));
   };
 
@@ -293,16 +340,28 @@ export function PasswordGame({ services }: GameProps) {
             type="checkbox"
             data-testid="pw-save"
             checked={saveDraft}
-            disabled={!loaded}
+            disabled={!loaded || storage === 'clearing' || storage === 'clearError'}
             onChange={(e) => {
-              setSaveDraft(e.target.checked);
-              if (!e.target.checked) void slot.clear();
+              if (e.target.checked) {
+                setStorage('saving');
+                setSaveDraft(true);
+              } else clearDraft();
             }}
           />
           {services.locale === 'es'
             ? 'Guardar este borrador en el dispositivo. Desmarca para borrar la copia.'
             : 'Save this draft on this device. Uncheck to erase the saved copy.'}
         </label>
+      )}
+      {storage !== 'idle' && (
+        <div role="status" data-testid="pw-storage" data-state={storage}>
+          {draftStatus[storage][services.locale === 'es' ? 'es' : 'en']}
+          {storage === 'clearError' && (
+            <button className="btn" type="button" onClick={clearDraft} data-testid="pw-clear-retry">
+              {services.locale === 'es' ? 'Reintentar borrado' : 'Retry deletion'}
+            </button>
+          )}
+        </div>
       )}
       <div className={styles.toolbar}>
         <button
