@@ -49,5 +49,16 @@ test('a nested Pages guide loads its assets and launches a refreshable camera ch
   await expect(page.getByTestId('pc-name')).toContainText('XF 23');
   await expect(page.getByTestId('pc-price')).toHaveCount(0);
   expect([...files].some((file) => file.startsWith('assets/') && file.endsWith('.js'))).toBe(true);
+  // The atlas is a lazy data request shared by games under the same prefix.
+  const tour = root.href + '#/game/when-and-where?arena=1&deal=3&opt_seconds=0&opt_tour=v1-1';
+  await page.goto(tour);
+  await page.reload();
+  await expect(page.getByTestId('ww-route')).toHaveValue('1');
+  await page.getByTestId('ww-start').click();
+  await expect(page.getByTestId('ww-map').locator('path')).toHaveCount(200, { timeout: 20000 });
+  expect([...files].filter((file) => /^assets\/world-50m-[^/]+\.json$/.test(file))).toHaveLength(1);
+  await page.getByTestId('ww-map').press('Home');
+  await page.getByTestId('ww-guess').click();
+  await expect(page.getByTestId('ww-reveal')).toContainText('1968');
   expect(broken).toEqual([]);
 });
