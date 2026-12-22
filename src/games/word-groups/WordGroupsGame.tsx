@@ -40,7 +40,7 @@ import { GROUP_SOUNDS } from './sounds';
 import styles from './WordGroups.module.css';
 
 import { useLocalDay } from '../shared/daily/useLocalDay';
-import { useBoardPicker } from '../shared/daily/useBoardPicker';
+import { freshBoard, useBoardPicker } from '../shared/daily/useBoardPicker';
 import { useBoardSaves } from '../shared/daily/useBoardSaves';
 
 export function WordGroupsGame({
@@ -253,6 +253,7 @@ export function WordGroupsGame({
       (x) => x.id === services.launchParams.board,
     );
     const today = dailyPuzzle(lang, day);
+    const fresh = freshBoard(boards, today.id, saved.results, draft);
     const resume = saved.state && saved.state.status === 'playing' ? saved.state : null;
     return (
       <div className={shared.menu} data-testid="wg2-menu">
@@ -317,6 +318,16 @@ export function WordGroupsGame({
             >
               <CalendarDays size={16} /> {t('menu.daily')} · {today.id.toUpperCase()}
             </button>
+            {fresh && (
+              <button
+                type="button"
+                className="btn"
+                data-testid="wg2-fresh"
+                onClick={() => playBoard(fresh.id, () => start(fresh.id, 'play'))}
+              >
+                {t('menu.fresh')} · {fresh.id.toUpperCase()}
+              </button>
+            )}
             <button
               type="button"
               className="btn"

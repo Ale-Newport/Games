@@ -58,3 +58,14 @@ export function useBoardPicker(boards: readonly { id: string }[], inMenu: boolea
     },
   };
 }
+
+/** Newest untouched board for the selected language. Reserve today's puzzle
+ * for its own button. Zero hints is a completed result, too. */
+export function freshBoard<T extends { id: string }>(
+  boards: readonly T[],
+  today: string,
+  results: Readonly<Record<string, unknown>>,
+  draft: (id: string) => unknown,
+) {
+  return boards.findLast(({ id }) => id !== today && results[id] === undefined && !draft(id));
+}

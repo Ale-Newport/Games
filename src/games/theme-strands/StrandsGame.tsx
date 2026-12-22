@@ -44,7 +44,7 @@ import { STRANDS_SOUNDS } from './sounds';
 import styles from './Strands.module.css';
 
 import { useLocalDay } from '../shared/daily/useLocalDay';
-import { useBoardPicker } from '../shared/daily/useBoardPicker';
+import { freshBoard, useBoardPicker } from '../shared/daily/useBoardPicker';
 import { useBoardSaves } from '../shared/daily/useBoardSaves';
 
 const CELL = 56;
@@ -306,6 +306,7 @@ export function StrandsGame({
     if (!ready) return <div aria-busy="true" />;
     const invited = sharedBoard(services.launchParams.board);
     const today = dailyPuzzle(lang, day);
+    const fresh = freshBoard(boards, today.id, saved.results, draft);
     const resume = saved.state && saved.state.status === 'playing' ? saved.state : null;
     return (
       <div className={shared.menu} data-testid="ts-menu">
@@ -372,6 +373,16 @@ export function StrandsGame({
             >
               <CalendarDays size={16} /> {t('menu.daily')} · {boardCode(today).toUpperCase()}
             </button>
+            {fresh && (
+              <button
+                type="button"
+                className="btn"
+                data-testid="ts-fresh"
+                onClick={() => playBoard(fresh.id, () => start(fresh.id, 'play'))}
+              >
+                {t('menu.fresh')} · {boardCode(fresh).toUpperCase()}
+              </button>
+            )}
             <button
               type="button"
               className="btn"
