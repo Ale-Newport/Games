@@ -635,4 +635,256 @@ export const SCENES: Scene[] = [
       ],
     },
   },
+  {
+    id: 'egg-vacation',
+    description: {
+      en: 'A smiling fried egg relaxes under a beach umbrella in a frying pan',
+      es: 'Un huevo frito sonríe bajo una sombrilla en una sartén',
+    },
+    art: (
+      <>
+        <rect width="400" height="300" fill="#ffb28e" />
+        <path d="M0 168H400V300H0Z" fill="#e27061" />
+        <ellipse cx="176" cy="219" rx="141" ry="25" fill="#ab4546" />
+        <g stroke={ink} strokeWidth="5" strokeLinejoin="round">
+          <path d="M274 162l101-38q20 3 12 22l-104 37" fill="#3e3948" />
+          <ellipse cx="176" cy="183" rx="130" ry="48" fill="#505268" />
+          <ellipse cx="176" cy="168" rx="130" ry="48" fill="#2a293c" />
+          <path
+            d="M90 173Q67 145 116 144Q139 122 173 144Q222 119 257 150Q288 181 234 182Q201 209 159 190Q104 206 90 173Z"
+            fill="#fffdf3"
+          />
+          <circle cx="153" cy="154" r="36" fill="#ffcf33" />
+          <path d="M212 167L244 77" fill="none" strokeLinecap="round" />
+          <path d="M170 81Q243 19 307 122Z" fill="#fdf1da" />
+        </g>
+        <path
+          d="M176 80Q207 56 246 63Q218 66 206 89ZM245 64Q278 80 300 117L271 108Q269 83 245 64"
+          fill="#e63559"
+        />
+        {face(153, 154, 'smug')}
+        <path
+          d="M49 105q-12-11 0-23t0-22M72 101q-12-10 0-20"
+          fill="none"
+          stroke="#fff4e2"
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
+      </>
+    ),
+    captions: {
+      en: [
+        'My out of office is on / So is the stove',
+        'This was a much cheaper flight',
+        'When the forecast says sunny side up',
+        'The hotel said heated pool',
+        'Five more minutes on this side',
+        'I packed sunscreen and forgot the spatula',
+        'My first day away from the fridge',
+        'The travel agent works for the chef',
+      ],
+      es: [
+        'Activé el modo vacaciones / Y el fuego también',
+        'Ahora entiendo el precio del vuelo',
+        'Hoy dan sol y una pizca de sal',
+        'El hotel prometía piscina climatizada',
+        'Cinco minutos más por este lado',
+        'Traje crema solar y olvidé la espátula',
+        'Mi primer día fuera de la nevera',
+        'La agencia de viajes trabaja para el chef',
+      ],
+    },
+  },
+  {
+    id: 'printer-snack',
+    description: {
+      en: 'A grinning printer is chewing the corner of a signed page',
+      es: 'Una impresora sonriente se está comiendo una hoja firmada',
+    },
+    art: (
+      <>
+        <rect width="400" height="300" fill="#a0e3db" />
+        <path d="M0 190H400V300H0Z" fill="#387b90" />
+        <ellipse cx="201" cy="221" rx="145" ry="23" fill="#215066" />
+        <g stroke={ink} strokeWidth="5" strokeLinejoin="round">
+          <rect x="114" y="46" width="172" height="88" rx="9" fill="#626580" />
+          <path d="M136 99V34H263V102Z" fill="#f8f6e8" />
+          <rect x="70" y="89" width="260" height="129" rx="22" fill="#8d8bab" />
+          <rect x="70" y="82" width="260" height="99" rx="19" fill="#eee7fe" />
+          <path d="M104 146H295L275 191H124Z" fill="#36283f" />
+          <path
+            d="M106 146L128 162L145 146L166 163L184 146L207 163L226 146L248 163L268 146L280 158L295 146"
+            fill="white"
+            strokeWidth="3"
+          />
+          <path
+            d="M145 174L237 167L259 186L252 195L272 201L268 213L286 215L298 233L169 248Z"
+            fill="#fffaf0"
+          />
+          <circle cx="295" cy="110" r="9" fill="#3bc586" />
+        </g>
+        <path
+          d="M165 126L182 116L165 108M235 126L218 116L235 108M168 194L218 190M174 207L225 202M199 229Q224 196 218 222T240 217L263 219"
+          stroke={ink}
+          strokeWidth="5"
+          fill="none"
+          strokeLinecap="round"
+        />
+        <path d="M308 193L326 203L303 213ZM326 224L338 217L343 231Z" fill="#fffaf0" />
+      </>
+    ),
+    captions: {
+      en: [
+        'I only eat original copies',
+        'The dog has an alibi this time',
+        'Print two / One for the machine',
+        'It waited until I signed',
+        'My resignation was not accepted',
+        'The warranty tasted like vanilla',
+        'When the recipe says feed the printer',
+        'I found the missing clause',
+      ],
+      es: [
+        'Solo como documentos originales',
+        'Esta vez el perro tiene coartada',
+        'Imprime dos / Una para la máquina',
+        'Esperó a que firmara',
+        'No me han aceptado la dimisión',
+        'La garantía sabía a vainilla',
+        'Cuando el manual dice alimentar la impresora',
+        'Ya encontré la cláusula que faltaba',
+      ],
+    },
+  },
+  {
+    id: 'turtle-express',
+    description: {
+      en: 'A wide-eyed turtle crosses the sky with a rocket strapped to its shell',
+      es: 'Una tortuga con los ojos muy abiertos cruza el cielo con un cohete en el caparazón',
+    },
+    art: (
+      <>
+        <rect width="400" height="300" fill="#84c9f8" />
+        <path
+          d="M0 69q25-42 64-11q40-27 56 14h33v13H0ZM221 249q14-46 60-26q43-43 76 8q18-17 43-6v35H221Z"
+          fill="#f1fbff"
+        />
+        <g transform="rotate(-13 200 150)" stroke={ink} strokeWidth="5" strokeLinejoin="round">
+          <path d="M134 121L10 132L51 111L14 95L131 85Z" fill="#ff753c" />
+          <path d="M128 113L64 110L120 95Z" fill="#ffea6e" stroke="none" />
+          <path
+            d="M169 183Q123 233 112 202L133 173M222 193Q259 230 269 200L245 170"
+            fill="#8ce994"
+          />
+          <path d="M138 157Q108 199 207 204Q278 201 298 170L304 153L241 156Z" fill="#bded84" />
+          <path d="M110 174Q119 113 184 112Q243 111 264 174Z" fill="#289377" />
+          <path d="M150 174L166 146L207 146L222 174M166 146L161 122M207 146L217 122" fill="none" />
+          <path d="M118 79H233Q276 98 233 119H118Z" fill="#fff1d2" />
+          <path d="M118 79L146 64V132L118 119ZM231 78Q275 98 231 119Z" fill="#ef4460" />
+          <rect x="173" y="77" width="17" height="99" rx="6" fill="#ffb240" />
+          <circle cx="303" cy="140" r="38" fill="#8ce994" />
+          {face(310, 142, 'shock')}
+        </g>
+        <path
+          d="M22 208L86 191M51 231L96 219"
+          stroke="white"
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+      </>
+    ),
+    captions: {
+      en: [
+        'I said I could make it by five',
+        'The hare filed a complaint',
+        'My first week on the express route',
+        'When the deadline moves to yesterday',
+        'I was looking for the seat warmer',
+        'Slow and steady / Terms have changed',
+        'My commute after skipping breakfast',
+        'I would like to unsubscribe from turbo',
+      ],
+      es: [
+        'Dije que llegaba a las cinco',
+        'La liebre ha puesto una reclamación',
+        'Mi primera semana en la ruta exprés',
+        'Cuando adelantan la entrega a ayer',
+        'Solo buscaba la calefacción del asiento',
+        'Sin prisa pero sin pausa / Cambiaron las reglas',
+        'De camino al trabajo sin desayunar',
+        'Quiero darme de baja del turbo',
+      ],
+    },
+  },
+  {
+    id: 'octopus-orchestra',
+    description: {
+      en: 'An octopus plays several percussion instruments while looking anxiously at sheet music',
+      es: 'Un pulpo toca varios instrumentos de percusión mientras mira la partitura con preocupación',
+    },
+    art: (
+      <>
+        <rect width="400" height="300" fill="#54457b" />
+        <path d="M0 0H120L78 205L0 225ZM400 0H280L322 205L400 225Z" fill="#af3462" />
+        <path d="M150 0H250L368 243H32Z" fill="#ffdfad" opacity=".23" />
+        <ellipse cx="203" cy="239" rx="178" ry="29" fill="#322347" />
+        <g stroke={ink} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+          <path
+            d="M70 128V232M340 135V230M96 115L65 67M298 128L315 67"
+            stroke="#f8cd7b"
+            strokeWidth="8"
+          />
+          <ellipse cx="65" cy="133" rx="42" ry="9" fill="#ffcb44" />
+          <ellipse cx="339" cy="140" rx="40" ry="9" fill="#ffcb44" />
+          <path d="M138 149C125 61 175 51 203 51S277 71 265 149" fill="#ee7da8" />
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+            const x = 95 + i * 30;
+            const y = [106, 182, 214, 178, 187, 209, 176, 112][i];
+            const d = `M${157 + i * 12} 144 Q${x} ${i % 7 === 0 ? 94 : 210} ${x} ${y}`;
+            return (
+              <g key={i}>
+                <path d={d} strokeWidth="23" fill="none" />
+                <path d={d} stroke="#ee7da8" strokeWidth="15" fill="none" />
+              </g>
+            );
+          })}
+          {face(201, 105, 'worry')}
+          {[60, 265].map((x) => (
+            <g key={x}>
+              <rect x={x} y="187" width="75" height="41" rx="7" fill="#ce344f" />
+              <ellipse cx={x + 37} cy="188" rx="38" ry="11" fill="#fffbe0" />
+              <path d={`M${x + 4} 200l17 25 17-22 17 22 17-25`} fill="none" stroke="#fdd864" />
+            </g>
+          ))}
+          <path d="M200 205V249M171 249H229" fill="none" strokeWidth="8" />
+          <path d="M156 159L245 150L250 207L161 216Z" fill="#fff4d8" />
+          <path d="M180 199V175L220 170V193" fill="none" />
+          <ellipse cx="174" cy="199" rx="7" ry="5" fill={ink} />
+          <ellipse cx="214" cy="193" rx="7" ry="5" fill={ink} />
+        </g>
+      </>
+    ),
+    captions: {
+      en: [
+        'I was told this was a duet',
+        'The band budget covered one salary',
+        'My other six hands are on a break',
+        'I can play it / Who turns the page?',
+        'When everyone else calls in sick',
+        'The conductor asked for a little more arm',
+        'I should have auditioned for the triangle',
+        'Eight arms and I still lost the beat',
+      ],
+      es: [
+        'Me dijeron que era un dúo',
+        'El presupuesto de la banda daba para un sueldo',
+        'Mis otros seis brazos están de descanso',
+        'Puedo tocarla / ¿Quién pasa la página?',
+        'Cuando todos los demás se ponen enfermos',
+        'El director pidió un poco más de brazo',
+        'Debí presentarme para tocar el triángulo',
+        'Ocho brazos y sigo perdiendo el compás',
+      ],
+    },
+  },
 ];

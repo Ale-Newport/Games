@@ -15,7 +15,12 @@ import { SCENES } from '../scenes';
 describe('Caption Battle', () => {
   it('has original scenes with bot captions in both languages', () => {
     expect(new Set(SCENES.map((sc) => sc.id)).size).toBe(SCENES.length);
-    expect(SCENES.length).toBeGreaterThanOrEqual(12);
+    expect(SCENES.length).toBeGreaterThanOrEqual(16);
+    for (const lang of ['en', 'es'] as const) {
+      const lines = SCENES.flatMap((s) => s.captions[lang]);
+      expect(lines.length).toBeGreaterThanOrEqual(104);
+      expect(new Set(lines).size).toBe(lines.length);
+    }
     for (const sc of SCENES) {
       for (const lang of ['en', 'es'] as const) {
         expect(sc.description[lang].length).toBeGreaterThan(10);
