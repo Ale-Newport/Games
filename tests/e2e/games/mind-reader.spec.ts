@@ -1,3 +1,4 @@
+import { DOMAINS } from '../../../src/games/mind-reader/knowledge';
 import { expect, test } from '@playwright/test';
 import { expectNoHorizontalOverflow, freshStart, screenshot } from '../helpers';
 
@@ -21,7 +22,10 @@ test('browse in either language then start with no search on screen', async ({ p
   await page.getByTestId('mr-world').selectOption('objects');
   const input = page.getByTestId('mr-lookup');
   const ideas = page.getByTestId('mr-ideas');
-  await expect(ideas.getByRole('listitem')).toHaveCount(100);
+  await expect(ideas.getByRole('listitem')).toHaveCount(128);
+  await input.fill('cronometro');
+  await expect(ideas).toContainText('Digital stopwatch');
+  await expect(ideas.getByRole('listitem')).toHaveCount(1);
   await input.fill('brujula');
   await expect(ideas).toContainText('Pocket compass');
   await expect(ideas.getByRole('listitem')).toHaveCount(1);
@@ -30,4 +34,30 @@ test('browse in either language then start with no search on screen', async ({ p
   await expect(input).toHaveCount(0);
   await expect(page.getByTestId('mr-question')).toBeVisible();
   await expect(page.getByTestId('mr-play')).not.toContainText('Pocket compass');
+});
+
+test('Mind Reader can infer a new object without browsing or revealing the answer', async ({
+  page,
+  isMobile,
+}) => {
+  const locale = isMobile ? 'es' : 'en';
+  const world = DOMAINS.objects;
+  const target = world.entities.find((e) => e.id === 'stopwatch')!;
+  await freshStart(page, '/game/mind-reader', locale);
+  await page.getByTestId('mr-domain-objects').click();
+  const question = page.getByTestId('mr-question');
+  const guess = page.getByTestId('mr-guess');
+  for (let turn = 0; turn < 40; turn++) {
+    await expect(question.or(guess)).toBeVisible();
+    if (await guess.isVisible()) break;
+    const prompt = await question.innerText();
+    expect(prompt).not.toContain(target[locale]);
+    const q = world.questions.find((row) => prompt.includes(row[locale]));
+    expect(q, prompt).toBeDefined();
+    await page.getByTestId(target.tags.includes(q!.id) ? 'mr-a-yes' : 'mr-a-no').click();
+  }
+  await expect(guess).toContainText(target[locale]);
+  await page.getByTestId('mr-right').click();
+  await expect(page.getByTestId('mr-won')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
 });

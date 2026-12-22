@@ -15,7 +15,7 @@ public-domain classic literature.
 
 ## Specification
 
-### Ruleset (`mind-reader-bayes-2`)
+### Ruleset (`mind-reader-bayes-3`)
 
 - Answers: Yes (1), Probably (0.75), Don’t know (0.5), Probably not (0.25), No (0). Each entity's
   value for a question is 1 if it has the tag, else 0 (blended with learned answers, below).
@@ -28,13 +28,15 @@ public-domain classic literature.
 - Learning: after a game whose answer is known (a right guess, or the player choosing what they
   had in mind), each answer is added to that entity's tally for the question; the entity's value
   becomes `(tag × 3 + sum) / (3 + count)`. Memory is saved per profile.
-- Domains: 61 animals × 41 questions, 100 objects × 37 questions, 63 characters × 35 questions.
+- Domains: 61 animals × 41 questions, 128 objects × 37 questions, 63 characters × 35 questions.
   A test checks that no two entities have identical answers and that honest play is always read
   (average under 16 questions).
 
 Browse ideas lets players check supported subjects in either language without sending the search or a choice to the reasoner. Opening a world clears the private search. The teaching list also matches names without accents.
 
 ### Saves and scoring
+
+Version 3 adds 28 original everyday objects in English and Spanish. The human game considers all 128. Existing learned answers still use the same object and question IDs. The AI environment keeps the 100-object secret pool by default so existing seeds still draw the same subjects. Pass `{ domain: 'objects', objectPack: 3 }` to draw from the full set. The reasoner considers the larger set in both cases, so question order may differ.
 
 Version 2 adds 34 everyday objects. Answer tags describe the typical item named, so a player thinking of an unusual version can use Probably or Don’t know. The expanded object pool changes AI seed selection. The human game keeps the original entity and question IDs.
 

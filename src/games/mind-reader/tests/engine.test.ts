@@ -40,7 +40,7 @@ describe('Mind Reader knowledge', () => {
           );
         }
       }
-      if (id === 'objects') expect(d.entities.length).toBeGreaterThanOrEqual(100);
+      if (id === 'objects') expect(d.entities.length).toBe(128);
       const qs = new Set(d.questions.map((q) => q.id));
       const seen = new Map<string, string>();
       for (const e of d.entities) {
@@ -113,6 +113,19 @@ describe('Mind Reader reasoning', () => {
 });
 
 describe('Mind Reader environment', () => {
+  it('keeps v2 seeded objects by default and offers all 128 in pack 3', () => {
+    const seeds = [1, 20, 90, 255, 325, 998];
+    expect(seeds.map((seed) => env.createInitialState({ domain: 'objects' }, seed).secret)).toEqual(
+      ['balloon', 'boat', 'fridge', 'flashlight', 'hairdryer', 'tambourine'],
+    );
+    const all = new Set(
+      Array.from(
+        { length: 3000 },
+        (_, seed) => env.createInitialState({ domain: 'objects', objectPack: 3 }, seed).secret,
+      ),
+    );
+    expect(all).toEqual(new Set(DOMAINS.objects.entities.map((e) => e.id)));
+  });
   it('the reasoner finds the secret quickly', () => {
     let total = 0;
     for (let seed = 1; seed <= 30; seed++) {

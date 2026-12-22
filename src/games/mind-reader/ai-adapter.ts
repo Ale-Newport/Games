@@ -14,7 +14,7 @@ import {
 } from '../../ai/protocols/types';
 import { Rng } from '../../core/game-engine/random';
 import { bestQuestion, ranked, type Answer } from './engine';
-import { DOMAINS, DOMAIN_IDS, type Domain } from './knowledge';
+import { classicObjects, DOMAINS, DOMAIN_IDS, type Domain } from './knowledge';
 import { RULES_VERSION, RULESET_ID } from './rules-meta';
 
 export interface Hunt {
@@ -49,7 +49,12 @@ function outcome(h: Hunt): Outcome | null {
   };
 }
 
-export const env: GameEnvironment<Hunt, string, Hunt, { domain?: Domain['id'] }> = {
+export const env: GameEnvironment<
+  Hunt,
+  string,
+  Hunt,
+  { domain?: Domain['id']; objectPack?: 2 | 3 }
+> = {
   id: 'mind-reader',
   version: RULES_VERSION,
   rulesetId: RULESET_ID,
@@ -66,7 +71,9 @@ export const env: GameEnvironment<Hunt, string, Hunt, { domain?: Domain['id'] }>
     const domain = c?.domain ?? rng.pick(DOMAIN_IDS);
     return {
       domain,
-      secret: rng.pick(DOMAINS[domain].entities).id,
+      secret: rng.pick(
+        domain === 'objects' && c?.objectPack !== 3 ? classicObjects : DOMAINS[domain].entities,
+      ).id,
       answers: [],
       rejected: [],
       won: false,

@@ -191,7 +191,7 @@ mouth|Does it go in your mouth?|¿Se mete en la boca?
 flies|Does it fly?|¿Vuela?
 `);
 
-const OBJECTS = entities(`
+export const classicObjects = entities(`
 phone|📱|Mobile phone|Teléfono móvil|electronic power screen small communicate time sound
 laptop|💻|Laptop|Portátil|electronic power screen office opens communicate
 television|📺|Television|Televisión|electronic power screen sound
@@ -294,6 +294,40 @@ shower_cap|🚿|Shower cap|Gorro de ducha|bathroom wear small
 razor|🪒|Safety razor|Maquinilla de afeitar|bathroom small metal tool sharp
 `);
 
+// The reasoner learns by ID. Keep the v2 secret pool separate for old seeded hunts.
+const OBJECTS = [
+  ...classicObjects,
+  ...entities(`
+binoculars|🔭|Binoculars|Prismáticos|outdoors tool
+wheelbarrow|🛞|Garden wheelbarrow|Carretilla de jardín|wheels outdoors metal tool
+rake|🍂|Metal garden rake|Rastrillo metálico|outdoors metal tool cleaning
+trowel|🪴|Garden trowel|Pala de jardinería|outdoors metal tool
+watering_can|💧|Plastic watering can|Regadera de plástico|outdoors holds_liquid tool
+hammock|🌴|Cloth hammock|Hamaca de tela|outdoors fabric soft big
+camp_lantern|🏮|Battery camping lantern|Farol de camping a pilas|outdoors electronic power light
+skipping_rope|🪢|Skipping rope|Comba|sport outdoors
+shuttlecock|🏸|Badminton shuttlecock|Volante de bádminton|small sport flies
+frisbee|🥏|Flying disc|Disco volador|round outdoors sport flies
+bat|⚾|Wooden baseball bat|Bate de béisbol de madera|wood sport outdoors
+boxing_glove|🥊|Boxing glove|Guante de boxeo|soft wear sport
+skate|⛸️|Ice skate|Patín de hielo|wear sport sharp
+stopwatch|⏱️|Digital stopwatch|Cronómetro digital|small electronic power screen sport time
+sharpener|✏️|Pocket pencil sharpener|Sacapuntas de bolsillo|small office sharp tool
+palette|🎨|Wooden paint palette|Paleta de pintura de madera|wood tool writing
+calendar|📅|Paper desk calendar|Calendario de papel de sobremesa|office paper
+binder|📁|Ring binder|Archivador de anillas metálicas|office opens
+desk_bell|🛎️|Reception bell|Timbre de recepción|office round metal sound
+fan|🌀|Electric desk fan|Ventilador de escritorio|office power electronic round sound
+alarm_clock|⏰|Digital alarm clock|Despertador digital|electronic power bedroom screen sound time
+bathrobe|🛁|Bathrobe|Albornoz|bathroom wear soft fabric
+plunger|🪠|Toilet plunger|Desatascador de inodoro|bathroom tool cleaning
+toothpaste|🦷|Travel toothpaste tube|Tubo de pasta de dientes de viaje|bathroom cleaning small opens soft
+colander|🍝|Metal colander|Escurridor de metal|kitchen tool round metal
+grater|🧀|Box grater|Rallador de caja|kitchen tool sharp metal
+chopsticks|🥢|Wooden chopsticks|Palillos de madera|kitchen eating wood mouth
+jar|🫙|Glass jam jar|Tarro de mermelada de vidrio|kitchen glass holds_liquid opens round
+`),
+];
 const CHAR_Q = questions(`
 human|Is the character a human?|¿Es un ser humano?
 animal|Is the character an animal?|¿Es un animal?
