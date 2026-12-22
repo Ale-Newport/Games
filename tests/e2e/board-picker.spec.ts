@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { freshStart, expectNoHorizontalOverflow } from './helpers';
 
 for (const [game, prefix, first, second, last] of [
-  ['word-groups', 'wg2', 'en-1', 'en-2', 'en-44'],
+  ['word-groups', 'wg2', 'en-1', 'en-2', 'en-56'],
   ['theme-strands', 'ts', 'en-desserts', 'en-sky', 'en-quake'],
 ] as const) {
   test(

@@ -4,7 +4,13 @@
  * four mistakes, and "one away" says when three of the four belong together.
  */
 import { Rng, type RngState } from '../../core/game-engine/random';
-import { FIRST_EXPANSION, ORIGINAL_PUZZLES, PUZZLES, type Puzzle } from './puzzles';
+import {
+  FIRST_EXPANSION,
+  ORIGINAL_PUZZLES,
+  SECOND_EXPANSION,
+  PUZZLES,
+  type Puzzle,
+} from './puzzles';
 
 export const MAX_MISTAKES = 4;
 export const EPOCH = Date.UTC(2026, 0, 1);
@@ -43,11 +49,13 @@ export function gameNumber(date = new Date()): number {
 export function dailyPuzzle(lang: 'en' | 'es', gameNo: number): Puzzle {
   // The shuffle depends on pool length. Keep each published year on its original pool.
   const [pool, start] =
-    gameNo >= 730
-      ? ([PUZZLES, 730] as const)
-      : gameNo >= 365
-        ? ([FIRST_EXPANSION, 365] as const)
-        : ([ORIGINAL_PUZZLES, 0] as const);
+    gameNo >= 1096
+      ? ([PUZZLES, 1096] as const)
+      : gameNo >= 730
+        ? ([SECOND_EXPANSION, 730] as const)
+        : gameNo >= 365
+          ? ([FIRST_EXPANSION, 365] as const)
+          : ([ORIGINAL_PUZZLES, 0] as const);
   const list = new Rng(lang === 'en' ? 808 : 909).shuffle(pool.filter((p) => p.lang === lang));
   const index = gameNo - start;
   return list[((index % list.length) + list.length) % list.length]!;

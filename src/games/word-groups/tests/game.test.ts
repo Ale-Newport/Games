@@ -12,7 +12,7 @@ import {
   toggle,
   type GroupsState,
 } from '../engine';
-import { PUZZLES, FIRST_EXPANSION } from '../puzzles';
+import { PUZZLES, FIRST_EXPANSION, SECOND_EXPANSION } from '../puzzles';
 
 const pick = (s: GroupsState, words: readonly string[]) =>
   words.reduce((acc, w) => toggle(acc, w), deselectAll(s));
@@ -127,10 +127,19 @@ it('keeps the original 2026 rotation and deals 36 unique puzzles per language fr
     expect(at(364)).not.toBe(at(365));
     for (let i = 0; i < 365; i++) expect(at(365 + i)).toBe(cycle[i % 36]);
     const next = Array.from({ length: 44 }, (_, i) => at(730 + i));
-    expect(new Set(next)).toEqual(new Set(PUZZLES.filter((p) => p.lang === lang).map((p) => p.id)));
+    expect(new Set(next)).toEqual(
+      new Set(SECOND_EXPANSION.filter((p) => p.lang === lang).map((p) => p.id)),
+    );
     expect(new Set(next).size).toBe(44);
     expect(at(729)).not.toBe(at(730));
-    expect(at(774)).toBe(at(730));
+    for (let i = 0; i < 366; i++) expect(at(730 + i)).toBe(next[i % 44]);
+    const latest = Array.from({ length: 56 }, (_, i) => at(1096 + i));
+    expect(new Set(latest)).toEqual(
+      new Set(PUZZLES.filter((p) => p.lang === lang).map((p) => p.id)),
+    );
+    expect(new Set(latest).size).toBe(56);
+    expect(at(1095)).not.toBe(at(1096));
+    expect(at(1152)).toBe(at(1096));
   }
 });
 
@@ -144,7 +153,7 @@ it('has distinct solutions across the catalogue and solves each new board with a
     }
   }
   const additions = PUZZLES.slice(52);
-  expect(additions).toHaveLength(36);
+  expect(additions).toHaveLength(60);
   for (const p of additions) {
     expect(p.groups[3].explanation?.length).toBeGreaterThan(20);
     let s = newGame(p, 1);

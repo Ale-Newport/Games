@@ -36,6 +36,8 @@ test('Word Groups: shared board, perfect solve and fresh puzzle', async ({ page 
 });
 
 for (const [id, words, explanation] of [
+  ['en-56', ['COKE', 'CARE', 'CASE', 'CAVE'], 'one letter in CAKE'],
+  ['es-56', ['MAR', 'LADO', 'MORAL', 'VENTURA'], 'AMAR, ALADO, AMORAL y AVENTURA'],
   ['en-37', ['BRAT', 'BOWL', 'SCAT', 'FEEL'], 'RAT, OWL, CAT and EEL'],
   ['es-37', ['ZAPATO', 'REGATO', 'REPOLLO', 'FAMOSO'], 'PATO, GATO, POLLO y OSO'],
   ['en-36', ['SOAK', 'SPINE', 'CASH', 'HELM'], 'OAK, PINE, ASH and ELM'],

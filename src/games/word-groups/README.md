@@ -5,7 +5,7 @@ every puzzle is original to this project, in English and in Spanish).
 
 | File                       | Role                                                              |
 | -------------------------- | ----------------------------------------------------------------- |
-| `puzzles.ts`               | 44 English and 44 Spanish puzzles (four groups, levels 0–3)       |
+| `puzzles.ts`               | 56 English and 56 Spanish puzzles (four groups, levels 0–3)       |
 | `engine.ts`                | Pure rules: select, submit, one away, mistakes, shuffle, share    |
 | `ai.ts`, `ai-adapter.ts`   | Meaning clusterer (shared word vectors); `GameEnvironment`        |
 | `WordGroupsGame.tsx` + CSS | Menu with every puzzle, grid, coloured bars, controls, end reveal |
@@ -31,7 +31,7 @@ distinct words, labels).
 
 ### Modes
 
-The picker offers every board now. Green marks a solve, red a miss and a pause marker a saved board. The 2026 daily order stays fixed. The 2027 calendar uses a 36-day shuffle per language. January 2028 starts a 44-day cycle. The first 52 boards remain the default seeded AI pool. Explicit IDs can select any puzzle. Watch follows the puzzle language. Some wordplay groups explain the link after the reveal.
+The picker offers every board now. Green marks a solve, red a miss and a pause marker a saved board. The 2026 daily order stays fixed. The 2027 calendar uses a 36-day shuffle per language. January 2028 starts a 44-day cycle. January 2029 starts a 56-day cycle with boards 45–56 adding reversals, letter changes and compounds. The first 52 boards remain the default seeded AI pool. Explicit IDs can select any puzzle. Watch follows the puzzle language. Some wordplay groups explain the link after the reveal.
 
 ### Save format
 
@@ -56,4 +56,4 @@ shuffle, daily, clusterer), `tests/contract.test.ts`, `tests/ui.test.tsx`,
 
 Use the arrows, Home or End to move between numbers and Enter to play. The picker measures the visible rows after window or zoom changes. Opening a numbered puzzle and returning to the menu restores focus. A normal profile save merges just this board's draft or result into IndexedDB. Reopening the tab refreshes the menu. This protects different boards played in two tabs. Simultaneous moves on one board still compete. Invitations are local practice.
 
-IDs 37–44 in each language add eight original boards. Every new fourth group has an explanation shown after solving or revealing it. Add future puzzles at the end of `puzzles.ts` with permanent IDs. Keep the 2026 and 2027 arrays and shuffle seeds intact, and snapshot the 44-board pool before adding a new rotation. Tests check duplicate sets across languages and reload the new boards after each group. Fresh player review is still needed for alternate solutions.
+IDs 37–44 in each language add eight original boards. Every new fourth group has an explanation shown after solving or revealing it. Add future puzzles at the end of `puzzles.ts` with permanent IDs. Keep the 2026–2028 arrays and shuffle seeds intact, and snapshot the 56-board pool before adding a new rotation. Tests check duplicate sets across languages and reload the new boards after each group. Fresh player review is still needed for alternate solutions.
