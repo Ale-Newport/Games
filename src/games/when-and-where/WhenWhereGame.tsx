@@ -223,6 +223,9 @@ export function WhenWhereGame({ services }: GameProps) {
         <Panorama scene={shown} label={t('pano')} hint={t('look')} />
         <div className={styles.side}>
           <PinMap
+            key={roundNo + (revealed ? '-reveal' : '-guess')}
+            locale={locale}
+            instruction={t('pinFirst')}
             pin={
               revealed
                 ? last!.guess.lat !== null
@@ -239,13 +242,12 @@ export function WhenWhereGame({ services }: GameProps) {
                     servicesRef.current.playSound(SOUNDS.pin!);
                   }
             }
-            label={t('map')}
+            label={revealed ? t('resultMap') : t('map')}
             zoomIn={t('zoomIn')}
             zoomOut={t('zoomOut')}
           />
           {!revealed ? (
             <>
-              {!pin && <small className="muted">{t('pinFirst')}</small>}
               <div className={styles.year}>
                 <div className={styles.yearRow}>
                   <button

@@ -77,3 +77,7 @@ bullseye (within 50 km), exact-year, round-9000, game-35000.
 the environment, adapter contract), `tests/scenes.test.ts` (the deck: unique ids, ranges, every
 decade, signs written in the scene's script, flags only after their adoption year, no landmark
 before it was built, every scene painted with finite coordinates), `tests/ui.test.tsx`, `tests/e2e/games/when-and-where.spec.ts`.
+
+### Placing pins
+
+Tab to the map and press an arrow to place a pin or move it a degree. Shift moves ten degrees. Zoom in for steps of a tenth of a degree. Home returns to the equator and prime meridian. The readout follows the active language, with O for oeste. Pin placement ignores cancelled or unpaired pointers and off-globe corners. Each reveal and subsequent round starts at the whole-world view.

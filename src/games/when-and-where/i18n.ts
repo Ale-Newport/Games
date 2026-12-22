@@ -18,7 +18,9 @@ export const STRINGS: Record<Locale, Dictionary> = {
     map: 'World map: click to place your pin',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
-    pinFirst: 'Click the map to drop your pin.',
+    pinFirst:
+      'Tap the map or use arrows to place your pin. Arrows move 1° or 0.1° when zoomed in. Shift moves 10°. Home returns to 0°, 0°.',
+    resultMap: 'Map of the correct location and your guess',
     year: 'Year',
     earlier: 'One year earlier',
     later: 'One year later',
@@ -53,7 +55,9 @@ export const STRINGS: Record<Locale, Dictionary> = {
     map: 'Mapa del mundo: haz clic para poner tu marca',
     zoomIn: 'Acercar',
     zoomOut: 'Alejar',
-    pinFirst: 'Haz clic en el mapa para poner tu marca.',
+    pinFirst:
+      'Toca el mapa o usa las flechas para colocar tu marca. Las flechas mueven 1° o 0,1° con zoom. Mayús mueve 10°. Inicio vuelve a 0°, 0°.',
+    resultMap: 'Mapa del lugar correcto y tu estimación',
     year: 'Año',
     earlier: 'Un año antes',
     later: 'Un año después',

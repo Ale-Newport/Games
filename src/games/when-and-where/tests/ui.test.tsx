@@ -49,3 +49,49 @@ describe('When & Where UI', () => {
     expect(calls.results[0]).toMatchObject({ mode: 'untimed' });
   });
 });
+
+it('wraps longitude, clamps latitude and restores the entire map on reveal', () => {
+  const { services } = createTestServices({ locale: 'es' });
+  render(<Game services={services} />);
+  const el = (id: string) => screen.getByTestId('ww-' + id);
+  fireEvent.click(el('timer-0'));
+  fireEvent.click(el('start'));
+  const key = (key: string, shiftKey = false) => fireEvent.keyDown(el('map'), { key, shiftKey });
+  for (let i = 0; i < 19; i++) key('ArrowRight', true);
+  for (let i = 0; i < 10; i++) key('ArrowDown', true);
+  expect(el('coordinates').textContent).toBe('90° S · 170° O');
+  key('Home');
+  fireEvent.click(screen.getByRole('button', { name: 'Acercar' }));
+  key('ArrowLeft');
+  expect(el('coordinates').textContent).toBe('0° N · 0,1° O');
+  fireEvent.click(el('guess'));
+  expect(el('map').getAttribute('viewBox')).toBe('0 0 960 500');
+  key('ArrowDown');
+  expect(el('coordinates').textContent).toBe('0° N · 0,1° O');
+  fireEvent.click(el('next'));
+  expect(screen.queryByTestId('ww-pin')).toBeNull();
+});
+
+it('ignores off-globe taps, cancelled pointers, drags and releases from other fingers', () => {
+  const { services } = createTestServices();
+  render(<Game services={services} />);
+  fireEvent.click(screen.getByTestId('ww-start'));
+  const map = screen.getByTestId('ww-map');
+  map.getBoundingClientRect = () => new DOMRect(0, 0, 960, 500);
+  const a = { pointerId: 1, clientX: 480, clientY: 250 };
+  const b = { ...a, pointerId: 2 };
+  const corner = { ...a, clientX: 7, clientY: 9 };
+  fireEvent.pointerDown(map, corner);
+  fireEvent.pointerUp(map, corner);
+  fireEvent.pointerDown(map, a);
+  fireEvent.pointerDown(map, b);
+  fireEvent.pointerUp(map, b);
+  fireEvent.pointerCancel(map, a);
+  fireEvent.pointerUp(map, a);
+  fireEvent.pointerDown(map, a);
+  fireEvent.pointerUp(map, { ...a, clientY: 390 });
+  expect(screen.queryByTestId('ww-pin')).toBeNull();
+  fireEvent.pointerDown(map, a);
+  fireEvent.pointerUp(map, a);
+  expect(screen.getByTestId('ww-pin')).toBeTruthy();
+});
