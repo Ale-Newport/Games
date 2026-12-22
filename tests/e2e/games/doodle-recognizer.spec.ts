@@ -65,3 +65,50 @@ test('undo removes just the latest mark and a cancelled stroke never enters the 
   await expect(undo).toBeDisabled();
   await expectNoHorizontalOverflow(page);
 });
+
+test('a shared animal deck replays the same six Spanish prompts without time pressure', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (value: string) => sessionStorage.setItem('test-deck', value) },
+    }),
+  );
+  await freshStart(page, '/game/doodle-recognizer?deal=51&extra=private', 'es');
+  const el = (id: string) => page.getByTestId('dr-' + id);
+  await el('deck').selectOption('animals-1');
+  await el('practice').check();
+  const copy = page.getByTestId('arena-copy');
+  await copy.click();
+  await expect(copy).toContainText('Enlace copiado');
+  const link = await page.evaluate(() => sessionStorage.getItem('test-deck'));
+  expect(link).toBe(
+    page.url().split('?')[0] + '?arena=1&deal=51&opt_deck=animals-1&opt_pace=practice',
+  );
+  const words: string[] = [];
+  await el('start').click();
+  for (let i = 0; i < 6; i++) {
+    words.push((await el('word').textContent()) ?? '');
+    await el('go').click();
+    await page.clock.fastForward(30000);
+    await expect(el('timer')).toHaveCount(0);
+    await el('skip').click();
+    await page.clock.fastForward(1800);
+  }
+  expect(new Set(words).size).toBe(6);
+  await expect(el('summary')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await page.goto(link!);
+  await expect(el('deck')).toHaveValue('animals-1');
+  await expect(el('practice')).toBeChecked();
+  await el('start').click();
+  for (const word of words) {
+    await expect(el('word')).toHaveText(word);
+    await el('go').click();
+    await el('skip').click();
+    await page.clock.fastForward(1800);
+  }
+  await el('menu').click();
+  await expect(el('deck')).toHaveValue('animals-1');
+});

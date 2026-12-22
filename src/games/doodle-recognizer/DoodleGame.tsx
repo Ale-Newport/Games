@@ -3,7 +3,8 @@ import { Mic, MicOff } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SoundSpec } from '../../core/audio/audio-engine';
 import { useLatest } from '../../core/game-engine/hooks';
-import { useChallenge } from '../shared/arcade/Challenge';
+import { DECKS, DRAW_OPTIONS, type Deck } from './decks';
+import { readOptions, useChallenge } from '../shared/arcade/Challenge';
 import type { GameProps } from '../../core/game-engine/types';
 import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
@@ -68,7 +69,10 @@ export function DoodleGame({ services }: GameProps) {
     },
     [],
   );
-  const { seedFor, invite } = useChallenge('doodle-recognizer', services, []);
+  const [options, setOptions] = useState(() => readOptions(DRAW_OPTIONS, services.launchParams));
+  const deck = options.deck as Deck;
+  const practice = options.pace === 'practice';
+  const { seedFor, invite } = useChallenge('doodle-recognizer', services, DRAW_OPTIONS);
   const { paused, control, cover } = useIntermission(phase === 'drawing', locale, (ms) => {
     startedAt.current += ms;
   });
@@ -107,8 +111,13 @@ export function DoodleGame({ services }: GameProps) {
     flashTimer.current = setTimeout(() => {
       if (over(g)) {
         setPhase('summary');
+        if (practice) return;
         const svc = servicesRef.current;
-        svc.recordResult({ outcome: 'complete', score: score(g), mode: 'classic' });
+        svc.recordResult({
+          outcome: 'complete',
+          score: score(g),
+          mode: deck === 'mix' ? 'classic' : deck,
+        });
         if (score(g) >= 1) svc.unlockAchievement('first');
         if (score(g) === ROUNDS) svc.unlockAchievement('perfect');
         if (g.rounds.some((r) => r.recognized && r.ms < 4000)) svc.unlockAchievement('speedy');
@@ -137,15 +146,15 @@ export function DoodleGame({ services }: GameProps) {
         lastSaid.current = gs[0].label;
         say(name(gs[0].label));
       }
-      if (elapsed >= SECONDS * 1000) end(giveUp(g, s, gs), 'miss');
+      if (!practice && elapsed >= SECONDS * 1000) end(giveUp(g, s, gs), 'miss');
     }, 400);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, model, paused]);
+  }, [phase, model, paused, practice]);
 
   const begin = () => {
     const seed = seedFor();
-    setGame(newGame(seed));
+    setGame(newGame(seed, DECKS[deck]));
     setPhase('card');
   };
 
@@ -186,7 +195,34 @@ export function DoodleGame({ services }: GameProps) {
         <div className={styles.card}>
           <h2>{t('title')}</h2>
           <p>{t('intro')}</p>
-          {invite({})}
+          <label className={styles.deck}>
+            {t('deck')}
+            <select
+              className="input"
+              value={deck}
+              data-testid="dr-deck"
+              onChange={(e) => setOptions({ ...options, deck: e.currentTarget.value })}
+            >
+              {Object.entries(DECKS).map(([id, pool]) => (
+                <option key={id} value={id}>
+                  {t(id)} · {pool.length}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={styles.practice}>
+            <input
+              data-testid="dr-practice"
+              type="checkbox"
+              checked={practice}
+              onChange={(e) =>
+                setOptions({ ...options, pace: e.currentTarget.checked ? 'practice' : 'clock' })
+              }
+            />
+            {t('practice')}
+          </label>
+          <span role="status">{t(practice ? 'practiceHint' : 'timed')}</span>
+          {invite(options)}
           <div className={styles.row}>
             <button
               type="button"
@@ -207,7 +243,15 @@ export function DoodleGame({ services }: GameProps) {
   if (phase === 'summary')
     return (
       <div className={styles.wrap} data-testid="dr-summary">
-        {invite({}, { seed: game.seed, score: t('title') + ' · ' + score(game) + '/' + ROUNDS })}
+        {invite(options, {
+          seed: game.seed,
+          score: [
+            t('title'),
+            t(deck),
+            t(practice ? 'practice' : 'timed'),
+            score(game) + '/' + ROUNDS,
+          ].join(' · '),
+        })}
         <h2>{t('summary', { n: score(game), m: ROUNDS })}</h2>
         <div className={styles.grid}>
           {game.rounds.map((r, i) => (
@@ -236,6 +280,14 @@ export function DoodleGame({ services }: GameProps) {
         <button type="button" className="btn btn-primary" onClick={begin} data-testid="dr-again">
           {t('again')}
         </button>
+        <button
+          type="button"
+          className="btn"
+          data-testid="dr-menu"
+          onClick={() => setPhase('intro')}
+        >
+          {t('menu')}
+        </button>
       </div>
     );
 
@@ -247,7 +299,7 @@ export function DoodleGame({ services }: GameProps) {
           <small>{t('round', { n: game.rounds.length + 1, m: ROUNDS })}</small>
           <div>{t('draw')}</div>
           <h2 data-testid="dr-word">{name(word)}</h2>
-          <div>{t('in-time', { s: SECONDS })}</div>
+          <div>{practice ? t('practice') : t('in-time', { s: SECONDS })}</div>
           <button type="button" className="btn btn-primary" onClick={draw} data-testid="dr-go">
             {t('go')}
           </button>
@@ -278,9 +330,13 @@ export function DoodleGame({ services }: GameProps) {
         <span className={styles.prompt}>
           {t('draw')}: <strong>{name(word)}</strong>
         </span>
-        <span className={`${styles.timer} ${left <= 5 ? styles.low : ''}`} data-testid="dr-timer">
-          0:{String(left).padStart(2, '0')}
-        </span>
+        {practice ? (
+          <small>{t('practice')}</small>
+        ) : (
+          <span className={`${styles.timer} ${left <= 5 ? styles.low : ''}`} data-testid="dr-timer">
+            0:{String(left).padStart(2, '0')}
+          </span>
+        )}
       </div>
       <Sketchpad
         strokes={strokes}

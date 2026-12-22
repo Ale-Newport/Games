@@ -5,7 +5,10 @@ export function Rules({ locale }: { locale: Locale }) {
     return (
       <>
         <h3>Objetivo</h3>
-        <p>Que el ordenador reconozca tus dibujos: seis palabras, veinte segundos cada una.</p>
+        <p>
+          Que el ordenador reconozca tus dibujos: seis palabras, veinte segundos cada una o sin
+          reloj en práctica.
+        </p>
         <h3>Cómo se juega</h3>
         <ul>
           <li>
@@ -21,7 +24,9 @@ export function Rules({ locale }: { locale: Locale }) {
             qué pensó de cada uno.
           </li>
           <li>
-            Hay 59 palabras posibles. Puedes activar la voz para que diga sus apuestas en voz alta.
+            Elige entre 59 palabras o una de seis barajas temáticas. Deshacer quita el último trazo.
+            La práctica no concede récords ni logros. Puedes activar la voz para que diga sus
+            apuestas en voz alta.
           </li>
         </ul>
       </>
@@ -30,7 +35,10 @@ export function Rules({ locale }: { locale: Locale }) {
   return (
     <>
       <h3>Goal</h3>
-      <p>Get the computer to recognize your drawings: six words, twenty seconds each.</p>
+      <p>
+        Get the computer to recognize your drawings: six words, twenty seconds each or untimed in
+        practice.
+      </p>
       <h3>How to play</h3>
       <ul>
         <li>
@@ -44,7 +52,10 @@ export function Rules({ locale }: { locale: Locale }) {
           When time runs out (or you skip) it moves on. At the end you see your six drawings and
           what it thought of each.
         </li>
-        <li>There are 59 possible words. Turn on the voice to hear its guesses out loud.</li>
+        <li>
+          Choose all 59 words or one of six themed decks. Undo removes your last stroke. Practice
+          earns no records or achievements. Turn on the voice to hear its guesses out loud.
+        </li>
       </ul>
     </>
   );

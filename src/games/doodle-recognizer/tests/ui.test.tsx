@@ -73,3 +73,31 @@ describe('Doodle Recognizer UI', () => {
     expect(screen.getAllByTestId(/^dr-tile-/)).toHaveLength(6);
   });
 });
+
+it('offers six untimed practice drawings without posting a record', async () => {
+  await loadModel();
+  vi.useFakeTimers({
+    toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'performance', 'Date'],
+  });
+  const { services, calls } = createTestServices({
+    launchParams: { arena: '1', deal: '8', opt_deck: 'animals-1', opt_pace: 'practice' },
+  });
+  render(<Game services={services} />);
+  await settle(30);
+  fireEvent.click(screen.getByTestId('dr-start'));
+  const words = new Set();
+  for (let i = 0; i < 6; i++) {
+    words.add(screen.getByTestId('dr-word').textContent);
+    fireEvent.click(screen.getByTestId('dr-go'));
+    await settle(35000);
+    expect(screen.queryByTestId('dr-timer')).toBeNull();
+    fireEvent.click(screen.getByTestId('dr-skip'));
+    await settle(1700);
+  }
+  expect(words.size).toBe(6);
+  expect(screen.getByTestId('dr-summary')).toBeTruthy();
+  expect(calls.results).toHaveLength(0);
+  expect(calls.achievements).toHaveLength(0);
+  fireEvent.click(screen.getByTestId('dr-menu'));
+  expect(screen.getByTestId('dr-intro')).toBeTruthy();
+});

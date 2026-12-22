@@ -61,3 +61,9 @@ first (a drawing recognized), speedy (recognized in under 4 s), perfect (6 of 6)
 the network agent in the environment, adapter contract), `tests/ui.test.tsx` (drawing a real
 doodle on the pad through pointer events, timing out, the summary),
 `tests/e2e/games/doodle-recognizer.spec.ts`.
+
+### Themed decks and practice
+
+The default mix preserves the original 59 labels and seeded draws. Six themed decks divide those same trained labels into animals, picnic food, outdoors, travel, home and fairy tales. Each deal draws six distinct prompts. Links carry the seed, deck version and pace. Keep the v1 arrays in order. A new deck order needs a different ID.
+
+Practice keeps recognition and the six-drawing recap with no countdown, profile result or achievements. Use Undo to remove the last complete stroke. Leaving the drawing surface through a cancelled gesture discards only the unfinished mark. The summary lets you replay or return to deck selection.
