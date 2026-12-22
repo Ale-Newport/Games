@@ -36,6 +36,9 @@
 }
 
 .resume span {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
 }

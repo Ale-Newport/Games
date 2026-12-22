@@ -33,4 +33,7 @@ test('Spanish indirect hints skip a revealing first clue and resume after reload
   await expect(el('indirect')).toBeChecked();
   await expect(el('last')).toContainText('301');
   await expectNoHorizontalOverflow(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(el('count')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
 });

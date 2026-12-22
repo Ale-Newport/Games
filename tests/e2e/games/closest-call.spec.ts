@@ -93,6 +93,13 @@ test('Spanish custom answers survive a daily switch and require a deliberate rep
   await el('start').click();
   await expect(el('cancel')).toHaveText('Conservar partida');
   await expectNoHorizontalOverflow(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(el('resume')).toBeVisible();
+  const label = el('resume').locator('span').first();
+  await expect
+    .poll(() => label.evaluate((node) => node.scrollWidth - node.clientWidth))
+    .toBeLessThanOrEqual(1);
+  await expectNoHorizontalOverflow(page);
   await el('replace').click();
   await expect(el('typed')).toHaveValue('');
   await expect(el('turn')).not.toContainText('Rosa');
