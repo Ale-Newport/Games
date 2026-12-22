@@ -43,6 +43,11 @@ export function useRunSaves<T extends TimedRun, S extends State<T>>(
       if (!data) return empty;
       return {
         ...data,
+        // Older validators accept null and malformed entries as an object.
+        // Keep valid scores, including zero, without dropping the active draft.
+        daily: Object.fromEntries(
+          Object.entries(data.daily ?? {}).filter(([, score]) => Number.isFinite(score)),
+        ),
         paused: Array.isArray(data.paused)
           ? data.paused.filter((r) => valid(r) && r.status === 'playing')
           : [],

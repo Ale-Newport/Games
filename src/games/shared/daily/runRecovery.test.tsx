@@ -13,8 +13,8 @@ const day = (step: number): Run => ({ mode: 'daily', day: 2, status: 'playing', 
 const valid = (value: unknown) => typeof (value as Run)?.step === 'number';
 const count = (s: Saved) => ({ total: s.total + 1 });
 
-async function setup() {
-  let stored: Saved = { ...empty, session: day(0) };
+async function setup(history: Saved['daily'] = {}) {
+  let stored: Saved = { ...empty, session: day(0), daily: history };
   let fail = false;
   const slot: SaveSlot<Saved> = {
     load: async () => stored,
@@ -42,6 +42,22 @@ async function setup() {
     offline: (b: boolean) => (fail = b),
   };
 }
+
+it('recovers the current draft when a legacy slot has null daily history', async () => {
+  const { result, read } = await setup(null as unknown as Saved['daily']);
+  expect(result.current.saved.daily).toEqual({});
+  await act(async () => result.current.saveRun(day(1), count));
+  expect(read()).toMatchObject({ daily: {}, session: day(1), total: 1 });
+});
+
+it('keeps real zero scores and drops damaged entries on load and on a later write', async () => {
+  const { result, read, write } = await setup({ 1: 0, 2: NaN });
+  expect(result.current.saved.daily).toEqual({ 1: 0 });
+  write({ ...read(), daily: { 0: 42, 1: 0, 2: Infinity } });
+  await act(async () => result.current.saveRun(day(1)));
+  expect(read().daily).toEqual({ 0: 42, 1: 0 });
+  expect(result.current.issue).toBeNull();
+});
 
 it('retries queued edits in order and reports a score only once after commit', async () => {
   const { result, read, offline } = await setup();
