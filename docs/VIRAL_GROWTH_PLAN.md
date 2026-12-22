@@ -117,7 +117,7 @@ Include v4 survey invitations in private compatibility checks. Use both language
 
 ## Bilingual practice previews
 
-Twenty-four [local captures](media/practice/) show clean practice boards. Flag Reveal shows one deliberate miss to illustrate a clue. None displays a solution, real player history or a private profile. Each guide has a localized tip, expandable screenshot and link to view the full image. The same file appears in structured data and social metadata. External platforms can crop it or retain older copies. No public preview or distribution has been tested.
+Thirty-six [local captures](media/practice/) show clean practice boards. Flag Reveal shows one deliberate miss to illustrate a clue. None displays a solution, real player history or a private profile. Each guide has a localized tip, expandable screenshot and link to view the full image. The same file appears in structured data and social metadata. External platforms can crop it or retain older copies. No public preview or distribution has been tested.
 
 | Guide              | English desktop                                     | Spanish phone layout                                |
 | ------------------ | --------------------------------------------------- | --------------------------------------------------- |
@@ -132,6 +132,12 @@ Twenty-four [local captures](media/practice/) show clean practice boards. Flag R
 | Rough Guess        | [English](media/practice/rough-guess-en.png)        | [Español](media/practice/rough-guess-es.png)        |
 | Order of Magnitude | [English](media/practice/order-of-magnitude-en.png) | [Español](media/practice/order-of-magnitude-es.png) |
 | Plot the Point     | [English](media/practice/plot-the-point-en.png)     | [Español](media/practice/plot-the-point-es.png)     |
+| Graph Forecast     | [English](media/practice/graph-forecast-en.png)     | [Español](media/practice/graph-forecast-es.png)     |
+| Trend Draw         | [English](media/practice/trend-draw-en.png)         | [Español](media/practice/trend-draw-es.png)         |
+| Number Line        | [English](media/practice/number-line-en.png)        | [Español](media/practice/number-line-es.png)        |
+| Gap Graph          | [English](media/practice/gap-graph-en.png)          | [Español](media/practice/gap-graph-es.png)          |
+| Closest Call       | [English](media/practice/closest-call-en.png)       | [Español](media/practice/closest-call-es.png)       |
+| Equation Guess     | [English](media/practice/equation-guess-en.png)     | [Español](media/practice/equation-guess-es.png)     |
 | Flag Reveal        | [English](media/practice/flag-reveal-en.png)        | [Español](media/practice/flag-reveal-es.png)        |
 
 To refresh, build first and run `CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/practice-previews.spec.ts --workers=2 --retries=0`. Review the PNGs in the test result folders for legibility and spoilers before replacing the corresponding files here. Rebuild to copy them to the individual guide folders and check their bytes and metadata. Run `tests/e2e/guide-previews.spec.ts` on that build for keyboard disclosure and play links.

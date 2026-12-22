@@ -4,6 +4,12 @@ import { expectNoHorizontalOverflow, freshStart } from './helpers';
 // Reproducible, answer-free practice cards. Use a new browser context per
 // example so recent subjects, profile names and old guesses never enter a card.
 for (const [game, id, params, actions, ready] of [
+  ['graph-forecast', 'gf', 'deal=84', ['endless'], 'submit'],
+  ['trend-draw', 'td', 'deal=53', ['endless'], 'submit'],
+  ['number-line', 'nl', 'deal=12', ['endless'], 'lock'],
+  ['gap-graph', 'gg', 'deal=71', ['endless'], 'lock'],
+  ['equation-guess', 'eq', 'deal=34', ['endless'], 'keypad'],
+  ['closest-call', 'cc', 'deal=31', ['start'], 'slider'],
   ['price-check', 'pc', 'launch=c1-37-0', ['cameras'], 'lock'],
   ['plot-the-point', 'pp', 'deal=84', ['diff-easy', 'endless'], 'chart'],
   ['order-of-magnitude', 'om', 'deal=74', ['diff-easy', 'endless'], 'guess'],
@@ -25,6 +31,7 @@ for (const [game, id, params, actions, ready] of [
         : params.replace('board=en-', 'board=' + language + '-');
     await freshStart(page, '/game/' + game + '?' + query, language);
     const el = (k: string) => page.getByTestId(id + '-' + k);
+    if (id === 'cc') await el('name-0').fill('Sol');
     for (const action of actions) await el(action).click();
     await expect(el(ready)).toBeVisible();
     if (id === 'ts') await expect(el('play')).toHaveAttribute('data-ready', 'true');

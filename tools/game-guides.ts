@@ -136,6 +136,66 @@ const practice: Partial<Record<string, Record<'en' | 'es', { alt: string; tip: s
       tip: 'Marca una altitud mínima y otra máxima en metros. Cuanto más estrecho sea el intervalo, más puntos ganas si incluye la altitud de la cima.',
     },
   },
+  'graph-forecast': {
+    en: {
+      alt: 'Moldova’s central government debt as a share of GDP, with the line hidden from 2013 through 2019.',
+      tip: 'Start at the last white dot and draw through the shaded years. You can also open the data table and adjust one year at a time.',
+    },
+    es: {
+      alt: 'Deuda del gobierno central de Moldova como porcentaje del PIB, con la línea oculta entre 2013 y 2019.',
+      tip: 'Empieza en el último punto blanco y dibuja sobre la zona sombreada. También puedes abrir la tabla y ajustar los valores año a año.',
+    },
+  },
+  'trend-draw': {
+    en: {
+      alt: 'The share of people aged 65 and over in China in 1977, with the world trend dotted through 2006.',
+      tip: 'Draw China’s line from the white dot. Decide whether the gap with the world average grew or shrank over the next three decades.',
+    },
+    es: {
+      alt: 'Porcentaje de personas de 65 años o más en China en 1977 y tendencia mundial de puntos hasta 2006.',
+      tip: 'Traza la línea de China desde el punto blanco. Piensa si la distancia con la media mundial aumentó o disminuyó durante las tres décadas siguientes.',
+    },
+  },
+  'gap-graph': {
+    en: {
+      alt: 'Mexico’s forest cover from 1993 to 2012, missing the values for 1999, 2005 and 2008.',
+      tip: 'Compare the points on either side of a gap. Drag its numbered handle up or down to estimate the missing percentage.',
+    },
+    es: {
+      alt: 'Superficie forestal de México entre 1993 y 2012, sin los porcentajes de 1999, 2005 y 2008.',
+      tip: 'Compara los puntos a ambos lados de cada hueco. Arrastra el círculo numerado hacia arriba o abajo para estimar el porcentaje que falta.',
+    },
+  },
+  'number-line': {
+    en: {
+      alt: 'A scale of imports as a share of GDP in 2002. Mexico, Jordan and Zimbabwe still need markers.',
+      tip: 'India, the Philippines and Viet Nam are already marked. Choose another country and tap the line to place it relative to those three.',
+    },
+    es: {
+      alt: 'Importaciones como porcentaje del PIB en 2002. Faltan las marcas de México, Jordania y Zimbabue.',
+      tip: 'India, Filipinas y Viet Nam ya están en la recta. Elige otro país y toca la recta para situarlo con respecto a los tres.',
+    },
+  },
+  'closest-call': {
+    en: {
+      alt: 'Sol, Ada and Bruno take turns estimating the atomic mass of silver. No guesses have been locked in.',
+      tip: 'Use the slider for a rough estimate or type a value in daltons. Lock in your guess before the next player takes a turn.',
+    },
+    es: {
+      alt: 'Sol, Ada y Bruno estiman por turnos la masa atómica de la plata. Nadie ha confirmado su respuesta.',
+      tip: 'Mueve el control para hacer una estimación o escribe un valor en daltons. Confirma la respuesta antes de pasar el turno.',
+    },
+  },
+  'equation-guess': {
+    en: {
+      alt: 'An empty grid with six rows of eight squares and a keypad of numbers and arithmetic signs.',
+      tip: 'Build a true equation that fills all eight squares. Count the equals sign as one square and use the feedback to plan your next attempt.',
+    },
+    es: {
+      alt: 'Cuadrícula vacía de seis filas de ocho casillas y teclado de números y signos aritméticos.',
+      tip: 'Escribe una igualdad correcta de ocho casillas. Cuenta el signo igual como una casilla y usa las pistas para preparar el siguiente intento.',
+    },
+  },
   'price-check': {
     en: {
       alt: 'The first camera challenge asks for the 2025 US price of a Fujifilm X-E5 without a lens.',
