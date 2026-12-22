@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLatest } from '../../../core/game-engine/hooks';
 import type { GameServices } from '../../../core/game-engine/types';
 
@@ -39,6 +39,16 @@ function clean<S extends Board, R>(
   return { ...saved, paused };
 }
 
+// Pin the state opened by this tab. The menu can refresh on visibility
+// changes, but a refresh must never make an old move look current.
+function snapshot<S extends Board, R>(saved: Saved<S, R>, id: string) {
+  const state =
+    saved.state?.puzzleId === id ? saved.state : saved.paused?.find((s) => s.puzzleId === id);
+  return JSON.stringify([state, saved.results[id]]);
+}
+type Cursor = { expected: string; stale: boolean; leave: () => void };
+type Job<S, R> = { cursor: Cursor; edit: Edit<S, R>; done?: (results: Record<string, R>) => void };
+
 export function useBoardSaves<S extends Board, R>(
   services: GameServices,
   isBoard: (value: unknown) => value is S,
@@ -64,9 +74,15 @@ export function useBoardSaves<S extends Board, R>(
   const [ready, setReady] = useState(false);
   const latestRef = useLatest(saved);
   const [saveError, setSaveError] = useState(false);
+  const [conflict, setConflict] = useState(false);
+  const active = useRef<Cursor | null>(null);
+  const pending = useRef(new Map<string, Job<S, R>>());
+  const failed = useRef(new Set<string>());
+  const [readAttempt, setReadAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
     async function read() {
+      if (pending.current.size) return;
       const atStart = latestRef.current;
       try {
         const data = await slot.load();
@@ -74,6 +90,7 @@ export function useBoardSaves<S extends Board, R>(
           const next = clean(data, isBoard);
           latestRef.current = next;
           setSaved(next);
+          setSaveError(false);
         }
       } catch {
         if (alive) setSaveError(true);
@@ -90,31 +107,92 @@ export function useBoardSaves<S extends Board, R>(
       alive = false;
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [slot, isBoard, latestRef]);
+  }, [slot, isBoard, latestRef, readAttempt]);
 
   const draft = (id: string) =>
     saved.state?.puzzleId === id && saved.state.status === 'playing'
       ? saved.state
       : saved.paused?.find((s) => s.puzzleId === id);
 
-  function persist(edit: Edit<S, R>) {
+  function write(id: string, job: Job<S, R>) {
+    const { cursor, edit, done } = job;
+    pending.current.set(id, job);
+    failed.current.delete(id);
     const next = mergeBoard(latestRef.current, edit);
     latestRef.current = next;
     setSaved(next);
-    const write = slot.update
-      ? slot.update((data) => mergeBoard(clean(data, isBoard), edit))
+    let accepted = true;
+    const transaction = slot.update
+      ? slot.update((data) => {
+          const current = clean(data, isBoard);
+          if (cursor.stale || snapshot(current, id) !== cursor.expected) {
+            accepted = false;
+            return current;
+          }
+          return mergeBoard(current, edit);
+        })
       : slot.save(next).then(() => next);
-    void write.then(
+    if (!slot.update && done) {
+      // Synchronous adapters report the result once, even after a retry.
+      done(next.results);
+      job.done = undefined;
+    }
+    void transaction.then(
       (committed) => {
-        if (latestRef.current !== next) return;
-        setSaveError(false);
-        if (committed !== next) {
-          latestRef.current = committed;
-          setSaved(committed);
+        // IndexedDB serializes read-write transactions in creation order.
+        // Only advance after commit, so a failed write can be retried.
+        if (accepted) {
+          cursor.expected = snapshot(committed, id);
+          if (slot.update) done?.(committed.results);
+        } else cursor.stale = true;
+        if (pending.current.get(id) !== job) return;
+        pending.current.delete(id);
+        setSaveError(failed.current.size > 0);
+        let combined = committed;
+        for (const other of pending.current.values()) combined = mergeBoard(combined, other.edit);
+        latestRef.current = combined;
+        setSaved(combined);
+        if (!accepted) {
+          setConflict(true);
+          if (active.current === cursor) cursor.leave();
         }
       },
-      () => setSaveError(true),
+      () => {
+        if (pending.current.get(id) !== job) return;
+        failed.current.add(id);
+        setSaveError(true);
+      },
     );
   }
-  return { saved, ready, draft, persist, saveError };
+
+  function open(state: S, leave: () => void) {
+    const id = state.puzzleId;
+    const queued = pending.current.get(id);
+    // A replay must not replace a failed completion before it can be retried.
+    if (queued && 'finished' in queued.edit && failed.current.has(id)) return false;
+    const cursor = queued?.cursor ?? { expected: snapshot(saved, id), stale: false, leave };
+    active.current = cursor;
+    setConflict(false);
+    write(id, { cursor, edit: { state } });
+    return true;
+  }
+
+  function persist(edit: Edit<S, R>, done?: (results: Record<string, R>) => void) {
+    const cursor = active.current;
+    if (!cursor || cursor.stale) return;
+    const id = 'state' in edit ? edit.state.puzzleId : edit.finished;
+    write(id, { cursor, edit, done });
+  }
+
+  function retry() {
+    if (!failed.current.size) {
+      setReadAttempt((a) => a + 1);
+      return;
+    }
+    for (const id of [...failed.current]) {
+      const job = pending.current.get(id);
+      if (job) write(id, job);
+    }
+  }
+  return { saved, ready, draft, open, persist, saveError, conflict, retry };
 }

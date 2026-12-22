@@ -59,15 +59,24 @@ export function WordGroupsGame({
   const visible = usePageVisible();
   const t = useMemo(() => createTranslator(STRINGS, locale), [locale]);
   const servicesRef = useLatest(services);
-  const { saved, ready, draft, persist, saveError } = useBoardSaves<GroupsState, 'won' | 'lost'>(
-    services,
-    isValidState,
-  );
+  const { saved, ready, draft, open, persist, saveError, conflict, retry } = useBoardSaves<
+    GroupsState,
+    'won' | 'lost'
+  >(services, isValidState);
   const warning = saveError ? (
-    <p role="alert">
+    <div role="alert">
       {locale === 'es'
         ? 'No se pudo guardar el progreso. Mantén abierta esta pestaña.'
         : 'Could not save progress. Keep this tab open.'}
+      <button type="button" className="btn" onClick={retry} data-testid="board-retry">
+        {locale === 'es' ? 'Reintentar' : 'Retry'}
+      </button>
+    </div>
+  ) : conflict ? (
+    <p role="status" data-testid="board-conflict">
+      {locale === 'es'
+        ? 'Otra pestaña cambió el tablero. Ábrelo de nuevo para ver el progreso guardado.'
+        : 'Another tab changed the board. Reopen it to see the saved progress.'}
     </p>
   ) : null;
   const practised = useRef(new Set<string>());
@@ -109,12 +118,19 @@ export function WordGroupsGame({
     const s =
       (m === 'play' ? draft(puzzleId) : undefined) ??
       newGame(puzzleById(puzzleId), randomSeed() >>> 0);
+    if (
+      m === 'play' &&
+      !open(s, () => {
+        setState(null);
+        setMode('menu');
+      })
+    )
+      return;
     setState(s);
     setMode(m);
     setToast(null);
 
     setFocus(0);
-    if (m === 'play') persist({ state: s });
   };
 
   useEffect(() => {
@@ -135,17 +151,14 @@ export function WordGroupsGame({
     svc.playSound(s.status === 'won' ? GROUP_SOUNDS.win : GROUP_SOUNDS.lose);
     if (mode === 'friend') practised.current.add(s.puzzleId);
     if (mode !== 'play') return;
-    const results = {
-      ...saved.results,
-      [s.puzzleId]: s.status === 'won' ? 'won' : 'lost',
-    } as Record<string, 'won' | 'lost'>;
-    persist({ finished: s.puzzleId, result: s.status === 'won' ? 'won' : 'lost' });
-    svc.recordResult({
-      outcome: s.status === 'won' ? 'win' : 'loss',
-      score: MAX_MISTAKES - s.mistakes,
-      mode: puzzleById(s.puzzleId).lang,
+    persist({ finished: s.puzzleId, result: s.status === 'won' ? 'won' : 'lost' }, (results) => {
+      svc.recordResult({
+        outcome: s.status === 'won' ? 'win' : 'loss',
+        score: MAX_MISTAKES - s.mistakes,
+        mode: puzzleById(s.puzzleId).lang,
+      });
+      onFinish(s, (id) => svc.unlockAchievement(id), results);
     });
-    onFinish(s, (id) => svc.unlockAchievement(id), results);
   };
 
   const apply = (next: GroupsState) => {

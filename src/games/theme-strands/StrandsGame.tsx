@@ -69,18 +69,27 @@ export function StrandsGame({
   const visible = usePageVisible();
   const t = useMemo(() => createTranslator(STRINGS, locale), [locale]);
   const servicesRef = useLatest(services);
-  const { saved, ready, draft, persist, saveError } = useBoardSaves<StrandsState, number>(
-    services,
-    isValidState,
-  );
+  const { saved, ready, draft, open, persist, saveError, conflict, retry } = useBoardSaves<
+    StrandsState,
+    number
+  >(services, isValidState);
   const [mode, setMode] = useState<'menu' | 'play' | 'watch' | 'friend'>(
     services.launchParams.mode === 'watch' ? 'watch' : 'menu',
   );
   const warning = saveError ? (
-    <p role="alert">
+    <div role="alert">
       {locale === 'es'
         ? 'No se pudo guardar el progreso. Mantén abierta esta pestaña.'
         : 'Could not save progress. Keep this tab open.'}
+      <button type="button" className="btn" onClick={retry} data-testid="board-retry">
+        {locale === 'es' ? 'Reintentar' : 'Retry'}
+      </button>
+    </div>
+  ) : conflict ? (
+    <p role="status" data-testid="board-conflict">
+      {locale === 'es'
+        ? 'Otra pestaña cambió el tablero. Ábrelo de nuevo para ver el progreso guardado.'
+        : 'Another tab changed the board. Reopen it to see the saved progress.'}
     </p>
   ) : null;
   const [lang, setLang] = useState<'en' | 'es'>(locale === 'es' ? 'es' : 'en');
@@ -116,13 +125,20 @@ export function StrandsGame({
   const start = (id: string, m: 'play' | 'watch' | 'friend') => {
     setLang(puzzleById(id).lang);
     const s = (m === 'play' ? draft(id) : undefined) ?? newGame(puzzleById(id));
+    if (
+      m === 'play' &&
+      !open(s, () => {
+        setState(null);
+        setMode('menu');
+      })
+    )
+      return;
     setState(s);
     setMode(m);
     setTrace([]);
     setFeedback(null);
     setCursor(0);
     setDragging(false);
-    if (m === 'play') persist({ state: s });
   };
 
   useEffect(() => {
@@ -155,14 +171,14 @@ export function StrandsGame({
     if (next.status === 'won') {
       svc.playSound(STRANDS_SOUNDS.win);
       if (mode === 'play') {
-        const results = { ...saved.results, [next.puzzleId]: next.hintsUsed };
-        persist({ finished: next.puzzleId, result: next.hintsUsed });
-        svc.recordResult({
-          outcome: 'complete',
-          score: next.hintsUsed,
-          mode: puzzleById(next.puzzleId).lang,
+        persist({ finished: next.puzzleId, result: next.hintsUsed }, (results) => {
+          svc.recordResult({
+            outcome: 'complete',
+            score: next.hintsUsed,
+            mode: puzzleById(next.puzzleId).lang,
+          });
+          onFinish(next, (id) => svc.unlockAchievement(id), results);
         });
-        onFinish(next, (id) => svc.unlockAchievement(id), results);
       }
     } else if (mode === 'play') persist({ state: next });
   };
