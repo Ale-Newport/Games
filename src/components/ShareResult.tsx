@@ -58,6 +58,7 @@ export function ShareResult({
   const text = [title, heading, ...lines, url].join('\n');
   const [status, setStatus] = useState<'manual' | 'copied' | null>(null);
   async function send(mode: 'copy' | 'share' | 'image') {
+    setStatus(null);
     count('shareClick', gameId);
     try {
       if (mode === 'image') {
@@ -86,6 +87,19 @@ export function ShareResult({
   }
   return (
     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+      {gameLink && (
+        <label style={{ width: '100%' }}>
+          {es ? 'Mensaje para compartir' : 'Message to share'}
+          <textarea
+            className="input"
+            style={{ width: '100%', display: 'block', resize: 'vertical', marginTop: 6 }}
+            readOnly
+            rows={Math.min(7, lines.length + 4)}
+            onFocus={(event) => event.currentTarget.select()}
+            value={text}
+          />
+        </label>
+      )}
       {typeof navigator.share === 'function' && (
         <button type="button" className="btn btn-primary" onClick={() => void send('share')}>
           <Share2 size={16} />
@@ -110,7 +124,12 @@ export function ShareResult({
         <ImageDown size={16} />
         {es ? 'Imagen' : 'Image'}
       </button>
-      {status === 'manual' && (
+      <span role="status" className={status === 'manual' ? undefined : 'visually-hidden'}>
+        {status === 'manual' &&
+          (es ? 'Selecciona y copia el mensaje.' : 'Select and copy the message.')}
+        {status === 'copied' && (es ? 'Mensaje copiado' : 'Message copied')}
+      </span>
+      {!gameLink && status === 'manual' && (
         <textarea
           style={{ width: '100%' }}
           aria-label={es ? 'Resultado' : 'Result'}

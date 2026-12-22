@@ -78,6 +78,7 @@ function LoadedGamePage({
   const [module, setModule] = useState<GameModule | null>(null);
   const [loadError, setLoadError] = useState<Error | null>(null);
   const [share, setShare] = useState<GameResult | null | undefined>(undefined);
+  const [includeResult, setIncludeResult] = useState(false);
   const recentResult = useRef<GameResult | null>(null);
   const interacted = useRef(false);
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -194,7 +195,10 @@ function LoadedGamePage({
             type="button"
             className="btn btn-ghost btn-icon"
             aria-label={shareLabel}
-            onClick={() => setShare(recentResult.current)}
+            onClick={() => {
+              setIncludeResult(false);
+              setShare(recentResult.current);
+            }}
           >
             <Share2 size={17} />
           </button>
@@ -289,13 +293,20 @@ function LoadedGamePage({
       >
         {share !== undefined ? (
           <>
-            <p>
-              {share
-                ? es
-                  ? 'Último resultado de esta sesión'
-                  : 'Latest result this session'
-                : pickText(manifest.tagline, locale)}
-            </p>
+            {share ? (
+              <label className={styles.resultOption}>
+                <input
+                  type="checkbox"
+                  checked={includeResult}
+                  onChange={(event) => setIncludeResult(event.currentTarget.checked)}
+                />
+                {es
+                  ? 'Incluir el último resultado de esta sesión'
+                  : 'Include the latest result from this session'}
+              </label>
+            ) : (
+              <p>{pickText(manifest.tagline, locale)}</p>
+            )}
             {import.meta.env.PROD && (
               <p>
                 <a href={`./guide/${familyOf(id)?.id ?? id}/${es ? 'es/' : ''}`}>
@@ -304,12 +315,13 @@ function LoadedGamePage({
               </p>
             )}
             <ShareResult
+              key={includeResult ? 'with-result' : 'game-only'}
               gameId={id}
               title={title}
               locale={locale}
-              heading={share ? outcomes[share.outcome] : 'Arcade AI Lab'}
+              heading={share && includeResult ? outcomes[share.outcome] : 'Arcade AI Lab'}
               lines={
-                share
+                share && includeResult
                   ? [
                       ...(share.score !== undefined
                         ? [

@@ -11,7 +11,7 @@ for (let offset = 0; offset < games.length; offset += 8) {
       await freshStart(page, '/library', isMobile ? 'es' : 'en');
       for (const game of games.slice(offset, offset + 8)) {
         await test.step(game.id, async () => {
-          await page.goto('./#/game/' + game.id);
+          await page.goto('./#/game/' + game.id + '?extra=private');
           // A hash change may resolve before React has replaced the previous game's controls.
           await expect(page.getByRole('heading', { level: 1 })).toContainText('#' + game.number);
           const rules = page
@@ -41,6 +41,14 @@ for (let offset = 0; offset < games.length; offset += 8) {
           await share.press('Enter');
           const sharing = page.getByRole('dialog', { name: label, exact: true });
           await expect(sharing).toBeVisible();
+          const message = sharing.getByRole('textbox', {
+            name: isMobile ? 'Mensaje para compartir' : 'Message to share',
+          });
+          await expect(message).toHaveAttribute('readonly', '');
+          const preview = await message.inputValue();
+          expect(preview.split('\n').at(-1)).toBe(page.url().split('?')[0]);
+          expect(preview).not.toContain('private');
+          await expect(sharing.getByRole('checkbox')).toHaveCount(0);
           await expect(
             sharing.getByRole('link', {
               name: isMobile ? 'Guía y juegos relacionados' : 'Guide and related games',
