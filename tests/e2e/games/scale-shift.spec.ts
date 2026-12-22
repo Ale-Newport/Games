@@ -5,9 +5,11 @@ import { daily, dayNumber, score } from '../../../src/games/scale-shift/engine';
 test('daily estimates lock once, survive reload and share only factors', async ({ page }) => {
   test.setTimeout(90000);
   await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));
-  await page.addInitScript(() =>
-    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
-  );
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined });
+    // Exercise both delivery paths without opening a native share sheet.
+    Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true });
+  });
   await freshStart(page, '/library?q=fermi');
   await page.getByTestId('game-card-scale-shift').getByRole('link').first().click();
   await page.getByTestId('ss-daily').click();
@@ -43,12 +45,47 @@ test('daily estimates lock once, survive reload and share only factors', async (
   );
   const image = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Image', exact: true }).click();
-  expect((await image).suggestedFilename()).toBe('arcade-result.png');
+  const download = await image;
+  expect(download.suggestedFilename()).toBe('arcade-result.png');
+  expect(await download.failure()).toBeNull();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'canShare', {
+      value: (data: ShareData) => data.files?.[0]?.type === 'image/png',
+    });
+    Object.defineProperty(navigator, 'share', {
+      value: async (data: ShareData) => {
+        const file = data.files?.[0];
+        if (!file) return;
+        const decoded = new Image();
+        const url = URL.createObjectURL(file);
+        try {
+          decoded.src = url;
+          await decoded.decode();
+          document.body.dataset.sharedImage = [
+            file.name,
+            decoded.naturalWidth,
+            decoded.naturalHeight,
+          ].join('/');
+          document.body.dataset.sharedText = data.text;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      },
+    });
+  });
+  await page.getByRole('button', { name: 'Image', exact: true }).click();
+  await expect(page.locator('body')).toHaveAttribute(
+    'data-shared-image',
+    'arcade-result.png/1080/1080',
+  );
   await page.getByRole('button', { name: 'Copy challenge' }).click();
   await expect(page.getByLabel('Result', { exact: true })).toHaveValue(
     /Q1 .*×\nQ2 .*×\nQ3 .*×\nhttps?:.*#\/game\/scale-shift\?day=20$/,
   );
   await expectNoHorizontalOverflow(page);
+  const copied = await page.getByLabel('Result', { exact: true }).inputValue();
+  expect(await page.locator('body').getAttribute('data-shared-text')).toBe(copied);
+  expect(copied).not.toContain('225000');
   await screenshot(page, 'scale-result');
   await page.getByTestId('game-stage').getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByTestId('ss-daily').click();
