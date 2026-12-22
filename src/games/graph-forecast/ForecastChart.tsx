@@ -5,6 +5,7 @@
  * forecast.
  */
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useInterruptedDrag } from '../shared/daily/useInterruptedDrag';
 import { useLatest } from '../../core/game-engine/hooks';
 import type { Translator } from '../../core/i18n';
 import { formatValue, niceTicks, type Series } from '../shared/stats/stats';
@@ -125,13 +126,17 @@ export function ForecastChart({
     setCursor(Math.max(0, Math.round(p.x) - first));
     onDraft(d, true);
   };
-  const up = (e: PointerEvent<SVGSVGElement>) => {
-    if (pointer.current !== e.pointerId) return;
-    if (e.type === 'pointerup') move(e);
+  const finishDrag = () => {
     if (!revealed) onDraft(draftRef.current);
     pointer.current = null;
     setDrawing(false);
     last.current = null;
+  };
+  useInterruptedDrag(svgRef, pointer, finishDrag);
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    if (pointer.current !== e.pointerId) return;
+    if (e.type === 'pointerup') move(e);
+    finishDrag();
   };
 
   const cursorRef = useLatest(cursor);

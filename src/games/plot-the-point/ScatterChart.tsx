@@ -5,6 +5,7 @@
  * placements.
  */
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useInterruptedDrag } from '../shared/daily/useInterruptedDrag';
 import { useLatest } from '../../core/game-engine/hooks';
 import { formatValue, niceTicks } from '../shared/stats/stats';
 import { indicatorOf, type Axis, type Layout } from './engine';
@@ -129,8 +130,7 @@ export function ScatterChart({
     const p = pointer(e);
     if (p) onPlace(dragging.current, p, true);
   };
-  const up = (e: PointerEvent<SVGSVGElement>) => {
-    if (owner.current !== e.pointerId) return;
+  const finishDrag = () => {
     owner.current = null;
     if (dragging.current === null) return;
     const last = dragging.current;
@@ -138,6 +138,11 @@ export function ScatterChart({
     // Move on to the next mystery country still to place.
     const next = placedRef.current.findIndex((q) => q === null);
     if (!revealed) onCommit(next >= 0 ? next : last);
+  };
+  useInterruptedDrag(svg, owner, finishDrag);
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    if (owner.current !== e.pointerId) return;
+    finishDrag();
   };
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     if (revealed) return;
