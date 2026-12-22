@@ -8,7 +8,7 @@ import { FAMILIES, familyOf, type GameFamily } from '../../data/families';
 import type { CategoryId } from '../../data/roadmap';
 import { MANIFESTS } from '../../games/registry';
 import { useLocale, useProfile, useT } from '../platform';
-import { href, navigate, type Route } from '../router';
+import { href, navigate, parseHash, type Route } from '../router';
 import styles from './pages.module.css';
 
 const CATEGORIES: CategoryId[] = [
@@ -80,16 +80,24 @@ export function LibraryPage({ route }: { route: Route }) {
   const filter = (route.query.get('players') as PlayerFilter | null) ?? null;
   const selected = FAMILIES.find((f) => f.id === route.segments[1]);
 
-  const update = (patch: Record<string, string | undefined>) => {
-    const next = {
-      q: q || undefined,
-      category: category ?? undefined,
-      sort: sort === 'number' ? undefined : sort,
-      players: filter ?? undefined,
-
-      ...patch,
-    };
-    navigate('/library', next, true);
+  const update = (key: 'q' | 'category' | 'sort' | 'players', value?: string) => {
+    // Hash changes can arrive after the next key press. Merge against the
+    // current URL so rapidly changing controls cannot undo a prior filter.
+    const { query } = parseHash(window.location.hash);
+    const toggle = key === 'category' || key === 'players';
+    const clear =
+      !value || (toggle && query.get(key) === value) || (key === 'sort' && value === 'number');
+    navigate(
+      '/library',
+      {
+        q: query.get('q') || undefined,
+        category: query.get('category') || undefined,
+        sort: query.get('sort') || undefined,
+        players: query.get('players') || undefined,
+        [key]: clear ? undefined : value,
+      },
+      true,
+    );
   };
 
   const results = useMemo(() => {
@@ -130,8 +138,12 @@ export function LibraryPage({ route }: { route: Route }) {
   const query = Object.fromEntries(route.query);
   if (selected) {
     const variants = selected.members.map((id) => MANIFESTS.find((m) => m.id === id)!);
-    const matches = new Set(results.map((m) => m.id));
-    variants.sort((a, b) => Number(matches.has(b.id)) - Number(matches.has(a.id)));
+    // Match the visible card, including name and recent ordering. Variants
+    // outside the filter stay available in their family's original order.
+    const rank = new Map(results.map((m, i) => [m.id, i]));
+    variants.sort(
+      (a, b) => (rank.get(a.id) ?? results.length) - (rank.get(b.id) ?? results.length),
+    );
     return (
       <div className="page" onClick={rememberCard}>
         <a className="btn btn-ghost" href={href('/library', query)}>
@@ -157,7 +169,7 @@ export function LibraryPage({ route }: { route: Route }) {
           type="search"
           placeholder={t('search.placeholder')}
           defaultValue={q}
-          onChange={(e) => update({ q: e.target.value || undefined })}
+          onChange={(e) => update('q', e.target.value)}
         />
         <label htmlFor="library-sort" className="visually-hidden">
           {t('library.sort')}
@@ -166,9 +178,7 @@ export function LibraryPage({ route }: { route: Route }) {
           id="library-sort"
           className="select"
           value={sort}
-          onChange={(e) =>
-            update({ sort: e.target.value === 'number' ? undefined : e.target.value })
-          }
+          onChange={(e) => update('sort', e.target.value)}
         >
           <option value="number">{t('library.sort.number')}</option>
           <option value="name">{t('library.sort.name')}</option>
@@ -180,7 +190,7 @@ export function LibraryPage({ route }: { route: Route }) {
           type="button"
           className="chip"
           aria-pressed={category === null}
-          onClick={() => update({ category: undefined })}
+          onClick={() => update('category')}
         >
           {t('library.all')}
         </button>
@@ -190,27 +200,27 @@ export function LibraryPage({ route }: { route: Route }) {
             type="button"
             className="chip"
             aria-pressed={category === c}
-            onClick={() => update({ category: category === c ? undefined : c })}
+            onClick={() => update('category', c)}
           >
             {t(`category.${c}`)}
           </button>
         ))}
       </div>
-      <div className={styles.chips} role="group" aria-label={t('library.filter.multi')}>
+      <div className={styles.chips} role="group" aria-label={t('library.filter.mode')}>
         {(['solo', 'multi', 'ai'] as const).map((f) => (
           <button
             key={f}
             type="button"
             className="chip"
             aria-pressed={filter === f}
-            onClick={() => update({ players: filter === f ? undefined : f })}
+            onClick={() => update('players', f)}
           >
             {t(`library.filter.${f}`)}
           </button>
         ))}
       </div>
       <p className="muted" style={{ marginBottom: 'var(--space-4)' }} aria-live="polite">
-        {t('library.results', { count: items.length })}
+        {items.length === 1 ? t('library.result') : t('library.results', { count: items.length })}
       </p>
       {results.length > 0 ? (
         <div className={gridStyles.grid}>
