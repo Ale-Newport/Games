@@ -11,11 +11,12 @@ test('Number Line: a full daily, placing by taps and drags, then the reveal', as
   for (let board = 1; board <= 5; board++) {
     await expect(page.getByTestId('nl-round')).toHaveText(`Line ${board} / 5`);
     const line = page.getByTestId('nl-line');
-    await line.scrollIntoViewIfNeeded();
-    const box = (await line.boundingBox())!;
     for (let i = 0; i < 3; i++) {
       await page.getByTestId(`nl-target-${i}`).click();
-      await page.mouse.click(box.x + box.width * (0.25 + i * 0.25), box.y + box.height * 0.5);
+      // Selecting a target can scroll the line by an entire card on phones.
+      await line.scrollIntoViewIfNeeded();
+      const box = (await line.boundingBox())!;
+      await line.click({ position: { x: box.width * (0.25 + i * 0.25), y: box.height * 0.5 } });
       await expect(page.getByTestId(`nl-pin-${i}`)).toBeVisible();
     }
     if (board === 1) {

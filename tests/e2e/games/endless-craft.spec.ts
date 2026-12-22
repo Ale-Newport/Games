@@ -17,6 +17,10 @@ test('Endless Craft: drag water onto fire to make steam', async ({ page }) => {
   await expect(page.getByTestId('ec-count')).toContainText(/\b5 \/ \d+/);
   // Drag a new element out of the list onto the space.
   const item = page.getByTestId('ec-item-earth');
+  // On shorter screens the new item starts below the fold. Measure both
+  // endpoints only once the source has scrolled into the viewport.
+  await item.scrollIntoViewIfNeeded();
+  await expect(item).toBeInViewport();
   const space = (await page.getByTestId('ec-space').boundingBox())!;
   const ib = (await item.boundingBox())!;
   await page.mouse.move(ib.x + ib.width / 2, ib.y + ib.height / 2);
