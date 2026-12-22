@@ -6,6 +6,9 @@ import { launchDeck, readLaunch, SETS } from '../launch';
 it('rejects malformed or unknown sets, including overflowing seeds', () => {
   for (const bad of [
     '2-3-0',
+    'c1-37-2',
+    'c1-000-0',
+    'c1-4294967296-0',
     'v1-2-2',
     'v1-00-0',
     'v1-4294967296-1',
@@ -70,7 +73,7 @@ it.each([0, 37, 42, 4294967295])(
   },
 );
 
-for (const pack of ['p1', 'g1', 'v1'] as const) {
+for (const pack of ['p1', 'g1', 'v1', 'c1'] as const) {
   it.each([0, 37, 42, 4294967295])(
     `plays both ${pack} sets without repeats for seed %i`,
     (seed) => {

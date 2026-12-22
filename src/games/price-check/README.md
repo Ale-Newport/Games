@@ -51,7 +51,10 @@ properly licensed data).
 
 ### Launch price challenges
 
-[launch.ts](launch.ts) lists 60 bilingual US configurations across 39 manufacturer announcements. The original `1` seed order still gives four sets of six from 24 configurations. The `p1` portable and `g1` accessory collections each shuffle their own 12 configurations into two sets of six. The vehicle deck `v1-37-0` uses the announcement year in the question and the model year in the description. Score the advertised US MSRP before delivery or tax. Each reveal adds the cited delivery or handling fee to the base price. The fixed slider spans $1,000 to $1,000,000 across both sets. The end screen shares the set without storing a new score or replacing a live game. Each reveal links the announcement.
+[launch.ts](launch.ts) lists 72 bilingual US configurations across 45 manufacturer announcements. The original `1` seed order still gives four sets of six from 24 configurations. The `p1` portable and `g1` accessory collections each shuffle their own 12 configurations into two sets of six. The vehicle deck `v1-37-0` uses the announcement year in the question and the model year in the description. Score the advertised US MSRP before delivery or tax. Each reveal adds the cited delivery or handling fee to the base price. The fixed slider spans $1,000 to $1,000,000 across both sets. The end screen shares the set without storing a new score or replacing a live game. Each reveal links the announcement.
+
+The camera pack uses the same model order twice. Try `?launch=c1-37-0` for six bodies and `?launch=c1-37-1` for those cameras with the specified lenses. The second reveal compares the complete kit with the original body price. The difference is the cost of upgrading the bundle. Retail lens prices may differ.
+
 Keep these values separate from the historical Wikidata scores. Eleven legacy questions explicitly ask for the recorded value. Four omit the US inflation estimate because the cited dates do not align.
 See the [source ledger](../../../docs/GAME_CONTENT_EXPANSION.md) for the comparisons.
 Run `node --import tsx tools/check-photo-credits.ts` to recheck the 277 Commons photo credits.

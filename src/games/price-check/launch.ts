@@ -4,6 +4,12 @@ import { newEndless, type PriceData, type Category } from './engine';
 // Version 1 is ordered. Do not edit the sequence or the deal algorithm in place.
 // Prices are advertised US amounts, before sales tax, for the configuration shown.
 const sources = {
+  z30: 'https://www.nikonusa.com/press-room/z-30-wwa',
+  nikon: 'https://www.nikonusa.com/press-room/nikon-z50ii',
+  z5: 'https://www.nikonusa.com/press-room/nikon-z5ii',
+  xt50: 'https://newsroom-us.fujifilm.com/press-releases/press-release-details/2024/Calling-All-Creatives-Fujifilm-Announces-FUJIFILM-X-T50-Mirrorless-Digital-Camera-and-FUJINON-XF16-50mmF2-8-4-8-R-LM-WR-Lens-05-16-2024/default.aspx',
+  xm5: 'https://newsroom-us.fujifilm.com/press-releases/press-release-details/2024/Light-in-Weight-Rich-in-Features-Fujifilm-Introduces-FUJIFILM-X-M5-Mirrorless-Digital-Camera-10-14-2024/default.aspx',
+  xe5: 'https://newsroom-us.fujifilm.com/press-releases/press-release-details/2025/Fujifilm-Introduces-FUJIFILM-X-E5-Mirrorless-Digital-Camera-06-12-2025/default.aspx',
   cruiser: 'https://pressroom.toyota.com/the-evolution-of-a-legend-the-all-new-2024-land-cruiser/',
   versa:
     'https://usa.nissannews.com/en-US/releases/committed-to-value-class-leading-2024-nissan-versa-pricing-starts-at-16130',
@@ -682,14 +688,81 @@ const vehicles: RecordRow[] = [
 ];
 
 export const LAUNCH_ROUNDS = 6;
-const packs = { '1': rows, p1: portable, g1: gear, v1: vehicles };
+// The camera sets use the same seeded order. Set 0 asks about the body
+// and set 1 revisits the same cameras with one specified lens each.
+const cameras = [
+  {
+    key: 'z30',
+    name: 'Nikon Z 30',
+    year: 2022,
+    body: 709.95,
+    kit: 849.95,
+    lens: 'NIKKOR Z DX 16–50 mm f/3.5–6.3',
+  },
+  {
+    key: 'nikon',
+    name: 'Nikon Z50II',
+    year: 2024,
+    body: 909.95,
+    kit: 1049.95,
+    lens: 'NIKKOR Z 16–50 mm VR',
+  },
+  {
+    key: 'z5',
+    name: 'Nikon Z5II',
+    year: 2025,
+    body: 1699.95,
+    kit: 1999.95,
+    lens: 'NIKKOR Z 24–50 mm f/4–6.3',
+  },
+  {
+    key: 'xt50',
+    name: 'Fujifilm X-T50',
+    year: 2024,
+    body: 1399.95,
+    kit: 1499.95,
+    lens: 'FUJINON XC 15–45 mm OIS PZ',
+  },
+  {
+    key: 'xm5',
+    name: 'Fujifilm X-M5',
+    year: 2024,
+    body: 799.95,
+    kit: 899.95,
+    lens: 'FUJINON XC 15–45 mm OIS PZ',
+  },
+  {
+    key: 'xe5',
+    name: 'Fujifilm X-E5',
+    year: 2025,
+    body: 1699.95,
+    kit: 1899.95,
+    lens: 'FUJINON XF 23 mm F2.8 R WR',
+  },
+] as const;
+const cameraRows: RecordRow[] = [false, true].flatMap((kit) =>
+  cameras.map(({ key, name, year, body, kit: price, lens }): RecordRow => [
+    key,
+    'gadgets',
+    year,
+    kit ? price : body,
+    kit ? name + ' + ' + lens : name,
+    kit
+      ? 'One-lens kit. Estimate the full price of the camera and lens together.'
+      : 'Mirrorless camera body only, without a lens.',
+    kit
+      ? 'Kit con un objetivo. Estima el precio total de la cámara y el objetivo juntos.'
+      : 'Solo el cuerpo de la cámara sin espejo, sin objetivo.',
+  ]),
+);
+const packs = { '1': rows, p1: portable, g1: gear, v1: vehicles, c1: cameraRows };
 export type Pack = keyof typeof packs;
-const prefixes = { '1': 'launch-', p1: 'portable-', g1: 'gear-', v1: 'vehicle-' };
+const prefixes = { '1': 'launch-', p1: 'portable-', g1: 'gear-', v1: 'vehicle-', c1: 'camera-' };
 
 export const SETS = rows.length / LAUNCH_ROUNDS;
 
 export function readLaunch(code?: string) {
-  const match = /^(1|p1|g1|v1)-(0|[1-9]\d{0,9})-([0-9])$/.exec(code ?? '');
+  const match = /^(1|p1|g1|v1|c1)-(0|[1-9]\d{0,9})-([0-9])$/.exec(code ?? '');
   if (!match || Number(match[2]) > 0xffffffff) return null;
   const pack = match[1] as Pack;
   const set = Number(match[3]);
@@ -701,9 +774,12 @@ export function launchDeck(base: PriceData, seed: number, set = 0, pack: Pack = 
   const pool = packs[pack];
   const sets = pool.length / LAUNCH_ROUNDS;
   if (!Number.isInteger(set) || set < 0 || set >= sets) throw new RangeError('Unknown launch set');
-  const order = new Rng(seed)
-    .shuffle(pool.map((_, i) => i))
-    .slice(set * LAUNCH_ROUNDS, (set + 1) * LAUNCH_ROUNDS);
+  const order =
+    pack === 'c1'
+      ? new Rng(seed).shuffle(cameras.map((_, i) => i + set * LAUNCH_ROUNDS))
+      : new Rng(seed)
+          .shuffle(pool.map((_, i) => i))
+          .slice(set * LAUNCH_ROUNDS, (set + 1) * LAUNCH_ROUNDS);
   const data: PriceData = {
     source: pack === 'v1' ? 'vehicles-v1' : 'launch-v1',
     cpi: base.cpi,
@@ -719,6 +795,8 @@ export function launchDeck(base: PriceData, seed: number, set = 0, pack: Pack = 
     pack,
     sets,
     code: `${pack}-${seed}-${set}`,
+    bodyPrices:
+      pack === 'c1' && set === 1 ? order.map((i) => cameras[i - LAUNCH_ROUNDS]!.body) : undefined,
     delivery: order.map((i) => pool[i]![7]),
     sources: order.map((i) => sources[pool[i]![0]]),
     session: newEndless(data, seed, 'hard', 'all', 'closest', new Set(), LAUNCH_ROUNDS),

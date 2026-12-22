@@ -280,3 +280,61 @@ test('a broken photo keeps the category illustration and the item playable', asy
   await expect(el('price')).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
+
+test('cameras revisit six bodies in lens kits without disclosing prices in invitations', async ({
+  page,
+  isMobile,
+}) => {
+  test.setTimeout(120000);
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  const es = isMobile;
+  await freshStart(page, '/game/price-check?launch=c1-37-0&other=private', es ? 'es' : 'en');
+  const el = (id: string) => page.getByTestId('pc-' + id);
+  await el('cameras').click();
+  const cases = [
+    ['Fujifilm X-E5', 1699.95, 1899.95, 'XF 23'],
+    ['Nikon Z50II', 909.95, 1049.95, '16–50'],
+    ['Nikon Z5II', 1699.95, 1999.95, '24–50'],
+    ['Fujifilm X-M5', 799.95, 899.95, '15–45'],
+    ['Nikon Z 30', 709.95, 849.95, '16–50'],
+    ['Fujifilm X-T50', 1399.95, 1499.95, '15–45'],
+  ] as const;
+  const amount = (n: number) => n.toFixed(2).replace('.', es ? ',' : '.');
+  for (const set of [0, 1]) {
+    for (const [model, body, kit, lens] of cases) {
+      await expect(el('name')).toContainText(model);
+      if (set) await expect(el('name')).toContainText(lens);
+      else await expect(el('name')).toHaveText(model);
+      await expect(el('kit')).toHaveCount(0);
+      await expect(el('announcement')).toHaveCount(0);
+      await el('typed').fill(amount(set ? kit : body));
+      await el('lock').click();
+      await expect(el('score')).toHaveText('100');
+      if (set) {
+        await expect(el('kit')).toContainText(amount(kit - body));
+        await expect(el('kit')).toContainText(
+          body.toLocaleString(es ? 'es-ES' : 'en-US', { minimumFractionDigits: 2 }),
+        );
+      } else await expect(el('kit')).toHaveCount(0);
+      await expect(el('announcement')).toHaveAttribute(
+        'href',
+        model.startsWith('Nikon') ? /nikonusa\.com/ : /fujifilm\.com/,
+      );
+      await expectNoHorizontalOverflow(page);
+      await el('next').click();
+    }
+    await expect(el('final')).toHaveText('600 / 600');
+    if (!set) await el('again').click();
+  }
+  await page.getByRole('button', { name: es ? 'Copiar reto' : 'Copy challenge' }).click();
+  const shared = await page.getByLabel(es ? 'Resultado' : 'Result', { exact: true }).inputValue();
+  expect(shared).toContain('?launch=c1-37-1');
+  expect(shared).not.toMatch(/Nikon|Fujifilm|private|1899|1,899/);
+  await page.goto('./#/game/price-check?launch=c1-37-1');
+  await el('cameras').click();
+  await expect(el('name')).toContainText('XF 23');
+  await expect(el('kit')).toHaveCount(0);
+  await expect(el('typed')).toHaveValue('');
+});

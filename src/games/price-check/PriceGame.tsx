@@ -287,6 +287,7 @@ export function PriceGame({ services }: GameProps) {
         g1: 'launch.gear',
         p1: 'launch.portable',
         v1: 'launch.vehicles',
+        c1: 'launch.cameras',
       } as const
     )[launch?.pack ?? '1'],
   );
@@ -387,6 +388,7 @@ export function PriceGame({ services }: GameProps) {
   const round = current(session);
   const it = itemAt(data, round.item);
   const note = historicalNotes[it.id];
+  const bodyPrice = launch?.bodyPrices?.[round.item];
   const delivery = launch?.delivery[round.item];
   const sc = scale(data, it);
   const revealed = round.guess !== null;
@@ -672,6 +674,14 @@ export function PriceGame({ services }: GameProps) {
                         dir: round.guess! > it.price ? t('reveal.high') : t('reveal.low'),
                       })}
                 </p>
+                {bodyPrice !== undefined && (
+                  <p data-testid="pc-kit">
+                    {t('launch.kit', {
+                      body: money(bodyPrice, it.currency, locale),
+                      extra: money(it.price - bodyPrice, it.currency, locale),
+                    })}
+                  </p>
+                )}
                 {delivery !== undefined && (
                   <p data-testid="pc-delivery">
                     {t('launch.delivery', {
@@ -820,6 +830,7 @@ function Menu({
                 ['p1', 'portable', 'launch.portable'],
                 ['g1', 'gear', 'launch.gear'],
                 ['v1', 'vehicles', 'launch.vehicles'],
+                ['c1', 'cameras', 'launch.cameras'],
               ] as const
             ).map(([pack, id, label]) => (
               <button

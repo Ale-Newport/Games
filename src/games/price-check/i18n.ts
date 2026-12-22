@@ -29,7 +29,10 @@ export const STRINGS: Record<Locale, Dictionary> = {
       'Your score uses the historical Wikidata entry. The announced US launch price was {price}.',
     'launch.title': 'Launch prices',
     'launch.hint':
-      'Six US prices per set. Try four mixed sets or two each for portable devices, gaming accessories and cars. Practice leaves your saves and records intact.',
+      'Six US prices per set. Try four mixed sets or two each for portable devices, gaming accessories, vehicles and cameras. Practice leaves your saves and records intact.',
+    'launch.cameras': 'Camera bodies and kits',
+    'launch.kit':
+      'The body alone cost {body}. Adding the lens in this kit raised the price by {extra}.',
     'launch.vehicles': 'Cars and trucks',
     'launch.msrp':
       'What US list price did the manufacturer announce in {year}, before delivery fees and taxes?',
@@ -150,7 +153,9 @@ export const STRINGS: Record<Locale, Dictionary> = {
       'La puntuación usa el dato histórico de Wikidata. El precio de lanzamiento anunciado en EE. UU. fue de {price}.',
     'launch.title': 'Precios de lanzamiento',
     'launch.hint':
-      'Seis precios de EE. UU. por serie. Hay cuatro series mixtas y dos de cada tema, con portátiles, accesorios para jugar y coches. Conservas tu partida y tus récords.',
+      'Seis precios de EE. UU. por serie. Hay cuatro series mixtas y dos de cada tema, con portátiles, accesorios para jugar, vehículos y cámaras. Conservas tu partida y tus récords.',
+    'launch.cameras': 'Cámaras y kits',
+    'launch.kit': 'El cuerpo solo costaba {body}. El kit con este objetivo costaba {extra} más.',
     'launch.vehicles': 'Coches y camionetas',
     'launch.msrp':
       '¿Qué precio de venta recomendó el fabricante en EE. UU. en {year}, sin gastos de entrega ni impuestos?',
