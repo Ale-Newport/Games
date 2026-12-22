@@ -1,3 +1,6 @@
+import { useWorldRuns, WorldResume } from '../shared/world/useWorldRuns';
+import { practiceTarget } from '../shared/world/practice';
+import { RunNotice } from '../shared/daily/useRunSaves';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * The Country Shape table: a menu (today's shape, practice, watch the AI, km/mi), the silhouette,
@@ -5,7 +8,7 @@ import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
  * round the capital and flag bonus questions plus the share line.
  */
 import { copyResult } from '../../app/copy-result';
-import { Bot, CalendarDays, Copy, RotateCcw, Shuffle } from 'lucide-react';
+import { Bot, CalendarDays, Copy, Shuffle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Rng, randomSeed } from '../../core/game-engine/random';
 import { useLatest } from '../../core/game-engine/hooks';
@@ -27,17 +30,12 @@ import {
   isValidState,
   newGame,
   randomGame,
+  TARGETS,
   share,
   type ShapeState,
 } from './engine';
 import { STRINGS } from './i18n';
 import { SHAPE_SOUNDS } from './sounds';
-
-interface Saved {
-  state: ShapeState | null;
-  miles: boolean;
-  daily: Record<string, number>;
-}
 
 function Flag({ iso2 }: { iso2: string }) {
   const [url, setUrl] = useState('');
@@ -62,54 +60,37 @@ export function CountryShapeGame({
   const lang = locale === 'es' ? 'es' : 'en';
   const t = useMemo(() => createTranslator(STRINGS, locale), [locale]);
   const servicesRef = useLatest(services);
-  const slot = useMemo(
-    () =>
-      services.saveSlot<Saved>({
-        schema: 1,
-        validate: (d: unknown): d is Saved =>
-          typeof d === 'object' &&
-          d !== null &&
-          ((d as Saved).state === null || isValidState((d as Saved).state)) &&
-          typeof (d as Saved).daily === 'object',
-      }),
-    [services],
-  );
   const today = useDailyNumber(gameNumber());
   const [mode, setMode] = useState<'menu' | 'play' | 'watch'>(
     services.launchParams.mode === 'watch' ? 'watch' : 'menu',
   );
-  const [saved, setSaved] = useState<Saved>({ state: null, miles: false, daily: {} });
+  const { saved, active, daily, seen, save, loaded, issue, resume, pick } = useWorldRuns(
+    services,
+    today,
+    isValidState,
+    TARGETS,
+  );
   const [state, setStateRaw] = useState<ShapeState | null>(null);
   const [copied, setCopied] = useState(false);
   const stateRef = useRef<ShapeState | null>(null);
-  const savedRef = useLatest(saved);
+
   const setState = (s: ShapeState | null) => {
     stateRef.current = s;
     setStateRaw(s);
   };
 
-  useEffect(() => {
-    let alive = true;
-    void slot.load().then((d) => alive && d && setSaved(d));
-    return () => {
-      alive = false;
-    };
-  }, [slot]);
-
-  const persist = (patch: Partial<Saved>) => {
-    const next = { ...savedRef.current, ...patch };
-    setSaved(next);
-    void slot.save(next);
-  };
-
   const asked = Number(services.launchParams.deal);
   const seedFor = () => (Number.isInteger(asked) && asked > 0 ? asked : randomSeed() >>> 0);
 
+  const fresh = (seed: number) =>
+    newGame(practiceTarget(TARGETS, seen, dailyTarget(today), seed), null, seed);
+  const practice = () =>
+    Number.isInteger(asked) && asked > 0 ? randomGame(asked) : fresh(seedFor());
   const start = (s: ShapeState, m: 'play' | 'watch') => {
     setState(s);
     setMode(m);
     setCopied(false);
-    if (m === 'play') persist({ state: s });
+    if (m === 'play') save(s);
   };
 
   useEffect(() => {
@@ -127,32 +108,21 @@ export function CountryShapeGame({
     if (before?.status === 'playing' && next.status !== 'playing') {
       svc.playSound(next.status === 'won' ? SHAPE_SOUNDS.win : SHAPE_SOUNDS.lose);
       if (mode === 'play') {
-        const daily =
-          next.gameNo !== null
-            ? {
-                ...savedRef.current.daily,
-                [next.gameNo]: next.status === 'won' ? next.guesses.length : 0,
-              }
-            : savedRef.current.daily;
-        persist({ state: next, daily });
-        svc.recordResult({
-          outcome: next.status === 'won' ? 'win' : 'loss',
-          score: next.guesses.length,
-          mode: next.gameNo !== null ? 'daily' : 'practice',
+        save(next, (daily) => {
+          svc.recordResult({
+            outcome: next.status === 'won' ? 'win' : 'loss',
+            score: next.guesses.length,
+            mode: next.gameNo !== null ? 'daily' : 'practice',
+          });
+          onFinish(next, (id) => svc.unlockAchievement(id), daily);
         });
-        onFinish(next, (id) => svc.unlockAchievement(id), daily);
       }
       return;
     }
     if (mode === 'play') {
-      persist({
-        state:
-          next.status === 'playing' || next.capital === 'pending' || next.flag === 'pending'
-            ? next
-            : null,
+      save(next, (daily) => {
+        if (next.status !== 'playing') onFinish(next, (id) => svc.unlockAchievement(id), daily);
       });
-      if (next.status !== 'playing')
-        onFinish(next, (id) => svc.unlockAchievement(id), savedRef.current.daily);
     }
   };
 
@@ -179,32 +149,43 @@ export function CountryShapeGame({
       ? `${Math.round(km * 0.621371).toLocaleString(lang)} mi`
       : `${km.toLocaleString(lang)} km`;
 
+  if (issue)
+    return (
+      <RunNotice
+        locale={locale}
+        issue={issue}
+        resume={resume}
+        leave={() => {
+          setState(null);
+          setMode('menu');
+        }}
+      />
+    );
+  if (!loaded && mode !== 'watch')
+    return <p role="status">{lang === 'es' ? 'Cargando…' : 'Loading…'}</p>;
   if (mode === 'menu' || !state) {
     const stats = services.getStats();
-    const resume = saved.state && saved.state.status === 'playing' ? saved.state : null;
+
     return (
       <div className={shared.menu} data-testid="cs-menu">
         <div className={shared.menuCard}>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
           <ArchivePicker history={saved.daily} />
           <p className="muted">{t('menu.subtitle')}</p>
-          {resume && (
-            <button
-              type="button"
-              className={`btn ${shared.resume}`}
-              onClick={() => start(resume, 'play')}
-              data-testid="cs-resume"
-            >
-              <RotateCcw size={16} /> <span>{t('menu.resume')}</span>
-            </button>
-          )}
+          <WorldResume
+            active={active}
+            prefix="cs"
+            es={lang === 'es'}
+            onResume={(r) => start(r, 'play')}
+          />
+
           <fieldset className={shared.group}>
             <legend>{t('menu.units')}</legend>
             <div className={shared.segmented}>
               <button
                 type="button"
                 aria-pressed={!saved.miles}
-                onClick={() => persist({ miles: false })}
+                onClick={() => pick({ miles: false })}
                 data-testid="cs-km"
               >
                 km
@@ -212,7 +193,7 @@ export function CountryShapeGame({
               <button
                 type="button"
                 aria-pressed={saved.miles}
-                onClick={() => persist({ miles: true })}
+                onClick={() => pick({ miles: true })}
                 data-testid="cs-mi"
               >
                 mi
@@ -228,7 +209,7 @@ export function CountryShapeGame({
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => start(newGame(dailyTarget(today), today, today + 1), 'play')}
+              onClick={() => start(daily ?? newGame(dailyTarget(today), today, today + 1), 'play')}
               disabled={saved.daily[today] !== undefined}
               data-testid="cs-daily"
             >
@@ -237,7 +218,7 @@ export function CountryShapeGame({
             <button
               type="button"
               className="btn"
-              onClick={() => start(randomGame(seedFor()), 'play')}
+              onClick={() => start(practice(), 'play')}
               data-testid="cs-random"
             >
               <Shuffle size={16} /> {t('menu.random')}
@@ -316,6 +297,19 @@ export function CountryShapeGame({
           );
         })}
       </ol>
+      {!over && mode === 'play' && (
+        <button
+          type="button"
+          className="btn"
+          data-testid="cs-pause"
+          onClick={() => {
+            setState(null);
+            setMode('menu');
+          }}
+        >
+          {t('end.menu')}
+        </button>
+      )}
       {over && (
         <div className={styles.result} data-testid="cs-result" data-status={s.status}>
           <strong>{s.status === 'won' ? t('end.won', { name }) : t('end.lost', { name })}</strong>
@@ -374,7 +368,9 @@ export function CountryShapeGame({
               type="button"
               className="btn btn-primary"
               onClick={() =>
-                start(randomGame(randomSeed() >>> 0), mode === 'watch' ? 'watch' : 'play')
+                mode === 'watch'
+                  ? start(randomGame(randomSeed() >>> 0), 'watch')
+                  : start(fresh(randomSeed() >>> 0), 'play')
               }
               data-testid="cs-again"
             >

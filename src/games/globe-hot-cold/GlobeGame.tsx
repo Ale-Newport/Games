@@ -1,3 +1,6 @@
+import { useWorldRuns, WorldResume } from '../shared/world/useWorldRuns';
+import { practiceTarget } from '../shared/world/practice';
+import { RunNotice } from '../shared/daily/useRunSaves';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * The Hot & Cold Globe table: a menu (today's country, practice, watch the AI), the globe with
@@ -5,7 +8,7 @@ import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
  * border distance, give up, and the end screen with a share line.
  */
 import { copyResult } from '../../app/copy-result';
-import { Bot, CalendarDays, Copy, RotateCcw, Shuffle } from 'lucide-react';
+import { Bot, CalendarDays, Copy, Shuffle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Rng, randomSeed } from '../../core/game-engine/random';
 import { useLatest } from '../../core/game-engine/hooks';
@@ -24,6 +27,7 @@ import {
   isValidState,
   newGame,
   randomGame,
+  TARGETS,
   ranked,
   share,
   type GlobeState,
@@ -32,11 +36,6 @@ import { Globe } from './Globe';
 import styles from './GlobeGame.module.css';
 import { STRINGS } from './i18n';
 import { GLOBE_SOUNDS } from './sounds';
-
-interface Saved {
-  state: GlobeState | null;
-  daily: Record<string, number>;
-}
 
 export function GlobeGame({
   services,
@@ -49,53 +48,36 @@ export function GlobeGame({
   const lang = locale === 'es' ? 'es' : 'en';
   const t = useMemo(() => createTranslator(STRINGS, locale), [locale]);
   const servicesRef = useLatest(services);
-  const slot = useMemo(
-    () =>
-      services.saveSlot<Saved>({
-        schema: 1,
-        validate: (d: unknown): d is Saved =>
-          typeof d === 'object' &&
-          d !== null &&
-          ((d as Saved).state === null || isValidState((d as Saved).state)) &&
-          typeof (d as Saved).daily === 'object',
-      }),
-    [services],
-  );
   const today = useDailyNumber(gameNumber());
   const [mode, setMode] = useState<'menu' | 'play' | 'watch'>(
     services.launchParams.mode === 'watch' ? 'watch' : 'menu',
   );
-  const [saved, setSaved] = useState<Saved>({ state: null, daily: {} });
+  const { saved, active, daily, seen, save, loaded, issue, resume } = useWorldRuns(
+    services,
+    today,
+    isValidState,
+    TARGETS,
+  );
   const [state, setStateRaw] = useState<GlobeState | null>(null);
   const [copied, setCopied] = useState(false);
   const stateRef = useRef<GlobeState | null>(null);
-  const savedRef = useLatest(saved);
+
   const setState = (s: GlobeState | null) => {
     stateRef.current = s;
     setStateRaw(s);
   };
 
-  useEffect(() => {
-    let alive = true;
-    void slot.load().then((d) => alive && d && setSaved(d));
-    return () => {
-      alive = false;
-    };
-  }, [slot]);
-
-  const persist = (patch: Partial<Saved>) => {
-    const next = { ...savedRef.current, ...patch };
-    setSaved(next);
-    void slot.save(next);
-  };
   const asked = Number(services.launchParams.deal);
   const seedFor = () => (Number.isInteger(asked) && asked > 0 ? asked : randomSeed() >>> 0);
 
+  const fresh = (seed: number) => newGame(practiceTarget(TARGETS, seen, dailyTarget(today), seed));
+  const practice = () =>
+    Number.isInteger(asked) && asked > 0 ? randomGame(asked) : fresh(seedFor());
   const start = (s: GlobeState, m: 'play' | 'watch') => {
     setState(s);
     setMode(m);
     setCopied(false);
-    if (m === 'play') persist({ state: s });
+    if (m === 'play') save(s);
   };
 
   useEffect(() => {
@@ -119,25 +101,19 @@ export function GlobeGame({
           km === 0 ? GLOBE_SOUNDS.hot : km < 1500 ? GLOBE_SOUNDS.warm : GLOBE_SOUNDS.cold,
         );
       }
-      if (mode === 'play') persist({ state: next });
+      if (mode === 'play') save(next);
       return;
     }
     svc.playSound(next.status === 'won' ? GLOBE_SOUNDS.win : GLOBE_SOUNDS.lose);
     if (mode !== 'play') return;
-    const daily =
-      next.gameNo !== null
-        ? {
-            ...savedRef.current.daily,
-            [next.gameNo]: next.status === 'won' ? next.guesses.length : 0,
-          }
-        : savedRef.current.daily;
-    persist({ state: null, daily });
-    svc.recordResult({
-      outcome: next.status === 'won' ? 'complete' : 'loss',
-      score: next.guesses.length,
-      mode: next.gameNo !== null ? 'daily' : 'practice',
+    save(next, (daily) => {
+      svc.recordResult({
+        outcome: next.status === 'won' ? 'complete' : 'loss',
+        score: next.guesses.length,
+        mode: next.gameNo !== null ? 'daily' : 'practice',
+      });
+      onFinish(next, (id) => svc.unlockAchievement(id), daily);
     });
-    onFinish(next, (id) => svc.unlockAchievement(id), daily);
   };
 
   useEffect(() => {
@@ -150,25 +126,36 @@ export function GlobeGame({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, state?.guesses.length, state?.status]);
 
+  if (issue)
+    return (
+      <RunNotice
+        locale={locale}
+        issue={issue}
+        resume={resume}
+        leave={() => {
+          setState(null);
+          setMode('menu');
+        }}
+      />
+    );
+  if (!loaded && mode !== 'watch')
+    return <p role="status">{lang === 'es' ? 'Cargando…' : 'Loading…'}</p>;
   if (mode === 'menu' || !state) {
     const stats = services.getStats();
-    const resume = saved.state && saved.state.status === 'playing' ? saved.state : null;
+
     return (
       <div className={shared.menu} data-testid="gl-menu">
         <div className={shared.menuCard}>
           <h2 className={shared.menuTitle}>{t('title')}</h2>
           <ArchivePicker history={saved.daily} />
           <p className="muted">{t('menu.subtitle')}</p>
-          {resume && (
-            <button
-              type="button"
-              className={`btn ${shared.resume}`}
-              onClick={() => start(resume, 'play')}
-              data-testid="gl-resume"
-            >
-              <RotateCcw size={16} /> <span>{t('menu.resume')}</span>
-            </button>
-          )}
+          <WorldResume
+            active={active}
+            prefix="gl"
+            es={lang === 'es'}
+            onResume={(r) => start(r, 'play')}
+          />
+
           <p className={shared.hintText}>
             {stats?.completions
               ? t('menu.record', { wins: stats.completions, best: stats.bestScore ?? 0 })
@@ -178,7 +165,7 @@ export function GlobeGame({
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => start(newGame(dailyTarget(today), today), 'play')}
+              onClick={() => start(daily ?? newGame(dailyTarget(today), today), 'play')}
               disabled={saved.daily[today] !== undefined}
               data-testid="gl-daily"
             >
@@ -187,7 +174,7 @@ export function GlobeGame({
             <button
               type="button"
               className="btn"
-              onClick={() => start(randomGame(seedFor()), 'play')}
+              onClick={() => start(practice(), 'play')}
               data-testid="gl-random"
             >
               <Shuffle size={16} /> {t('menu.random')}
@@ -268,7 +255,9 @@ export function GlobeGame({
               type="button"
               className="btn btn-primary"
               onClick={() =>
-                start(randomGame(randomSeed() >>> 0), mode === 'watch' ? 'watch' : 'play')
+                mode === 'watch'
+                  ? start(randomGame(randomSeed() >>> 0), 'watch')
+                  : start(fresh(randomSeed() >>> 0), 'play')
               }
               data-testid="gl-again"
             >
@@ -318,6 +307,7 @@ export function GlobeGame({
           <button
             type="button"
             className="btn"
+            data-testid="gl-pause"
             onClick={() => {
               setState(null);
               setMode('menu');
