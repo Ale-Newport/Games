@@ -104,3 +104,40 @@ it('keeps daily work across a reload and a separate endless run', async () => {
   expect(read()).toEqual(pending);
   expect(calls.results).toHaveLength(0);
 });
+
+it.each(['en', 'es'] as const)(
+  'uses the last input method and shows each clue cost before deciding in %s',
+  async (locale) => {
+    const { services } = createTestServices({ locale, launchParams: { deal: '6' } });
+    render(<Game services={services} />);
+    const el = (k: string) => screen.getByTestId('cl-' + k);
+    fireEvent.click(await screen.findByTestId('cl-topic-distances'));
+    fireEvent.click(el('endless'));
+    const type = (value: string) => fireEvent.change(el('typed'), { target: { value } });
+    type('5000');
+    fireEvent.click(el('up'));
+    expect((el('typed') as HTMLInputElement).value).toBe('');
+    expect(el('value').textContent?.replace(/[.,\s]/g, '')).toContain('7500');
+    type('9e');
+    fireEvent.click(el('down'));
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect((el('typed') as HTMLInputElement).value).toBe('9e');
+    fireEvent.change(el('slider'), { target: { value: '355' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect((el('typed') as HTMLInputElement).value).toBe('');
+    expect(el('slider').getAttribute('aria-valuetext')).toBe(el('value').textContent);
+    for (const [index, cap] of [75, 55, 40, 25].entries()) {
+      type('5000');
+      fireEvent.click(el('guess'));
+      expect(el('cost').textContent).toContain(String(cap));
+      expect(el('cost').textContent).toContain(String([100, 75, 55, 40][index]));
+      expect(el('cost').textContent).toContain(locale === 'es' ? 'máximo' : 'maximum');
+      expect(screen.queryByTestId('cl-answer')).toBeNull();
+      fireEvent.click(el('climb'));
+    }
+    type('5000');
+    fireEvent.click(el('guess'));
+    expect(screen.queryByTestId('cl-cost')).toBeNull();
+    expect(el('answer')).toBeTruthy();
+  },
+);

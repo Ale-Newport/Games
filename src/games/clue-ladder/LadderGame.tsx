@@ -30,7 +30,7 @@ import type { GameProps } from '../../core/game-engine/types';
 import { createTranslator, type Translator } from '../../core/i18n';
 
 import { domain, question, rememberFact, type Question } from '../rough-guess/engine';
-import { formatValue, unitLabel, temperature, parseEstimate } from '../rough-guess/format';
+import { formatValue, unitLabel, temperature, estimateDial } from '../rough-guess/format';
 import { CountUp, dailyStreak } from '../shared/daily/daily';
 import shared from '../shared/sudoku/SudokuGame.module.css';
 import {
@@ -278,8 +278,7 @@ export function LadderGame({ services }: GameProps) {
   const sc = domain(bank, q);
   const clues = cluesFor(bank, r.key, r.clueSeed);
   const over = r.kept !== null;
-  const value = draft ?? Math.pow(10, (sc[0] + sc[1]) / 2);
-  const clampV = (v: number) => Math.min(Math.pow(10, sc[1]), Math.max(Math.pow(10, sc[0]), v));
+  const { value, invalidEntry, clampV } = estimateDial(typed, draft, locale, q, sc);
   const history = r.guesses.map((g) => ({ g, f: feedback(g, q.value) }));
   const deciding = canDecide(session);
   const yearOf = (y: number) => (y ? ` (${y})` : '');
@@ -316,7 +315,13 @@ export function LadderGame({ services }: GameProps) {
   };
   const adjust = (value: number) => {
     setDraft(value);
-    checkpoint.queue({ session: { ...session, edit: { value, typed } } });
+    setTyped('');
+    setInvalid(false);
+    checkpoint.queue({ session: { ...session, edit: { value, typed: '' } } });
+  };
+  const nudge = (factor: number) => {
+    if (invalidEntry) return setInvalid(true);
+    adjust(clampV(value * factor));
   };
   const apply = (s: Session) => {
     checkpoint.cancel();
@@ -326,21 +331,12 @@ export function LadderGame({ services }: GameProps) {
   };
   const onGuess = () => {
     if (!canGuess(session)) return;
-    let v = value;
-    if (typed.trim()) {
-      const parsed = parseEstimate(typed, locale, q);
-      const l = parsed === null ? NaN : Math.log10(parsed);
-      if (parsed === null || !(l >= sc[0] && l <= sc[1])) {
-        setInvalid(true);
-        return;
-      }
-      v = parsed;
-    }
+    if (invalidEntry) return setInvalid(true);
     setTyped('');
     setInvalid(false);
     servicesRef.current.playSound(SOUNDS.tick!);
-    setDraft(v);
-    apply(guess(session, bank, v));
+    setDraft(value);
+    apply(guess(session, bank, value));
   };
   const onKeep = () => canDecide(session) && apply(keep(session, bank));
   const onClimb = () => {
@@ -380,8 +376,8 @@ export function LadderGame({ services }: GameProps) {
     }
     if (!canGuess(session)) return;
     const f = e.shiftKey ? 1.5 : 1.05;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') adjust(clampV(value * f));
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') adjust(clampV(value / f));
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') nudge(f);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') nudge(1 / f);
     else if (e.key === 'Enter') onGuess();
     else return;
     e.preventDefault();
@@ -562,16 +558,26 @@ export function LadderGame({ services }: GameProps) {
           </div>
         ) : deciding ? (
           <div className={styles.actions} data-testid="cl-decide">
+            <p className={styles.cost} id="cl-cost" data-testid="cl-cost">
+              {t('play.cost', { now: RUNG_VALUE[r.rung]!, next: RUNG_VALUE[r.rung + 1]! })}
+            </p>
             <button
               type="button"
               className="btn btn-primary"
               autoFocus
               onClick={onKeep}
+              aria-describedby="cl-cost"
               data-testid="cl-keep"
             >
               <Check size={16} /> {t('play.keep', { v: mult(r.rung) })}
             </button>
-            <button type="button" className="btn" onClick={onClimb} data-testid="cl-climb">
+            <button
+              type="button"
+              className="btn"
+              onClick={onClimb}
+              aria-describedby="cl-cost"
+              data-testid="cl-climb"
+            >
               <ChevronsUp size={16} /> {t('play.climb')}
             </button>
           </div>
@@ -587,7 +593,7 @@ export function LadderGame({ services }: GameProps) {
               <button
                 type="button"
                 className="btn"
-                onClick={() => adjust(clampV(value / 1.5))}
+                onClick={() => nudge(1 / 1.5)}
                 aria-label="÷1.5"
                 data-testid="cl-down"
               >
@@ -597,7 +603,7 @@ export function LadderGame({ services }: GameProps) {
               <button
                 type="button"
                 className="btn"
-                onClick={() => adjust(clampV(value * 1.5))}
+                onClick={() => nudge(1.5)}
                 aria-label="×1.5"
                 data-testid="cl-up"
               >
@@ -614,6 +620,7 @@ export function LadderGame({ services }: GameProps) {
               }
               aria-label={t('play.guess', { n: r.rung + 1 })}
               className={styles.slider}
+              aria-valuetext={fmt(q, value)}
               data-testid="cl-slider"
             />
             <label className={styles.typed}>
@@ -638,6 +645,7 @@ export function LadderGame({ services }: GameProps) {
                     onGuess();
                   }
                 }}
+                aria-invalid={invalid}
                 data-testid="cl-typed"
               />
             </label>

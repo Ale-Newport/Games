@@ -58,3 +58,19 @@ export function parseEstimate(text: string, locale: string, q: Pick<Question, 'k
   const value = temperature(q) ? entered + 273.15 : entered;
   return value > 0 ? value : null;
 }
+
+/** Keep the displayed quantity and submitted value in sync, even for Celsius. */
+export function estimateDial(
+  typed: string,
+  draft: number | null,
+  locale: string,
+  q: Pick<Question, 'kind'>,
+  [lo, hi]: readonly [number, number],
+) {
+  const parsed = typed.trim() ? parseEstimate(typed, locale, q) : null;
+  const exponent = parsed === null ? NaN : Math.log10(parsed);
+  const invalidEntry = !!typed.trim() && !(exponent >= lo && exponent <= hi);
+  const value = (invalidEntry ? null : parsed) ?? draft ?? Math.pow(10, (lo + hi) / 2);
+  const clampV = (v: number) => Math.min(Math.pow(10, hi), Math.max(Math.pow(10, lo), v));
+  return { value, invalidEntry, clampV };
+}

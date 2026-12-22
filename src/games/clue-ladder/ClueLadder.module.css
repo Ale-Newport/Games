@@ -118,6 +118,12 @@
   gap: var(--space-2);
 }
 
+.cost {
+  margin: 0;
+  flex-basis: 100%;
+  font-size: var(--text-sm);
+}
+
 .actions [aria-disabled='true'] {
   opacity: 0.6;
 }

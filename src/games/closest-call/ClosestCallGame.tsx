@@ -29,7 +29,7 @@ import { createTranslator, type Translator } from '../../core/i18n';
 import { dailyStreak } from '../shared/daily/daily';
 import shared from '../shared/sudoku/SudokuGame.module.css';
 import { domain, question, type Bank } from '../rough-guess/engine';
-import { formatValue, unitLabel, temperature, parseEstimate } from '../rough-guess/format';
+import { formatValue, unitLabel, temperature, estimateDial } from '../rough-guess/format';
 import styles from './ClosestCall.module.css';
 import {
   botGuess,
@@ -303,30 +303,26 @@ export function ClosestCallGame({ services }: GameProps) {
   // Four significant figures: contestants often answer within 1 % of one another.
   const fmt = (v: number) => formatValue(q, v, locale, t, 4);
   const human = p >= 0 && !game.players[p]!.bot;
-  const value = draft ?? Math.pow(10, (d[0] + d[1]) / 2);
-  const clampV = (v: number) => Math.min(Math.pow(10, d[1]), Math.max(Math.pow(10, d[0]), v));
+  const { value, invalidEntry, clampV } = estimateDial(typed, draft, locale, q, d);
 
   const adjust = (value: number) => {
     setDraft(value);
-    checkpoint.queue({ ...game, edit: { seat: p, value, typed } });
+    setTyped('');
+    setInvalid(false);
+    checkpoint.queue({ ...game, edit: { seat: p, value, typed: '' } });
+  };
+  const nudge = (factor: number) => {
+    if (invalidEntry) return setInvalid(true);
+    adjust(clampV(value * factor));
   };
   const submit = () => {
     if (!human) return;
-    let v = value;
-    if (typed.trim()) {
-      const parsed = parseEstimate(typed, locale, q);
-      const l = parsed === null ? NaN : Math.log10(parsed);
-      if (parsed === null || l < d[0] || l > d[1]) {
-        setInvalid(true);
-        return;
-      }
-      v = parsed;
-    }
+    if (invalidEntry) return setInvalid(true);
     servicesRef.current.playSound(SOUNDS.thud!);
     setDraft(null);
     setTyped('');
     setInvalid(false);
-    apply(guess(game, bank, v));
+    apply(guess(game, bank, value));
   };
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     if (
@@ -336,8 +332,8 @@ export function ClosestCallGame({ services }: GameProps) {
     )
       return;
     const f = e.shiftKey ? 1.5 : 1.05;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') adjust(clampV(value * f));
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') adjust(clampV(value / f));
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') nudge(f);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') nudge(1 / f);
     else if (e.key === 'Enter') submit();
     else return;
     e.preventDefault();
@@ -484,7 +480,7 @@ export function ClosestCallGame({ services }: GameProps) {
               <button
                 type="button"
                 className="btn"
-                onClick={() => adjust(clampV(value / 1.5))}
+                onClick={() => nudge(1 / 1.5)}
                 aria-label="÷1.5"
                 data-testid="cc-down"
               >
@@ -494,7 +490,7 @@ export function ClosestCallGame({ services }: GameProps) {
               <button
                 type="button"
                 className="btn"
-                onClick={() => adjust(clampV(value * 1.5))}
+                onClick={() => nudge(1.5)}
                 aria-label="×1.5"
                 data-testid="cc-up"
               >
@@ -511,6 +507,7 @@ export function ClosestCallGame({ services }: GameProps) {
               }
               aria-label={t('play.answer')}
               className={styles.slider}
+              aria-valuetext={fmt(value)}
               data-testid="cc-slider"
             />
             <label className={styles.typed}>
@@ -536,6 +533,7 @@ export function ClosestCallGame({ services }: GameProps) {
                     submit();
                   }
                 }}
+                aria-invalid={invalid}
                 data-testid="cc-typed"
               />
             </label>
