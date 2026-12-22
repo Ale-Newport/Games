@@ -1,3 +1,4 @@
+import { gameHidden, onGameVisibilityChange } from '../../core/input/game-visibility';
 import { Bot, Play, RotateCcw } from 'lucide-react';
 import {
   useEffect,
@@ -562,15 +563,15 @@ function Arena({
       }
     };
     const hidden = () => {
-      if (document.hidden) setPaused(true);
+      if (gameHidden()) setPaused(true);
     };
     document.addEventListener('mousemove', move);
     document.addEventListener('pointerlockchange', lockChange);
-    document.addEventListener('visibilitychange', hidden);
+    const unsubscribeVisibility = onGameVisibilityChange(hidden);
     return () => {
       document.removeEventListener('mousemove', move);
       document.removeEventListener('pointerlockchange', lockChange);
-      document.removeEventListener('visibilitychange', hidden);
+      unsubscribeVisibility();
       if (document.pointerLockElement === canvas) document.exitPointerLock?.();
     };
   }, [watch]);

@@ -1,3 +1,4 @@
+import { gameHidden, onGameVisibilityChange } from '../../../core/input/game-visibility';
 import { useEffect, useState } from 'react';
 import { EyeOff, Play } from 'lucide-react';
 
@@ -14,12 +15,12 @@ export function useIntermission(
   useEffect(() => {
     if (!active) return;
     const onVisibility = () => {
-      if (document.hidden) hide();
+      if (gameHidden()) hide();
     };
-    document.addEventListener('visibilitychange', onVisibility);
+    const unsubscribeVisibility = onGameVisibilityChange(onVisibility);
     window.addEventListener('pagehide', hide);
     return () => {
-      document.removeEventListener('visibilitychange', onVisibility);
+      unsubscribeVisibility();
       window.removeEventListener('pagehide', hide);
     };
   }, [active]);
@@ -38,7 +39,7 @@ export function useIntermission(
         <button
           type="button"
           className="btn btn-primary"
-          autoFocus
+          autoFocus={!gameHidden()}
           data-testid="turn-resume"
           onClick={() => {
             shift?.(Math.max(0, Date.now() - since));

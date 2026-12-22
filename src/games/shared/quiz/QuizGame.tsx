@@ -1,3 +1,4 @@
+import { gameHidden, onGameVisibilityChange } from '../../../core/input/game-visibility';
 /**
  * The quiz table shared by #204 Quiz Arcade and #205 World Quiz: a menu of quizzes grouped by
  * category with personal bests and a quiz of the day, then the quiz itself — countdown, score,
@@ -322,18 +323,18 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     if (mode === 'practice' || !state || state.status !== 'playing') return;
     // Timers can be throttled while backgrounded. Charge elapsed visible time
     // and reset the baseline when the page becomes visible again.
-    let last = document.hidden ? null : Math.floor(performance.now());
+    let last = gameHidden() ? null : Math.floor(performance.now());
     const update = () => {
       const now = Math.floor(performance.now());
       const elapsed = last === null ? 0 : now - last;
-      last = document.hidden ? null : now;
+      last = gameHidden() ? null : now;
       const s = stateRef.current;
       if (elapsed > 0 && s?.status === 'playing') apply(tick(byId.get(s.quizId)!, s, elapsed));
     };
-    document.addEventListener('visibilitychange', update);
+    const unsubscribeVisibility = onGameVisibilityChange(update);
     const id = window.setInterval(update, 250);
     return () => {
-      document.removeEventListener('visibilitychange', update);
+      unsubscribeVisibility();
       window.clearInterval(id);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -383,7 +384,7 @@ export function QuizGame({ def, services }: { def: QuizGameDef; services: GameSe
     const rng = new Rng(state.seed);
     const id = window.setInterval(() => {
       const s = stateRef.current!;
-      if (document.hidden || s.status !== 'playing') return;
+      if (gameHidden() || s.status !== 'playing') return;
       if (quiz.format === 'pick') {
         const open = quiz.items.flatMap((it, i) =>
           !s.found[i] && (it.correct !== false || rng.chance(0.05)) ? [i] : [],

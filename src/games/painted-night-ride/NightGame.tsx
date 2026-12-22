@@ -1,3 +1,4 @@
+import { gameHidden, onGameVisibilityChange } from '../../core/input/game-visibility';
 import { Bot, Play, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SoundSpec } from '../../core/audio/audio-engine';
@@ -361,16 +362,16 @@ function Ride3D({
       pad.current = { ...NONE };
       if (!watch) setPaused(true);
     };
-    const hidden = () => document.hidden && setPaused(true);
+    const hidden = () => gameHidden() && setPaused(true);
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     window.addEventListener('blur', blur);
-    document.addEventListener('visibilitychange', hidden);
+    const unsubscribeVisibility = onGameVisibilityChange(hidden);
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', blur);
-      document.removeEventListener('visibilitychange', hidden);
+      unsubscribeVisibility();
     };
   }, [watch]);
   useEffect(() => {

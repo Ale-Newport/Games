@@ -1,3 +1,4 @@
+import { notifyPanelChange } from '../core/input/game-visibility';
 import { X } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import styles from './Modal.module.css';
@@ -28,9 +29,21 @@ export function Modal({
   useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog || !open) return;
+    const opener = document.activeElement;
     dialog.showModal();
+    notifyPanelChange();
     // Close before a conditional dialog leaves the DOM so focus returns to its opener.
-    return () => dialog.close();
+    return () => {
+      dialog.close();
+      if (
+        opener instanceof HTMLElement &&
+        opener.isConnected &&
+        opener !== document.body &&
+        document.activeElement !== opener
+      )
+        opener.focus({ preventScroll: true });
+      notifyPanelChange();
+    };
   }, [open]);
 
   return (

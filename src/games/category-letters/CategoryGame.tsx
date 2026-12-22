@@ -1,3 +1,4 @@
+import { gameHidden, onGameVisibilityChange } from '../../core/input/game-visibility';
 /**
  * The Category Letters table: a menu (answer language, list size, timer, rounds, bots and their
  * skill, 1–4 humans sharing the device, alliteration bonus, full alphabet), the letter die roll,
@@ -167,7 +168,7 @@ export function CategoryGame({
     const round = currentRound(s);
     const who = humanIndexes(s)[s.filler]!;
     setDraft(round.answers[who]!.map((a, i) => saved?.draft[i] ?? a));
-    clock.current = { left: remainingMs, since: document.hidden ? null : Date.now() };
+    clock.current = { left: remainingMs, since: gameHidden() ? null : Date.now() };
     setRemaining(remainingMs);
     go('fill');
   };
@@ -190,7 +191,7 @@ export function CategoryGame({
     let tick = 0;
     const id = window.setInterval(
       () => {
-        if (document.hidden || stateRef.current !== state || stageRef.current !== 'roll') return;
+        if (gameHidden() || stateRef.current !== state || stageRef.current !== 'roll') return;
         tick++;
         if (!reduced && tick < 14) setRolling(rng.pick([...pool]));
         if (!reduced && tick === 14) {
@@ -258,7 +259,7 @@ export function CategoryGame({
         persist(state, draftRef.current, Math.max(1, timeLeft()));
     };
     const visibility = () => {
-      if (document.hidden) {
+      if (gameHidden()) {
         clock.current = { left: timeLeft(), since: null };
         setRemaining(clock.current.left);
         checkpoint();
@@ -266,7 +267,7 @@ export function CategoryGame({
     };
     let lastTick = -1;
     const id = window.setInterval(() => {
-      if (document.hidden || clock.current.since === null || stateRef.current !== state) return;
+      if (gameHidden() || clock.current.since === null || stateRef.current !== state) return;
       const ms = timeLeft();
       setRemaining(ms);
       const left = Math.ceil(ms / 1000);
@@ -280,11 +281,11 @@ export function CategoryGame({
         handIn();
       }
     }, 200);
-    document.addEventListener('visibilitychange', visibility);
+    const unsubscribeVisibility = onGameVisibilityChange(visibility);
     window.addEventListener('pagehide', checkpoint);
     return () => {
       window.clearInterval(id);
-      document.removeEventListener('visibilitychange', visibility);
+      unsubscribeVisibility();
       window.removeEventListener('pagehide', checkpoint);
       checkpoint();
     };
@@ -308,7 +309,7 @@ export function CategoryGame({
     let i = 0;
     const id = window.setInterval(() => {
       const s = stateRef.current;
-      if (document.hidden || s !== state || stageRef.current !== 'fill') return;
+      if (gameHidden() || s !== state || stageRef.current !== 'fill') return;
       if (i >= currentRound(s).categories.length) {
         window.clearInterval(id);
         handIn();
@@ -355,7 +356,7 @@ export function CategoryGame({
     if (mode !== 'watch' || stage !== 'review' || state?.phase !== 'review') return;
     let ticks = 0;
     const id = window.setInterval(() => {
-      if (document.hidden || ++ticks < 40) return;
+      if (gameHidden() || ++ticks < 40) return;
       window.clearInterval(id);
       if (stateRef.current === state) finishRound();
     }, 100);

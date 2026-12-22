@@ -1,3 +1,4 @@
+import { gameHidden, onGameVisibilityChange } from '../../../core/input/game-visibility';
 /**
  * The survey table shared by #201 Rare Answer Dive and #202 Crowd Answer Climb: a menu (answer
  * language, today's run, unlimited runs, local party for 2–6 players, watch the AI, resume), the
@@ -428,12 +429,12 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
   // The clock: preview → answer → timeout.
   useEffect(() => {
     if (!run || run.status !== 'playing' || (phase !== 'preview' && phase !== 'answer')) return;
-    hiddenAt.current = document.hidden ? Date.now() : null;
+    hiddenAt.current = gameHidden() ? Date.now() : null;
     const saveTurn = () => {
       if (runRef.current === run && phaseRef.current === phase) checkpoint(run, typedRef.current);
     };
     const visibilityChanged = () => {
-      if (document.hidden) {
+      if (gameHidden()) {
         hiddenAt.current ??= Date.now();
         saveTurn();
       } else if (hiddenAt.current !== null) {
@@ -444,9 +445,9 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
       }
     };
     window.addEventListener('pagehide', saveTurn);
-    document.addEventListener('visibilitychange', visibilityChanged);
+    const unsubscribeVisibility = onGameVisibilityChange(visibilityChanged);
     const id = window.setInterval(() => {
-      if (hiddenAt.current !== null || document.hidden) return;
+      if (hiddenAt.current !== null || gameHidden()) return;
       const nowMs = Date.now();
       setNow(nowMs);
       const s = runRef.current;
@@ -471,7 +472,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
     }, 100);
     return () => {
       window.clearInterval(id);
-      document.removeEventListener('visibilitychange', visibilityChanged);
+      unsubscribeVisibility();
       window.removeEventListener('pagehide', saveTurn);
       saveTurn();
     };
@@ -488,7 +489,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
     if (phase === 'reveal') {
       let ticks = 0;
       const id = window.setInterval(() => {
-        if (document.hidden || ++ticks < 26) return;
+        if (gameHidden() || ++ticks < 26) return;
         window.clearInterval(id);
         if (runRef.current === run && phaseRef.current === 'reveal') next();
       }, 100);
@@ -505,7 +506,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
       // answer must never be applied to a different run at the same prompt.
       let ticks = 0;
       const id = window.setInterval(() => {
-        if (document.hidden || runRef.current !== run || phaseRef.current !== 'answer') return;
+        if (gameHidden() || runRef.current !== run || phaseRef.current !== 'answer') return;
         ticks++;
         if (ticks <= name.length) setTyped(name.slice(0, ticks));
         if (ticks < Math.max(1, name.length) + 4) return;

@@ -1,3 +1,4 @@
+import { gameHidden, onGameVisibilityChange } from '../../core/input/game-visibility';
 import { archiveDates } from './archiveDates';
 import { milestones } from './milestones';
 import { runs } from '../shared/daily/runs';
@@ -125,20 +126,20 @@ function RoundClock({ expire, label }: { expire: () => void; label: string }) {
   const [seconds, setSeconds] = useState(20);
   useEffect(() => {
     let remaining = 20000;
-    let last = document.hidden ? null : performance.now();
+    let last = gameHidden() ? null : performance.now();
     const tick = () => {
       if (remaining <= 0) return;
       const now = performance.now();
       if (last !== null) remaining -= now - last;
-      last = document.hidden ? null : now;
+      last = gameHidden() ? null : now;
       if (remaining <= 0) onExpire.current();
       else setSeconds(Math.ceil(remaining / 1000));
     };
     const timer = window.setInterval(tick, 100);
-    document.addEventListener('visibilitychange', tick);
+    const unsubscribeVisibility = onGameVisibilityChange(tick);
     return () => {
       window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', tick);
+      unsubscribeVisibility();
     };
   }, [onExpire]);
   return (

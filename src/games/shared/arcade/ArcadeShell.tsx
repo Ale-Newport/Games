@@ -1,3 +1,4 @@
+import { gameHidden, onGameVisibilityChange } from '../../../core/input/game-visibility';
 import { useChallenge, readOptions } from './Challenge';
 /**
  * The shell shared by the real-time arcade games: a menu (the game's options, play, resume, watch
@@ -236,7 +237,7 @@ export function ArcadeShell<S, A extends string>({
     // Restarting the loop resets its clock. A suspended spectator tab must
     // neither simulate offscreen nor catch up with a burst of steps on return.
     const syncVisibility = () => {
-      if (document.hidden) {
+      if (gameHidden()) {
         loop.stop();
         clearInputs();
         if (mode === 'play') setPaused(true);
@@ -244,10 +245,10 @@ export function ArcadeShell<S, A extends string>({
         loop.start();
       }
     };
-    document.addEventListener('visibilitychange', syncVisibility);
+    const unsubscribeVisibility = onGameVisibilityChange(syncVisibility);
     syncVisibility();
     return () => {
-      document.removeEventListener('visibilitychange', syncVisibility);
+      unsubscribeVisibility();
       loop.stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -278,6 +279,12 @@ export function ArcadeShell<S, A extends string>({
         document.querySelector('dialog[open]')
       )
         return;
+      if (
+        (e.key === ' ' || e.key === 'Enter') &&
+        e.target instanceof Element &&
+        e.target.closest('button,a,summary')
+      )
+        return;
       const c = KEYS[e.key];
       if (c && !pausedRef.current && modeRef.current === 'play') {
         heldRef.current.add(c);
@@ -296,7 +303,11 @@ export function ArcadeShell<S, A extends string>({
       if (c) {
         heldRef.current.delete(c);
         // Space and Enter would otherwise also press whichever button has the focus.
-        if (modeRef.current === 'play') e.preventDefault();
+        if (
+          modeRef.current === 'play' &&
+          !(e.target instanceof Element && e.target.closest('button,a,summary'))
+        )
+          e.preventDefault();
       }
     };
     window.addEventListener('keydown', down);
