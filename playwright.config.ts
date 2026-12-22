@@ -13,10 +13,18 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}/`,
     trace: 'retain-on-failure',
   },
-  projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
-  ],
+  // Keep the existing Chromium baseline in CI. Opt in to a second pair of
+  // engines when exercising keyboard, touch and persistence across browsers.
+  projects:
+    process.env.E2E_CROSS_BROWSER === '1'
+      ? [
+          { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+          { name: 'webkit-mobile', use: { ...devices['iPhone 13'] } },
+        ]
+      : [
+          { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+          { name: 'mobile', use: { ...devices['Pixel 7'] } },
+        ],
   webServer: {
     // CI builds in an earlier step; locally the build runs here so tests never hit a stale dist/.
     command: process.env.CI
