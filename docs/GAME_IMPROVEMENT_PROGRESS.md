@@ -47,7 +47,7 @@ Use the [audit](GAME_QUALITY_AUDIT.md) and [content ledger](GAME_CONTENT_EXPANSI
 | year-guess         | Partial             | Typed adjustments and BCE gaps           | 27 sourced events, 80 pairs per seed     | Focus, saved runs and timed practice  | Dated + sets  | Unit + browser | IN PROGRESS |
 | one-star-landmarks | Partial             | Regional rotation and saves              | +48 bilingual reviews                    | Four practice trips                   | Dated + trip  | Unit + browser | IN PROGRESS |
 | fact-match         | Partial             | Solvable families and one check          | Four-topic deals                         | Calendar and delayed feedback         | Challenge     | Unit + browser | IN PROGRESS |
-| aerial-eye         | Partial             | Rotation, recovery and pin accuracy      | 15 pins, 277-photo calendar              | Credits, keyboard and photo retry     | Challenge     | Unit + browser | IN PROGRESS |
+| aerial-eye         | Partial             | Full reveals, recovery and pin accuracy  | 15 pins, 277-photo calendar              | Credits, keyboard and photo retry     | Challenge     | Unit + browser | IN PROGRESS |
 | number-line        | Partial             | Per-board run slots                      | Rotation                                 | Drag ownership and resume             | Dated         | Unit + browser | IN PROGRESS |
 | trend-draw         | Partial             | Stroke recovery                          | Date archive                             | Year controls and mode saves          | Dated         | Unit + browser | IN PROGRESS |
 | gap-graph          | Partial             | Long-run alternation                     | Bar year rotation                        | Drag ownership and mode saves         | Dated         | Unit + browser | IN PROGRESS |
@@ -64,4 +64,4 @@ See the [source and content deltas](GAME_CONTENT_EXPANSION.md#tenth-pass-after-c
 
 ## Eleventh-pass coverage
 
-The [content ledger](GAME_CONTENT_EXPANSION.md#eleventh-pass-after-97ad6d5) covers the 100-scene tour, 28 new objects, reviewed disaster names, console package comparisons and five new height references. The [growth plan](VIRAL_GROWTH_PLAN.md#bilingual-practice-previews) lists all 36 practice captures. The [verification log](GAME_TEST_RESULTS.md#resuming-a-browser-run) reconciles the interrupted Chromium run and distinguishes newer focused checks from that checkpoint.
+The [content ledger](GAME_CONTENT_EXPANSION.md#eleventh-pass-after-97ad6d5) covers the 100-scene tour, 28 new objects, reviewed disaster names, console package comparisons and five new height references. The [growth plan](VIRAL_GROWTH_PLAN.md#bilingual-practice-previews) lists all 36 practice captures. The [verification log](GAME_TEST_RESULTS.md#resuming-a-browser-run) reconciles the interrupted Chromium run and separates it from the [catalogue and photo follow-up](GAME_TEST_RESULTS.md#catalogue-and-photo-follow-up).
