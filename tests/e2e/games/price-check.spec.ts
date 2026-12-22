@@ -130,6 +130,12 @@ for (const locale of ['en', 'es'] as const) {
 }
 
 for (const [id, code, prices, firstNext] of [
+  [
+    'vehicles',
+    'v1-37-0',
+    ['16130', '79200', '35810', '40990', '28400', '120100'],
+    'Nissan GT-R NISMO',
+  ],
   ['portable', 'p1-37-0', ['149', '249,99', '99', '199,99', '1980', '499'], 'MacBook Air'],
   [
     'gear',
@@ -148,8 +154,15 @@ for (const [id, code, prices, firstNext] of [
     await el(id).click();
     await expect(el('set')).toHaveText('Serie 1 de 2');
     for (const amount of prices) {
+      await expect(el('announcement')).toHaveCount(0);
+      await expect(el('delivery')).toHaveCount(0);
+      if (id === 'vehicles') await expect(el('question')).toContainText('sin gastos de entrega');
       await el('typed').fill(amount);
       await el('lock').click();
+      if (id === 'vehicles') {
+        await expect(el('delivery')).toBeVisible();
+        if (amount === '16130') await expect(el('delivery')).toContainText(/1115.*17[.]245/);
+      }
       await expect(el('announcement')).toHaveAttribute('href', /^https:/);
       await expectNoHorizontalOverflow(page);
       await el('next').click();
@@ -158,7 +171,9 @@ for (const [id, code, prices, firstNext] of [
     await page.getByRole('button', { name: 'Copiar reto' }).click();
     const result = await page.getByLabel('Resultado', { exact: true }).inputValue();
     expect(result).toContain('?launch=' + code);
-    expect(result).not.toMatch(/private|Galaxy|iPod|DualSense|Nintendo|Xbox/);
+    expect(result).not.toMatch(
+      /private|Galaxy|iPod|DualSense|Nintendo|Xbox|Nissan|Porsche|Toyota|16130/,
+    );
     await el('again').click();
     await expect(el('set')).toHaveText('Serie 2 de 2');
     await expect(el('name')).toContainText(firstNext);

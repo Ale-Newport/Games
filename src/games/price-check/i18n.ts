@@ -29,7 +29,12 @@ export const STRINGS: Record<Locale, Dictionary> = {
       'Your score uses the historical Wikidata entry. The announced US launch price was {price}.',
     'launch.title': 'Launch prices',
     'launch.hint':
-      'Six US prices per set. Try four mixed sets, two portable sets or two sets of gaming accessories. Practice leaves your saves and records intact.',
+      'Six US prices per set. Try four mixed sets or two each for portable devices, gaming accessories and cars. Practice leaves your saves and records intact.',
+    'launch.vehicles': 'Cars and trucks',
+    'launch.msrp':
+      'What US list price did the manufacturer announce in {year}, before delivery fees and taxes?',
+    'launch.delivery':
+      'Adding the delivery and handling fee of {fee} brings the subtotal to {total} before taxes.',
     'launch.gear': 'Gaming accessories',
     'launch.portable': 'Portable devices',
     'launch.progress': 'Set {n} of {total}',
@@ -145,7 +150,12 @@ export const STRINGS: Record<Locale, Dictionary> = {
       'La puntuación usa el dato histórico de Wikidata. El precio de lanzamiento anunciado en EE. UU. fue de {price}.',
     'launch.title': 'Precios de lanzamiento',
     'launch.hint':
-      'Seis precios de EE. UU. por serie. Hay cuatro series mixtas, dos de portátiles y dos de accesorios para jugar. Conservas tu partida y tus récords.',
+      'Seis precios de EE. UU. por serie. Hay cuatro series mixtas y dos de cada tema, con portátiles, accesorios para jugar y coches. Conservas tu partida y tus récords.',
+    'launch.vehicles': 'Coches y camionetas',
+    'launch.msrp':
+      '¿Qué precio de venta recomendó el fabricante en EE. UU. en {year}, sin gastos de entrega ni impuestos?',
+    'launch.delivery':
+      'Con los gastos de entrega y gestión de {fee}, el subtotal antes de impuestos es de {total}.',
     'launch.gear': 'Accesorios para jugar',
     'launch.portable': 'Portátiles',
     'launch.progress': 'Serie {n} de {total}',

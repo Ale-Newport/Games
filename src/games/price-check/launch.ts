@@ -4,6 +4,26 @@ import { newEndless, type PriceData, type Category } from './engine';
 // Version 1 is ordered. Do not edit the sequence or the deal algorithm in place.
 // Prices are advertised US amounts, before sales tax, for the configuration shown.
 const sources = {
+  cruiser: 'https://pressroom.toyota.com/the-evolution-of-a-legend-the-all-new-2024-land-cruiser/',
+  versa:
+    'https://usa.nissannews.com/en-US/releases/committed-to-value-class-leading-2024-nissan-versa-pricing-starts-at-16130',
+  zSport: 'https://usa.nissannews.com/en-US/releases/all-new-2023-nissan-z-msrp-to-start-at-40990',
+  camry: 'https://pressroom.toyota.com/its-a-vibe-in-toyotas-all-new-2025-camry-campaign/',
+  carrera:
+    'https://newsroom.porsche.com/en_US/2024/products/porsche-new-911-world-premiere-hybrid-36337.html',
+  leaf: 'https://usa.nissannews.com/en-US/releases/2024-nissan-leaf-pricing-starts-at-28140',
+  frontier:
+    'https://usa.nissannews.com/en-US/releases/2024-nissan-frontier-pricing-starts-at-29770',
+  gtr: 'https://usa.nissannews.com/en-US/releases/release-7cbe21246a278271e35b71171c0122dd-2023-nissan-gt-r-pricing-starts-at-113540',
+  cayenne:
+    'https://newsroom.porsche.com/en_US/2023/products/Porsche_Presents_The_2024_Cayenne.html',
+  panamera:
+    'https://newsroom.porsche.com/en_US/2023/products/The_new_2024_Panamera_More_digitai_more_luxurious_more_efficient-34461.html',
+  runner:
+    'https://pressroom.toyota.com/the-all-new-2025-toyota-4runner-the-icon-that-inspires-exploration/',
+  pathfinder:
+    'https://usa.nissannews.com/en-US/releases/ruggedly-refined-2024-nissan-pathfinder-starts-at-35810',
+
   nins: 'https://www.nintendo.com/us/whatsnew/nintendo-maintains-nintendo-switch-2-pricing-retail-pre-orders-to-begin-april-24-in-u-s/',
   xcore:
     'https://news.xbox.com/en-us/2022/09/07/xbox-elite-series-2-evolving-with-more-ways-to-play/',
@@ -86,7 +106,16 @@ export const historicalNotes: Partial<Record<string, HistoricalNote>> = {
   Q96219224: { usd: 399.99, url: sources.ps },
 };
 
-type RecordRow = [keyof typeof sources, Category, number, number, string, string, string];
+type RecordRow = [
+  keyof typeof sources,
+  Category,
+  number,
+  number,
+  string,
+  string,
+  string,
+  delivery?: number,
+];
 const rows: RecordRow[] = [
   [
     'ipod',
@@ -529,15 +558,138 @@ const gear: RecordRow[] = [
   ],
 ];
 
+const vehicles: RecordRow[] = [
+  [
+    'cruiser',
+    'vehicles',
+    2024,
+    55950,
+    'Toyota Land Cruiser 1958',
+    '2024 model · entry grade with round headlights',
+    'Modelo 2024 · versión de acceso con faros redondos',
+    1395,
+  ],
+  [
+    'versa',
+    'vehicles',
+    2023,
+    16130,
+    'Nissan Versa S',
+    '2024 sedan · five-speed manual gearbox',
+    'Sedán 2024 · cambio manual de cinco velocidades',
+    1115,
+  ],
+  [
+    'zSport',
+    'vehicles',
+    2022,
+    40990,
+    'Nissan Z Sport',
+    '2023 coupé · six-speed manual gearbox',
+    'Cupé 2023 · cambio manual de seis velocidades',
+    1095,
+  ],
+  [
+    'camry',
+    'vehicles',
+    2024,
+    28400,
+    'Toyota Camry LE',
+    '2025 hybrid sedan · no all-wheel drive option added',
+    'Sedán híbrido 2025 · sin la opción de tracción total',
+    1095,
+  ],
+  [
+    'carrera',
+    'vehicles',
+    2024,
+    120100,
+    'Porsche 911 Carrera',
+    '2025 entry model · fixed roof',
+    'Modelo de acceso de 2025 · techo fijo',
+    1995,
+  ],
+  [
+    'leaf',
+    'vehicles',
+    2023,
+    28140,
+    'Nissan LEAF S',
+    '2024 electric hatchback · standard range',
+    'Compacto eléctrico 2024 · autonomía estándar',
+    1115,
+  ],
+  [
+    'frontier',
+    'vehicles',
+    2023,
+    29770,
+    'Nissan Frontier S',
+    '2024 pickup · King Cab 4×2',
+    'Camioneta 2024 · cabina King Cab 4×2',
+    1495,
+  ],
+  [
+    'gtr',
+    'vehicles',
+    2022,
+    215740,
+    'Nissan GT-R NISMO',
+    '2023 twin-turbo sports car · NISMO trim',
+    'Deportivo biturbo 2023 · versión NISMO',
+    1895,
+  ],
+  [
+    'cayenne',
+    'vehicles',
+    2023,
+    79200,
+    'Porsche Cayenne',
+    '2024 base SUV · standard body, without the coupé roof',
+    'SUV básico 2024 · carrocería normal, sin techo de cupé',
+    1650,
+  ],
+  [
+    'panamera',
+    'vehicles',
+    2023,
+    99900,
+    'Porsche Panamera',
+    '2024 model · starting price of the third generation',
+    'Modelo 2024 · precio inicial de la tercera generación',
+    1650,
+  ],
+  [
+    'runner',
+    'vehicles',
+    2024,
+    40770,
+    'Toyota 4Runner',
+    '2025 model · starting price announced in December',
+    'Modelo 2025 · precio inicial anunciado en diciembre',
+    1450,
+  ],
+  [
+    'pathfinder',
+    'vehicles',
+    2023,
+    35810,
+    'Nissan Pathfinder S',
+    '2024 three-row SUV · two-wheel drive',
+    'SUV 2024 de tres filas · tracción en dos ruedas',
+    1365,
+  ],
+];
+
 export const LAUNCH_ROUNDS = 6;
-const packs = { '1': rows, p1: portable, g1: gear };
+const packs = { '1': rows, p1: portable, g1: gear, v1: vehicles };
 export type Pack = keyof typeof packs;
-const prefixes = { '1': 'launch-', p1: 'portable-', g1: 'gear-' };
+const prefixes = { '1': 'launch-', p1: 'portable-', g1: 'gear-', v1: 'vehicle-' };
 
 export const SETS = rows.length / LAUNCH_ROUNDS;
 
 export function readLaunch(code?: string) {
-  const match = /^(1|p1|g1)-(0|[1-9]\d{0,9})-([0-9])$/.exec(code ?? '');
+  const match = /^(1|p1|g1|v1)-(0|[1-9]\d{0,9})-([0-9])$/.exec(code ?? '');
   if (!match || Number(match[2]) > 0xffffffff) return null;
   const pack = match[1] as Pack;
   const set = Number(match[3]);
@@ -553,7 +705,7 @@ export function launchDeck(base: PriceData, seed: number, set = 0, pack: Pack = 
     .shuffle(pool.map((_, i) => i))
     .slice(set * LAUNCH_ROUNDS, (set + 1) * LAUNCH_ROUNDS);
   const data: PriceData = {
-    source: 'launch-v1',
+    source: pack === 'v1' ? 'vehicles-v1' : 'launch-v1',
     cpi: base.cpi,
     items: order.map((i) => {
       const [, category, year, price, name, en, es] = pool[i]!;
@@ -567,6 +719,7 @@ export function launchDeck(base: PriceData, seed: number, set = 0, pack: Pack = 
     pack,
     sets,
     code: `${pack}-${seed}-${set}`,
+    delivery: order.map((i) => pool[i]![7]),
     sources: order.map((i) => sources[pool[i]![0]]),
     session: newEndless(data, seed, 'hard', 'all', 'closest', new Set(), LAUNCH_ROUNDS),
   };

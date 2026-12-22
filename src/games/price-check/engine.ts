@@ -133,6 +133,7 @@ export function pool(d: PriceData, diff: Difficulty, topic: Topic): number[] {
 const scaleCache = new WeakMap<PriceData, Map<string, [number, number]>>();
 export function scale(d: PriceData, it: Item): [number, number] {
   // A fixed axis prevents the six selected products from revealing their price range.
+  if (d.source === 'vehicles-v1') return [3, 6];
   if (d.source === 'launch-v1') return [0, 4];
   let c = scaleCache.get(d);
   if (!c) scaleCache.set(d, (c = new Map()));

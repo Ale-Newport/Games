@@ -6,6 +6,9 @@ import { launchDeck, readLaunch, SETS } from '../launch';
 it('rejects malformed or unknown sets, including overflowing seeds', () => {
   for (const bad of [
     '2-3-0',
+    'v1-2-2',
+    'v1-00-0',
+    'v1-4294967296-1',
     'g1-2-2',
     'g1-00-0',
     'g2-37-0',
@@ -67,7 +70,7 @@ it.each([0, 37, 42, 4294967295])(
   },
 );
 
-for (const pack of ['p1', 'g1'] as const) {
+for (const pack of ['p1', 'g1', 'v1'] as const) {
   it.each([0, 37, 42, 4294967295])(
     `plays both ${pack} sets without repeats for seed %i`,
     (seed) => {
@@ -83,6 +86,13 @@ for (const pack of ['p1', 'g1'] as const) {
           const it = itemAt(deck.data, id);
           expect(it.description.es).not.toBe(it.description.en);
           expect(it.currency).toBe('USD');
+          if (pack === 'v1') {
+            expect(it.category).toBe('vehicles');
+            expect(scale(deck.data, it)).toEqual([3, 6]);
+            expect(deck.delivery[id]).toBeGreaterThan(1000);
+            expect(it.price).toBeGreaterThan(10000);
+            expect(it.price).toBeLessThan(1000000);
+          }
           names.add(it.name.en);
           const url = deck.sources[id]!;
           expect(new URL(url).protocol).toBe('https:');
@@ -93,7 +103,7 @@ for (const pack of ['p1', 'g1'] as const) {
         expect(s.total).toBe(600);
       }
       expect(names.size).toBe(12);
-      expect(sources.size).toBe(pack === 'p1' ? 10 : 6);
+      expect(sources.size).toBe(pack === 'v1' ? 12 : pack === 'p1' ? 10 : 6);
       expect(() => launchDeck(DATA, seed, 2, pack)).toThrow(RangeError);
     },
   );
@@ -112,4 +122,39 @@ it('links the two new accessory lines to their announcements independently of th
   expect(announcements.get('Xbox Stereo Headset')).toContain('stereo-headset');
   expect(announcements.get('Xbox Series S')).toContain('FACT-SHEET');
   expect(new Set(announcements.values()).size).toBe(27);
+});
+
+it('keeps the announcement, model, base MSRP and destination fee paired after shuffling', () => {
+  const rows = [];
+  for (const n of [0, 1]) {
+    const deck = launchDeck(DATA, 37, n, 'v1');
+    let s = deck.session;
+    for (let j = 0; j < 6; j++) {
+      const i = current(s).item;
+      const item = itemAt(deck.data, i);
+      rows.push([
+        item.name.en,
+        item.year,
+        item.price,
+        deck.delivery[i],
+        new URL(deck.sources[i]!).hostname,
+      ]);
+      s = guess(s, deck.data, item.price);
+      if (j < 5) s = next(s, deck.data);
+    }
+  }
+  expect(rows).toEqual([
+    ['Nissan Versa S', 2023, 16130, 1115, 'usa.nissannews.com'],
+    ['Porsche Cayenne', 2023, 79200, 1650, 'newsroom.porsche.com'],
+    ['Nissan Pathfinder S', 2023, 35810, 1365, 'usa.nissannews.com'],
+    ['Nissan Z Sport', 2022, 40990, 1095, 'usa.nissannews.com'],
+    ['Toyota Camry LE', 2024, 28400, 1095, 'pressroom.toyota.com'],
+    ['Porsche 911 Carrera', 2024, 120100, 1995, 'newsroom.porsche.com'],
+    ['Nissan GT-R NISMO', 2022, 215740, 1895, 'usa.nissannews.com'],
+    ['Nissan LEAF S', 2023, 28140, 1115, 'usa.nissannews.com'],
+    ['Nissan Frontier S', 2023, 29770, 1495, 'usa.nissannews.com'],
+    ['Toyota 4Runner', 2024, 40770, 1450, 'pressroom.toyota.com'],
+    ['Toyota Land Cruiser 1958', 2024, 55950, 1395, 'pressroom.toyota.com'],
+    ['Porsche Panamera', 2023, 99900, 1650, 'newsroom.porsche.com'],
+  ]);
 });

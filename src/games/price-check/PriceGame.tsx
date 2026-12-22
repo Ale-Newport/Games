@@ -331,11 +331,14 @@ export function PriceGame({ services }: GameProps) {
     );
 
   const packName = t(
-    launch?.pack === 'g1'
-      ? 'launch.gear'
-      : launch?.pack === 'p1'
-        ? 'launch.portable'
-        : 'launch.title',
+    (
+      {
+        '1': 'launch.title',
+        g1: 'launch.gear',
+        p1: 'launch.portable',
+        v1: 'launch.vehicles',
+      } as const
+    )[launch?.pack ?? '1'],
   );
   const setLabel = launch && t('launch.progress', { n: launch.set + 1, total: launch.sets });
   if (view === 'results')
@@ -434,6 +437,7 @@ export function PriceGame({ services }: GameProps) {
   const round = current(session);
   const it = itemAt(data, round.item);
   const note = historicalNotes[it.id];
+  const delivery = launch?.delivery[round.item];
   const sc = scale(data, it);
   const revealed = round.guess !== null;
   const parsed = typed.trim() ? parsePrice(typed, it.currency, locale) : null;
@@ -580,7 +584,9 @@ export function PriceGame({ services }: GameProps) {
             <p className={styles.question} data-testid="pc-question">
               {t(
                 launch
-                  ? 'launch.question'
+                  ? delivery === undefined
+                    ? 'launch.question'
+                    : 'launch.msrp'
                   : yearMismatch
                     ? 'play.snapshot'
                     : note
@@ -704,6 +710,14 @@ export function PriceGame({ services }: GameProps) {
                         dir: round.guess! > it.price ? t('reveal.high') : t('reveal.low'),
                       })}
                 </p>
+                {delivery !== undefined && (
+                  <p data-testid="pc-delivery">
+                    {t('launch.delivery', {
+                      fee: money(delivery, it.currency, locale),
+                      total: money(it.price + delivery, it.currency, locale),
+                    })}
+                  </p>
+                )}
                 {round.guess !== it.price && (
                   <p data-testid="pc-delta">
                     {t('reveal.delta', {
@@ -843,6 +857,7 @@ function Menu({
                 ['1', 'launch', 'launch.start'],
                 ['p1', 'portable', 'launch.portable'],
                 ['g1', 'gear', 'launch.gear'],
+                ['v1', 'vehicles', 'launch.vehicles'],
               ] as const
             ).map(([pack, id, label]) => (
               <button
