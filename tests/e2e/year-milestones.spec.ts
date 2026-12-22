@@ -43,3 +43,37 @@ for (const [seed, topic, en, es, year, domain] of [
     },
   );
 }
+
+for (const [seed, year, domain] of [
+  [50, 1810, 'periodic-table.rsc.org'],
+  [215, -141, 'blogs.loc.gov'],
+] as const) {
+  test(
+    'Year Guess explains the disputed archive date on deal ' + seed,
+    async ({ page, isMobile }) => {
+      await freshStart(page, '/game/year-guess?deal=' + seed, isMobile ? 'es' : 'en');
+      const el = (id: string) => page.getByTestId('yg-' + id);
+      await el('topic-science').click();
+      await el('endless').click();
+      await expect(el('question')).toContainText(isMobile ? 'ficha antigua' : 'old record');
+      await expect(el('context')).toHaveCount(0);
+      await expectNoHorizontalOverflow(page);
+      await el('typed').fill(String(year));
+      await el('lock').click();
+      await expect(el('score')).toHaveText('100');
+      await expect(el('answer')).toBeFocused();
+      await expect(el('answer')).toHaveAccessibleDescription(/1886|China/);
+      const link = el('context').getByRole('link');
+      await expect(link).toBeVisible();
+      expect(new URL((await link.getAttribute('href'))!).hostname).toBe(domain);
+      await expectNoHorizontalOverflow(page);
+      await expect(el('saving')).toHaveCount(0);
+      await page.reload();
+      await el('endless').click();
+      await expect(el('context')).toBeVisible();
+      await el('end').click();
+      await expect(el('results')).toContainText(isMobile ? 'Fecha de archivo' : 'Archive date');
+      await expectNoHorizontalOverflow(page);
+    },
+  );
+}

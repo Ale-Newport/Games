@@ -4,7 +4,7 @@ import type { Era, EventData } from './engine';
 
 // The source date needs a more specific or verifiable event before these
 // rows can return to the calendar. Do not delete saved indices.
-const pendingReview = new Set([
+export const excludedDiscoveries: ReadonlySet<string> = new Set([
   'Q11472', // Paper
   'Q650', // Fluorine
   'Q618', // Boron
@@ -72,7 +72,9 @@ export function cohort(
     .filter((i) => {
       const [, year, , , , , id] = data.events[i]!;
       const e = eraOf(year);
-      return (e === period || (period === 'ancient' && e === 'medieval')) && !pendingReview.has(id);
+      return (
+        (e === period || (period === 'ancient' && e === 'medieval')) && !excludedDiscoveries.has(id)
+      );
     })
     .filter((_, i) => i % count === block % count);
 }

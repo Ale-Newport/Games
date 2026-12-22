@@ -177,3 +177,9 @@ All 1,825 draws from 2026 use pack 1. New daily games from day 365 use pack 2. A
 [Calendar code](calendar.ts) groups the eligible rows by period. It reserves ten ambiguous or disputed discovery dates for review and divides each period into three to eight disjoint groups. Every 54 days the game moves to the next group. Within the block it shuffles each group and fills the periods in order of increasing flexibility. Each day still has five different kinds and the daily seed controls presentation order. The [block capacity test](tests/calendar.test.ts) checks that the dealer can fill even the last day when the earlier periods have already used the largest kinds.
 
 The 2027 schedule uses 1,337 distinct rows across 1,825 rounds, up from 999 in the unpublished schedule. Within pack 2 each row has at least 108 intervening days before it can return. This applies to event IDs, including separately dated events that have the same title. The shared calendar depends on fixed source order. Introduce a new pack before changing the pool or the deal algorithm.
+
+## Disputed dates on earlier deals
+
+The [ten archive notes](archiveDates.ts) cover every discovery excluded from pack 2. A normal or hard science deal can still include one, as can an older daily. The question then asks for the original record and supplies the century. A reveal distinguishes the score from documented milestones and gives both the original data link and a reference for the historical account. The recap identifies archive dates separately. No historical credit is implied by an exact score.
+
+The [tests](tests/archiveDates.test.tsx) reproduce all ten entries in both languages. In particular, try the Science filter on normal with `?deal=50` for fluorine or `?deal=215` for paper. The historical dates belong only on the reveal. Preserve these original score targets and use new identities for any new milestones.

@@ -1,3 +1,4 @@
+import { archiveDates } from './archiveDates';
 import { milestones } from './milestones';
 import { runs } from '../shared/daily/runs';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
@@ -182,10 +183,8 @@ export function YearGuessGame({ services }: GameProps) {
     else if (view === 'play') (answerRef.current ?? subjectRef.current)?.focus();
   }, [view, session]);
 
-  const { saved, savedRef, loaded, pick, saveRun, checkpoint, issue, resume } = useRunSaves<
-    SavedRun,
-    Saved
-  >(slot, EMPTY, today, isSession, sameSettings);
+  const { saved, savedRef, loaded, writing, pick, saveRun, checkpoint, issue, resume } =
+    useRunSaves<SavedRun, Saved>(slot, EMPTY, today, isSession, sameSettings);
   if (issue)
     return (
       <RunNotice
@@ -292,10 +291,18 @@ export function YearGuessGame({ services }: GameProps) {
     );
 
   const timed = isTimedPractice(session);
-  if (view === 'results')
+  if (view === 'results') {
+    const hasArchive = session.rounds.some(
+      (round) => round.guess !== null && archiveDates[eventAt(data, round.event).qid],
+    );
     return (
       <div className={shared.menu}>
         <div className={shared.menuCard} data-testid="yg-results">
+          {writing && (
+            <p role="status" data-testid="yg-saving">
+              {t('play.saving')}
+            </p>
+          )}
           <h2 className={shared.menuTitle}>
             {session.mode === 'daily'
               ? t('results.daily', { n: session.day + 1 })
@@ -331,7 +338,8 @@ export function YearGuessGame({ services }: GameProps) {
                 <b className={styles.dotKey}>●</b> {t('results.guess')}
               </span>
               <span>
-                <b className={styles.starKey}>★</b> {t('results.actual')}
+                <b className={styles.starKey}>★</b>{' '}
+                {t(hasArchive ? 'archive.legend' : 'results.actual')}
               </span>
             </p>
           </section>
@@ -347,7 +355,8 @@ export function YearGuessGame({ services }: GameProps) {
                         {i + 1}. {e.name[lang]}
                       </strong>
                       <small>
-                        {t(`k.${e.kind}`)} · {fmtYear(e.year)} · {fmtYear(r.guess!)}
+                        {t(archiveDates[e.qid] ? 'k.archive' : `k.${e.kind}`)} · {fmtYear(e.year)} ·{' '}
+                        {fmtYear(r.guess!)}
                       </small>
                     </span>
                     <b>{r.score}</b>
@@ -389,12 +398,19 @@ export function YearGuessGame({ services }: GameProps) {
         </div>
       </div>
     );
-
+  }
   const r = current(session);
   const e = eventAt(data, r.event);
   const over = r.guess !== null;
   const shown = r.guess ?? draft;
-  const description = e.description[lang];
+  const archive = archiveDates[e.qid];
+  const century = Math.floor((Math.abs(e.year) - 1) / 100) * 100;
+  const description = archive
+    ? t('archive.range', {
+        lo: fmtYear(e.year < 0 ? -century - 100 : century + 1),
+        hi: fmtYear(e.year < 0 ? -century - 1 : century + 100),
+      })
+    : e.description[lang];
   const milestone = milestones[e.qid];
 
   const setYear = (y: number) => {
@@ -532,7 +548,9 @@ export function YearGuessGame({ services }: GameProps) {
       )}
       <div className={styles.card}>
         <div>
-          <span className={styles.kind}>{t(`k.${e.kind}`)}</span>
+          <span className={styles.kind}>
+            {t(archiveDates[e.qid] ? 'k.archive' : `k.${e.kind}`)}
+          </span>
           <h3
             className={styles.name}
             ref={subjectRef}
@@ -549,7 +567,15 @@ export function YearGuessGame({ services }: GameProps) {
           )}
         </div>
         <p className={styles.question} id="yg-prompt" data-testid="yg-question">
-          {t(milestone ? 'q.milestone' : e.qid === PIONEER_FLYBY ? 'q.flyby' : `q.${e.kind}`)}
+          {t(
+            archive
+              ? 'q.archive'
+              : milestone
+                ? 'q.milestone'
+                : e.qid === PIONEER_FLYBY
+                  ? 'q.flyby'
+                  : `q.${e.kind}`,
+          )}
         </p>
         <div onKeyDown={onBoxKey}>
           <Timeline
@@ -564,6 +590,11 @@ export function YearGuessGame({ services }: GameProps) {
 
         {over ? (
           <div className={styles.reveal} data-testid="yg-reveal">
+            {writing && (
+              <p role="status" data-testid="yg-saving">
+                {t('play.saving')}
+              </p>
+            )}
             <div className={styles.scoreRow}>
               <div className={styles.score} data-grade={grade(r.score!)}>
                 <small>{t('reveal.points')}</small>
@@ -575,10 +606,12 @@ export function YearGuessGame({ services }: GameProps) {
                 <p
                   ref={answerRef}
                   tabIndex={-1}
-                  aria-describedby="yg-difference"
+                  aria-describedby={archive ? 'yg-difference yg-context' : 'yg-difference'}
                   data-testid="yg-answer"
                 >
-                  <b>{t('reveal.answer', { year: fmtYear(e.year) })}</b>
+                  <b>
+                    {t(archive ? 'archive.answer' : 'reveal.answer', { year: fmtYear(e.year) })}
+                  </b>
                 </p>
                 <p id="yg-difference" data-testid="yg-off">
                   {off === 0
@@ -592,6 +625,14 @@ export function YearGuessGame({ services }: GameProps) {
                 </p>
               </div>
             </div>
+            {archive && (
+              <p id="yg-context" data-testid="yg-context">
+                {archive[lang]}{' '}
+                <a className={styles.source} href={archive.url} target="_blank" rel="noreferrer">
+                  {archive.source}
+                </a>
+              </p>
+            )}
             {milestone ? (
               <p data-testid="yg-milestone">
                 {milestone.detail?.[lang]}{' '}

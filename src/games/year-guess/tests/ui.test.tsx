@@ -25,7 +25,12 @@ describe('Year Guess UI', () => {
       }
       if (round === 4) fireEvent.keyDown(slider, { key: 'Enter' });
       else fireEvent.click(screen.getByTestId('yg-lock'));
-      expect(screen.getByTestId('yg-answer').textContent).toMatch(/^Answer: (AD )?\d+( BC)?$/);
+      const prefix = screen.queryByTestId('yg-context')
+        ? 'Archive date used for scoring · '
+        : 'Answer: ';
+      const answer = screen.getByTestId('yg-answer').textContent!;
+      expect(answer.startsWith(prefix)).toBe(true);
+      expect(answer.slice(prefix.length)).toMatch(/^(AD )?\d+( BC)?$/);
       expect(screen.getByTestId('yg-off').textContent).toMatch(/years? off|Exactly right/);
       expect(screen.getByTestId('yg-answer-star')).toBeTruthy();
       fireEvent.click(screen.getByTestId('yg-next'));
