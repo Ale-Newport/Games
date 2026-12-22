@@ -1,0 +1,18 @@
+export const archiveGames = [
+  ['graph-forecast', 'gf', 'Graph', 'Gráfica'],
+  ['size-sense', 'ss', 'Object', 'Objeto'],
+  ['order-of-magnitude', 'om', 'Question', 'Pregunta'],
+  ['rough-guess', 'rg', 'Question', 'Pregunta'],
+  ['closest-call', 'cc', 'Round', 'Ronda'],
+  ['plot-the-point', 'pp', 'Chart', 'Gráfica'],
+  ['price-check', 'pc', 'Item', 'Artículo'],
+  ['clue-ladder', 'cl', 'Question', 'Pregunta'],
+  ['year-guess', 'yg', 'Event', 'Suceso'],
+  ['one-star-landmarks', 'os', 'Place', 'Lugar'],
+  ['fact-match', 'fm', 'Board', 'Tablero'],
+  ['aerial-eye', 'ae', 'Photo', 'Foto'],
+  ['number-line', 'nl', 'Line', 'Línea'],
+  ['trend-draw', 'td', 'Chart', 'Gráfica'],
+  ['gap-graph', 'gg', 'Chart', 'Gráfica'],
+  ['equation-guess', 'eq', 'Equation', 'Ecuación'],
+] as const;

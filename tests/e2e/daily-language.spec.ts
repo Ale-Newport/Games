@@ -1,24 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectNoHorizontalOverflow, freshStart } from './helpers';
 
-const rounds = [
-  ['graph-forecast', 'gf', 'Graph', 'Gráfica'],
-  ['size-sense', 'ss', 'Object', 'Objeto'],
-  ['order-of-magnitude', 'om', 'Question', 'Pregunta'],
-  ['rough-guess', 'rg', 'Question', 'Pregunta'],
-  ['closest-call', 'cc', 'Round', 'Ronda'],
-  ['plot-the-point', 'pp', 'Chart', 'Gráfica'],
-  ['price-check', 'pc', 'Item', 'Artículo'],
-  ['clue-ladder', 'cl', 'Question', 'Pregunta'],
-  ['year-guess', 'yg', 'Event', 'Suceso'],
-  ['one-star-landmarks', 'os', 'Place', 'Lugar'],
-  ['fact-match', 'fm', 'Board', 'Tablero'],
-  ['aerial-eye', 'ae', 'Photo', 'Foto'],
-  ['number-line', 'nl', 'Line', 'Línea'],
-  ['trend-draw', 'td', 'Chart', 'Gráfica'],
-  ['gap-graph', 'gg', 'Chart', 'Gráfica'],
-  ['equation-guess', 'eq', 'Equation', 'Ecuación'],
-] as const;
+import { archiveGames as rounds } from './archive-games';
 
 // Keep the four-game groups independent so a failure in one group cannot
 // silently reduce coverage for all the subsequent games.
