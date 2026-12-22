@@ -1,7 +1,7 @@
 import { calendarEvent } from './calendar';
 import { packFor } from '../shared/daily/packs';
 import { milestones } from './milestones';
-import { contextById } from './context';
+import { contextById, disasterNames } from './context';
 import { unseenFirst } from '../shared/daily/rotation';
 /**
  * Year Guess rules (pure). Each round shows a real dated event — a battle, treaty, discovery,
@@ -56,7 +56,9 @@ export function eventAt(d: EventData, i: number): Event {
     index: i,
     kind: d.kinds[k]!,
     year,
-    name: milestones[qid]?.name ?? (qid === PIONEER_FLYBY ? flybyName : { en, es }),
+    name:
+      milestones[qid]?.name ??
+      (qid === PIONEER_FLYBY ? flybyName : { en, es, ...disasterNames[qid] }),
     description: milestones[qid]?.clue ?? contextById[qid] ?? { en: den, es: des },
     qid,
     fame,

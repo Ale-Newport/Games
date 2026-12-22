@@ -218,4 +218,70 @@ export const milestones: Readonly<Partial<Record<string, Milestone>>> = {
     source: 'British Museum',
     url: 'https://www.britishmuseum.org/sites/default/files/2022-10/Hieroglyphs_unlocking_ancient_Egypt_large_print_guide_The_British_Museum_2.pdf#page=42',
   },
+  Q40355642: {
+    name: { en: 'Central Mexico earthquake', es: 'Terremoto del centro de México' },
+    clue: {
+      en: 'The September quake struck near Matzaco.',
+      es: 'El sismo de septiembre se produjo cerca de Matzaco.',
+    },
+    source: 'USGS',
+    url: 'https://earthquake.usgs.gov/earthquakes/eventpage/us2000ar20',
+  },
+  Q1798567: {
+    name: { en: 'Mexico City earthquake', es: 'Terremoto de Ciudad de México' },
+    clue: {
+      en: 'The September quake originated off the Pacific coast of Michoacán.',
+      es: 'El sismo de septiembre se originó frente a la costa de Michoacán.',
+    },
+    source: 'USGS',
+    url: 'https://earthquake.usgs.gov/earthquakes/eventpage/usp0002jwe',
+  },
+  Q211386: {
+    name: { en: 'San Francisco earthquake', es: 'Terremoto de San Francisco' },
+    clue: {
+      en: 'The April quake ruptured the San Andreas fault in California.',
+      es: 'El sismo de abril provocó una ruptura en la falla de San Andrés, en California.',
+    },
+    source: 'USGS',
+    url: 'https://earthquake.usgs.gov/earthquakes/eventpage/iscgem16957905/impact',
+  },
+  Q26689701: {
+    name: { en: 'Amatrice earthquake', es: 'Terremoto de Amatrice' },
+    clue: {
+      en: 'An August quake began a sequence in the central Apennines.',
+      es: 'Un sismo de agosto inició una serie de terremotos en los Apeninos centrales.',
+    },
+    source: 'INGV',
+    url: 'https://emergeo.ingv.it/emergenze-concluse/2016-terremoto-del-centro-italia',
+  },
+  Q27575005: {
+    name: {
+      en: 'October earthquakes in central Italy',
+      es: 'Terremotos de octubre en Italia central',
+    },
+    clue: {
+      en: 'The sequence continued with quakes at Visso and Norcia.',
+      es: 'La serie sísmica continuó con los terremotos de Visso y Norcia.',
+    },
+    source: 'INGV',
+    url: 'https://emergeo.ingv.it/emergenze-concluse/2016-terremoto-del-centro-italia',
+  },
+  Q867691: {
+    name: { en: 'May earthquake in Java', es: 'Terremoto de mayo en Java' },
+    clue: {
+      en: 'The epicentre was east of Pundong, Indonesia.',
+      es: 'El epicentro se situó al este de Pundong, en Indonesia.',
+    },
+    source: 'USGS',
+    url: 'https://earthquake.usgs.gov/earthquakes/eventpage/usp000ej1c/origin/detail',
+  },
+  Q1348976: {
+    name: { en: 'July earthquake and tsunami in Java', es: 'Terremoto y tsunami de julio en Java' },
+    clue: {
+      en: 'Waves struck the southern coast of western and central Java.',
+      es: 'Las olas alcanzaron la costa sur de Java Occidental y Java Central.',
+    },
+    source: 'USGS',
+    url: 'https://www.usgs.gov/publications/17-july-2006-tsunami-earthquake-west-java-indonesia',
+  },
 };

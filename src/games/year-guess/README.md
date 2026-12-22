@@ -166,7 +166,9 @@ Science deal 786 opens with Webb on a fresh profile. Each link appears after the
 
 ## Specific events and dates
 
-The [twenty reviewed milestones](milestones.ts) each include a reference URL. The game now asks about the event described in each clue. For example, the [UN treaty record](https://treaties.un.org/pages/ViewDetails.aspx?chapter=27&clang=_en&mtdsg_no=XXVII-7-d&src=treaty) dates adoption of the Paris Agreement to 2015 and the opening for signatures to 2016. The [NASA Uranus overview](https://science.nasa.gov/uranus/facts/) identifies the seventh planet. The [Computer History Museum](https://www.computerhistory.org/revolution/birth-of-the-computer/4/78) dates the construction of ENIAC through 1945. That date is specific to this machine.
+The [27 reviewed milestones](milestones.ts) each include a reference URL. The game now asks about the event described in each clue. For example, the [UN treaty record](https://treaties.un.org/pages/ViewDetails.aspx?chapter=27&clang=_en&mtdsg_no=XXVII-7-d&src=treaty) dates adoption of the Paris Agreement to 2015 and the opening for signatures to 2016. The [NASA Uranus overview](https://science.nasa.gov/uranus/facts/) identifies the seventh planet. The [Computer History Museum](https://www.computerhistory.org/revolution/birth-of-the-computer/4/78) dates the construction of ENIAC through 1945. That date is specific to this machine.
+
+Seven earthquake clues now distinguish the Mexican events by epicentre, name San Francisco in both languages and identify the Italian and Javanese earthquakes by month. See the [USGS Matzaco record](https://earthquake.usgs.gov/earthquakes/eventpage/us2000ar20) and the [INGV sequence](https://emergeo.ingv.it/emergenze-concluse/2016-terremoto-del-centro-italia).
 
 Source links and follow-up details appear on the reveal. The score, timeline, row indices and comparison order are unchanged. A treaty comparison now names the milestone when a reviewed row appears. Check the [tests](tests/milestones.test.ts) before importing new data.
 

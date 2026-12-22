@@ -3,6 +3,39 @@ import { freshStart, expectNoHorizontalOverflow } from './helpers';
 
 for (const [seed, topic, en, es, year, domain] of [
   [
+    111,
+    'society',
+    'Central Mexico earthquake',
+    'Terremoto del centro de México',
+    2017,
+    'earthquake.usgs.gov',
+  ],
+  [
+    66,
+    'society',
+    'Mexico City earthquake',
+    'Terremoto de Ciudad de México',
+    1985,
+    'earthquake.usgs.gov',
+  ],
+  [
+    1607,
+    'society',
+    'San Francisco earthquake',
+    'Terremoto de San Francisco',
+    1906,
+    'earthquake.usgs.gov',
+  ],
+  [637, 'society', 'Amatrice earthquake', 'Terremoto de Amatrice', 2016, 'emergeo.ingv.it'],
+  [
+    558,
+    'society',
+    'May earthquake in Java',
+    'Terremoto de mayo en Java',
+    2006,
+    'earthquake.usgs.gov',
+  ],
+  [
     1395,
     'conflict',
     'Adoption of the Paris Agreement',
