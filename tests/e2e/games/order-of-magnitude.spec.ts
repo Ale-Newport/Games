@@ -59,3 +59,36 @@ test('Order of Magnitude: endless run resumed after a reload', async ({ page }) 
   await page.getByTestId('om-end').click();
   await expect(page.getByTestId('om-final')).toHaveText(/^\d+ \/ 100$/);
 });
+
+for (const locale of ['en', 'es'] as const) {
+  for (const [deal, domain, reading] of [
+    [375, 'som.com', locale === 'es' ? '441,96 m' : '441.96 m'],
+    [1181, 'chara.gsu.edu', 'CHARA'],
+    [2102, 'kpf.com', '492 m'],
+  ] as const) {
+    test(
+      'Order of Magnitude withholds comparison until lock on ' + deal + ' in ' + locale,
+      async ({ page }) => {
+        await freshStart(page, '/game/order-of-magnitude?deal=' + deal, locale);
+        await page.getByTestId('om-endless').click();
+        const note = page.getByTestId('om-comparison');
+        await expect(page.getByTestId('om-subject')).toBeVisible();
+        await expect(note).toHaveCount(0);
+        await page.getByTestId('om-guess').click();
+        await expect(note).toHaveCount(0);
+        await page.getByTestId('om-lock').click();
+        await expect(note.locator('a')).toBeHidden();
+        await note.getByText(locale === 'es' ? 'Comparar medidas' : 'Compare measurements').click();
+        const link = note.locator('a');
+        await expect(link).toBeVisible();
+        await expect(link).toHaveText(deal === 1181 ? reading : new RegExp(reading + '$'));
+        expect(new URL((await link.getAttribute('href'))!).hostname.replace(/^www\./, '')).toBe(
+          domain,
+        );
+        await expectNoHorizontalOverflow(page);
+        await page.getByTestId('om-next').click();
+        await expect(note).toHaveCount(0);
+      },
+    );
+  }
+}

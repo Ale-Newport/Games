@@ -4,6 +4,12 @@ The daily numeric-estimation game in the style of Magnitudle (generic name; orig
 and texts; verified public data). Each question asks for a real quantity; answers are given in
 scientific notation and judged above all by their order of magnitude.
 
+After locking an estimate, open Compare measurements on 34 supported questions.
+The [shared ledger](../../../docs/FERMI_IMPLEMENTATION.md#comparing-another-measurement)
+covers 33 of them. The other is [Auckland’s Sky Tower](https://skycityauckland.co.nz/sky-tower/).
+The Altair note describes shape only. The original source, score, dial precision,
+session data and daily schedule still use the frozen bank.
+
 | File                           | Role                                                                         |
 | ------------------------------ | ---------------------------------------------------------------------------- |
 | `engine.ts`                    | Pure rules: questions, notation, feedback, feasible range, scoring, sessions |

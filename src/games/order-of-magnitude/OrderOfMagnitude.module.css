@@ -216,6 +216,21 @@
   color: var(--text-muted);
 }
 
+.comparison {
+  padding: var(--space-3);
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.comparison summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.comparison p {
+  margin-block: var(--space-2);
+}
+
 /* ---------- menu ---------- */
 
 .modeCard {

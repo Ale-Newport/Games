@@ -1,3 +1,4 @@
+import { measurementFor } from '../shared/stats/measurements';
 import { RunNotice } from '../shared/daily/useRunSaves';
 import { useNumericSaves } from '../shared/daily/useNumericSaves';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
@@ -449,6 +450,7 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
   });
   const lockedGuess = round.locked ? round.guesses[round.guesses.length - 1]! : null;
   const g = round.locked ? grade(round.score!) : 0;
+  const comparison = round.locked ? measurementFor(q.kind + ':' + q.id) : undefined;
   const sourceUrl = q.id.startsWith('WB:')
     ? `https://data.worldbank.org/country/${q.id.split(':')[1]}`
     : `https://www.wikidata.org/wiki/${q.id.split(':')[0]}`;
@@ -670,6 +672,20 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
                 ? t('reveal.sourceWb')
                 : t('reveal.sourceWd', { id: q.id.split(':')[0] ?? q.id })}
             </a>
+            {comparison && (
+              <details className={styles.comparison} data-testid="om-comparison">
+                <summary>{t('reveal.compare')}</summary>
+                <p>{comparison[lang]}</p>
+                <a href={comparison.url} target="_blank" rel="noreferrer">
+                  {comparison.source}
+                  {comparison.value !== null &&
+                    ' · ' +
+                      comparison.value.toLocaleString(lang === 'es' ? 'es-ES' : 'en-US') +
+                      ' ' +
+                      comparison.unit}
+                </a>
+              </details>
+            )}
             <div className={styles.actions}>
               <button
                 type="button"
