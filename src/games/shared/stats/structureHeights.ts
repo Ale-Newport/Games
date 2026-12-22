@@ -11,6 +11,97 @@ interface Height {
 }
 
 export const structureHeights: Partial<Record<string, Height>> = {
+  Q45178: {
+    value: 67,
+    scope: {
+      en: 'Measure from sea level to the highest point of the Sydney Opera House.',
+      es: 'Mide desde el nivel del mar hasta el punto más alto de la Ópera de Sídney.',
+    },
+    after: {
+      en: 'The opera house gives the highest point as 67 m above sea level.',
+      es: 'La Ópera sitúa el punto más alto a 67 m sobre el nivel del mar.',
+    },
+    source: 'Sydney Opera House',
+    url: 'https://www.sydneyoperahouse.com/sites/default/files/collaborodam_assets/tourism-sales-manual-december-2020.pdf#page=4',
+  },
+  Q12512: {
+    value: 136.57,
+    scope: {
+      en: 'Measure from the base to the top of the cross on the dome.',
+      es: 'Mide desde la base hasta lo alto de la cruz de la cúpula.',
+    },
+    after: {
+      en: 'The basilica gives 136.57 m, which rounds to the recorded 136.6 m.',
+      es: 'La basílica indica 136,57 m, que al redondear dan los 136,6 m registrados.',
+    },
+    source: 'Basilica di San Pietro',
+    url: 'https://www.basilicasanpietro.va/en/faq/what-is-the-height-of-st-peters-dome',
+  },
+  Q80813: {
+    value: 421,
+    source: 'Skidmore, Owings & Merrill',
+    url: 'https://www.som.com/projects/jin-mao-tower/',
+    scope: {
+      en: 'Use the building height in the project data for the stepped tower in Shanghai.',
+      es: 'Usa la altura que figura en la ficha de la torre escalonada de Shanghái.',
+    },
+    after: {
+      en: 'SOM lists 421 m in the project data and 420 m in the description. The game uses the first figure.',
+      es: 'La ficha de SOM indica 421 m y la descripción dice 420 m. El juego usa la primera cifra.',
+    },
+  },
+  Q80852: {
+    value: 492,
+    source: 'Kohn Pedersen Fox',
+    url: 'https://www.kpf.com/news/the-ctbuhs-year-in-review-three-of-2019s-20-tallest-towers-designed-by-kpf',
+    scope: {
+      en: 'Measure to the top of the tower in Shanghai, above its trapezoidal opening.',
+      es: 'Mide hasta la cima de la torre de Shanghái, por encima de la abertura trapezoidal.',
+    },
+    after: {
+      en: 'KPF lists 492 m for the full height of this Shanghai tower.',
+      es: 'KPF indica una altura total de 492 m para esta torre de Shanghái.',
+    },
+  },
+  Q317034: {
+    value: 484,
+    source: 'Kohn Pedersen Fox',
+    url: 'https://www.kpf.com/news/the-ctbuhs-year-in-review-three-of-2019s-20-tallest-towers-designed-by-kpf',
+    scope: {
+      en: 'Use the full building height in Hong Kong, above the observation deck.',
+      es: 'Usa la altura total del edificio de Hong Kong, por encima del mirador.',
+    },
+    after: {
+      en: 'KPF lists the Hong Kong tower at 484 m, eight metres below the Shanghai World Financial Center.',
+      es: 'Según KPF, la torre de Hong Kong mide 484 m, ocho metros menos que el Shanghai World Financial Center.',
+    },
+  },
+  Q82425: {
+    value: 26,
+    source: 'visitBerlin',
+    url: 'https://www.visitberlin.de/en/brandenburg-gate',
+    scope: {
+      en: 'Estimate the vertical height of the Berlin gateway, rather than the clearance through it.',
+      es: 'Estima la altura de la puerta de Berlín desde el suelo hasta arriba, más allá del hueco de paso.',
+    },
+    after: {
+      en: 'The gate is wider than it is tall. Berlin’s visitor guide lists a height of 26 m and a width of 65.5 m.',
+      es: 'La puerta es más ancha que alta. La guía de Berlín indica 26 m de alto y 65,5 m de ancho.',
+    },
+  },
+  Q168400: {
+    value: 600,
+    source: 'Guangzhou',
+    url: 'https://www.eguangzhou.gov.cn/exploreguangzhouworldroutes/content/post_31124.html',
+    scope: {
+      en: 'Include the antenna above the twisting body of the tower in Guangzhou.',
+      es: 'Incluye la antena sobre el cuerpo retorcido de la torre de Cantón.',
+    },
+    after: {
+      en: 'Guangzhou gives 600 m for the tower including the antenna. The viewing platforms are lower.',
+      es: 'Cantón indica 600 m con la antena incluida. Los miradores se encuentran más abajo.',
+    },
+  },
   Q29294: {
     source: 'Skidmore, Owings & Merrill',
     url: 'https://www.som.com/projects/willis-tower-formerly-sears-tower/',

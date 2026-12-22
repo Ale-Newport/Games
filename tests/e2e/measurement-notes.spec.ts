@@ -24,6 +24,11 @@ for (const locale of ['en', 'es'] as const) {
     );
   }
   for (const [deal, clue, answer, domain] of [
+    ['3405', es ? 'escalonada' : 'stepped', '421 m', 'som.com'],
+    ['268', 'trapezoidal', '492 m', 'kpf.com'],
+    ['8502', 'Hong Kong', '484 m', 'kpf.com'],
+    ['927', es ? 'Berlín' : 'Berlin', '26 m', 'visitberlin.de'],
+    ['1073', es ? 'Cantón' : 'Guangzhou', '600 m', 'gov.cn'],
     ['1019', 'Chicago', es ? '441,96 m' : '441.96 m', 'som.com'],
     ['2615', es ? 'Shanghái' : 'Shanghai', '632 m', 'gensler.com'],
     ['4626', 'Osaka', '300 m', 'abenoharukas-300.jp'],

@@ -102,30 +102,6 @@ export const landmarks: Partial<Record<string, Measurement>> = {
     source: 'Musée du Louvre',
     url: 'https://collections.louvre.fr/ark:/53355/cl010252531',
   },
-  Q45178: {
-    scope: {
-      en: 'Measure from sea level to the highest point of the Sydney Opera House.',
-      es: 'Mide desde el nivel del mar hasta el punto más alto de la Ópera de Sídney.',
-    },
-    after: {
-      en: 'The opera house gives the highest point as 67 m above sea level.',
-      es: 'La Ópera sitúa el punto más alto a 67 m sobre el nivel del mar.',
-    },
-    source: 'Sydney Opera House',
-    url: 'https://www.sydneyoperahouse.com/sites/default/files/collaborodam_assets/tourism-sales-manual-december-2020.pdf#page=4',
-  },
-  Q12512: {
-    scope: {
-      en: 'Measure from the base to the top of the cross on the dome.',
-      es: 'Mide desde la base hasta lo alto de la cruz de la cúpula.',
-    },
-    after: {
-      en: 'The basilica gives 136.57 m, which rounds to the recorded 136.6 m.',
-      es: 'La basílica indica 136,57 m, que al redondear dan los 136,6 m registrados.',
-    },
-    source: 'Basilica di San Pietro',
-    url: 'https://www.basilicasanpietro.va/en/faq/what-is-the-height-of-st-peters-dome',
-  },
 };
 
 export function describeThing(thing: Thing): Thing {
