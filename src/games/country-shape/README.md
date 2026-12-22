@@ -42,3 +42,9 @@ least 36 of 40 seeded games in tests.
 `tests/game.test.ts` (clues, win/loss, bonus, share line, targets, triangulator),
 `tests/contract.test.ts`, `tests/ui.test.tsx`, `tests/e2e/games/country-shape.spec.ts`; shared
 geography tests in `../shared/world/tests/`.
+
+### Rotated outline
+
+Practice with a clockwise turn in 45-degree steps. The projection is fitted after rotation. Distance arrows always use north at the top. The result restores the upright map and shows the initial angle. The daily and AI remain upright.
+
+Rotated practice has a separate resume action. A shared `?spin=1-13` opens an unsaved challenge from the menu. The integer combines a 24-bit shuffle seed and an 8-bit position. It reproduces the country, angle and bonus options. The score text and URL omit the guessed names, solution and profile. Anyone with the code and the game can replay the solution. Freeze target ordering and random draws for v1. The test snapshot guards the ordering and a complete deal.

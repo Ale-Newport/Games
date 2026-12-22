@@ -21,6 +21,7 @@ export type BonusResult = 'pending' | 'right' | 'wrong';
 
 export interface ShapeState {
   target: string;
+  spin?: number;
   gameNo: number | null;
   guesses: string[];
   status: 'playing' | 'won' | 'lost';
@@ -69,6 +70,29 @@ export function randomGame(seed: number): ShapeState {
   return newGame(new Rng(seed >>> 0).pick(TARGETS), null, seed);
 }
 
+// A v1 code selects a row in a seeded permutation of the frozen target pool.
+// Both the rotation and the bonus order can be reconstructed without history.
+function spinOrder(nonce: number) {
+  return new Rng(nonce ^ 0x3068af01).shuffle(TARGETS);
+}
+export function rotatedPractice(target: string, seed: number): ShapeState {
+  const nonce = (seed >>> 0) >>> 8;
+  const index = spinOrder(nonce).indexOf(target);
+  if (index < 0 || index >= 256) throw new RangeError('Unknown rotation target');
+  const spin = nonce * 256 + index;
+  return { ...newGame(target, null, spin), spin };
+}
+export function readSpin(value: string | undefined): ShapeState | null {
+  if (!value || !/^1-(0|[1-9]\d{0,9})$/.test(value)) return null;
+  const spin = Number(value.slice(2));
+  if (spin > 0xffffffff) return null;
+  const target = spinOrder(spin >>> 8)[spin % 256];
+  return target ? { ...newGame(target, null, spin), spin } : null;
+}
+export function rotation(spin: number) {
+  return new Rng(spin ^ 0x4abc3132).pick([45, 90, 135, 180, 225, 270, 315]);
+}
+
 export function guess(s: ShapeState, iso2: string): ShapeState {
   if (s.status !== 'playing' || !GUESSABLE.has(iso2) || s.guesses.includes(iso2)) return s;
   const guesses = [...s.guesses, iso2];
@@ -98,6 +122,10 @@ export function isValidState(v: unknown): v is ShapeState {
   if (typeof v !== 'object' || v === null) return false;
   const s = v as ShapeState;
   return (
+    (s.spin === undefined ||
+      (s.gameNo === null &&
+        Number.isInteger(s.spin) &&
+        readSpin('1-' + s.spin)?.target === s.target)) &&
     typeof s.target === 'string' &&
     GUESSABLE.has(s.target) &&
     Array.isArray(s.guesses) &&

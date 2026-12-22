@@ -9,11 +9,13 @@ import { centroidOf, loadShapes, type Shapes } from './world';
 export function Silhouette({
   iso2,
   size = 300,
+  clockwise = 0,
   className,
   label,
 }: {
   iso2: string;
   size?: number;
+  clockwise?: number;
   className?: string;
   label: string;
 }) {
@@ -31,6 +33,7 @@ export function Silhouette({
     const [lon, lat] = centroidOf(iso2);
     const projection = geoAzimuthalEqualArea()
       .rotate([-lon, -lat])
+      .angle(-clockwise)
       .fitExtent(
         [
           [size * 0.06, size * 0.06],
@@ -47,6 +50,7 @@ export function Silhouette({
       role="img"
       aria-label={label}
       data-testid="silhouette"
+      data-angle={clockwise}
       data-ready={d ? 'true' : 'false'}
     >
       {d && <path d={d} fill="currentColor" />}

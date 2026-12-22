@@ -1,0 +1,29 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`pins the version 1 pool, draw and angle for a practice invitation 1`] = `
+[
+  "AEAFALAMAOARATAUAZBABDBEBFBGBIBJBNBOBRBSBTBWBYBZCACDCFCGCHCICLCMCNCOCRCUCVCYCZDEDJDKDODZECEEEGERESETFIFJFRGAGBGEGHGMGNGQGRGTGWGYHNHRHTHUIDIEILINIQIRISITJMJOJPKEKGKHKMKPKRKWKZLALBLKLRLSLTLULVLYMAMDMEMGMKMLMMMNMRMUMWMXMYMZNANENGNINLNONPNZOMPAPEPGPHPKPLPSPTPYQARORSRURWSASBSDSESISKSLSNSOSRSSSVSYSZTDTGTHTJTLTMTNTRTTTWTZUAUGUSUYUZVEVNVUWSXKYEZAZMZW",
+  {
+    "capital": "pending",
+    "capitalOptions": [
+      "NP",
+      "MM",
+      "BT",
+      "LA",
+    ],
+    "flag": "pending",
+    "flagOptions": [
+      "LA",
+      "TH",
+      "VN",
+      "MM",
+    ],
+    "gameNo": null,
+    "guesses": [],
+    "spin": 13,
+    "status": "playing",
+    "target": "MM",
+  },
+  180,
+]
+`;

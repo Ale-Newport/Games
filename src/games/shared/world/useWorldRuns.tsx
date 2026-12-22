@@ -11,6 +11,7 @@ interface Round {
   target: string;
   guesses: string[];
   status: string;
+  spin?: number;
   capital?: string;
   flag?: string;
 }
@@ -84,7 +85,13 @@ export function useWorldRuns<T extends Round>(
 ) {
   const slot = useMemo(() => worldSlot(services, valid, targets), [services, valid, targets]);
   const [empty] = useState<Book<T>>({ session: null, daily: {}, seen: [], miles: false });
-  const state = useRunSaves<Run<T>, Book<T>>(slot, empty, today, isWrapped, () => true);
+  const state = useRunSaves<Run<T>, Book<T>>(
+    slot,
+    empty,
+    today,
+    isWrapped,
+    (a, b) => (a.round.spin === undefined) === (b.round.spin === undefined),
+  );
   const { saved, saveRun } = state;
   const active = runs<Run<T>>(saved)
     .filter((s) => s.mode === 'endless' || s.day === today || s.day === today - 1)
@@ -136,14 +143,22 @@ export function WorldResume<T extends Round>({
         <button
           type="button"
           className={`btn ${shared.resume}`}
-          key={s.gameNo ?? 'practice'}
+          key={s.gameNo ?? (s.spin === undefined ? 'practice' : 'spin')}
           onClick={() => onResume(s)}
           data-testid={prefix + '-resume' + (i ? '-' + i : '')}
         >
           <RotateCcw size={16} />
           <span>
             {es ? 'Continuar' : 'Resume'} ·{' '}
-            {s.gameNo === null ? (es ? 'Práctica' : 'Practice') : dateOf(s.gameNo)}
+            {s.spin !== undefined
+              ? es
+                ? 'Girada'
+                : 'Rotated'
+              : s.gameNo === null
+                ? es
+                  ? 'Práctica'
+                  : 'Practice'
+                : dateOf(s.gameNo)}
             <small>
               {s.status !== 'playing'
                 ? es

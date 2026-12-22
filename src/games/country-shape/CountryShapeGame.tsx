@@ -7,6 +7,8 @@ import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
  * the country box with suggestions, guess rows (name, distance, arrow, proximity), and after the
  * round the capital and flag bonus questions plus the share line.
  */
+import { ShareResult } from '../../components/ShareResult';
+import { gameLink } from '../../app/router';
 import { copyResult } from '../../app/copy-result';
 import { Bot, CalendarDays, Copy, Shuffle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -30,6 +32,9 @@ import {
   isValidState,
   newGame,
   randomGame,
+  readSpin,
+  rotatedPractice,
+  rotation,
   TARGETS,
   share,
   type ShapeState,
@@ -61,7 +66,7 @@ export function CountryShapeGame({
   const t = useMemo(() => createTranslator(STRINGS, locale), [locale]);
   const servicesRef = useLatest(services);
   const today = useDailyNumber(gameNumber());
-  const [mode, setMode] = useState<'menu' | 'play' | 'watch'>(
+  const [mode, setMode] = useState<'menu' | 'play' | 'watch' | 'invite'>(
     services.launchParams.mode === 'watch' ? 'watch' : 'menu',
   );
   const { saved, active, daily, seen, save, loaded, issue, resume, pick } = useWorldRuns(
@@ -86,7 +91,14 @@ export function CountryShapeGame({
     newGame(practiceTarget(TARGETS, seen, dailyTarget(today), seed), null, seed);
   const practice = () =>
     Number.isInteger(asked) && asked > 0 ? randomGame(asked) : fresh(seedFor());
-  const start = (s: ShapeState, m: 'play' | 'watch') => {
+  const invitation = readSpin(services.launchParams.spin);
+  const rotateTitle = lang === 'es' ? 'Silueta girada' : 'Rotated outline';
+  const spinRound = (seed: number) =>
+    rotatedPractice(
+      (Number.isInteger(asked) && asked > 0 ? randomGame(seed) : fresh(seed)).target,
+      seed,
+    );
+  const start = (s: ShapeState, m: 'play' | 'watch' | 'invite') => {
     setState(s);
     setMode(m);
     setCopied(false);
@@ -112,7 +124,7 @@ export function CountryShapeGame({
           svc.recordResult({
             outcome: next.status === 'won' ? 'win' : 'loss',
             score: next.guesses.length,
-            mode: next.gameNo !== null ? 'daily' : 'practice',
+            mode: next.gameNo !== null ? 'daily' : next.spin !== undefined ? 'rotated' : 'practice',
           });
           onFinish(next, (id) => svc.unlockAchievement(id), daily);
         });
@@ -172,6 +184,22 @@ export function CountryShapeGame({
           <h2 className={shared.menuTitle}>{t('title')}</h2>
           <ArchivePicker history={saved.daily} />
           <p className="muted">{t('menu.subtitle')}</p>
+          {invitation ? (
+            <button
+              type="button"
+              className="btn btn-primary"
+              data-testid="cs-invite"
+              onClick={() => start(invitation, 'invite')}
+            >
+              {lang === 'es' ? 'Jugar silueta girada compartida' : 'Play shared rotated outline'}
+            </button>
+          ) : (
+            services.launchParams.spin !== undefined && (
+              <p role="alert">
+                {lang === 'es' ? 'Reto girado no disponible.' : 'Rotated challenge unavailable.'}
+              </p>
+            )
+          )}
           <WorldResume
             active={active}
             prefix="cs"
@@ -226,6 +254,14 @@ export function CountryShapeGame({
             <button
               type="button"
               className="btn"
+              onClick={() => start(spinRound(seedFor()), 'play')}
+              data-testid="cs-spin"
+            >
+              {rotateTitle}
+            </button>
+            <button
+              type="button"
+              className="btn"
               onClick={() => start(randomGame(seedFor()), 'watch')}
               data-testid="cs-watch"
             >
@@ -241,6 +277,8 @@ export function CountryShapeGame({
   const over = s.status !== 'playing';
   const target = country(s.target);
   const name = target.name[lang];
+  const degrees = s.spin === undefined ? 0 : rotation(s.spin);
+  const [heading, ...lines] = share(s, '').trim().split('\n');
   const onShare = () => {
     void copyResult('country-shape', share(s, t('title')), s.gameNo ?? undefined).then(
       () => setCopied(true),
@@ -250,8 +288,25 @@ export function CountryShapeGame({
 
   return (
     <div className={styles.wrap} data-testid="cs-play">
+      {degrees > 0 && (
+        <p className={styles.left} data-testid="cs-orientation">
+          {over
+            ? lang === 'es'
+              ? `Giro inicial de ${degrees}° en sentido horario. Ahora el norte está arriba.`
+              : `Originally rotated ${degrees}° clockwise. North is now up.`
+            : lang === 'es'
+              ? 'Silueta girada. Las flechas mantienen el norte arriba.'
+              : 'Rotated outline. Arrows still use north at the top.'}
+          {mode === 'invite' && (lang === 'es' ? ' Reto sin guardado.' : ' Unsaved challenge.')}
+        </p>
+      )}
       <div className={styles.shapeBox} data-status={s.status}>
-        <Silhouette iso2={s.target} className={styles.shape} label={t('play.shape')} />
+        <Silhouette
+          clockwise={over ? 0 : degrees}
+          iso2={s.target}
+          className={styles.shape}
+          label={t('play.shape')}
+        />
       </div>
       {!over && (
         <>
@@ -297,7 +352,7 @@ export function CountryShapeGame({
           );
         })}
       </ol>
-      {!over && mode === 'play' && (
+      {!over && mode !== 'watch' && (
         <button
           type="button"
           className="btn"
@@ -361,16 +416,29 @@ export function CountryShapeGame({
             )}
           </div>
           <div className={shared.menuActions}>
-            <button type="button" className="btn" onClick={onShare} data-testid="cs-share">
-              <Copy size={16} /> {copied ? t('end.copied') : t('end.share')}
-            </button>
+            {s.spin !== undefined ? (
+              <ShareResult
+                gameId="country-shape"
+                title={t('title') + ' · ' + rotateTitle}
+                heading={heading!}
+                lines={lines}
+                locale={locale}
+                url={gameLink('country-shape', { spin: '1-' + s.spin })}
+              />
+            ) : (
+              <button type="button" className="btn" onClick={onShare} data-testid="cs-share">
+                <Copy size={16} /> {copied ? t('end.copied') : t('end.share')}
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-primary"
               onClick={() =>
                 mode === 'watch'
                   ? start(randomGame(randomSeed() >>> 0), 'watch')
-                  : start(fresh(randomSeed() >>> 0), 'play')
+                  : s.spin !== undefined
+                    ? start(spinRound(randomSeed() >>> 0), mode === 'invite' ? 'invite' : 'play')
+                    : start(fresh(randomSeed() >>> 0), 'play')
               }
               data-testid="cs-again"
             >
