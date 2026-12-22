@@ -1,0 +1,79 @@
+// @vitest-environment jsdom
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import type { SaveSlot } from '../../../core/game-engine/types';
+import type { TimedRun } from './runs';
+import { useRunSaves } from './useRunSaves';
+
+afterEach(cleanup);
+type Run = TimedRun & { step: number };
+type Saved = { session: Run | null; paused?: Run[]; daily: Record<string, number>; total: number };
+const empty: Saved = { session: null, daily: {}, total: 0 };
+const day = (step: number): Run => ({ mode: 'daily', day: 2, status: 'playing', step });
+const valid = (value: unknown) => typeof (value as Run)?.step === 'number';
+const count = (s: Saved) => ({ total: s.total + 1 });
+
+async function setup() {
+  let stored: Saved = { ...empty, session: day(0) };
+  let fail = false;
+  const slot: SaveSlot<Saved> = {
+    load: async () => stored,
+    save: async () => {
+      throw new Error('transaction required');
+    },
+    clear: async () => {},
+    update: async (change) => {
+      const next = change(stored);
+      if (fail) throw new Error('quota');
+      stored = next;
+      return next;
+    },
+  };
+  const { result } = renderHook(() => useRunSaves<Run, Saved>(slot, empty, 2, valid, () => true));
+  await waitFor(() => expect(result.current.loaded).toBe(true));
+  return {
+    result,
+    read: () => stored,
+    write: (s: Saved) => (stored = s),
+    offline: (b: boolean) => (fail = b),
+  };
+}
+
+it('retries queued edits in order and reports a score only once after commit', async () => {
+  const { result, read, offline } = await setup();
+  const report = vi.fn();
+  offline(true);
+  await act(async () => {
+    result.current.saveRun(day(1), count, report);
+    result.current.saveRun(day(2));
+  });
+  expect(result.current.issue).toBe('write');
+  expect(read().session).toEqual(day(0));
+  expect(report).not.toHaveBeenCalled();
+  offline(false);
+  await act(async () => result.current.resume());
+  expect(read()).toMatchObject({ session: day(2), total: 1 });
+  expect(report).toHaveBeenCalledOnce();
+  expect(result.current.issue).toBeNull();
+});
+
+it('does not replace a completed daily during retry or credit a second score', async () => {
+  const { result, read, write, offline } = await setup();
+  const report = vi.fn();
+  offline(true);
+  await act(async () => result.current.saveRun(day(1), count, report));
+  write({ ...empty, daily: { 2: 0 }, total: 4 });
+  offline(false);
+  await act(async () => result.current.resume());
+  expect(result.current.issue).toBe('conflict');
+  expect(report).not.toHaveBeenCalled();
+  expect(read()).toMatchObject({ ...empty, daily: { 2: 0 }, total: 4 });
+});
+
+it('updates a parked run against the latest tally without dropping its sibling', async () => {
+  const { result, read, write } = await setup();
+  const other: Run = { ...day(3), mode: 'endless' };
+  write({ ...empty, session: other, paused: [day(0)], total: 4 });
+  await act(async () => result.current.saveRun({ ...day(4), status: 'done' }, count));
+  expect(read()).toMatchObject({ session: other, paused: [], total: 5 });
+});

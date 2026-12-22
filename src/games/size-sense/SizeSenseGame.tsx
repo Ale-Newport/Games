@@ -1,7 +1,7 @@
 import { describeThing, landmarks } from './landmarks';
-import { runs, switchRun } from '../shared/daily/runs';
+import { runs } from '../shared/daily/runs';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
-import { useDraftCheckpoint } from '../shared/daily/useDraftCheckpoint';
+import { RunNotice, useRunSaves } from '../shared/daily/useRunSaves';
 import { ComparisonStart, ComparisonPractice } from '../shared/daily/ComparisonPractice';
 import { comparisonCode, type ComparisonCode } from '../shared/daily/comparisons';
 import { sizePairs } from './comparisons';
@@ -13,7 +13,7 @@ import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
  */
 import { copyResult } from '../../app/copy-result';
 import { BarChart3, CalendarDays, Copy, Infinity as InfinityIcon, Lock, Play } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
 import { useLatest } from '../../core/game-engine/hooks';
@@ -113,48 +113,29 @@ export function SizeSenseGame({ services }: GameProps) {
     () => services.saveSlot<Saved>({ schema: 1, validate: isSaved }),
     [services],
   );
-  const [saved, setSaved] = useState<Saved>(EMPTY);
-  const [loaded, setLoaded] = useState(false);
   const [view, setView] = useState<'menu' | 'play' | 'results'>('menu');
   const [session, setSession] = useState<Session | null>(null);
   const [guess, setGuess] = useState(1);
   const [comparison, setComparison] = useState<ComparisonCode | null>(null);
   const [copied, setCopied] = useState(false);
   const today = useDailyNumber(dayNumber());
-  const savedRef = useLatest(saved);
 
-  useEffect(() => {
-    let alive = true;
-    void slot.load().then((d) => {
-      if (!alive) return;
-      if (d)
-        setSaved({
-          ...d,
-          paused: Array.isArray(d.paused)
-            ? d.paused.filter((s) => isSession(s) && s.status === 'playing')
-            : [],
-        });
-      setLoaded(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [slot]);
-
-  const persist = (patch: Partial<Saved>) => {
-    const n = {
-      ...savedRef.current,
-      ...patch,
-      ...(patch.session !== undefined
-        ? switchRun(savedRef.current, patch.session, today, sameSettings)
-        : {}),
-    };
-    savedRef.current = n;
-    setSaved(n);
-    void slot.save(n);
-  };
-
-  const checkpoint = useDraftCheckpoint<SavedRun>((run) => persist({ session: run }));
+  const { saved, savedRef, loaded, pick, saveRun, checkpoint, issue, resume } = useRunSaves<
+    SavedRun,
+    Saved
+  >(slot, EMPTY, today, isSession, sameSettings);
+  if (issue)
+    return (
+      <RunNotice
+        locale={locale}
+        issue={issue}
+        resume={resume}
+        leave={() => {
+          setComparison(null);
+          setView('menu');
+        }}
+      />
+    );
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!data || !loaded)
     return (
@@ -172,7 +153,7 @@ export function SizeSenseGame({ services }: GameProps) {
     setGuess(typeof entry === 'number' && entry >= lo && entry <= hi ? entry : ref);
     setCopied(false);
     setView('play');
-    persist({ session: run });
+    saveRun(run);
   };
   const seenSet = () => new Set(savedRef.current.seen);
   const seedFor = () =>
@@ -238,7 +219,7 @@ export function SizeSenseGame({ services }: GameProps) {
         onDaily={startDaily}
         onEndless={startEndless}
         onResume={begin}
-        onPick={persist}
+        onPick={pick}
         onShare={copy}
       />
     );
@@ -329,36 +310,46 @@ export function SizeSenseGame({ services }: GameProps) {
     const r = current(s);
     const svc = servicesRef.current;
     svc.playSound(r.score! >= 85 ? SOUNDS.great! : r.score! >= 45 ? SOUNDS.good! : SOUNDS.poor!);
-    const rec = savedRef.current.record;
     const close = ratioOf(r.guess!, target.metres) <= 1.1;
-    const record: Tally = {
-      rounds: rec.rounds + 1,
-      sum: rec.sum + r.score!,
-      best: Math.max(rec.best, r.score!),
-      close: rec.close + (close ? 1 : 0),
-    };
-    svc.unlockAchievement('first-size');
-    if (r.score! >= 97) svc.unlockAchievement('spot-on');
-    if (record.close >= 25) svc.unlockAchievement('tape-measure');
-    if (target.family === 'planet' || target.family === 'star')
-      if (r.score! >= 80) svc.unlockAchievement('astronomer');
-    const seen = [...savedRef.current.seen.filter((x) => x !== r.target), r.target];
-    let daily = savedRef.current.daily;
-    if (s.status === 'done') {
-      svc.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
-      });
-      if (s.mode === 'daily') {
-        daily = { ...daily, [s.day]: s.total };
-        if (s.total >= 400) svc.unlockAchievement('daily-400');
-        if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
-      }
-    }
     setSession(s);
     checkpoint.cancel();
-    persist({ session: s, record, seen, daily });
+    saveRun(
+      s,
+      (latest) => {
+        const rec = latest.record;
+        const record: Tally = {
+          rounds: rec.rounds + 1,
+          sum: rec.sum + r.score!,
+          best: Math.max(rec.best, r.score!),
+          close: rec.close + (close ? 1 : 0),
+        };
+        const seen = [...latest.seen.filter((x) => x !== r.target), r.target];
+        const daily = latest.daily;
+        return {
+          record,
+          seen,
+          daily: s.status === 'done' && s.mode === 'daily' ? { ...daily, [s.day]: s.total } : daily,
+        };
+      },
+      ({ record, daily }) => {
+        svc.unlockAchievement('first-size');
+        if (r.score! >= 97) svc.unlockAchievement('spot-on');
+        if (record.close >= 25) svc.unlockAchievement('tape-measure');
+        if (target.family === 'planet' || target.family === 'star')
+          if (r.score! >= 80) svc.unlockAchievement('astronomer');
+        if (s.status === 'done') {
+          svc.recordResult({
+            outcome: 'complete',
+            score: s.total,
+            mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
+          });
+          if (s.mode === 'daily') {
+            if (s.total >= 400) svc.unlockAchievement('daily-400');
+            if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
+          }
+        }
+      },
+    );
   };
   const onNext = () => {
     if (session.status === 'done') return setView('results');
@@ -367,14 +358,16 @@ export function SizeSenseGame({ services }: GameProps) {
   const onEnd = () => {
     checkpoint.cancel();
     const s = finish(session);
-    if (s.count > 0)
-      servicesRef.current.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: `endless:${s.difficulty}`,
-      });
+    const svc = servicesRef.current;
+    saveRun(s, undefined, () => {
+      if (s.count > 0)
+        svc.recordResult({
+          outcome: 'complete',
+          score: s.total,
+          mode: `endless:${s.difficulty}`,
+        });
+    });
     setSession(s);
-    persist({ session: null });
     setView(s.count > 0 ? 'results' : 'menu');
   };
 

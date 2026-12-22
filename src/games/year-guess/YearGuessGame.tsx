@@ -1,6 +1,6 @@
-import { runs, switchRun } from '../shared/daily/runs';
+import { runs } from '../shared/daily/runs';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
-import { useDraftCheckpoint } from '../shared/daily/useDraftCheckpoint';
+import { RunNotice, useRunSaves } from '../shared/daily/useRunSaves';
 import { ComparisonStart, ComparisonPractice } from '../shared/daily/ComparisonPractice';
 import { comparisonCode, type ComparisonCode } from '../shared/daily/comparisons';
 import { launchSources } from './context';
@@ -160,8 +160,6 @@ export function YearGuessGame({ services }: GameProps) {
     () => services.saveSlot<Saved>({ schema: 1, validate: isSaved }),
     [services],
   );
-  const [saved, setSaved] = useState<Saved>(EMPTY);
-  const [loaded, setLoaded] = useState(false);
   const [view, setView] = useState<'menu' | 'play' | 'results'>('menu');
   const [session, setSession] = useState<Session | null>(null);
   const [draft, setDraft] = useState(START);
@@ -170,7 +168,7 @@ export function YearGuessGame({ services }: GameProps) {
   const [invalid, setInvalid] = useState(false);
   const [comparison, setComparison] = useState<ComparisonCode | null>(null);
   const [copied, setCopied] = useState(false);
-  const savedRef = useLatest(saved);
+
   const draftRef = useLatest(draft);
   const today = useDailyNumber(dayNumber());
   const subjectRef = useRef<HTMLHeadingElement>(null);
@@ -183,38 +181,22 @@ export function YearGuessGame({ services }: GameProps) {
     else if (view === 'play') (answerRef.current ?? subjectRef.current)?.focus();
   }, [view, session]);
 
-  useEffect(() => {
-    let alive = true;
-    void slot.load().then((d) => {
-      if (!alive) return;
-      if (d)
-        setSaved({
-          ...d,
-          paused: Array.isArray(d.paused)
-            ? d.paused.filter((s) => isSession(s) && s.status === 'playing')
-            : [],
-        });
-      setLoaded(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [slot]);
-
-  const persist = (patch: Partial<Saved>) => {
-    const n = {
-      ...savedRef.current,
-      ...patch,
-      ...(patch.session !== undefined
-        ? switchRun(savedRef.current, patch.session, today, sameSettings)
-        : {}),
-    };
-    savedRef.current = n;
-    setSaved(n);
-    void slot.save(n);
-  };
-
-  const checkpoint = useDraftCheckpoint<SavedRun>((run) => persist({ session: run }));
+  const { saved, savedRef, loaded, pick, saveRun, checkpoint, issue, resume } = useRunSaves<
+    SavedRun,
+    Saved
+  >(slot, EMPTY, today, isSession, sameSettings);
+  if (issue)
+    return (
+      <RunNotice
+        locale={locale}
+        issue={issue}
+        resume={resume}
+        leave={() => {
+          setComparison(null);
+          setView('menu');
+        }}
+      />
+    );
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!data || !loaded)
     return (
@@ -238,7 +220,7 @@ export function YearGuessGame({ services }: GameProps) {
     setCopied(false);
     setExpired(false);
     setView('play');
-    if (!isTimedPractice(s)) persist({ session: run });
+    if (!isTimedPractice(s)) saveRun(run);
   };
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
@@ -303,7 +285,7 @@ export function YearGuessGame({ services }: GameProps) {
         onEndless={startEndless}
         onTimed={startTimed}
         onResume={begin}
-        onPick={persist}
+        onPick={pick}
         onShare={copy}
       />
     );
@@ -452,32 +434,42 @@ export function YearGuessGame({ services }: GameProps) {
       setExpired(timeout);
       return;
     }
-    const rec = savedRef.current.record;
     const exact = nr.guess === e.year;
-    const record: Tally = {
-      rounds: rec.rounds + 1,
-      sum: rec.sum + nr.score!,
-      exact: rec.exact + (exact ? 1 : 0),
-    };
-    svc.unlockAchievement('first-year');
-    if (exact) svc.unlockAchievement('exact');
-    if (eraOf(e.year) === 'ancient' && nr.score! >= 80) svc.unlockAchievement('antiquarian');
-    const seen = [...savedRef.current.seen.filter((k) => k !== e.index), e.index];
-    let daily = savedRef.current.daily;
-    if (s.status === 'done') {
-      svc.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
-      });
-      if (s.mode === 'daily') {
-        daily = { ...daily, [s.day]: s.total };
-        if (s.rounds.every((x) => (x.score ?? 0) >= 60)) svc.unlockAchievement('historian');
-        if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
-      }
-    }
     checkpoint.cancel();
-    persist({ session: s, record, seen, daily });
+    saveRun(
+      s,
+      (latest) => {
+        const rec = latest.record;
+        const record: Tally = {
+          rounds: rec.rounds + 1,
+          sum: rec.sum + nr.score!,
+          exact: rec.exact + (exact ? 1 : 0),
+        };
+        const seen = [...latest.seen.filter((k) => k !== e.index), e.index];
+        const daily = latest.daily;
+        return {
+          record,
+          seen,
+          daily: s.status === 'done' && s.mode === 'daily' ? { ...daily, [s.day]: s.total } : daily,
+        };
+      },
+      ({ daily }) => {
+        svc.unlockAchievement('first-year');
+        if (exact) svc.unlockAchievement('exact');
+        if (eraOf(e.year) === 'ancient' && nr.score! >= 80) svc.unlockAchievement('antiquarian');
+        if (s.status === 'done') {
+          svc.recordResult({
+            outcome: 'complete',
+            score: s.total,
+            mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
+          });
+          if (s.mode === 'daily') {
+            if (s.rounds.every((x) => (x.score ?? 0) >= 60)) svc.unlockAchievement('historian');
+            if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
+          }
+        }
+      },
+    );
   };
   const onNext = () => {
     if (session.status === 'done') return setView('results');
@@ -487,14 +479,16 @@ export function YearGuessGame({ services }: GameProps) {
     if (timed) return setView('menu');
     checkpoint.cancel();
     const s = finish(session);
-    if (s.count > 0)
-      servicesRef.current.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: `endless:${s.difficulty}`,
-      });
+    const svc = servicesRef.current;
+    saveRun(s, undefined, () => {
+      if (s.count > 0)
+        svc.recordResult({
+          outcome: 'complete',
+          score: s.total,
+          mode: `endless:${s.difficulty}`,
+        });
+    });
     setSession(s);
-    persist({ session: null });
     setView(s.count > 0 ? 'results' : 'menu');
   };
   const onBoxKey = (ev: KeyboardEvent<HTMLDivElement>) => {
