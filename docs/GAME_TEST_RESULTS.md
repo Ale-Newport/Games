@@ -302,6 +302,22 @@ The first full Vitest run passed 5,670 tests in 656 files, clearing the prior Co
 
 Nine roadmap cases passed. Semantic checks found 332 English and 317 Spanish rank secrets, 2,988 and 2,853 hints, and 292 and 228 warmth secrets. ESLint passed and a focused rerun covered later game and browser edits. The production build checked 420 guide pages and 265 game targets per language. Vite still warns about chunks larger than 600 kB.
 
+## Resuming a browser run
+
+Keep the same build, tests, configuration and browser profiles throughout. Use Playwright's list reporter with retries disabled. The helper matches completed passes by profile, spec path, line, column and full title. It rejects stale or repeated passes and incomplete inventories. It cannot detect a change inside a test or game that leaves those identifiers unchanged. Start a fresh inventory after edits.
+
+```sh
+CI=1 node_modules/.bin/playwright test --list --reporter=list > /tmp/inventory.log
+CI=1 node_modules/.bin/playwright test --retries=0 --reporter=list > /tmp/run.log 2>&1
+# If interrupted, keep the first log and run the missing titles only.
+node --import tsx tools/remaining-browser-tests.ts /tmp/inventory.log /tmp/run.log > /tmp/rest.txt &&
+  test -s /tmp/rest.txt &&
+  CI=1 node_modules/.bin/playwright test --test-list=/tmp/rest.txt --retries=0 --reporter=list > /tmp/rest.log 2>&1
+node --import tsx tools/remaining-browser-tests.ts /tmp/inventory.log /tmp/run.log /tmp/rest.log
+```
+
+At the 97ad6d5 checkpoint the first 1,359 passes plus 133 resumed cases (31 files, 4.1 minutes) matched all 1,492 Chromium titles in 301 files exactly. This includes both prefix tests added after the initial launch. The helper reproduced the same missing list byte for byte. It reported zero pending after the second log.
+
 ## Open verification work
 
 A full browser rerun on the latest revision, exhaustive accessibility and localisation coverage, long-session memory and render budgets, physical devices, VoiceOver, Safari, Firefox, native OS share delivery, concurrent edits beyond the tested cases and deployed Pages behaviour remain unverified. Local counters were tested with synthetic actions. They provide no public traffic or conversion figures.
