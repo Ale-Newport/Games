@@ -1,3 +1,4 @@
+import { structureHeights } from '../shared/stats/structureHeights';
 import type { Question } from './questions';
 
 interface Reading {
@@ -23,22 +24,6 @@ const comparisons: Partial<Record<string, Reading>> = {
     url: 'https://science.nasa.gov/photojournal/solar-system-montage-high-resolution-2001-version/',
     en: 'Mercury’s diameter spans the entire planet. Its radius is half that distance.',
     es: 'El diámetro de Mercurio atraviesa todo el planeta. El radio es la mitad de esa distancia.',
-  },
-  'building-height:Q12495:building-height': {
-    unit: 'm',
-    value: 828,
-    source: 'Burj Khalifa',
-    url: 'https://www.burjkhalifa.ae/en/assets/FACT-SHEET.pdf#page=5',
-    en: 'The measurement reaches the top of the tower, above the observation decks.',
-    es: 'La medida llega a lo alto de la torre, por encima de los miradores.',
-  },
-  'building-height:Q9188:building-height': {
-    unit: 'm',
-    value: 443,
-    source: 'Empire State Building',
-    url: 'https://www.esbnyc.com/about/facts-figures',
-    en: 'The building’s published height includes the antenna. The game uses a higher figure from its original dataset.',
-    es: 'La altura publicada por el edificio incluye la antena. El juego conserva una cifra mayor de sus datos originales.',
   },
   'country-area:Q16': {
     unit: 'km²',
@@ -97,7 +82,12 @@ const comparisons: Partial<Record<string, Reading>> = {
 // Both packs apply a linear conversion to the same frozen measurement.
 // Keep external comparisons independent from the scored model and share code.
 export function compareMeasurement(q: Question) {
-  const reading = comparisons[q.id.replace(/^resources:/, '')];
+  const id = q.id.replace(/^resources:/, '');
+  const building = /^building-height:(Q\d+):building-height$/.exec(id);
+  const height = building && structureHeights[building[1]!];
+  const reading: Reading | undefined = height
+    ? { unit: 'm', value: height.value, url: height.url, source: height.source, ...height.after }
+    : comparisons[id];
   if (!reading) return;
   const alternative =
     reading.value === null || reading.value === q.base ? null : q.answer * (reading.value / q.base);

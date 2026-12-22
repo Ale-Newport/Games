@@ -1,3 +1,4 @@
+import { structureHeights } from '../shared/stats/structureHeights';
 import { distinctName } from './names';
 import type { LocalizedText } from '../../core/i18n';
 import type { Thing } from './engine';
@@ -13,6 +14,7 @@ interface Measurement {
 }
 
 export const landmarks: Partial<Record<string, Measurement>> = {
+  ...structureHeights,
   Q1009561: {
     scope: {
       en: 'Use the full height of the granite obelisk to its tip, rounded to whole metres.',

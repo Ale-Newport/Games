@@ -24,6 +24,9 @@ for (const locale of ['en', 'es'] as const) {
     );
   }
   for (const [deal, clue, answer, domain] of [
+    ['6594', es ? 'antena' : 'antenna', es ? '457,2 m' : '457.2 m', 'esbnyc.com'],
+    ['480', es ? 'Londres' : 'London', es ? '309,6 m' : '309.6 m', 'the-shard.com'],
+    ['2398', es ? 'baliza' : 'beacon', es ? '184,4 m' : '184.4 m', 'spaceneedle.com'],
     ['563', es ? 'obelisco' : 'obelisk', es ? '67,49 m' : '67.49 m', 'nps.gov'],
     ['797', es ? 'estrella' : 'star', es ? '172,92 m' : '172.92 m', 'sanjacinto-museum.org'],
   ] as const) {
