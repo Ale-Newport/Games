@@ -114,3 +114,22 @@ for (const game of ['rare-answer-dive', 'crowd-answer-climb']) {
     await expectNoHorizontalOverflow(page);
   });
 }
+
+for (const [game, idx, word, answer] of [
+  ['rare-answer-dive', 12, 'diván', 'diván turco'],
+  ['crowd-answer-climb', 31, 'office', 'despacho'],
+] as const) {
+  test(
+    game + ' gives the same answer for a bilingual homograph on a v4 invite',
+    async ({ page }) => {
+      await freshStart(page, '/game/' + game + '?set=v4-es-1-' + idx + '-38-20-14-10-25-41', 'en');
+      await page.getByTestId('sv-invite').click();
+      const input = page.getByTestId('sv-input');
+      await expect(input).toBeEnabled({ timeout: 15000 });
+      await input.fill(word);
+      await input.press('Enter');
+      await expect(page.getByTestId('sv-reveal')).toContainText(answer);
+      await expectNoHorizontalOverflow(page);
+    },
+  );
+}

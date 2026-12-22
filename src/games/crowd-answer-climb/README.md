@@ -44,3 +44,7 @@ menu shows today's score), `tests/e2e/games/crowd-answer-climb.spec.ts`.
 ### Revised answers
 
 [Five updated topics](../shared/survey/revisions.ts) cover elements, insects, marine animals, weather and sovereign countries of South America. The 51 sheets now contain 2,544 bilingual entries. The expanded daily schedule starts on 1 January 2027. Unlimited and local party runs use the new answers immediately. A v3 invitation selects the revised list. Existing saves, fixed seeds and v1–2 invitations retain their original answers and scores. Historical corrections appear after the prompt and in the final review.
+
+### Version four spellings
+
+[37 topics](../shared/survey/aliases.ts) gained 92 spellings and regional forms, with two older aliases reassigned. In v4 either language maps office to despacho and diván to diván turco. Use trascocina and chaise longue for the other entries. This changes neither the order nor the number of answers. New unlimited and party deals use these keys. On 15 January 2027 the daily schedule switches at the start of its third expanded week. Earlier calendars and v1–3 links keep their answer keys. New shares use the earliest version able to reproduce the chosen sheets. A bare seed retains its original behaviour.

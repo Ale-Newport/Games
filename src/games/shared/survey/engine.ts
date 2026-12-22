@@ -6,6 +6,7 @@
  */
 import { Rng } from '../../../core/game-engine/random';
 import type { LocalizedText } from '../../../core/i18n';
+import { additions, removeAlias } from './aliases';
 import { reviewedSheet } from './revisions';
 import { EXTRA_SHEETS } from './extra-sheets';
 import { BANDS, SHEETS, type Band, type SheetSource } from './sheets';
@@ -96,14 +97,40 @@ const originalSheets = SHEETS.map(parseSheet);
 const legacySheets = [...originalSheets, ...EXTRA_SHEETS.map(parseSheet)];
 // Indices remain aligned. Changed sheets get a new ID so an old entry index
 // never resolves to a different answer after reload.
-export const ALL_SHEETS: readonly Sheet[] = legacySheets.map((old, i) => {
+const reviewedSheets = legacySheets.map((old, i) => {
   const source = SHEETS[i];
   if (!source) return old;
   const updated = reviewedSheet(source);
   return updated === source ? old : parseSheet(updated);
 });
-const BY_ID = new Map([...legacySheets, ...ALL_SHEETS].map((s) => [s.id, s]));
-const currentIds = new Map(legacySheets.map((sheet, i) => [sheet.id, ALL_SHEETS[i]!.id]));
+// V4 only changes spelling keys. Keep the entries, bands and ordering intact.
+export const ALL_SHEETS: readonly Sheet[] = reviewedSheets.map((sheet) => {
+  const extra = additions[sheet.id];
+  if (!extra) return sheet;
+  const entries = sheet.entries.map((entry) => {
+    const pair = extra[entry.name.en];
+    const remove = removeAlias(sheet.id, entry.name.en);
+    if (!pair && !remove) return entry;
+    const keys = (lang: Lang, index: 0 | 1) => {
+      const original = entry.keys[lang].filter((k) => lang !== 'es' || k !== remove);
+      const names = (pair?.[index] ?? '').split('/').filter(Boolean).map(normalize);
+      return [...new Set([...original, ...names])];
+    };
+    return { ...entry, keys: { en: keys('en', 0), es: keys('es', 1) } };
+  });
+  return { ...sheet, id: sheet.id + '-v4', entries };
+});
+const banks = { v1: originalSheets, v2: legacySheets, v3: reviewedSheets, v4: ALL_SHEETS };
+const BY_ID = new Map(
+  Object.values(banks)
+    .flat()
+    .map((s) => [s.id, s]),
+);
+const currentIds = new Map(
+  Object.values(banks).flatMap((bank) =>
+    bank.map((sheet, i) => [sheet.id, ALL_SHEETS[i]!.id] as const),
+  ),
+);
 export function currentPrompt(id: string) {
   return currentIds.get(id) ?? id;
 }
@@ -224,7 +251,7 @@ export function dayNumber(day: number): number {
  */
 export function dailyPrompts(day: number, polarity: Polarity): string[] {
   const expanded = day >= 20270101;
-  const bank = expanded ? ALL_SHEETS : originalSheets;
+  const bank = day >= 20270115 ? ALL_SHEETS : expanded ? reviewedSheets : originalSheets;
   const perCycle = Math.floor(bank.length / PROMPTS_PER_RUN);
   const n = dayNumber(day) - (expanded ? dayNumber(20270101) : 0);
   const cycle = Math.floor(n / perCycle);
@@ -386,7 +413,14 @@ export function isValidSurveyState(v: unknown): v is SurveyState {
   if (v.lang !== 'en' && v.lang !== 'es') return false;
   if (v.kind !== 'daily' && v.kind !== 'unlimited' && v.kind !== 'party') return false;
   if (!Array.isArray(v.prompts) || v.prompts.length !== PROMPTS_PER_RUN) return false;
-  if (!v.prompts.every((p) => typeof p === 'string' && BY_ID.has(p))) return false;
+  const prompts = v.prompts;
+  if (
+    new Set(prompts).size !== PROMPTS_PER_RUN ||
+    !Object.values(banks).some((bank) =>
+      prompts.every((id) => bank.some((sheet) => sheet.id === id)),
+    )
+  )
+    return false;
   const players = v.players;
   if (typeof players !== 'number' || players < 1 || players > MAX_PLAYERS) return false;
   if (!Array.isArray(v.answers) || v.answers.length !== PROMPTS_PER_RUN) return false;
@@ -410,17 +444,18 @@ export function isValidSurveyState(v: unknown): v is SurveyState {
 // A code contains only a language, a seat count and seven sheet indices. Never
 // include the typed answers, the players' names or their daily eligibility.
 export function encodeRun(s: SurveyState): string {
-  const bank = s.prompts.some((id) => !currentIds.has(id)) ? ALL_SHEETS : legacySheets;
-  const indices = s.prompts.map((id) => bank.findIndex((sheet) => sheet.id === id));
-  const version =
-    bank === ALL_SHEETS ? 'v3' : indices.every((i) => i < originalSheets.length) ? 'v1' : 'v2';
-  return [version, s.lang, s.players, ...indices].join('-');
+  // Use the earliest bank that can reproduce the exact seven sheets.
+  for (const [version, bank] of Object.entries(banks)) {
+    const indices = s.prompts.map((id) => bank.findIndex((sheet) => sheet.id === id));
+    if (indices.every((i) => i >= 0)) return [version, s.lang, s.players, ...indices].join('-');
+  }
+  throw new Error('Cannot encode mixed survey versions');
 }
 export function decodeRun(code: string | undefined, polarity: Polarity): SurveyState | null {
-  if (!code || !/^v[123]-(en|es)-[1-6](-\d{1,3}){7}$/.test(code)) return null;
+  if (!code || !/^v[1234]-(en|es)-[1-6](-\d{1,3}){7}$/.test(code)) return null;
   const parts = code.split('-');
   const players = Number(parts[2]);
-  const bank = parts[0] === 'v1' ? originalSheets : parts[0] === 'v2' ? legacySheets : ALL_SHEETS;
+  const bank = banks[parts[0] as keyof typeof banks];
   const prompts = parts.slice(3).map((n) => bank[Number(n)]?.id);
   if (prompts.some((p) => !p) || new Set(prompts).size !== PROMPTS_PER_RUN) return null;
   return {

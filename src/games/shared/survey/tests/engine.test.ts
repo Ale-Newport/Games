@@ -234,7 +234,7 @@ it('keeps historical answers and indices while revising five sheets in both dire
     const suffix = '-es-1-38-20-14-10-25-41-42';
     const original = decodeRun('v2' + suffix, polarity)!;
     const current = decodeRun('v3' + suffix, polarity)!;
-    expect(current.prompts).toEqual(original.prompts.map(currentPrompt));
+    expect(current.prompts.map(currentPrompt)).toEqual(original.prompts.map(currentPrompt));
     expect(encodeRun(current)).toBe('v3' + suffix);
     expect(encodeRun(original)).toBe('v2' + suffix);
     expect(isValidSurveyState(JSON.parse(JSON.stringify(current)))).toBe(true);
