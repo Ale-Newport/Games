@@ -17,7 +17,7 @@ Quick, Draw! dataset, Google, CC BY 4.0) played in a room of bots.
 
 - One human and 2–7 bots. Each round every player draws once; 2, 3 or 4 rounds; 60, 80 or 120 s.
 - The drawer picks one of three unused words (15 s, then a random pick). Words are the 60 doodle
-  classes the recognizer knows, named in English or Spanish (aliases accepted, either language).
+  classes the recognizer knows, named in English or Spanish (aliases and plurals accepted in either language).
 - Guessers type in the chat. Exact matches (case, accents and spacing ignored) are correct; one
   edit away is "close" and shown only to the guesser. Correct guesses are hidden from the chat.
 - The word shows as blanks; letters appear from 40% of the time, one more every 20%, up to half.

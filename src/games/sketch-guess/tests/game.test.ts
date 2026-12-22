@@ -7,6 +7,7 @@ import {
   chooseWord,
   endTurn,
   guesserPoints,
+  names,
   hintLine,
   judge,
   newGame,
@@ -18,6 +19,28 @@ import {
 } from '../engine';
 
 describe('Sketch & Guess rules', () => {
+  it('accepts regional and plural guesses in either language without ambiguous aliases', () => {
+    const owners = new Map<string, string>();
+    for (const word of WORDS) {
+      for (const lang of ['en', 'es'] as const) {
+        for (const alias of names(word, lang)) {
+          const key = alias
+            .normalize('NFD')
+            .replace(/\p{Diacritic}/gu, '')
+            .replace(/[^a-z0-9]/g, '');
+          expect(key.length).toBeGreaterThan(0);
+          expect(owners.get(key) ?? word, alias).toBe(word);
+          owners.set(key, word);
+          expect(judge(word, alias, lang === 'en' ? 'es' : 'en')).toBe('correct');
+        }
+      }
+    }
+    expect(judge('bus', 'Ómnibus', 'en')).toBe('correct');
+    expect(judge('snowman', 'snowmen', 'es')).toBe('correct');
+    expect(judge('pencil', 'LAPICES', 'es')).toBe('correct');
+    expect(judge('butterfly', 'butterflies', 'es')).toBe('correct');
+    expect(judge('wine glass', 'glasses', 'en')).not.toBe('correct');
+  });
   it('judges guesses in either language, with near misses', () => {
     expect(judge('butterfly', 'Butterfly', 'en')).toBe('correct');
     expect(judge('butterfly', 'mariposa', 'en')).toBe('correct');
