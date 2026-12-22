@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as wait } from 'node:timers/promises';
 import { join } from 'node:path';
-import { creator, plain } from './commons-credit';
+import { creator, plain, reviewedCredit } from './commons-credit';
 
 type Credit = {
   file: string;
@@ -73,10 +73,12 @@ for (const game of ['aerial-eye', 'price-check']) {
       issues++;
       continue;
     }
-    const artist = creator(meta.Artist?.value);
-    const license = plain(meta.LicenseShortName?.value);
-    const licenseUrl = meta.LicenseUrl?.value ?? '';
-    const attribution = plain(meta.Attribution?.value);
+    const { artist, license, licenseUrl, attribution } = reviewedCredit(c.file, {
+      artist: creator(meta.Artist?.value),
+      license: plain(meta.LicenseShortName?.value),
+      licenseUrl: meta.LicenseUrl?.value ?? '',
+      attribution: plain(meta.Attribution?.value),
+    });
     if (
       artist !== c.artist ||
       license !== c.license ||

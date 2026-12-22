@@ -28,7 +28,7 @@ micronation, and items whose country is a historical state. 365 places have a do
 with a licence and are in the game.
 
 The photos come from Wikimedia Commons, each under its own free licence (CC BY-SA 4.0 142, public
-domain 53, CC BY-SA 3.0 41, CC BY 2.0 28, CC BY 3.0 17, CC0, FAL, GFDL…); every reveal credits the
+domain 52, CC BY-SA 3.0 41, CC BY 2.0 28, CC BY 3.0 17, CC0, FAL, GFDL…); every reveal credits the
 author and licence and links the file page. Shrunk to 380 px JPEGs (quality 62, 33 KB on average,
 12 MB in all), loaded one at a time.
 
@@ -92,3 +92,7 @@ Pause returns to the menu. Resume opens the most recent unfinished run. When sev
 The saved photo, choices and previous misses determine the zoom level. A revealed answer can be resumed without another score. An abrupt process kill can lose pending writes. See [the shared save hook](../shared/daily/useNumericSaves.ts) and [browser checks](../../../tests/e2e/estimate-saves.spec.ts).
 
 See the [gameplay comparisons](../../../docs/GAME_QUALITY_AUDIT.md#remaining-estimation-and-chart-comparisons) for related public rules and remaining research.
+
+### Reviewed credit lines
+
+[Verona Arena](https://commons.wikimedia.org/wiki/File:Italy_-_Verona_-_Arena.jpg) has separate terms for the building and the photograph. The photo credit uses Arne Müseler / www.arne-mueseler.com and [CC BY-SA 3.0 Germany](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). All six of this photographer’s images show a linked credit during guessing. The [Nauru satellite view](https://commons.wikimedia.org/wiki/File:Nauru_satellite.jpg) includes the requested ARM credit. The importer and auditor share the two file-specific corrections in [commons-credit.ts](../../../tools/commons-credit.ts). Review any new metadata differences on the file page.

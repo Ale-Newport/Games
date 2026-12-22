@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, it, expect } from 'vitest';
 import { createTranslator } from '../../../core/i18n';
-import { creator } from '../../../../tools/commons-credit';
+import { creator, reviewedCredit } from '../../../../tools/commons-credit';
 import aerial from '../../aerial-eye/credits.json';
 import price from '../../price-check/credits.json';
 import { STRINGS } from '../../aerial-eye/i18n';
@@ -36,7 +36,7 @@ it('every file links its own Commons page and each supplied licence has a known 
       ]).toContain(url.hostname);
     }
   }
-  expect(Object.values(aerial).filter((c) => 'attribution' in c)).toHaveLength(45);
+  expect(Object.values(aerial).filter((c) => 'attribution' in c)).toHaveLength(47);
   expect(Object.values(price).filter((c) => 'attribution' in c)).toHaveLength(10);
 });
 it('shows extra credit lines and links actual terms only when supplied', () => {
@@ -53,4 +53,23 @@ it('shows extra credit lines and links actual terms only when supplied', () => {
   expect(screen.getByTestId('pc-attribution').querySelector('a')?.href).toBe(
     'http://thelettervsixtim.es/',
   );
+});
+
+it('applies the photographer licence to Verona and preserves the ARM credit on refresh', () => {
+  for (const item of [aerial.Q641556, aerial.Q697]) {
+    const raw = { artist: item.artist, license: 'Public domain', licenseUrl: '', attribution: '' };
+    expect(item).toMatchObject(reviewedCredit(item.file, raw));
+    expect(reviewedCredit(item.file, { ...raw, artist: 'Another photographer' }).license).toBe(
+      'Public domain',
+    );
+    expect(reviewedCredit(item.file, { ...raw, license: 'CC BY 4.0' }).license).toBe('CC BY 4.0');
+  }
+  const photos = Object.values(aerial).filter((c) => c.artist === 'Arne Müseler');
+  expect(photos).toHaveLength(6);
+  for (const photo of photos) {
+    expect(photo.license).toBe('CC BY-SA 3.0 de');
+    expect(photo.licenseUrl).toContain('/by-sa/3.0/de/');
+    expect(photo).toMatchObject({ attribution: 'Arne Müseler / www.arne-mueseler.com' });
+  }
+  expect(aerial.Q697.attribution).toContain('Atmospheric Radiation Measurement');
 });

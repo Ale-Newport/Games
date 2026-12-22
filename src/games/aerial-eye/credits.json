@@ -985,8 +985,9 @@
   "file": "Italy - Verona - Arena.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Italy_-_Verona_-_Arena.jpg",
   "artist": "Arne Müseler",
-  "license": "Public domain",
-  "licenseUrl": ""
+  "license": "CC BY-SA 3.0 de",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "attribution": "Arne Müseler / www.arne-mueseler.com"
  },
  "Q155107": {
   "file": "Luftbild Zwinger Dresden 2014-03-29.jpg",
@@ -1970,7 +1971,8 @@
   "page": "https://commons.wikimedia.org/wiki/File:Nauru_satellite.jpg",
   "artist": "ARM",
   "license": "Public domain",
-  "licenseUrl": ""
+  "licenseUrl": "",
+  "attribution": "Courtesy: U.S. Department of Energy's Atmospheric Radiation Measurement Program."
  },
  "Q34020": {
   "file": "Niue ISS004.jpg",

@@ -111,3 +111,23 @@ it('restores daily progress independently of endless play', async () => {
   expect(read()).toEqual(pending);
   expect(calls.results).toHaveLength(0);
 });
+
+it('shows photographer and licence before revealing the location', async () => {
+  const { services } = createTestServices(
+    {},
+    {
+      session: { ...newDaily(DATA, 415), day: dayNumber() },
+      daily: {},
+      seen: [],
+      difficulty: 'normal',
+      category: 'all',
+      record: { rounds: 0, found: 0, first: 0 },
+    },
+  );
+  render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('ae-daily'));
+  const credit = screen.getByTestId('ae-artist');
+  expect(credit.textContent).toContain('Arne Müseler');
+  expect(credit.textContent).not.toContain('Verona');
+  expect(credit.querySelectorAll('a')[1]?.href).toContain('/by-sa/3.0/de/');
+});

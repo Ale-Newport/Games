@@ -393,7 +393,20 @@ export function AerialGame({ services }: GameProps) {
             {t(`q.${p.category}`)}
           </h3>
         </div>
-        <Photo qid={p.qid} zoom={zoom} label={over ? p.name[lang] : t('play.photo')} />
+        <Photo key={p.qid} qid={p.qid} zoom={zoom} label={over ? p.name[lang] : t('play.photo')} />
+        {!over && credit?.artist === 'Arne Müseler' && (
+          <div className={styles.source} data-testid="ae-artist">
+            <a href="https://www.arne-mueseler.com/" target="_blank" rel="noreferrer">
+              {credit.attribution}
+            </a>
+            {' · '}
+            <a href={credit.licenseUrl} target="_blank" rel="noreferrer">
+              {credit.license}
+            </a>
+            {' · '}
+            {lang === 'es' ? 'Miniatura ampliada' : 'Zoomed thumbnail'}
+          </div>
+        )}
         {!over && (
           <p className={styles.small} data-testid="ae-status">
             {t('play.zoom', { z: zoom.toLocaleString(locale) })} ·{' '}

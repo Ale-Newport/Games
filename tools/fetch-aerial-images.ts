@@ -11,7 +11,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { creator, plain } from './commons-credit';
+import { creator, plain, reviewedCredit } from './commons-credit';
 
 const root = join(import.meta.dirname, '..');
 const game = join(root, 'src', 'games', 'aerial-eye');
@@ -69,10 +69,12 @@ for (let i = 0; i < places.length; i += 40) {
     infos.set(title, {
       thumb: ii.thumburl,
       page: ii.descriptionurl,
-      artist: creator(m.Artist?.value),
-      attribution: plain(m.Attribution?.value),
-      license: plain(m.LicenseShortName?.value),
-      licenseUrl: m.LicenseUrl?.value ?? '',
+      ...reviewedCredit(title, {
+        artist: creator(m.Artist?.value),
+        attribution: plain(m.Attribution?.value),
+        license: plain(m.LicenseShortName?.value),
+        licenseUrl: m.LicenseUrl?.value ?? '',
+      }),
     });
   }
   await new Promise((r) => setTimeout(r, 1000));
