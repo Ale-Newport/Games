@@ -18,6 +18,8 @@ import {
   isSession,
   makeBoard,
   MIN_GAP,
+  newChallenge,
+  readChallenge,
   newDaily,
   newEndless,
   next,
@@ -281,4 +283,52 @@ it('every retained family at every level can deal a solvable board', () => {
       expect(check(solve(b)).score).toBe(100);
     }
   }
+});
+
+describe('One check', () => {
+  it('accepts only canonical unsigned seed links', () => {
+    expect(readChallenge('1-0')).toBe(0);
+    expect(readChallenge('1-4294967295')).toBe(4294967295);
+    for (const raw of [undefined, '2-1', '1-001', '1--1', '1-4294967296', '1-3.5', '1-0&bad'])
+      expect(readChallenge(raw)).toBeUndefined();
+  });
+  it('requires a complete board and retains guesses, including decoys, only for the reveal', () => {
+    let s = newChallenge(BANK, 0);
+    const b = current(s);
+    for (let f = 0; f < 4; f++) s = placeIn(s, f, b.answer[f]!);
+    expect(() => checkIn(s)).toThrow('Fill all five');
+    s = placeIn(s, 4, decoys(b)[0]!);
+    expect(current(s).score).toBeNull();
+    const result = checkIn(s);
+    expect(current(result).placement).toEqual(current(s).placement);
+    expect(result.total).toBe(80);
+    expect(() => checkIn(result)).toThrow();
+    expect(() => placeIn(result, 4, b.answer[4]!)).toThrow();
+  });
+  it('replays all four topics independently of local history and previous answers', () => {
+    for (let seed = 0; seed < 64; seed++) {
+      let left = newChallenge(BANK, seed),
+        right = newChallenge(BANK, seed);
+      const topics = new Set<string>();
+      for (let i = 0; i < 4; i++) {
+        const b = current(left);
+        expect(b).toEqual(current(right));
+        topics.add(familyTopic(BANK, b.family, b.facts[0]!));
+        for (const [f, v] of b.answer.entries()) {
+          left = placeIn(left, f, v);
+          right = placeIn(right, f, b.answer[(f + 1) % 5]!);
+        }
+        left = checkIn(left);
+        right = checkIn(right);
+        if (i < 3) {
+          left = next(left, BANK);
+          right = next(right, BANK, new Set(families(BANK, 'normal').keys()));
+        }
+      }
+      expect(topics.size).toBe(4);
+      expect(left).toMatchObject({ total: 400, status: 'done' });
+      expect(right).toMatchObject({ total: 0, status: 'done' });
+      expect(isSession(left)).toBe(false);
+    }
+  });
 });

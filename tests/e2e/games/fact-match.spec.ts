@@ -66,3 +66,45 @@ test('Fact Match: keyboard placing and resume after a reload', async ({ page }) 
   await page.getByTestId('fm-end').click();
   await expect(page.getByTestId('fm-menu')).toBeVisible();
 });
+
+test('Spanish one-check link keeps the four boards independent of daily progress', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  );
+  await freshStart(page, '/game/fact-match?match=1-37&extra=private', 'es');
+  const el = (id: string) => page.getByTestId('fm-' + id);
+  await el('daily').click();
+  await el('number-1').click();
+  await el('slot-0').click();
+  const value = (await el('slot-0').textContent())!;
+  await el('pause').click();
+  await expect(el('challenge')).toContainText('compartidos');
+  await el('challenge').click();
+  const title = (await el('title').textContent())!;
+  for (const [i, key] of ['03642', '42135', '06412', '36042'].entries()) {
+    await expect(el('check')).toBeDisabled();
+    for (const [f, n] of [...key].entries()) {
+      await el('number-' + n).click();
+      await el('slot-' + f).click();
+    }
+    await expect(el('reveal')).toHaveCount(0);
+    await el('check').click();
+    await expect(el('answer-0')).toContainText(i === 0 ? 'Elegiste' : 'Correcto');
+    await expectNoHorizontalOverflow(page);
+    await el('next').click();
+  }
+  await expect(el('final')).toContainText('380');
+  await page.getByRole('button', { name: 'Copiar reto' }).click();
+  const text = await page.getByLabel('Resultado', { exact: true }).inputValue();
+  expect(text).toContain('?match=1-37');
+  expect(text).not.toContain('private');
+  expect(text).not.toContain(title);
+  await page.reload();
+  await el('challenge').click();
+  await expect(el('title')).toHaveText(title);
+  await el('pause').click();
+  await el('daily').click();
+  await expect(el('slot-0')).toHaveText(value);
+});

@@ -6,6 +6,8 @@ import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
  * (five facts with slots, the tray of seven numbers, checks), the reveal (answers, when each
  * locked, what the decoys were, source) and results.
  */
+import { ShareResult } from '../../components/ShareResult';
+import { gameLink } from '../../app/router';
 import { copyResult } from '../../app/copy-result';
 import {
   BarChart3,
@@ -38,6 +40,8 @@ import {
   DIFFICULTIES,
   finish,
   isSession,
+  newChallenge,
+  readChallenge,
   newDaily,
   newEndless,
   next,
@@ -141,10 +145,13 @@ export function FactMatchGame({ services }: GameProps) {
     setSelFact(null);
     setCopied(false);
     setView('play');
-    persist({ session: s });
+    if (s.challengeSeed === undefined) persist({ session: s });
   };
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
+  const invite = readChallenge(services.launchParams.match);
+  const challenge = session?.challengeSeed !== undefined;
+  const startChallenge = (seed?: number) => begin(newChallenge(bank, seed ?? randomSeed() >>> 0));
   const startDaily = () => {
     if (daily) return begin(daily);
     begin(newDaily(bank, today));
@@ -170,6 +177,23 @@ export function FactMatchGame({ services }: GameProps) {
         saved={saved}
         today={today}
         copied={copied}
+        challengeCard={
+          <section className={styles.modeCard}>
+            <h3>
+              <CheckCheck size={18} />
+              {t('challenge.title')}
+            </h3>
+            <p className={shared.hintText}>{t('challenge.hint')}</p>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => startChallenge(invite)}
+              data-testid="fm-challenge"
+            >
+              {t(invite !== undefined ? 'challenge.invite' : 'challenge.start')}
+            </button>
+          </section>
+        }
         onDaily={startDaily}
         onEndless={startEndless}
         onResume={begin}
@@ -221,7 +245,7 @@ export function FactMatchGame({ services }: GameProps) {
           <h2 className={shared.menuTitle}>
             {session.mode === 'daily'
               ? t('results.daily', { n: session.day + 1 })
-              : t('results.endless')}
+              : t(challenge ? 'challenge.title' : 'results.endless')}
           </h2>
           <p className={styles.bigTotal} data-testid="fm-final">
             {t('results.total', {
@@ -244,22 +268,42 @@ export function FactMatchGame({ services }: GameProps) {
               </li>
             ))}
           </ol>
+          {challenge && (
+            <ShareResult
+              gameId="fact-match"
+              locale={locale}
+              title={t('title') + ' · ' + t('challenge.title')}
+              heading={session.total + ' / ' + session.limit * 100}
+              lines={session.boards.map((board) =>
+                board.locked.map((l) => (l ? '🟩' : '⬛')).join(''),
+              )}
+              url={gameLink('fact-match', { match: '1-' + session.challengeSeed })}
+            />
+          )}
           <div className={shared.menuActions}>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => copy(shareText(session, t('title')))}
-              data-testid="fm-share"
-            >
-              <Copy size={16} /> {copied ? t('menu.copied') : t('menu.share')}
-            </button>
+            {!challenge && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => copy(shareText(session, t('title')))}
+                data-testid="fm-share"
+              >
+                <Copy size={16} /> {copied ? t('menu.copied') : t('menu.share')}
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-primary"
-              onClick={startEndless}
+              onClick={challenge ? () => startChallenge() : startEndless}
               data-testid="fm-again"
             >
-              <InfinityIcon size={16} /> {t('results.again')}
+              {challenge ? (
+                t('challenge.again')
+              ) : (
+                <>
+                  <InfinityIcon size={16} /> {t('results.again')}
+                </>
+              )}
             </button>
             <button
               type="button"
@@ -287,7 +331,7 @@ export function FactMatchGame({ services }: GameProps) {
   const apply = (s: Session) => {
     setSession(s);
     sessionRef.current = s;
-    persist({ session: s });
+    if (s.challengeSeed === undefined) persist({ session: s });
   };
   const doPlace = (f: number, n: number) => {
     const s = sessionRef.current!;
@@ -313,10 +357,15 @@ export function FactMatchGame({ services }: GameProps) {
     }
     setSelFact((x) => (x === f ? null : f));
   };
-  const canCheck = !over && b.placement.some((p, f) => p !== null && !b.locked[f]);
+  const filled = b.placement.filter((n) => n !== null).length;
+  const canCheck =
+    !over &&
+    (challenge
+      ? !b.placement.includes(null)
+      : b.placement.some((p, f) => p !== null && !b.locked[f]));
   const onCheck = () => {
     const s0 = sessionRef.current!;
-    if (!canCheck) return;
+    if (!canCheck || boardOver(current(s0))) return;
     const s = checkIn(s0);
     const nb = current(s);
     const svc = servicesRef.current;
@@ -328,6 +377,7 @@ export function FactMatchGame({ services }: GameProps) {
       return apply(s);
     }
     svc.playSound(nb.score! >= 80 ? SOUNDS.great! : nb.score! >= 40 ? SOUNDS.good! : SOUNDS.poor!);
+    if (challenge) return apply(s);
     const rec = savedRef.current.record;
     const perfect = nb.score === 100;
     const record: Tally = {
@@ -369,7 +419,7 @@ export function FactMatchGame({ services }: GameProps) {
         mode: `endless:${s.difficulty}`,
       });
     setSession(s);
-    persist({ session: s });
+    if (s.challengeSeed === undefined) persist({ session: s });
     setView(s.count > 0 ? 'results' : 'menu');
   };
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -391,12 +441,14 @@ export function FactMatchGame({ services }: GameProps) {
     <div className={styles.wrap} data-testid="fm-play" tabIndex={-1} onKeyDown={onKey}>
       <div className={styles.bar}>
         <span>
-          {session.mode === 'daily'
-            ? t('play.daily', { n: session.day + 1 })
-            : t('play.endless', {
-                difficulty: t(`diff.${session.difficulty}`),
-                topic: t(`topic.${session.topic}`),
-              })}
+          {challenge
+            ? t('challenge.title')
+            : session.mode === 'daily'
+              ? t('play.daily', { n: session.day + 1 })
+              : t('play.endless', {
+                  difficulty: t(`diff.${session.difficulty}`),
+                  topic: t(`topic.${session.topic}`),
+                })}
         </span>
         <span data-testid="fm-round">
           {session.limit
@@ -413,7 +465,7 @@ export function FactMatchGame({ services }: GameProps) {
               setView('menu');
             }}
           >
-            {t('play.pause')}
+            {t(challenge ? 'challenge.exit' : 'play.pause')}
           </button>
         )}
       </div>
@@ -453,7 +505,13 @@ export function FactMatchGame({ services }: GameProps) {
                   <span className={styles.answer} data-testid={`fm-answer-${f}`}>
                     {fmt(q, q.value)}{' '}
                     <small>
-                      {b.locked[f] ? t('reveal.lockedOn', { n: b.locked[f]! }) : t('reveal.missed')}
+                      {challenge
+                        ? b.locked[f]
+                          ? t('challenge.hit')
+                          : t('challenge.miss', { n: fmt(q0, b.values[p!]!) })
+                        : b.locked[f]
+                          ? t('reveal.lockedOn', { n: b.locked[f]! })
+                          : t('reveal.missed')}
                     </small>
                   </span>
                 ) : (
@@ -527,7 +585,7 @@ export function FactMatchGame({ services }: GameProps) {
               >
                 {session.status === 'done' ? t('play.results') : t('play.next')}
               </button>
-              {session.mode === 'endless' && (
+              {!challenge && session.mode === 'endless' && (
                 <button type="button" className="btn" onClick={onEnd} data-testid="fm-end">
                   {t('play.end')}
                 </button>
@@ -571,9 +629,12 @@ export function FactMatchGame({ services }: GameProps) {
                 onClick={onCheck}
                 data-testid="fm-check"
               >
-                <CheckCheck size={16} /> {t('play.check', { n: CHECKS - b.checks })}
+                <CheckCheck size={16} />{' '}
+                {challenge
+                  ? t('challenge.submit', { n: filled })
+                  : t('play.check', { n: CHECKS - b.checks })}
               </button>
-              {session.mode === 'endless' && (
+              {!challenge && session.mode === 'endless' && (
                 <button type="button" className="btn" onClick={onEnd} data-testid="fm-end">
                   {t('play.end')}
                 </button>
@@ -594,6 +655,7 @@ function Menu({
   onDaily,
   onEndless,
   onResume,
+  challengeCard,
   hasDaily,
   hasEndless,
   onPick,
@@ -606,6 +668,7 @@ function Menu({
   onDaily: () => void;
   onEndless: () => void;
   onResume: (run: SavedRun) => void;
+  challengeCard: React.ReactNode;
   hasDaily: boolean;
   hasEndless: boolean;
   onPick: (p: Partial<Saved>) => void;
@@ -621,6 +684,7 @@ function Menu({
           <ArchivePicker />
           <p className={shared.hintText}>{t('subtitle')}</p>
         </div>
+        {challengeCard}
         <ResumeRuns<SavedRun>
           prefix="fm"
           saved={saved}

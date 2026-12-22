@@ -217,6 +217,8 @@ export const decoys = (b: Board) => b.values.map((_, i) => i).filter((i) => !b.a
 
 export interface Session {
   mode: 'daily' | 'endless';
+  /** Present only on unsaved single-check boards. Zero is a valid seed. */
+  challengeSeed?: number;
   day: number;
   difficulty: Difficulty;
   topic: Topic;
@@ -238,12 +240,36 @@ const dailySeed = (day: number) => (Math.imul(day + 113, 2654435761) ^ 0x3f11_ac
 /** The daily's topics, in order: one price board, one science-or-distance board, one world board. */
 const DAILY_TOPICS: Exclude<Topic, 'all'>[][] = [['prices'], ['science', 'distances'], ['world']];
 
+const CHALLENGE_TOPICS: Exclude<Topic, 'all'>[] = ['prices', 'science', 'world', 'distances'];
+
+export function readChallenge(raw?: string) {
+  if (!raw || !/^1-(0|[1-9]\d{0,9})$/.test(raw)) return undefined;
+  const seed = Number(raw.slice(2));
+  return seed <= 0xffffffff ? seed : undefined;
+}
+
+export function newChallenge(bank: Bank, seed: number) {
+  return addBoard(
+    { ...base('endless', -1, 'normal', 'all', CHALLENGE_TOPICS.length, seed), challengeSeed: seed },
+    bank,
+    new Set(),
+  );
+}
+
 function addBoard(s: Session, bank: Bank, avoid: ReadonlySet<Family>): Session {
   const rng = new Rng(s.rng);
   const fams = families(bank, s.difficulty);
   // The daily is the same for everyone: a player's history never changes it.
-  const recent = new Set([...(s.mode === 'daily' ? [] : avoid), ...s.boards.map((b) => b.family)]);
-  const wanted = s.mode === 'daily' ? DAILY_TOPICS[s.boards.length % DAILY_TOPICS.length]! : null;
+  const recent = new Set([
+    ...(s.mode === 'daily' || s.challengeSeed !== undefined ? [] : avoid),
+    ...s.boards.map((b) => b.family),
+  ]);
+  const wanted =
+    s.challengeSeed !== undefined
+      ? [new Rng(s.challengeSeed).shuffle(CHALLENGE_TOPICS)[s.boards.length]!]
+      : s.mode === 'daily'
+        ? DAILY_TOPICS[s.boards.length % DAILY_TOPICS.length]!
+        : null;
   let ids = [...fams.keys()].filter((f) => {
     const t = familyTopic(bank, f, fams.get(f)![0]!);
     return wanted ? wanted.includes(t) : s.topic === 'all' || t === s.topic;
@@ -331,7 +357,18 @@ export function unplaceIn(s: Session, f: number): Session {
 }
 export function checkIn(s: Session): Session {
   if (s.status !== 'playing') throw new Error('The session is over');
-  const b = check(current(s));
+  const before = current(s);
+  const challenge = s.challengeSeed !== undefined;
+  if (challenge && before.placement.includes(null)) throw new Error('Fill all five slots');
+  const checked = check(before);
+  // Retain every submitted guess for comparison on the reveal.
+  const b = challenge
+    ? {
+        ...checked,
+        placement: before.placement,
+        score: checked.locked.filter(Boolean).length * CHECK_POINTS[0]!,
+      }
+    : checked;
   const n = withBoard(s, b);
   if (b.score === null) return n;
   const count = s.count + 1;
@@ -411,6 +448,7 @@ export function isSession(v: unknown, bank?: Bank): v is Session {
   if (typeof v !== 'object' || v === null) return false;
   const s = v as Session;
   return (
+    s.challengeSeed === undefined &&
     (s.mode === 'daily' || s.mode === 'endless') &&
     DIFFICULTIES.includes(s.difficulty) &&
     TOPICS.includes(s.topic) &&

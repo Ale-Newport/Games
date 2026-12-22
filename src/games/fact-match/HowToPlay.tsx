@@ -31,6 +31,11 @@ export function Rules({ locale }: { locale: Locale }) {
         </p>
         <h3>Modos</h3>
         <p>
+          <b>Una comprobación</b> te da un tablero de cada tema. Puedes cambiar las cinco parejas
+          antes de confirmar. Cada acierto suma 20 puntos. Comparte el enlace para que otra persona
+          juegue los mismos cuatro tableros sin ver tus respuestas.
+        </p>
+        <p>
           <b>Diario</b>: tres tableros —un precio, uno de ciencia o distancias y uno del mundo—, los
           mismos para todos (máximo 300). <b>Sin fin</b>: dificultad y tema a elegir.
         </p>
@@ -69,6 +74,11 @@ export function Rules({ locale }: { locale: Locale }) {
         at most 100 per board.
       </p>
       <h3>Modes</h3>
+      <p>
+        <b>One check</b> gives you one board per topic. Rearrange all five pairs before submitting.
+        Each correct match earns 20 points. Share the link to replay the same four boards without
+        showing your answers.
+      </p>
       <p>
         <b>Daily</b>: three boards — a price, a science or distance board, a world board — the same
         for everyone (300 max). <b>Endless</b>: pick a difficulty and topic.

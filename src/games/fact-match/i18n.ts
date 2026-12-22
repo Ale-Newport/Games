@@ -10,6 +10,16 @@ const pick = (d: Dictionary) =>
 export const STRINGS: Record<Locale, Dictionary> = {
   en: {
     ...pick(ROUGH.en),
+    'challenge.title': 'One check',
+    'challenge.hint':
+      'Four boards, one per topic. Fill all five slots before submitting. Each match earns 20 points. This challenge is separate from your records and cannot be paused.',
+    'challenge.start': 'Start challenge',
+    'challenge.invite': 'Play shared boards',
+    'challenge.submit': 'Submit board · {n}/5',
+    'challenge.exit': 'Leave challenge',
+    'challenge.again': 'Four new boards',
+    'challenge.hit': 'Correct · +20',
+    'challenge.miss': 'Your pick was {n}',
     title: 'Fact Match',
     subtitle: 'Five facts, seven real numbers. Two are decoys. Match them up in three checks.',
     loading: 'Loading the facts…',
@@ -92,6 +102,16 @@ export const STRINGS: Record<Locale, Dictionary> = {
   },
   es: {
     ...pick(ROUGH.es),
+    'challenge.title': 'Una comprobación',
+    'challenge.hint':
+      'Cuatro tableros, uno por tema. Rellena las cinco casillas antes de confirmar. Cada acierto vale 20 puntos. Este reto no afecta a tus estadísticas ni se puede pausar.',
+    'challenge.start': 'Empezar el reto',
+    'challenge.invite': 'Jugar los tableros compartidos',
+    'challenge.submit': 'Confirmar · {n}/5',
+    'challenge.exit': 'Salir del reto',
+    'challenge.again': 'Cuatro tableros nuevos',
+    'challenge.hit': 'Correcto · +20',
+    'challenge.miss': 'Elegiste {n}',
     title: 'Empareja datos',
     subtitle:
       'Cinco datos, siete números reales. Dos son señuelos. Empareja en tres comprobaciones.',

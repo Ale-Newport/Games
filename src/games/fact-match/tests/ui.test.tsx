@@ -131,3 +131,30 @@ it('keeps a legacy daily edit across an endless game, reload and pause', async (
   expect(again.getSaved()).toMatchObject(old);
   expect(again.calls.results).toEqual([]);
 });
+
+it('allows edits before the reveal and leaves saved games intact after a shared challenge', async () => {
+  const { services, calls } = createTestServices({ launchParams: { match: '1-37' } });
+  render(<Game services={services} />);
+  const el = (id: string) => screen.getByTestId('fm-' + id);
+  fireEvent.click(await screen.findByTestId('fm-challenge'));
+  for (const [i, key] of ['13642', '42135', '06412', '36042'].entries()) {
+    if (i === 0) {
+      fireEvent.click(el('number-5'));
+      fireEvent.click(el('slot-0'));
+      expect(el('check').hasAttribute('disabled')).toBe(true);
+      fireEvent.click(el('slot-0'));
+    }
+    for (const [f, n] of [...key].entries()) {
+      fireEvent.keyDown(el('play'), { key: String(+n + 1) });
+      fireEvent.keyDown(el('play'), { key: 'ABCDE'[f] });
+    }
+    expect(screen.queryByTestId('fm-reveal')).toBeNull();
+    fireEvent.click(el('check'));
+    expect(el('answer-0').textContent).toContain('Correct');
+    fireEvent.click(el('next'));
+  }
+  expect(el('final').textContent).toMatch(/400.*400/);
+  expect(calls.saves).toHaveLength(0);
+  expect(calls.results).toHaveLength(0);
+  expect(calls.achievements).toHaveLength(0);
+});

@@ -83,3 +83,9 @@ None known.
 The board keeps placements and previous checks. Pause to switch between today, an unfinished game from yesterday and one endless run per difficulty and topic. Ending one run preserves the others. Older single-session saves open in the same menu. Saves are local to the current profile.
 
 See the [gameplay comparisons](../../../docs/GAME_QUALITY_AUDIT.md#remaining-estimation-and-chart-comparisons) for related public rules and remaining research.
+
+### One check
+
+Open `?match=1-37` to play a four-board challenge. One board each covers distances, prices, science and world facts. The seed fixes their order, facts and values independently of saved history. Fill five slots and submit once per board. Correct matches earn 20 points each and misses show the submitted value beside the answer. You can earn up to 400 points.
+
+The challenge runs in memory, separate from daily and endless saves, achievements and records. Leaving discards it. Result cards carry the versioned seed and a score grid. Keep the v1 source order and random draws stable when refreshing the bank.
