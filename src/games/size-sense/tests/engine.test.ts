@@ -312,3 +312,26 @@ it('distinguishes exact, near and directional estimates on the reveal', () => {
   expect(ratioHint(99.5, 100)).toBe('reveal.small');
   expect(ratioHint(101, 100)).toBe('reveal.big');
 });
+
+it.each(['en', 'es'] as const)(
+  'distinguishes every prompt with the same dimension in %s',
+  (lang) => {
+    const names = new Map<string, string>();
+    const conflicts: string[] = [];
+    for (const [i, row] of data.objects.entries()) {
+      const thing = describeThing(thingAt(data, i));
+      const key =
+        thing.dim +
+        ':' +
+        thing.name[lang]
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/\p{M}/gu, '')
+          .replace(/[^\p{L}\p{N}]+/gu, '');
+      const previous = names.get(key);
+      if (previous) conflicts.push(previous + ' / ' + row[0] + ' ' + key);
+      names.set(key, row[0]);
+    }
+    expect(conflicts).toEqual([]);
+  },
+);

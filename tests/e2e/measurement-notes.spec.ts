@@ -49,3 +49,25 @@ for (const locale of ['en', 'es'] as const) {
     );
   }
 }
+
+for (const [deal, topic, en, es] of [
+  ['10067', 'structures', 'Rainbow Bridge (Tokyo)', 'Puente Rainbow (Tokio)'],
+  ['2533', 'structures', 'Rainbow Bridge (Niagara Falls)', 'Puente Rainbow (Niágara)'],
+  ['5320', 'transport', 'Citroën Saxo', 'Citroën Saxo'],
+  ['2463', 'transport', 'Peugeot 106', 'Peugeot 106'],
+] as const) {
+  test(
+    'Size Sense identifies the subject on deal ' + deal + ' before locking',
+    async ({ page, isMobile }) => {
+      await freshStart(page, '/game/size-sense?deal=' + deal, isMobile ? 'es' : 'en');
+      for (const key of ['diff-hard', 'topic-' + topic, 'endless'])
+        await page.getByTestId('ss-' + key).click();
+      const expected = isMobile ? es : en;
+      await expect(page.getByTestId('ss-name')).toHaveText(expected);
+      await expect(page.getByTestId('ss-stage')).toHaveAccessibleName(
+        new RegExp(expected.replace(/[()]/g, '\\$&')),
+      );
+      await expectNoHorizontalOverflow(page);
+    },
+  );
+}

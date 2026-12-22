@@ -1,3 +1,4 @@
+import { distinctName } from './names';
 import type { LocalizedText } from '../../core/i18n';
 import type { Thing } from './engine';
 
@@ -126,6 +127,6 @@ export const landmarks: Partial<Record<string, Measurement>> = {
 };
 
 export function describeThing(thing: Thing): Thing {
-  const name = landmarks[thing.id]?.name;
+  const name = landmarks[thing.id]?.name ?? distinctName(thing.id);
   return name ? { ...thing, name } : thing;
 }
