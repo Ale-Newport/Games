@@ -98,7 +98,7 @@ export function ranked(s: Session, learned: Learned = {}): [string, number][] {
 }
 
 /** Decide what to do next: ask, guess or give up. */
-function advance(s: Session, learned: Learned): Session {
+function advance(s: Session, learned: Learned, justRejected = false): Session {
   const n = s.answers.length;
   if (n >= MAX_QUESTIONS || s.rejected.length >= MAX_GUESSES)
     return { ...s, phase: 'lost', question: null, guess: null };
@@ -106,7 +106,7 @@ function advance(s: Session, learned: Learned): Session {
   const next = bestQuestion(s, learned);
   if (!top) return { ...s, phase: 'lost', question: null, guess: null };
   const sure = top[1] > 0.8 && n >= 4;
-  if (sure || GUESS_AT.includes(n) || !next)
+  if (!next || (!justRejected && (sure || GUESS_AT.includes(n))))
     return { ...s, phase: 'guessing', question: null, guess: top[0] };
   return { ...s, phase: 'asking', question: next, guess: null };
 }
@@ -128,11 +128,9 @@ export function judge(s: Session, right: boolean, learned: Learned = {}): Sessio
   if (s.phase !== 'guessing' || !s.guess) return s;
   if (right) return { ...s, phase: 'won' };
   const rejected = [...s.rejected, s.guess];
-  // Keep asking after a wrong guess (the guess points reset).
-  const next = advance({ ...s, rejected, guess: null }, learned);
-  return next.phase === 'guessing' && next.answers.length === s.answers.length
-    ? { ...next, phase: 'asking', question: bestQuestion({ ...s, rejected }, learned), guess: null }
-    : next;
+  // Ask again if possible. Rewinding history can leave no unused questions
+  // but several guesses in hand. Never enter the asking phase with a null prompt.
+  return advance({ ...s, rejected, guess: null }, learned, true);
 }
 
 export function undo(s: Session, learned: Learned = {}): Session {

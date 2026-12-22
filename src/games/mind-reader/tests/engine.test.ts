@@ -47,6 +47,26 @@ describe('Mind Reader knowledge', () => {
 });
 
 describe('Mind Reader reasoning', () => {
+  it('offers another guess when revisiting the last question cleared earlier rejections', () => {
+    const questions = DOMAINS.objects.questions;
+    const revised: Session = {
+      ...newSession('objects'),
+      answers: questions.slice(0, -1).map(({ id }) => ({ q: id, a: 'unknown' })),
+      question: questions.at(-1)!.id,
+      rejected: [],
+    };
+    let s = answer(revised, 'unknown');
+    const seen = new Set<string>();
+    for (let i = 0; i < 3; i++) {
+      expect(s.phase).toBe('guessing');
+      expect(s.guess).toBeTruthy();
+      seen.add(s.guess!);
+      s = judge(s, false);
+    }
+    expect(seen.size).toBe(3);
+    expect(s.phase).toBe('lost');
+  });
+
   it('guesses every entity when answered honestly', () => {
     const lengths: number[] = [];
     for (const id of DOMAIN_IDS)
