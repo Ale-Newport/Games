@@ -4,6 +4,10 @@ import { expectNoHorizontalOverflow, freshStart } from './helpers';
 // Reproducible, answer-free practice cards. Use a new browser context per
 // example so recent subjects, profile names and old guesses never enter a card.
 for (const [game, id, params, actions, ready] of [
+  ['word-groups', 'wg2', 'board=en-17', ['invite'], 'submit'],
+  ['theme-strands', 'ts', 'board=en-9', ['invite'], 'count'],
+  ['country-shape', 'cs', 'deal=9', ['random'], 'input'],
+  ['flag-reveal', 'fr', 'deal=12', ['random'], 'flag'],
   ['year-guess', 'yg', 'deal=786', ['topic-science', 'endless'], 'lock'],
   ['size-sense', 'ss', 'deal=563', ['diff-hard', 'topic-structures', 'endless'], 'lock'],
   ['fact-match', 'fm', 'match=1-37', ['challenge'], 'number-0'],
@@ -11,10 +15,26 @@ for (const [game, id, params, actions, ready] of [
 ] as const) {
   test(game + ' opens a clean practice card without a reveal', async ({ page, isMobile }, info) => {
     const language = isMobile ? 'es' : 'en';
-    await freshStart(page, '/game/' + game + '?' + params, language);
+    const query =
+      isMobile && id === 'wg2'
+        ? 'board=es-37'
+        : params.replace('board=en-', 'board=' + language + '-');
+    await freshStart(page, '/game/' + game + '?' + query, language);
     const el = (k: string) => page.getByTestId(id + '-' + k);
     for (const action of actions) await el(action).click();
     await expect(el(ready)).toBeVisible();
+    if (id === 'ts') await expect(el('play')).toHaveAttribute('data-ready', 'true');
+    if (id === 'cs')
+      await expect(page.getByTestId('silhouette')).toHaveAttribute('data-ready', 'true');
+    if (id === 'fr') {
+      await el('flag').evaluate((node: HTMLImageElement) => node.decode());
+      await el('input').fill('Mongolia');
+      await el('input').press('Enter');
+      await expect(el('row-0')).toContainText(isMobile ? '3394 km' : '3,394 km');
+      await expect(page.locator('[data-open="true"]')).toHaveCount(1);
+    }
+    if (id === 'ts')
+      await expect(el('play')).toContainText(isMobile ? 'Tema del tablero' : 'Board theme');
     await expect(el('reveal')).toHaveCount(0);
     await expect(el('answer')).toHaveCount(0);
     await expect(el('play')).not.toContainText(/\b(?:NaN|undefined|Infinity)\b/);

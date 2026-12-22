@@ -33,9 +33,49 @@ const esc = (s: string) =>
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
-// These are local screenshots of unplayed practice rounds on clean profiles.
+// These are local screenshots of practice rounds without solutions on clean profiles.
 // Refresh with tests/e2e/practice-previews.spec.ts and review before replacing.
 const practice: Partial<Record<string, Record<'en' | 'es', { alt: string; tip: string }>>> = {
+  'word-groups': {
+    en: {
+      alt: 'Sixteen unselected word tiles in four rows, with four mistakes remaining.',
+      tip: 'Look for four words that share a connection. Before submitting, check whether a fifth tile fits the same idea. Shuffle to break up distracting neighbours.',
+    },
+    es: {
+      alt: 'Dieciséis palabras en cuatro filas, sin seleccionar y con cuatro errores disponibles.',
+      tip: 'Elige cuatro palabras con algo en común. Antes de enviarlas, comprueba si una quinta también encaja. Baraja las fichas para ver otras conexiones.',
+    },
+  },
+  'theme-strands': {
+    en: {
+      alt: 'The clue “Sides and curves” above a six-column grid of letters. No words have been found.',
+      tip: 'Follow neighbouring letters, including diagonals. Trace words that match the clue and look for the longer word that crosses the board.',
+    },
+    es: {
+      alt: 'La pista «Última llamada» sobre seis columnas de letras. Aún no se ha encontrado ninguna palabra.',
+      tip: 'Une letras vecinas, también en diagonal. Busca palabras relacionadas con la pista y una que atraviese el tablero de lado a lado.',
+    },
+  },
+  'country-shape': {
+    en: {
+      alt: 'A white country outline with a narrow southern tip and six empty guess rows.',
+      tip: 'Use the coastline to make a first guess. Read the arrow as a direction from your guess to the target. Use the distance to decide how far to move.',
+    },
+    es: {
+      alt: 'Una silueta blanca con un extremo sur estrecho y seis filas vacías para los intentos.',
+      tip: 'Fíjate en la costa para elegir un país o territorio. La flecha apunta desde tu respuesta hacia el objetivo. La distancia indica cuánto debes desplazarte.',
+    },
+  },
+  'flag-reveal': {
+    en: {
+      alt: 'One of six flag tiles reveals part of a yellow star. A guess of Mongolia gives a south arrow and five tries remain.',
+      tip: 'A miss uncovers one more piece of the flag. Combine the new colour or shape with the direction and distance from your last guess.',
+    },
+    es: {
+      alt: 'Una de las seis casillas muestra parte de una estrella amarilla. El intento con Mongolia indica el sur y quedan cinco oportunidades.',
+      tip: 'Cada fallo descubre otra parte de la bandera. Combina la forma o el color que aparece con la dirección y la distancia desde tu última respuesta.',
+    },
+  },
   'year-guess': {
     en: {
       alt: 'The James Webb telescope launch question above a timeline from 3000 BC to 2025.',

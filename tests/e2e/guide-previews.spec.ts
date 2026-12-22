@@ -1,7 +1,16 @@
 import { expect, test } from '@playwright/test';
 import { expectNoHorizontalOverflow } from './helpers';
 
-for (const game of ['year-guess', 'size-sense', 'fact-match', 'clue-ladder']) {
+for (const game of [
+  'year-guess',
+  'size-sense',
+  'fact-match',
+  'clue-ladder',
+  'word-groups',
+  'theme-strands',
+  'country-shape',
+  'flag-reveal',
+]) {
   test(
     game + ' has a localized, keyboard-accessible preview and a direct play link',
     async ({ page, isMobile }) => {
