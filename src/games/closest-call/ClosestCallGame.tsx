@@ -1,4 +1,4 @@
-import { useDraftCheckpoint } from '../shared/daily/useDraftCheckpoint';
+import { RunNotice, useRunSaves } from '../shared/daily/useRunSaves';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Closest Call screens: lobby (daily, custom line-up of people and computer contestants, resume,
@@ -23,7 +23,7 @@ import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
 import { useLatest } from '../../core/game-engine/hooks';
 import { Rng, randomSeed } from '../../core/game-engine/random';
-import type { GameProps } from '../../core/game-engine/types';
+import type { GameProps, SaveSlot } from '../../core/game-engine/types';
 import { createTranslator, type Translator } from '../../core/i18n';
 
 import { dailyStreak } from '../shared/daily/daily';
@@ -75,14 +75,24 @@ function activeGames(saved: Saved) {
   );
 }
 
-function updateGames(saved: Saved, next: SavedGame, today: number) {
-  const others = activeGames(saved).filter((g) => {
-    if (g.mode === 'daily' && g.day < today - 1) return false;
-    return g.mode !== next.mode || (g.mode === 'daily' && g.day !== next.day);
-  });
-  return next.status === 'playing'
-    ? { game: next, paused: others }
-    : { game: others.shift() ?? null, paused: others };
+// Keep the schema 1 "game" key on disk. A custom table occupies one slot,
+// including when its line-up changes after the replacement prompt.
+type RunState = Omit<Saved, 'game'> & { session: SavedGame | null };
+function tableSlot(slot: SaveSlot<Saved>): SaveSlot<RunState> {
+  const open = ({ game, ...rest }: Saved): RunState => ({ ...rest, session: game });
+  const store = ({ session, ...rest }: RunState): Saved => ({ ...rest, game: session });
+  const update = slot.update?.bind(slot);
+  return {
+    load: async () => {
+      const saved = await slot.load();
+      return saved && open(saved);
+    },
+    save: (value) => slot.save(store(value)),
+    clear: () => slot.clear(),
+    update: update
+      ? async (change) => open(await update((saved) => store(change(saved && open(saved)))))
+      : undefined,
+  };
 }
 
 const isSaved = (d: unknown): d is Saved => {
@@ -114,54 +124,41 @@ export function ClosestCallGame({ services }: GameProps) {
   const asset = useAsset(loadBank);
   const bank = asset.value;
   const slot = useMemo(
-    () => services.saveSlot<Saved>({ schema: 1, validate: isSaved }),
+    () => tableSlot(services.saveSlot<Saved>({ schema: 1, validate: isSaved })),
     [services],
   );
   const you = services.profileName || t('you');
-  const defaultLineup: Player[] = [
-    { name: you, bot: null },
-    { name: 'Ada', bot: 'normal' },
-    { name: 'Bruno', bot: 'normal' },
-  ];
-  const [saved, setSaved] = useState<Saved>({
-    game: null,
-    lineup: defaultLineup,
+  const [empty] = useState<RunState>(() => ({
+    session: null,
+    lineup: [
+      { name: you, bot: null },
+      { name: 'Ada', bot: 'normal' },
+      { name: 'Bruno', bot: 'normal' },
+    ],
     daily: {},
     record: { games: 0, wins: 0, bulls: 0, points: 0 },
-  });
-  const [loaded, setLoaded] = useState(false);
+  }));
   const [game, setGame] = useState<Game | null>(null);
   const [draft, setDraft] = useState<number | null>(null);
   const [typed, setTyped] = useState('');
   const [invalid, setInvalid] = useState(false);
   const [copied, setCopied] = useState(false);
-  const savedRef = useLatest(saved);
+
   const gameRef = useLatest(game);
   const botRng = useRef(new Rng(randomSeed()));
   const today = useDailyNumber(dayNumber());
 
-  useEffect(() => {
-    let alive = true;
-    void slot.load().then((d) => {
-      if (!alive) return;
-      if (d) setSaved({ ...d, paused: Array.isArray(d.paused) ? d.paused.filter(isGame) : [] });
-      setLoaded(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [slot]);
-
-  const persist = (patch: Partial<Saved>) => {
-    const previous = savedRef.current;
-    const slots = patch.game ? updateGames(previous, patch.game, today) : {};
-    const n = { ...previous, ...patch, ...slots };
-    savedRef.current = n;
-    setSaved(n);
-    void slot.save(n);
-  };
-
-  const checkpoint = useDraftCheckpoint<SavedGame>((run) => persist({ game: run }));
+  const {
+    saved: state,
+    loaded,
+    pick,
+    saveRun,
+    checkpoint,
+    issue,
+    resume,
+  } = useRunSaves<SavedGame, RunState>(slot, empty, today, isGame, () => true);
+  const { session, ...rest } = state;
+  const saved: Saved = { ...rest, game: session };
   const onSettled = (g: Game) => {
     const r = currentRound(g);
     if (!r.points || !bank) return;
@@ -172,57 +169,65 @@ export function ClosestCallGame({ services }: GameProps) {
     svc.playSound(best >= 8 ? SOUNDS.great! : best > 0 ? SOUNDS.good! : SOUNDS.poor!);
     let bulls = 0;
     for (const i of humans) if (ringIndex(ratioOf(r.guesses[i]!, q.value)) === 0) bulls++;
-    if (bulls) svc.unlockAchievement('bullseye');
-    let record = { ...savedRef.current.record, bulls: savedRef.current.record.bulls + bulls };
-    let daily = savedRef.current.daily;
-    if (g.status === 'done') {
-      const w = winners(g);
-      const humanWon = humans.some((i) => w.includes(i));
-      const solo = humans.length === 1;
-      const me = humans[0]!;
-      svc.recordResult({
-        outcome: solo ? (humanWon ? (w.length > 1 ? 'draw' : 'win') : 'loss') : 'complete',
-        score: solo ? g.scores[me] : Math.max(...humans.map((i) => g.scores[i]!)),
-        mode:
-          g.mode === 'daily'
-            ? 'daily'
-            : solo
-              ? `vs:${g.players
-                  .filter((p) => p.bot)
-                  .map((p) => p.bot)
-                  .join('-')}`
-              : 'local',
-      });
-      record = {
-        games: record.games + 1,
-        wins: record.wins + (solo && humanWon ? 1 : 0),
-        bulls: record.bulls,
-        points: record.points + (solo ? g.scores[me]! : 0),
-      };
-      if (solo && humanWon) {
-        svc.unlockAchievement('first-win');
-        if (g.players.some((p) => p.bot === 'hard')) svc.unlockAchievement('beat-hard');
-        if (g.players.length === 4 && w.length === 1) svc.unlockAchievement('full-house');
-      }
-      if (solo && g.scores[me]! >= 60) svc.unlockAchievement('sharpshooter');
-      if (g.mode === 'daily') {
-        daily = { ...daily, [g.day]: g.scores[0]! };
-        if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
-      }
-    }
-    persist({ game: g, record, daily });
+
+    const done = g.status === 'done';
+    const w = done ? winners(g) : [];
+    const humanWon = humans.some((i) => w.includes(i));
+    const solo = humans.length === 1;
+    const me = humans[0]!;
+    saveRun(
+      g,
+      (latest) => {
+        const rec = latest.record;
+        const record = {
+          games: rec.games + Number(done),
+          wins: rec.wins + Number(done && solo && humanWon),
+          bulls: rec.bulls + bulls,
+          points: rec.points + (done && solo ? g.scores[me]! : 0),
+        };
+        const daily =
+          done && g.mode === 'daily' ? { ...latest.daily, [g.day]: g.scores[0]! } : latest.daily;
+        return { record, daily };
+      },
+      ({ daily }) => {
+        if (bulls) svc.unlockAchievement('bullseye');
+        if (!done) return;
+        svc.recordResult({
+          outcome: solo ? (humanWon ? (w.length > 1 ? 'draw' : 'win') : 'loss') : 'complete',
+          score: solo ? g.scores[me] : Math.max(...humans.map((i) => g.scores[i]!)),
+          mode:
+            g.mode === 'daily'
+              ? 'daily'
+              : solo
+                ? `vs:${g.players
+                    .filter((p) => p.bot)
+                    .map((p) => p.bot)
+                    .join('-')}`
+                : 'local',
+        });
+        if (solo && humanWon) {
+          svc.unlockAchievement('first-win');
+          if (g.players.some((p) => p.bot === 'hard')) svc.unlockAchievement('beat-hard');
+          if (g.players.length === 4 && w.length === 1) svc.unlockAchievement('full-house');
+        }
+        if (solo && g.scores[me]! >= 60) svc.unlockAchievement('sharpshooter');
+        if (g.mode === 'daily') {
+          if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
+        }
+      },
+    );
   };
 
   const apply = (g: Game) => {
     checkpoint.cancel();
     setGame(g);
     if (currentRound(g).points && !currentRound(gameRef.current ?? g).points) onSettled(g);
-    else persist({ game: g });
+    else saveRun(g);
   };
 
   // Computer contestants answer after a short pause.
   useEffect(() => {
-    if (!game || !bank) return;
+    if (issue || !game || !bank) return;
     const p = turn(game);
     if (p < 0 || !game.players[p]!.bot) return;
     const id = setTimeout(
@@ -238,6 +243,8 @@ export function ClosestCallGame({ services }: GameProps) {
     return () => clearTimeout(id);
   });
 
+  if (issue)
+    return <RunNotice locale={locale} issue={issue} resume={resume} leave={() => setGame(null)} />;
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!bank || !loaded)
     return (
@@ -264,7 +271,7 @@ export function ClosestCallGame({ services }: GameProps) {
     setInvalid(false);
     setCopied(false);
     setGame(g);
-    persist({ game: run });
+    saveRun(run);
   };
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
@@ -283,7 +290,7 @@ export function ClosestCallGame({ services }: GameProps) {
           start(newDaily(bank, today, you));
         }}
         onCustom={(lineup) => {
-          persist({ lineup });
+          pick({ lineup });
           start(newGame(bank, lineup, seedFor()));
         }}
         onShare={(text) =>

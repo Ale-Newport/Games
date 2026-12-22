@@ -1,5 +1,5 @@
 export interface TimedRun {
-  mode: 'daily' | 'endless';
+  mode: 'daily' | 'endless' | 'custom';
   day: number;
   status: 'playing' | 'done';
 }
@@ -18,13 +18,13 @@ export function switchRun<T extends TimedRun>(
   saved: RunSlots<T>,
   target: T | null,
   today: number,
-  sameEndless: (a: T, b: T) => boolean,
+  sameSettings: (a: T, b: T) => boolean,
 ): RunSlots<T> {
   const others = runs(saved).filter((s) => {
     if (s.mode === 'daily' && s.day < today - 1) return false;
     if (!target) return s !== saved.session;
     if (target.mode !== s.mode) return true;
-    return s.mode === 'daily' ? s.day !== target.day : !sameEndless(s, target);
+    return s.mode === 'daily' ? s.day !== target.day : !sameSettings(s, target);
   });
   if (target?.status === 'playing') return { session: target, paused: others };
   return { session: others.shift() ?? null, paused: others };

@@ -1,3 +1,4 @@
+import { RunNotice, useRunSaves } from '../shared/daily/useRunSaves';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * One-Star Landmarks screens: menu (daily, endless by difficulty and region, resume, record),
@@ -16,7 +17,7 @@ import {
   RotateCcw,
   Star,
 } from 'lucide-react';
-import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react';
+import { useId, useMemo, useState, type KeyboardEvent } from 'react';
 import { gameLink } from '../../app/router';
 import { ShareResult } from '../../components/ShareResult';
 import { readTour, tourCode, TOUR_REVIEWS } from './tours';
@@ -26,7 +27,7 @@ import { useLatest } from '../../core/game-engine/hooks';
 import { randomSeed } from '../../core/game-engine/random';
 import type { GameProps } from '../../core/game-engine/types';
 import { createTranslator, type Translator } from '../../core/i18n';
-import { runs, switchRun } from '../shared/daily/runs';
+import { runs } from '../shared/daily/runs';
 import { CountUp, dailyStreak } from '../shared/daily/daily';
 import shared from '../shared/sudoku/SudokuGame.module.css';
 import {
@@ -75,6 +76,7 @@ interface Saved {
   region: RegionFilter;
   record: Tally;
 }
+const validRun = (v: unknown) => isSession(v) && !v.tour;
 const sameEndless = (a: Session, b: Session) =>
   a.difficulty === b.difficulty && a.region === b.region;
 const endlessRun = (saved: Saved) =>
@@ -116,50 +118,29 @@ export function OneStarGame({ services }: GameProps) {
     () => services.saveSlot<Saved>({ schema: 1, validate: isSaved }),
     [services],
   );
-  const [saved, setSaved] = useState<Saved>(EMPTY);
-  const [loaded, setLoaded] = useState(false);
+
   const [view, setView] = useState<'menu' | 'play' | 'results'>('menu');
   const [session, setSession] = useState<Session | null>(null);
   const [text, setText] = useState('');
   const [active, setActive] = useState(0);
   const [warn, setWarn] = useState(false);
   const [copied, setCopied] = useState(false);
-  const savedRef = useLatest(saved);
+
   const listId = useId();
   const today = useDailyNumber(dayNumber());
   const km = useMemo(() => new Intl.NumberFormat(locale), [locale]);
 
-  useEffect(() => {
-    let alive = true;
-    void slot.load().then((d) => {
-      if (!alive) return;
-      if (d)
-        setSaved({
-          ...d,
-          paused: Array.isArray(d.paused)
-            ? d.paused.filter((s) => isSession(s) && !s.tour && s.status === 'playing')
-            : [],
-        });
-      setLoaded(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [slot]);
-
-  const persist = (patch: Partial<Saved>) => {
-    const n = {
-      ...savedRef.current,
-      ...patch,
-      ...(patch.session !== undefined
-        ? switchRun(savedRef.current, patch.session, today, sameEndless)
-        : {}),
-    };
-    savedRef.current = n;
-    setSaved(n);
-    void slot.save(n);
-  };
-
+  const { saved, savedRef, loaded, pick, saveRun, issue, resume } = useRunSaves<Session, Saved>(
+    slot,
+    EMPTY,
+    today,
+    validRun,
+    sameEndless,
+  );
+  if (issue)
+    return (
+      <RunNotice locale={locale} issue={issue} resume={resume} leave={() => setView('menu')} />
+    );
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!data || !loaded)
     return (
@@ -175,7 +156,7 @@ export function OneStarGame({ services }: GameProps) {
     setWarn(false);
     setCopied(false);
     setView('play');
-    if (!s.tour) persist({ session: s });
+    if (!s.tour) saveRun(s);
   };
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
@@ -215,7 +196,7 @@ export function OneStarGame({ services }: GameProps) {
         onDaily={startDaily}
         onEndless={startEndless}
         onResume={begin}
-        onPick={persist}
+        onPick={pick}
         onShare={copy}
       />
     );
@@ -341,31 +322,42 @@ export function OneStarGame({ services }: GameProps) {
       nr.status === 'won' ? (nr.guesses.length === 1 ? SOUNDS.great! : SOUNDS.good!) : SOUNDS.poor!,
     );
     if (s.tour) return;
-    const rec = savedRef.current.record;
+
     const won = nr.status === 'won';
-    const record: Tally = {
-      rounds: rec.rounds + 1,
-      found: rec.found + (won ? 1 : 0),
-      first: rec.first + (won && nr.guesses.length === 1 ? 1 : 0),
-    };
-    if (won) svc.unlockAchievement('first-find');
-    if (won && nr.guesses.length === 1) svc.unlockAchievement('first-guess');
-    if (won && nr.guesses.length === MAX_GUESSES) svc.unlockAchievement('last-chance');
-    if (record.found >= 50) svc.unlockAchievement('globetrotter');
-    const seen = [...savedRef.current.seen.filter((k) => k !== nr.target), nr.target];
-    let daily = savedRef.current.daily;
-    if (s.status === 'done') {
-      svc.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
-      });
-      if (s.mode === 'daily') {
-        daily = { ...daily, [s.day]: s.total };
-        if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
-      }
-    }
-    persist({ session: s, record, seen, daily });
+    saveRun(
+      s,
+      (latest) => {
+        const rec = latest.record;
+        const record: Tally = {
+          rounds: rec.rounds + 1,
+          found: rec.found + (won ? 1 : 0),
+          first: rec.first + (won && nr.guesses.length === 1 ? 1 : 0),
+        };
+
+        const seen = [...latest.seen.filter((k) => k !== nr.target), nr.target];
+        const daily =
+          s.status === 'done' && s.mode === 'daily'
+            ? { ...latest.daily, [s.day]: s.total }
+            : latest.daily;
+        return { daily, seen, record };
+      },
+      ({ daily, record }) => {
+        if (won) svc.unlockAchievement('first-find');
+        if (won && nr.guesses.length === 1) svc.unlockAchievement('first-guess');
+        if (won && nr.guesses.length === MAX_GUESSES) svc.unlockAchievement('last-chance');
+        if (record.found >= 50) svc.unlockAchievement('globetrotter');
+        if (s.status === 'done') {
+          svc.recordResult({
+            outcome: 'complete',
+            score: s.total,
+            mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
+          });
+          if (s.mode === 'daily') {
+            if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
+          }
+        }
+      },
+    );
   };
   const apply = (s: Session) => {
     setSession(s);
@@ -375,7 +367,7 @@ export function OneStarGame({ services }: GameProps) {
     if (current(s).status !== 'playing') settle(s);
     else {
       servicesRef.current.playSound(SOUNDS.miss!);
-      if (!s.tour) persist({ session: s });
+      if (!s.tour) saveRun(s);
     }
   };
   const tryPlace = (i: number | undefined) => {
@@ -401,14 +393,16 @@ export function OneStarGame({ services }: GameProps) {
   const onEnd = () => {
     if (tour) return setView('menu');
     const s = finish(session);
-    if (s.count > 0)
-      servicesRef.current.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: `endless:${s.difficulty}`,
-      });
+    const svc = servicesRef.current;
+    saveRun(s, undefined, () => {
+      if (s.count > 0)
+        svc.recordResult({
+          outcome: 'complete',
+          score: s.total,
+          mode: `endless:${s.difficulty}`,
+        });
+    });
     setSession(s);
-    persist({ session: null });
     setView(s.count > 0 ? 'results' : 'menu');
   };
 
