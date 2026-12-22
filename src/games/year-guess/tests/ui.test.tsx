@@ -211,3 +211,36 @@ it.each([
     'https://science.nasa.gov/mission/webb/',
   );
 });
+
+it.each([
+  ['en', '1 BC', 'AD 1'],
+  ['es', '1 a. C.', '1 d. C.'],
+] as const)(
+  'adjusts a typed date across the missing year zero and moves focus in %s',
+  async (locale, bc, ad) => {
+    const { services } = createTestServices({ locale });
+    render(<Game services={services} />);
+    const el = (key: string) => screen.getByTestId('yg-' + key);
+    fireEvent.click(await screen.findByTestId('yg-endless'));
+    const type = (value: string) => fireEvent.change(el('typed'), { target: { value } });
+    type(bc);
+    fireEvent.click(el('nudge-1'));
+    expect(el('slider').getAttribute('aria-valuenow')).toBe('1');
+    expect(el('slider').getAttribute('aria-valuetext')).toBe(ad);
+    expect((el('typed') as HTMLInputElement).value).toBe('');
+    type('0');
+    fireEvent.click(el('nudge-10'));
+    expect(el('typed').getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(el('typed'));
+    expect((el('typed') as HTMLInputElement).value).toBe('0');
+    type('44 BC');
+    fireEvent.click(el('nudge--1'));
+    expect(el('slider').getAttribute('aria-valuenow')).toBe('-45');
+    fireEvent.click(el('lock'));
+    expect(document.activeElement).toBe(el('answer'));
+    fireEvent.click(el('next'));
+    expect(document.activeElement).toBe(el('subject'));
+    fireEvent.click(el('end'));
+    expect(document.activeElement).toBe(el('final'));
+  },
+);

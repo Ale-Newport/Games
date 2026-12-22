@@ -21,7 +21,7 @@ import {
   Lock,
   Play,
 } from 'lucide-react';
-import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
 import { useLatest } from '../../core/game-engine/hooks';
@@ -173,6 +173,15 @@ export function YearGuessGame({ services }: GameProps) {
   const savedRef = useLatest(saved);
   const draftRef = useLatest(draft);
   const today = useDailyNumber(dayNumber());
+  const subjectRef = useRef<HTMLHeadingElement>(null);
+  const answerRef = useRef<HTMLParagraphElement>(null);
+  const finalRef = useRef<HTMLParagraphElement>(null);
+  const typedRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    // Previous controls unmount on lock, next and finish.
+    if (view === 'results') finalRef.current?.focus();
+    else if (view === 'play') (answerRef.current ?? subjectRef.current)?.focus();
+  }, [view, session]);
 
   useEffect(() => {
     let alive = true;
@@ -309,7 +318,7 @@ export function YearGuessGame({ services }: GameProps) {
               ? t('results.daily', { n: session.day + 1 })
               : t(timed ? 'timed.title' : 'results.endless')}
           </h2>
-          <p className={styles.bigTotal} data-testid="yg-final">
+          <p className={styles.bigTotal} ref={finalRef} tabIndex={-1} data-testid="yg-final">
             {t('results.total', {
               total: session.total,
               max: (session.limit || session.count) * 100,
@@ -411,8 +420,14 @@ export function YearGuessGame({ services }: GameProps) {
     setTyped('');
     setInvalid(false);
   };
+  const showError = () => {
+    setInvalid(true);
+    typedRef.current?.focus();
+  };
   const nudge = (n: number) => {
-    const a = Math.min(astro(MAX_YEAR), Math.max(astro(MIN_YEAR), astro(draftRef.current) + n));
+    const base = typed.trim() ? parseYear(typed) : draftRef.current;
+    if (base === null) return showError();
+    const a = Math.min(astro(MAX_YEAR), Math.max(astro(MIN_YEAR), astro(base) + n));
     setYear(fromAstro(a));
   };
   const lockIn = (timeout = false) => {
@@ -421,8 +436,7 @@ export function YearGuessGame({ services }: GameProps) {
     if (typed.trim()) {
       const p = parseYear(typed);
       if (p === null && !timeout) {
-        setInvalid(true);
-        return;
+        return showError();
       }
       if (p !== null) {
         y = p;
@@ -523,12 +537,22 @@ export function YearGuessGame({ services }: GameProps) {
       <div className={styles.card}>
         <div>
           <span className={styles.kind}>{t(`k.${e.kind}`)}</span>
-          <h3 className={styles.name} data-testid="yg-subject">
+          <h3
+            className={styles.name}
+            ref={subjectRef}
+            tabIndex={-1}
+            aria-describedby={description ? 'yg-description yg-prompt' : 'yg-prompt'}
+            data-testid="yg-subject"
+          >
             {e.name[lang]}
           </h3>
-          {description && <p className={styles.desc}>{description}</p>}
+          {description && (
+            <p className={styles.desc} id="yg-description">
+              {description}
+            </p>
+          )}
         </div>
-        <p className={styles.question} data-testid="yg-question">
+        <p className={styles.question} id="yg-prompt" data-testid="yg-question">
           {t(e.qid === PIONEER_FLYBY ? 'q.flyby' : `q.${e.kind}`)}
         </p>
         <div onKeyDown={onBoxKey}>
@@ -552,10 +576,15 @@ export function YearGuessGame({ services }: GameProps) {
                 </strong>
               </div>
               <div className={styles.facts}>
-                <p data-testid="yg-answer">
+                <p
+                  ref={answerRef}
+                  tabIndex={-1}
+                  aria-describedby="yg-difference"
+                  data-testid="yg-answer"
+                >
                   <b>{t('reveal.answer', { year: fmtYear(e.year) })}</b>
                 </p>
-                <p data-testid="yg-off">
+                <p id="yg-difference" data-testid="yg-off">
                   {off === 0
                     ? t('reveal.exact')
                     : off === 1
@@ -639,6 +668,11 @@ export function YearGuessGame({ services }: GameProps) {
                   type="button"
                   className="btn"
                   onClick={() => nudge(n)}
+                  aria-label={
+                    Math.abs(n) === 1
+                      ? t(n < 0 ? 'play.earlierOne' : 'play.laterOne')
+                      : t(n < 0 ? 'play.earlier' : 'play.later', { n: Math.abs(n) })
+                  }
                   data-testid={`yg-nudge-${n}`}
                 >
                   {n > 0 ? `+${n}` : `−${-n}`}
@@ -661,11 +695,14 @@ export function YearGuessGame({ services }: GameProps) {
                   setTyped(ev.target.value);
                   setInvalid(false);
                 }}
+                ref={typedRef}
+                aria-invalid={invalid}
+                aria-describedby={invalid ? 'yg-warning' : undefined}
                 data-testid="yg-typed"
               />
             </label>
             {invalid && (
-              <p className={styles.warn} role="alert">
+              <p className={styles.warn} id="yg-warning" role="alert">
                 {t('play.invalid')}
               </p>
             )}

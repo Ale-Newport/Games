@@ -115,3 +115,29 @@ test('Spanish timed practice locks the latest year and leaves the daily draft al
   await expect(el('typed')).toHaveValue('1880');
   await expect(el('clock')).toHaveCount(0);
 });
+
+test('Spanish year entry, nudges and keyboard focus stay together across eras', async ({
+  page,
+}) => {
+  await freshStart(page, '/game/year-guess', 'es');
+  const el = (key: string) => page.getByTestId('yg-' + key);
+  await el('endless').click();
+  await expect(el('subject')).toBeFocused();
+  await el('typed').fill('1 a. C.');
+  await page.getByRole('button', { name: 'Avanzar un año' }).click();
+  await expect(el('slider')).toHaveAttribute('aria-valuetext', '1 d. C.');
+  await el('typed').fill('0');
+  await el('lock').click();
+  await expect(el('typed')).toBeFocused();
+  await expect(el('typed')).toHaveAttribute('aria-invalid', 'true');
+  await el('typed').fill('44 a. C.');
+  await el('typed').press('Enter');
+  await expect(el('answer')).toBeFocused();
+  await el('next').click();
+  await expect(el('subject')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(el('slider')).toBeFocused();
+  await el('end').click();
+  await expect(el('final')).toBeFocused();
+  await expectNoHorizontalOverflow(page);
+});
