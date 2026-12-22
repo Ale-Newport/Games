@@ -65,7 +65,11 @@ const sources = {
 };
 // Older challenges must still score against the published snapshot. Explain known
 // differences after the guess, with links to the announcements and contemporary reports.
-type HistoricalNote = { url: string; yearMismatch?: boolean } & (
+type HistoricalNote = {
+  url: string;
+  yearMismatch?: boolean;
+  bundle?: { source: string; url: string; key: 'bundle.snes' | 'bundle.evercade' };
+} & (
   | { context: 'snes' | 'astro'; press: true }
   | { usd: number }
   | {
@@ -111,6 +115,11 @@ export const historicalNotes: Partial<Record<string, HistoricalNote>> = {
   Q65458682: { context: 'switchLite', url: sources.lite },
   Q183259: {
     context: 'snes',
+    bundle: {
+      source: 'TIME',
+      url: 'https://time.com/archive/6717885/hold-on-to-your-joysticks/',
+      key: 'bundle.snes',
+    },
     press: true,
     url: 'https://tfpl.sfo2.digitaloceanspaces.com/Newspapers/Times-News_TN499/PDF/1991_06_06.pdf#page=23',
   },
@@ -125,6 +134,11 @@ export const historicalNotes: Partial<Record<string, HistoricalNote>> = {
   },
   Q106764042: {
     context: 'evercade',
+    bundle: {
+      source: 'Nintendo Life',
+      url: 'https://www.nintendolife.com/news/2021/05/this_christmas_were_getting_a_nes-like_console_that_plays_physical_carts',
+      key: 'bundle.evercade',
+    },
     url: 'https://www.youtube.com/watch?v=GTvp_vgdmFg',
   },
   Q115162661: {

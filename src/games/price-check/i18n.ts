@@ -31,6 +31,11 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'reveal.megaSg':
       'The score uses the Wikidata entry. Analogue listed the console at $189 for shipment in April 2019.',
     'reveal.press': 'Contemporary coverage',
+    'bundle.title': 'What did the advertised offer include?',
+    'bundle.snes':
+      'TIME described a planned $199.95 package with two controllers, a game and a coupon for another game. The archived price alone cannot identify that package.',
+    'bundle.evercade':
+      'Nintendo Life reported a $99.99 Starter Pack with one controller and one game. The Premium Pack had two of each. The archive does not name either pack.',
     'reveal.snes':
       'The score uses the Wikidata entry. In June 1991 the Times-News reported an expected US price of $199.95. The record does not specify a bundle.',
     'reveal.astro':
@@ -171,6 +176,11 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'reveal.megaSg':
       'Se puntúa el precio de Wikidata. Analogue anunció la consola por 189 USD con envíos previstos para abril de 2019.',
     'reveal.press': 'Prensa de la época',
+    'bundle.title': '¿Qué incluía la oferta anunciada?',
+    'bundle.snes':
+      'TIME describió un paquete previsto por 199,95 USD con dos mandos, un juego y un cupón para otro juego. El precio archivado por sí solo no permite identificar ese paquete.',
+    'bundle.evercade':
+      'Según Nintendo Life, el Starter Pack de 99,99 USD incluía un mando y un juego. El Premium Pack incluía dos de cada. El archivo no indica cuál era.',
     'reveal.snes':
       'La puntuación usa el dato de Wikidata. En junio de 1991 el Times-News publicó un precio previsto de 199,95 USD en EE. UU. El registro no indica qué incluía el paquete.',
     'reveal.astro':

@@ -157,6 +157,7 @@ for (const [id, code, prices, firstNext] of [
       await expect(el('announcement')).toHaveCount(0);
       await expect(el('delivery')).toHaveCount(0);
       if (id === 'vehicles') await expect(el('question')).toContainText('sin gastos de entrega');
+      await expect(el('bundle')).toHaveCount(0);
       await el('typed').fill(amount);
       await el('lock').click();
       if (id === 'vehicles') {
@@ -253,10 +254,19 @@ for (const [deal, topic, name, amount, offer, url] of [
       await expect(el('name')).toContainText(name);
       await expect(el('question')).toContainText('Wikidata');
       await expect(el('note')).toHaveCount(0);
+      await expect(el('bundle')).toHaveCount(0);
       await el('typed').fill(amount);
       await el('lock').click();
       await expect(el('score')).toHaveText('100');
       await expect(el('note')).toContainText(offer);
+      if (deal === '12' || deal === '112') {
+        const link = el('bundle').getByRole('link');
+        await expect(link).toBeHidden();
+        await el('bundle').locator('summary').press('Enter');
+        await expect(link).toHaveText(deal === '12' ? 'TIME' : 'Nintendo Life');
+        await expect(link).toBeVisible();
+        await expect(el('bundle')).toContainText(deal === '12' ? 'dos mandos' : 'un mando');
+      }
       await expect(el('note').getByRole('link')).toHaveAttribute('href', url);
       await expect(el('today')).toBeVisible();
       await expectNoHorizontalOverflow(page);

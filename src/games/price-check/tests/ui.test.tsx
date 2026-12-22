@@ -265,6 +265,15 @@ it.each(['en', 'es'] as const)(
       fireEvent.click(id('lock'));
       expect(id('score').textContent).toBe('100');
       expect(id('note').textContent).toMatch(offer);
+      if (deal === '12' || deal === '112') {
+        const report = id('bundle');
+        expect(report.textContent).toContain(
+          deal === '12' ? (locale === 'es' ? 'dos mandos' : 'two controllers') : 'Starter Pack',
+        );
+        expect(new URL(report.querySelector('a')!.href).host).toBe(
+          deal === '12' ? 'time.com' : 'www.nintendolife.com',
+        );
+      } else expect(screen.queryByTestId('pc-bundle')).toBeNull();
       expect(new URL(id('note').querySelector('a')!.href).host).toBe(url);
       if (deal === '12' || deal === '91')
         expect(id('note').querySelector('a')!.textContent).toBe(

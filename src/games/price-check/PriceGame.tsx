@@ -725,6 +725,17 @@ export function PriceGame({ services }: GameProps) {
                 </a>
               </p>
             )}
+            {note?.bundle && (
+              <details key={it.id} className={styles.source} data-testid="pc-bundle">
+                <summary>{t('bundle.title')}</summary>
+                <p>
+                  {t(note.bundle.key)}{' '}
+                  <a href={note.bundle.url} target="_blank" rel="noreferrer">
+                    {note.bundle.source}
+                  </a>
+                </p>
+              </details>
+            )}
             <p className={styles.source}>
               {launch ? (
                 <a

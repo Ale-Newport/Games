@@ -99,3 +99,5 @@ The SNES and Astro City Mini V questions keep Wikidata as the scoring target. Af
 From January 1, 2027, pack 2 rotates all 332 normal items once per cycle. Each group of three consecutive slots comes from three categories. This reduces the previous bias toward vehicles with only five eligible rows. A cycle can end partway through a daily. Sessions without a calendar tag keep the previous algorithm. The archive test covers all six prices on the first new day.
 
 Before changing the normal pool, preserve the current row order for this calendar. Test the category spacing around the join and the old deals in tests/platform/daily-rotation.test.ts.
+
+After locking deal 12 or 112 on Hard in Tech, open the second historical note. [TIME](https://time.com/archive/6717885/hold-on-to-your-joysticks/) describes the planned Super Nintendo package. [Nintendo Life](https://www.nintendolife.com/news/2021/05/this_christmas_were_getting_a_nes-like_console_that_plays_physical_carts) distinguishes the two Evercade VS configurations. These are contemporary reports. Neither establishes the package behind the archived Wikidata amount.
