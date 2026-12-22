@@ -14,7 +14,7 @@ bot caption is original), for up to four people on one device with optional bots
 
 ### Ruleset (`caption-battle-stars`)
 
-- Each 3- or 5-round match deals distinct scenes. While the game stays open, rematches use the remaining scenes before starting a new rotation. A fresh cycle never opens with the previous scene. Only scene IDs carry over.
+- Each 3- or 5-round match deals distinct scenes. While the game stays open, rematches use the remaining scenes before starting a new rotation. A fresh cycle never opens with the previous scene. Across rematches, the game keeps only scene IDs and unused caption indices for bot rotation.
 - Captioning: 75 seconds; up to 90 characters; "top / bottom" splits the text like classic memes;
   an empty caption becomes "…".
 - Rating: every player rates every other caption 1–5 stars. The ballot order is shuffled for each voter. Each card starts at three visible stars. Use the arrow keys, Home or End to change a vote. A caption scores the stars it
@@ -22,7 +22,7 @@ bot caption is original), for up to four people on one device with optional bots
 
 ### Bots
 
-Bots caption with unused lines from the scene's bank. They rate by a declared taste:
+[Local play](partyLines.ts) adds 88 captions per language to the original 104. Each scene cycles through 12 bot lines per language. Six bots see the scene twice before repeating. The AI evaluation keeps the original menu and bot pool. They rate by a declared taste:
 3 stars ± their generosity (−0.7…+0.7), minus up to 1.5 for distance from their favourite length,
 +0.6 for relatable phrasing ("me when…", "yo cuando…"), −1.5 for one-word captions, ± seeded
 noise. **Simplification:** bots cannot judge humour; their taste is this explicit heuristic.

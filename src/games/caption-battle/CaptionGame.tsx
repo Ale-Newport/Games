@@ -17,7 +17,6 @@ import styles from './CaptionBattle.module.css';
 import {
   ROUND_OPTIONS,
   ballot,
-  botCaption,
   botRating,
   newGame,
   nextRound,
@@ -29,6 +28,7 @@ import {
   totals,
   type BattleState,
 } from './engine';
+import { seatBots, type LineQueues } from './partyLines';
 import { STRINGS } from './i18n';
 import { CAPTION_SOUNDS } from './sounds';
 
@@ -145,6 +145,7 @@ export function CaptionGame({
   const [deadline, setDeadline] = useState(0);
   const [now, setNow] = useState(0);
   const rotation = useRef<readonly string[]>([]);
+  const lineQueues = useRef<LineQueues>(new Map());
   const stateRef = useRef<BattleState | null>(null);
   const draftRef = useLatest(draft);
   const setState = (s: BattleState | null) => {
@@ -172,12 +173,7 @@ export function CaptionGame({
 
   /** Lets bots act for the current phase, then finds the next person who still has to act. */
   const settle = (s: BattleState) => {
-    let n = s;
-    const r = round(n);
-    if (n.phase === 'caption')
-      n.players.forEach((p, i) => {
-        if (p.bot && r.captions[i] === null) n = setCaption(n, i, botCaption(n, i));
-      });
+    let n = seatBots(s, lineQueues.current);
     if (n.phase === 'rate')
       n.players.forEach((p, i) => {
         if (!p.bot) return;
