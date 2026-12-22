@@ -28,6 +28,7 @@ export function useRunSaves<T extends TimedRun, S extends State<T>>(
 ) {
   const [saved, setSaved] = useState(empty);
   const savedRef = useRef(empty);
+  const [writing, setWriting] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [issue, setIssue] = useState<'load' | 'write' | 'conflict' | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -95,6 +96,7 @@ export function useRunSaves<T extends TimedRun, S extends State<T>>(
   async function drain() {
     if (busy.current || blocked.current) return;
     busy.current = true;
+    setWriting(true);
     try {
       while (queue.current.length) {
         const edit = queue.current[0]!;
@@ -125,6 +127,7 @@ export function useRunSaves<T extends TimedRun, S extends State<T>>(
       }
     } finally {
       busy.current = false;
+      setWriting(false);
     }
   }
   function enqueue(edit: Edit<S>) {
@@ -172,7 +175,7 @@ export function useRunSaves<T extends TimedRun, S extends State<T>>(
       else void slot.save(savedRef.current).catch(() => setIssue('write'));
     }
   }
-  return { saved, savedRef, loaded, saveRun, checkpoint, pick, issue, resume };
+  return { saved, savedRef, loaded, writing, saveRun, checkpoint, pick, issue, resume };
 }
 
 export function RunNotice({

@@ -16,6 +16,7 @@ const count = (s: Saved) => ({ total: s.total + 1 });
 async function setup(history: Saved['daily'] = {}) {
   let stored: Saved = { ...empty, session: day(0), daily: history };
   let fail = false;
+  let delay: Promise<void> | null = null;
   const slot: SaveSlot<Saved> = {
     load: async () => stored,
     save: async () => {
@@ -23,6 +24,7 @@ async function setup(history: Saved['daily'] = {}) {
     },
     clear: async () => {},
     update: async (change) => {
+      if (delay) await delay;
       const next = change(stored);
       if (fail) throw new Error('quota');
       stored = next;
@@ -39,9 +41,29 @@ async function setup(history: Saved['daily'] = {}) {
     refresh: () => rerender({ ...slot }),
     read: () => stored,
     write: (s: Saved) => (stored = s),
+    block: (wait: Promise<void>) => (delay = wait),
     offline: (b: boolean) => (fail = b),
   };
 }
+
+it('signals saving until the final queued transaction commits', async () => {
+  const { result, read, block } = await setup();
+  let release!: () => void;
+  block(
+    new Promise<void>((resolve) => {
+      release = resolve;
+    }),
+  );
+  act(() => {
+    result.current.saveRun(day(1));
+    result.current.saveRun(day(2));
+  });
+  expect(result.current.writing).toBe(true);
+  expect(read().session).toEqual(day(0));
+  await act(async () => release());
+  expect(result.current.writing).toBe(false);
+  expect(read().session).toEqual(day(2));
+});
 
 it('recovers the current draft when a legacy slot has null daily history', async () => {
   const { result, read } = await setup(null as unknown as Saved['daily']);
