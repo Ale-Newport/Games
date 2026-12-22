@@ -172,3 +172,25 @@ it('times five foreground rounds without affecting an unfinished game or recordi
     vi.useRealTimers();
   }
 });
+
+it.each([
+  ['en', 'fly past Jupiter'],
+  ['es', 'junto a Júpiter'],
+] as const)(
+  'asks for the Pioneer encounter rather than its launch in %s',
+  async (locale, question) => {
+    const { services } = createTestServices({ locale, launchParams: { deal: '294' } });
+    render(<Game services={services} />);
+    fireEvent.click(await screen.findByTestId('yg-topic-science'));
+    fireEvent.click(screen.getByTestId('yg-endless'));
+    expect(screen.getByTestId('yg-subject').textContent).toContain('Pioneer 10');
+    expect(screen.getByTestId('yg-question').textContent).toContain(question);
+    expect(screen.queryByTestId('yg-flyby')).toBeNull();
+    fireEvent.click(screen.getByTestId('yg-lock'));
+    expect(screen.getByTestId('yg-answer').textContent).toContain('1973');
+    expect(screen.getByTestId('yg-flyby').textContent).toMatch(/1972.*1973/);
+    expect(screen.getByTestId('yg-flyby').querySelector('a')?.href).toBe(
+      'https://science.nasa.gov/mission/pioneer-10/',
+    );
+  },
+);

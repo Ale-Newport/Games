@@ -2,6 +2,10 @@ import type { Dictionary, Locale } from '../../core/i18n';
 
 export const STRINGS: Record<Locale, Dictionary> = {
   en: {
+    'compare.milestone': 'Which spaceflight event happened first?',
+    'q.flyby': 'In what year did the probe fly past Jupiter?',
+    'reveal.flyby':
+      'NASA launched the probe in 1972. Its closest approach to Jupiter was in December 1973.',
     'timed.title': 'Timed practice',
     'timed.hint':
       'Five events with the settings above. After 20 seconds the game uses your typed year if valid, otherwise the timeline marker. No saves or records.',
@@ -123,6 +127,10 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'results.again': 'Play endless',
   },
   es: {
+    'compare.milestone': '¿Qué hito espacial ocurrió antes?',
+    'q.flyby': '¿En qué año pasó la sonda junto a Júpiter?',
+    'reveal.flyby':
+      'La NASA lanzó la sonda en 1972. Su máximo acercamiento a Júpiter fue en diciembre de 1973.',
     'timed.title': 'Práctica contrarreloj',
     'timed.hint':
       'Cinco sucesos con los ajustes de arriba. Al pasar 20 segundos se toma el año escrito si es válido o, en su defecto, el del marcador. No se guarda ni cuenta para el récord.',

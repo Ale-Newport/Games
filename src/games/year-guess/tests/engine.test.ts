@@ -1,3 +1,4 @@
+import { yearPairs } from '../comparisons';
 import { describe, expect, it } from 'vitest';
 import { describeAdapterContract } from '../../../ai/protocols/contract-suite';
 import { contextById } from '../context';
@@ -305,4 +306,19 @@ describeAdapterContract(env, {
 it('rejects conflicting eras', () => {
   expect(parseYear('AD 44 BC')).toBeNull();
   expect(parseYear('AD -44')).toBeNull();
+});
+
+it('keeps the original Phoenix versus Pioneer comparison and labels both events', () => {
+  const pair = yearPairs(DATA, { seed: 15, set: 0 }).find((p) => p.right.id === 'Q59103')!;
+  expect(pair.left).toMatchObject({
+    id: 'Q129091',
+    value: 2007,
+    name: { en: 'Launch of Phoenix', es: 'Lanzamiento de Phoenix' },
+  });
+  expect(pair.right).toMatchObject({
+    value: 1973,
+    group: 'milestone',
+    name: { en: 'Pioneer 10 at Jupiter', es: 'Pioneer 10 en Júpiter' },
+  });
+  expect(pair.correct).toBe(1);
 });

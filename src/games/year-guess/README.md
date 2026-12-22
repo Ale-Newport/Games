@@ -140,3 +140,7 @@ Schema 1 still reads the latest session. The optional `paused` list keeps the ot
 A v1 invitation such as `?compare=1-37-0` contains a seed and zero-based set number. Each seed deals eight ten-pair sets. The 160 subjects have distinct IDs and labels per language. Reveals show the two values and sources. Players can review misses and share the same questions. Practice lives in memory and leaves the profile and normal runs alone. Freeze the snapshot, ordering, filters and shared dealer for existing codes when introducing another version.
 
 Endless uses difficulty, topic and era. Save the raw year separately from the marker so an incomplete input can be corrected after a reload. Each comparison matches two events of one type. Battles, wars and treaties are 8–250 years apart. The other seven types are 3–100 years apart. The gap skips year zero. Four-digit years in titles are excluded. Review titles for indirect clues before widening eligibility.
+
+### Pioneer 10 encounter
+
+The archived Q59103 value of 1973 describes the Jupiter encounter. [NASA](https://science.nasa.gov/mission/pioneer-10/) dates the launch to 1972 and the closest approach to December 1973. The single event, recap and v1 comparison now identify the encounter. Science deal 294 and `?compare=1-15-0` reproduce the two cases with an empty history.

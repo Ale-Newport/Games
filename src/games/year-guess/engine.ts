@@ -41,6 +41,10 @@ export interface Event {
   fame: number;
 }
 
+// The frozen data contains the Jupiter encounter year, not the launch year.
+export const PIONEER_FLYBY = 'Q59103';
+export const flybyName = { en: 'Pioneer 10 at Jupiter', es: 'Pioneer 10 en Júpiter' };
+
 export function eventAt(d: EventData, i: number): Event {
   const e = d.events[i];
   if (!e) throw new Error(`Unknown event ${i}`);
@@ -49,7 +53,7 @@ export function eventAt(d: EventData, i: number): Event {
     index: i,
     kind: d.kinds[k]!,
     year,
-    name: { en, es },
+    name: qid === PIONEER_FLYBY ? flybyName : { en, es },
     description: contextById[qid] ?? { en: den, es: des },
     qid,
     fame,

@@ -38,6 +38,7 @@ import {
   ERA_FILTERS,
   eraOf,
   eventAt,
+  PIONEER_FLYBY,
   finish,
   fromAstro,
   guess,
@@ -527,7 +528,7 @@ export function YearGuessGame({ services }: GameProps) {
           {description && <p className={styles.desc}>{description}</p>}
         </div>
         <p className={styles.question} data-testid="yg-question">
-          {t(`q.${e.kind}`)}
+          {t(e.qid === PIONEER_FLYBY ? 'q.flyby' : `q.${e.kind}`)}
         </p>
         <div onKeyDown={onBoxKey}>
           <Timeline
@@ -565,14 +566,28 @@ export function YearGuessGame({ services }: GameProps) {
                 </p>
               </div>
             </div>
-            <a
-              className={styles.source}
-              href={`https://www.wikidata.org/wiki/${e.qid}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t('reveal.source', { id: e.qid })}
-            </a>
+            {e.qid === PIONEER_FLYBY ? (
+              <p data-testid="yg-flyby">
+                {t('reveal.flyby')}{' '}
+                <a
+                  className={styles.source}
+                  target="_blank"
+                  rel="noreferrer"
+                  href="https://science.nasa.gov/mission/pioneer-10/"
+                >
+                  NASA Science
+                </a>
+              </p>
+            ) : (
+              <a
+                className={styles.source}
+                href={`https://www.wikidata.org/wiki/${e.qid}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t('reveal.source', { id: e.qid })}
+              </a>
+            )}
             <div className={styles.actions}>
               <button
                 type="button"

@@ -2,6 +2,10 @@
 // Wikidata IDs so the generated rows, saved offsets and daily draws stay stable.
 // Additional source notes are in README.md.
 export const contextById: Readonly<Record<string, { en: string; es: string }>> = {
+  Q59103: {
+    en: 'The first spacecraft to pass close to Jupiter',
+    es: 'La primera sonda en pasar cerca de Júpiter',
+  },
   Q173077: { en: 'Charles Martel led the Franks', es: 'Carlos Martel dirigió a los francos' },
   Q201692: {
     en: 'The Black Prince led the English army',
