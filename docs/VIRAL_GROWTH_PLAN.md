@@ -108,3 +108,5 @@ Open `#/game/quiz-arcade?challenge=garden-1&language=es&order=239` or `#/game/qu
 ## Private replays for Fact Match and Aerial Eye
 
 Use the in-game copy control to share a fresh four-topic run (`?match=1-37`) or a five-photo set (`?spot=1-37-0`, final digit 0–2). The examples use seed 37. Copy includes a score and the replay link. It omits answers, target positions, guesses and local history. These modes leave the normal daily and saved progress alone. No external distribution was performed.
+
+The two challenge menus also support copying before play. The sender reserves the same deal even when clipboard access fails and the manual field appears. Selecting another deal releases the reservation. Existing invitations retain their validated seed and photo set, including seed zero. A Higher or Lower density challenge uses `?arena=1&deal=37&opt_category=density`. Its recap uses the existing setup and score sharing flow.

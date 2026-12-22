@@ -180,12 +180,21 @@ Relative game paths start in `src/games`. The [ledger](GAME_CONTENT_EXPANSION.md
 
 ## Eighth pass after 014d194
 
-| Commit  | Scope                                                                                                                                              |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ca0c9b4 | Fact Match engine, game, instructions, translations and tests. Four one-check boards with a shareable seed                                         |
-| b6c867f | Aerial Eye credits, shared Commons credit rules, importer and auditor. Correct Verona and preserve requested attribution                           |
-| 44c1b8c | Aerial Eye SpotGame, targets, photo loading, styles and tests. Fifteen bilingual targets and keyboard placement                                    |
-| c9edf26 | Shared daily useBoardSaves, boardRecovery tests, both word games and board-tabs Playwright tests. Reject stale moves and retry failed transactions |
+| Commit                    | Scope                                                                                                                                              |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ca0c9b4                   | Fact Match engine, game, instructions, translations and tests. Four one-check boards with a shareable seed                                         |
+| b6c867f                   | Aerial Eye credits, shared Commons credit rules, importer and auditor. Correct Verona and preserve requested attribution                           |
+| 44c1b8c                   | Aerial Eye SpotGame, targets, photo loading, styles and tests. Fifteen bilingual targets and keyboard placement                                    |
+| c9edf26                   | Shared daily useBoardSaves, boardRecovery tests, both word games and board-tabs Playwright tests. Reject stale moves and retry failed transactions |
+| 1864718                   | First eighth-pass documentation and image provenance                                                                                               |
+| 196a671, c95df52          | Endless Craft data, rules, engine, game, instructions, styles and tests. Book 3, goal routes, progressive hints and mobile workspace               |
+| 5e794ba, 0b064e5          | Shared doodle words, Sketch & Guess tests, Draw Telephone bots, game and tests. Expanded guesses and situations                                    |
+| 6a8d476, efa4c7d, 25a0070 | Mind Reader engine, knowledge, rules, menu, translations, styles and tests. History recovery, 100 everyday objects and optional private browsing   |
+| b5379b9                   | Price Check tests/ui.test.tsx. Freeze the December 22 daily and verify both price prompt types                                                     |
+| a6bf018                   | Higher or Lower data, engine, menu, instructions, rules and tests. Total-area density and classic Mix fixtures                                     |
+| c90fe9f                   | Shared ChallengeLaunch, both challenge menus and tests. Reserve invitations before playing and provide manual copy                                 |
+| ae0d5a1                   | Higher or Lower game, styles and tests. Replace the board at game over and focus the result                                                        |
+| e7d6ffd                   | Size Sense landmarks, engine and UI tests. Two additional measured heights with institutional sources                                              |
 
 ## Test and release state
 
@@ -211,6 +220,8 @@ Through 32e04c1 the 47-game suite passed 1,266 tests in 130 files. A separate 42
 
 The last full unit run passed 5,529 tests in 640 files and overlapped the final ratio edit. The latest targeted run and production build include that edit. All 38 final Chromium checks passed. TypeScript, lint, nine roadmap tests and verification of 420 guide pages for 265 launch targets passed. No unresolved test failure was observed in these selections. Vite still warns about large chunks. The next verification needs physical devices, human review and coverage beyond the selected Chromium specs.
 
+The eighth pass reached 1,294 targeted tests across 133 files and nine roadmap tests. The full unit rerun passed 5,557 tests in 643 files. The 80-case and 52-case Chromium runs overlap and cover different checkpoints. Production build, type checking, lint and formatting passed. The full unit run overlapped the last Higher or Lower focus change. The two US measurement notes came next, with all 38 Size Sense unit tests passing.
+
 ## Remaining games and next steps
 
 The first implementation pass now covers all 46 originals and the new game. No original title has finished the entire quality brief. The matrix and audit identify individual research, content, design and verification gaps. Continue in this order.
@@ -224,12 +235,15 @@ The first implementation pass now covers all 46 originals and the new game. No o
 
 ### First checks for the next pass
 
+- On #213–214, ask bilingual groups to try the expanded synonyms and score whether props distract from the main drawing. On #223 check routes from unfinished collections and try extended sessions with 500 discoveries. The data are authored and finite. On #225 verify the next set of country inputs and historical river and summit figures with sources. Preserve classic Mix. On #226 review ambiguous object traits and compare a new profile with learned answers.
+- On #241 and #242 test sender and recipient using different actual devices. Check manual copy and native sharing. Retain the answer-free invitation format and no-write behaviour for game saves.
+
 - The [estimation and chart comparisons](GAME_QUALITY_AUDIT.md#remaining-estimation-and-chart-comparisons) now cover the remaining eleven provisional references. A directory entry cannot establish who created a game or the full rules. Verify the direct sources for #237, #238, #240, #242 and #243. Compare #241 one-check difficulty with the classic format. Have players evaluate the #242 targets, pin tolerance and keyboard travel time. Review the remaining source pages individually before broadening this mode.
 
 - On #239, verify the timed mode with real keyboard and phone users. Try 44 BC, an unfinished year at expiry and switching tabs during a countdown. Compare bilingual reading time and preserve the untimed controls. Keep the practice timer independent of dated records. On #232 test the new ratio and near-match wording with both units. For research scope see [timing and ratio feedback](GAME_QUALITY_AUDIT.md#timing-and-ratio-feedback).
 
 - Stress interruptions across all 16 Guessing & Daily titles. Start with an in-progress pointer stroke when the OS suspends the tab and a second profile in archive practice. Committed edits in the four charts and Fact Match survive mode switches. Check same-run concurrency separately from the multi-slot behavior.
-- Seven Size Sense landmarks have [measurement notes](GAME_CONTENT_EXPANSION.md#seven-size-sense-landmarks). Continue with the Bunker Hill Monument (Q1009561) and the San Jacinto Monument (Q1111991). Check the remaining tower, landmark and sculpture pools for measurements of the wrong part, duplicate entities and unclear heights. Verify each flagged Wikidata statement and qualifiers. Use `?compare=1-37-0` for the first Year Guess and Size Sense sets. Have bilingual players review ambiguity and difficulty. Check real touch and VoiceOver, including fractional reference endpoints.
+- Nine Size Sense landmarks now have measurement notes including the [two US monuments](GAME_CONTENT_EXPANSION.md#two-us-monuments). Check the remaining tower, landmark and sculpture pools for measurements of the wrong part, duplicate entities and unclear heights. Verify each flagged Wikidata statement and qualifiers. Use `?compare=1-37-0` for the first Year Guess and Size Sense sets. Have bilingual players review ambiguity and difficulty. Check real touch and VoiceOver, including fractional reference endpoints.
 - Price Check keeps the original scores for all 11 annotated rows. Seek primary sources that identify the exact US package for the SNES, Sega Astro City Mini V, NES and Evercade VS. The two latest notes cite contemporary reports and do not infer package identity. Keep both the historical IDs and the three launch deck orders stable.
 - On #204–205 test interrupted writes under storage pressure, real phone zoom, screen reader controls and ambiguous typed answers across languages. Preserve the existing daily schedules and both versioned arithmetic decks.
 - On #203 compare v3, v4 and `?table=v5-31-es-12-120-1-1-3-hard-0-1`. The updated first-round sample has 7,400 single choices in 63,600 prompts. Test three to five rounds with players. Assess rare-topic frequency, Ñ and X examples and bot difficulty. On #201–202 audit the remaining 46 sheets, starting with aliases and near matches. Historical links, seeded runs and 2026 dailies keep earlier scores with notes. Check OS suspension and assistive announcements.
@@ -258,6 +272,8 @@ npm test -- --maxWorkers=4 --testTimeout=180000
 node_modules/.bin/vitest run --maxWorkers=1 src/games/iron-fields/tests/engine.test.ts
 CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{painted-night-ride,blocky-arena-fps}.spec.ts --project=desktop --grep 'watch the AI' --workers=1 --retries=0
 CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{fact-match,aerial-eye,word-groups,theme-strands,endless-craft}.spec.ts tests/e2e/{board-tabs,board-picker}.spec.ts --workers=2 --timeout=90000 --retries=0 --reporter=list
+CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{higher-lower,fact-match,aerial-eye,price-check}.spec.ts tests/e2e/{challenge-launch,arena-invite}.spec.ts --timeout=90000 --retries=0 --workers=2 --reporter=list
+CI=1 E2E_PORT=4218 node_modules/.bin/playwright test --workers=4 --timeout=120000 --retries=0 --reporter=list
 npm run test:e2e
 ```
 
