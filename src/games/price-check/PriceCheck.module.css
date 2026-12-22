@@ -332,7 +332,16 @@
   min-width: 0;
 }
 
+.roundList strong,
 .roundList small {
+  overflow-wrap: anywhere;
+}
+.roundList strong {
+  font-size: var(--text-md);
+}
+
+.roundList small {
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 

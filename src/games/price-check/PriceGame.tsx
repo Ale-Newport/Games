@@ -313,23 +313,6 @@ export function PriceGame({ services }: GameProps) {
           <p className={shared.hintText}>
             {t('results.avg', { n: session.count ? Math.round(session.total / session.count) : 0 })}
           </p>
-          <ol className={styles.roundList}>
-            {session.rounds.map((r, i) => {
-              const it = itemAt(data, r.item);
-              return (
-                <li key={i} data-grade={grade(r.score ?? 0)}>
-                  <span>
-                    <strong>{it.name[lang]}</strong>
-                    <small>
-                      {it.year} · {money(it.price, it.currency, locale)}
-                      {r.guess !== null && ` · ${money(r.guess, it.currency, locale)}`}
-                    </small>
-                  </span>
-                  <b>{r.score}</b>
-                </li>
-              );
-            })}
-          </ol>
           {launch && (
             <ShareResult
               gameId="price-check"
@@ -381,6 +364,23 @@ export function PriceGame({ services }: GameProps) {
               {t('play.menu')}
             </button>
           </div>
+          <ol className={styles.roundList}>
+            {session.rounds.map((r, i) => {
+              const it = itemAt(data, r.item);
+              return (
+                <li key={i} data-grade={grade(r.score ?? 0)}>
+                  <span>
+                    <strong>{it.name[lang]}</strong>
+                    <small>
+                      {it.year} · {money(it.price, it.currency, locale)}
+                      {r.guess !== null && ` · ${money(r.guess, it.currency, locale)}`}
+                    </small>
+                  </span>
+                  <b>{r.score}</b>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       </div>
     );

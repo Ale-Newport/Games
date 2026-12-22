@@ -326,6 +326,19 @@ test('cameras revisit six bodies in lens kits without disclosing prices in invit
       await el('next').click();
     }
     await expect(el('final')).toHaveText('600 / 600');
+    const rows = el('results').locator('ol li');
+    await expect(rows).toHaveCount(6);
+    await expect(el('again')).toBeInViewport();
+    expect(
+      await el('results').evaluate((panel) => {
+        const button = panel.querySelector('[data-testid="pc-again"]')!;
+        return (
+          button.getBoundingClientRect().bottom <=
+          panel.querySelector('ol')!.getBoundingClientRect().top
+        );
+      }),
+    ).toBe(true);
+    await expectNoHorizontalOverflow(page);
     if (!set) await el('again').click();
   }
   await page.getByRole('button', { name: es ? 'Copiar reto' : 'Copy challenge' }).click();
