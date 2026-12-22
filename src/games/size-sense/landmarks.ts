@@ -12,6 +12,30 @@ interface Measurement {
 }
 
 export const landmarks: Partial<Record<string, Measurement>> = {
+  Q1009561: {
+    scope: {
+      en: 'Use the full height of the granite obelisk to its tip, rounded to whole metres.',
+      es: 'Usa la altura del obelisco de granito hasta la punta, redondeada al metro más cercano.',
+    },
+    after: {
+      en: 'The park gives 221 ft 5 in, about 67.49 m. That rounds to 67 m for the game. The park displays 67.5 m at one decimal place.',
+      es: 'El parque indica 221 pies y 5 pulgadas, unos 67,49 m. Al redondear a metros enteros se obtienen los 67 m del juego. El parque muestra 67,5 m con un decimal.',
+    },
+    source: 'National Park Service',
+    url: 'https://www.nps.gov/articles/000/bhm-by-the-numbers.htm',
+  },
+  Q1111991: {
+    scope: {
+      en: 'Measure from ground level to the top of the star, including the base.',
+      es: 'Mide desde el suelo hasta lo alto de la estrella, incluida la base.',
+    },
+    after: {
+      en: 'The museum gives 567.31 ft for the full monument, about 172.92 m. The game rounds this to 172.9 m.',
+      es: 'El museo indica 567,31 pies para el monumento completo, unos 172,92 m. El juego redondea esta altura a 172,9 m.',
+    },
+    source: 'San Jacinto Museum',
+    url: 'https://www.sanjacinto-museum.org/Discover/Monument/',
+  },
   Q142917: {
     name: { en: 'Mother Ukraine in Kyiv', es: 'Madre Ucrania en Kiev' },
     scope: {

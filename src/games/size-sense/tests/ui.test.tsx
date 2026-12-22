@@ -172,3 +172,28 @@ it.each([
     ).toBe(true);
   },
 );
+
+it.each([
+  ['563', 'en', 'obelisk', '67.49 m', 'nps.gov'],
+  ['563', 'es', 'obelisco', '67,49 m', 'nps.gov'],
+  ['797', 'en', 'star', '172.92 m', 'sanjacinto-museum.org'],
+  ['797', 'es', 'estrella', '172,92 m', 'sanjacinto-museum.org'],
+] as const)(
+  'clarifies the endpoints of structure deal %s in %s only giving numbers after lock',
+  async (deal, locale, hint, answer, source) => {
+    const { services } = createTestServices({ locale, launchParams: { deal } });
+    render(<Game services={services} />);
+    fireEvent.click(await screen.findByTestId('ss-diff-hard'));
+    fireEvent.click(screen.getByTestId('ss-topic-structures'));
+    fireEvent.click(screen.getByTestId('ss-endless'));
+    const scope = screen.getAllByTestId('ss-scope').find((x) => x.textContent?.includes(hint));
+    expect(scope).toBeTruthy();
+    expect(scope?.textContent).not.toMatch(/\d/);
+    expect(screen.queryByTestId('ss-source-note')).toBeNull();
+    fireEvent.click(screen.getByTestId('ss-lock'));
+    const note = screen
+      .getAllByTestId('ss-source-note')
+      .find((el) => el.textContent?.includes(answer));
+    expect(note?.querySelector('a')?.href).toContain(source);
+  },
+);
