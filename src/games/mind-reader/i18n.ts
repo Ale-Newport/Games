@@ -2,6 +2,13 @@ import type { Dictionary, Locale } from '../../core/i18n';
 
 export const STRINGS: Record<Locale, Dictionary> = {
   en: {
+    browse: 'Browse ideas',
+    world: 'World',
+    secret: 'Pick something in your head. Only the world is passed to the reader.',
+    lookup: 'Search in English or Spanish',
+    matches: 'Ideas found: {n}',
+    none: 'No matches. Try a shorter word or the other language.',
+    begin: 'Play · {world}',
     title: 'Mind Reader',
     intro:
       'Think of something from one of these worlds and keep it secret. I will read your mind with my questions.',
@@ -33,6 +40,13 @@ export const STRINGS: Record<Locale, Dictionary> = {
     keys: 'Keys: Y yes · N no · D don’t know · P probably · O probably not · Backspace back',
   },
   es: {
+    browse: 'Explorar ideas',
+    world: 'Mundo',
+    secret: 'Elige una idea en secreto. El lector solo recibe el mundo que elijas.',
+    lookup: 'Buscar en inglés o español',
+    matches: 'Ideas encontradas: {n}',
+    none: 'Sin resultados. Prueba con una palabra más corta o con el otro idioma.',
+    begin: 'Jugar · {world}',
     title: 'Lector de mentes',
     intro:
       'Piensa en algo de uno de estos mundos y guárdalo en secreto. Leeré tu mente con mis preguntas.',

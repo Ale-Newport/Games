@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { SoundSpec } from '../../core/audio/audio-engine';
 import { useLatest } from '../../core/game-engine/hooks';
 import type { GameProps } from '../../core/game-engine/types';
-import { createTranslator } from '../../core/i18n';
+import { createTranslator, type Locale } from '../../core/i18n';
 import { isTypingTarget } from '../../core/input/keyboard';
 import {
   answer,
@@ -54,6 +54,79 @@ const KEYS: Record<string, Answer> = {
   o: 'probably_not',
 };
 const ICON: Record<Domain['id'], string> = { animals: '🐾', objects: '🧰', characters: '📖' };
+
+const fold = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .trim();
+
+function matches(d: Domain, query: string, locale: Locale) {
+  const key = fold(query);
+  return d.entities
+    .filter((e) => !key || fold(e.en).includes(key) || fold(e.es).includes(key))
+    .sort((a, b) => a[locale].localeCompare(b[locale], locale));
+}
+
+// This component owns the query and is unmounted when play starts.
+// Only the world reaches the reasoner.
+function Ideas({ locale, start }: { locale: Locale; start: (id: Domain['id']) => void }) {
+  const t = createTranslator(STRINGS, locale);
+  const [query, setQuery] = useState('');
+  const [world, setWorld] = useState<Domain['id']>('animals');
+  const results = matches(DOMAINS[world], query, locale);
+  return (
+    <details className={styles.ideas}>
+      <summary data-testid="mr-browse">{t('browse')}</summary>
+      <p>{t('secret')}</p>
+      <div className={styles.row}>
+        <select
+          aria-label={t('world')}
+          data-testid="mr-world"
+          value={world}
+          onChange={(e) => {
+            setWorld(e.target.value as Domain['id']);
+            setQuery('');
+          }}
+        >
+          {DOMAIN_IDS.map((id) => (
+            <option key={id} value={id}>
+              {t('domain.' + id)}
+            </option>
+          ))}
+        </select>
+        <input
+          type="search"
+          autoComplete="off"
+          data-testid="mr-lookup"
+          value={query}
+          aria-label={t('lookup')}
+          placeholder={t('lookup')}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+      <p role="status">{results.length ? t('matches', { n: results.length }) : t('none')}</p>
+      {results.length > 0 && (
+        <ul data-testid="mr-ideas" tabIndex={0} aria-label={t('browse')}>
+          {results.map((e) => (
+            <li key={e.id}>
+              <span aria-hidden="true">{e.emoji}</span> {e[locale]}
+            </li>
+          ))}
+        </ul>
+      )}
+      <button
+        className="btn btn-primary"
+        type="button"
+        data-testid="mr-begin"
+        onClick={() => start(world)}
+      >
+        {t('begin', { world: t('domain.' + world) })}
+      </button>
+    </details>
+  );
+}
 
 export function MindReaderGame({ services }: GameProps) {
   const { locale } = services;
@@ -171,6 +244,7 @@ export function MindReaderGame({ services }: GameProps) {
               </button>
             ))}
           </div>
+          <Ideas locale={locale} start={start} />
           <p className="muted">{t('record', { r: memory.reader, y: memory.you })}</p>
         </div>
       </div>
@@ -192,7 +266,7 @@ export function MindReaderGame({ services }: GameProps) {
           : 'think';
   const question = session.question ? d.questions.find((q) => q.id === session.question)! : null;
   const guessed = session.guess ? d.entities.find((e) => e.id === session.guess)! : null;
-  const q = query.trim().toLowerCase();
+  const options = session.phase === 'lost' ? matches(d, query, locale) : [];
 
   return (
     <div className={styles.wrap} data-testid="mr-play">
@@ -328,37 +402,34 @@ export function MindReaderGame({ services }: GameProps) {
                   data-testid="mr-search"
                 />
                 <div className={styles.pick}>
-                  {d.entities
-                    .filter(
-                      (e) => !q || e.en.toLowerCase().includes(q) || e.es.toLowerCase().includes(q),
-                    )
-                    .map((e) => (
-                      <button
-                        key={e.id}
-                        type="button"
-                        className="btn btn-small"
-                        onClick={() => {
-                          setTaughtAs(e.id);
-                          const taught = memory.taught + 1;
-                          if (taught >= 5) servicesRef.current.unlockAchievement('teacher');
-                          remember({
-                            ...memory,
-                            taught,
-                            learned: {
-                              ...memory.learned,
-                              [session.domain]: learn(
-                                memory.learned[session.domain] ?? {},
-                                session,
-                                e.id,
-                              ),
-                            },
-                          });
-                        }}
-                        data-testid={`mr-teach-${e.id}`}
-                      >
-                        {e.emoji} {locale === 'es' ? e.es : e.en}
-                      </button>
-                    ))}
+                  {!options.length && <p role="status">{t('none')}</p>}
+                  {options.map((e) => (
+                    <button
+                      key={e.id}
+                      type="button"
+                      className="btn btn-small"
+                      onClick={() => {
+                        setTaughtAs(e.id);
+                        const taught = memory.taught + 1;
+                        if (taught >= 5) servicesRef.current.unlockAchievement('teacher');
+                        remember({
+                          ...memory,
+                          taught,
+                          learned: {
+                            ...memory.learned,
+                            [session.domain]: learn(
+                              memory.learned[session.domain] ?? {},
+                              session,
+                              e.id,
+                            ),
+                          },
+                        });
+                      }}
+                      data-testid={`mr-teach-${e.id}`}
+                    >
+                      {e.emoji} {locale === 'es' ? e.es : e.en}
+                    </button>
+                  ))}
                 </div>
               </>
             )}

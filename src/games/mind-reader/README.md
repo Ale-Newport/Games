@@ -32,6 +32,8 @@ public-domain classic literature.
   A test checks that no two entities have identical answers and that honest play is always read
   (average under 16 questions).
 
+Browse ideas lets players check supported subjects in either language without sending the search or a choice to the reasoner. Opening a world clears the private search. The teaching list also matches names without accents.
+
 ### Saves and scoring
 
 Version 2 adds 34 everyday objects. Answer tags describe the typical item named, so a player thinking of an unusual version can use Probably or Don’t know. The expanded object pool changes AI seed selection. The human game keeps the original entity and question IDs.
