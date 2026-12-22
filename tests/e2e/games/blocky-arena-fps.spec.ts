@@ -40,3 +40,39 @@ test('Blocky Arena: watch the AI play', async ({ page }) => {
   const first = await time.textContent();
   await expect.poll(() => time.textContent(), { timeout: 10_000 }).not.toBe(first);
 });
+
+test('Tab reaches match controls and the scoreboard works without pointer lock', async ({
+  page,
+  isMobile,
+  browserName,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(HTMLCanvasElement.prototype, 'requestPointerLock', { value: undefined }),
+  );
+  await freshStart(page, '/game/blocky-arena-fps?deal=3', 'es');
+  const el = (id: string) => page.getByTestId('fps-' + id);
+  await el('start').click();
+  if (!isMobile) await el('engage').click();
+  await page.keyboard.down('v');
+  await expect(el('scores')).toBeVisible();
+  await page.keyboard.up('v');
+  await expect(el('scores')).toHaveCount(0);
+  await el('pause').focus();
+  // WebKit uses Option+Tab for full keyboard access to buttons.
+  const tabKey = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+  await page.keyboard.press(tabKey);
+  const toggle = el('score-toggle');
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAccessibleName('Marcador');
+  await page.keyboard.press('Space');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(el('scores')).toBeVisible();
+  await toggle.click();
+  await expect(el('scores')).toHaveCount(0);
+  await toggle.focus();
+  await page.keyboard.press('Shift+' + tabKey);
+  await expect(el('pause')).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(el('resume-run')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+});

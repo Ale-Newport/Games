@@ -337,6 +337,7 @@ function Arena({
   const [paused, setPaused] = useState(false);
   const [ended, setEnded] = useState<string | null>(null);
   const [scores, setScores] = useState(false);
+  const [pinnedScores, setPinnedScores] = useState(false);
   const [hud, setHud] = useState<HudSnap>(() => snap(initial));
   const [glFailed, setGlFailed] = useState(false);
   const runningRef = useLatest(engaged && !paused && !ended);
@@ -481,6 +482,7 @@ function Arena({
   useEffect(() => {
     if (watch) {
       const down = (e: KeyboardEvent) => {
+        if (gameHidden() || isTypingTarget(e.target) || e.altKey || e.ctrlKey || e.metaKey) return;
         if (e.key === 'p' || e.key === 'P' || e.key === 'Escape')
           if (!e.repeat) setPaused((p) => !p);
       };
@@ -495,7 +497,15 @@ function Arena({
         document.querySelector('dialog[open]')
       )
         return;
-      if (e.code === 'Tab') {
+      if (e.ctrlKey || e.defaultPrevented) return;
+      if (e.code === 'Space' && e.target instanceof Element && e.target.closest('button,a,summary'))
+        return;
+      // Preserve the locked-mouse shortcut without trapping Tab in the document.
+      if (
+        runningRef.current &&
+        (e.code === 'KeyV' ||
+          (e.code === 'Tab' && document.pointerLockElement === canvasRef.current))
+      ) {
         setScores(true);
         e.preventDefault();
         return;
@@ -509,14 +519,12 @@ function Arena({
       if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
     };
     const up = (e: KeyboardEvent) => {
-      if (e.code === 'Tab') {
-        setScores(false);
-        e.preventDefault();
-      }
+      if (e.code === 'Tab' || e.code === 'KeyV') setScores(false);
       keys.current.delete(e.code);
     };
     const blur = () => {
       keys.current.clear();
+      setScores(false);
       if (runningRef.current) setPaused(true);
     };
     window.addEventListener('keydown', down);
@@ -559,11 +567,15 @@ function Arena({
       if (document.pointerLockElement !== canvas && !matchRef.current.over) {
         mouse.current.fire = false;
         mouse.current.aim = false;
+        setScores(false);
         setPaused(true);
       }
     };
     const hidden = () => {
-      if (gameHidden()) setPaused(true);
+      if (gameHidden()) {
+        setScores(false);
+        setPaused(true);
+      }
     };
     document.addEventListener('mousemove', move);
     document.addEventListener('pointerlockchange', lockChange);
@@ -685,7 +697,7 @@ function Arena({
     onMenu(matchRef.current);
   };
 
-  const showScores = scores || !!ended;
+  const showScores = !!ended || (!paused && (scores || pinnedScores));
   const low = hud.hp <= 35;
 
   return (
@@ -889,8 +901,19 @@ function Arena({
           onClick={() => setPaused((p) => !p)}
           data-testid="fps-pause"
         >
-          {t('pause')}
+          {t(paused ? 'resume' : 'pause')}
         </button>
+        {engaged && !ended && !paused && (
+          <button
+            type="button"
+            className="btn"
+            aria-pressed={pinnedScores}
+            data-testid="fps-score-toggle"
+            onClick={() => setPinnedScores((value) => !value)}
+          >
+            {t('scores')}
+          </button>
+        )}
         <button type="button" className="btn" onClick={onRestart} data-testid="fps-restart">
           {t('restart')}
         </button>

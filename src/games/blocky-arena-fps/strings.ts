@@ -46,7 +46,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'dead.respawn': 'Respawning in {n}…',
     'lock.click': 'Click to play',
     'lock.hint':
-      'Mouse to look · WASD move · Space jump · Shift crouch/slide · R reload · Q swap · Right click aim · Tab scores · P pause',
+      'Mouse to look · WASD move · Space jump · Shift crouch/slide · R reload · Q swap · Right click aim · V scores · P pause',
     'touch.fire': 'Fire',
     'touch.aim': 'Aim',
     'touch.jump': 'Jump',
@@ -114,7 +114,7 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'dead.respawn': 'Reapareces en {n}…',
     'lock.click': 'Haz clic para jugar',
     'lock.hint':
-      'Ratón para mirar · WASD mover · Espacio saltar · Mayús agacharse/deslizarse · R recargar · Q cambiar arma · Clic derecho apuntar · Tab marcador · P pausa',
+      'Ratón para mirar · WASD mover · Espacio saltar · Mayús agacharse/deslizarse · R recargar · Q cambiar arma · Clic derecho apuntar · V marcador · P pausa',
     'touch.fire': 'Disparar',
     'touch.aim': 'Apuntar',
     'touch.jump': 'Saltar',

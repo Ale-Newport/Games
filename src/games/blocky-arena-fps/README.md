@@ -81,7 +81,7 @@ match to resume (`schema 1`, validated).
 
 Click to capture the mouse (pointer lock; losing it pauses). Mouse look, WASD/arrows, Space jump
 (hold to chain), Shift/C crouch and slide, left click fire, right click aim, R reload, Q/1/2
-swap, Tab scoreboard, P/Esc pause. Without pointer lock, dragging on the arena also looks. Touch:
+swap, hold V for the scoreboard (Tab also works with pointer lock), P/Esc pause. Tab navigates controls without pointer lock. Press the scoreboard button to toggle it on touch or keyboard. Without pointer lock, dragging on the arena also looks. Touch:
 a movement stick, drag on the right half to look, and Fire, Aim (toggle), Jump, Crouch, Reload
 and Swap buttons.
 

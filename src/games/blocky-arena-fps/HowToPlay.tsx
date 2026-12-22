@@ -36,9 +36,10 @@ export function Rules({ locale }: { locale: Locale }) {
           Haz clic en la arena para capturar el ratón · ratón: mirar · <kbd>WASD</kbd>/flechas:
           mover · <kbd>Espacio</kbd>: saltar · <kbd>Mayús</kbd>/<kbd>C</kbd>: agacharse o deslizarse
           · clic izquierdo: disparar · clic derecho: apuntar · <kbd>R</kbd>: recargar · <kbd>Q</kbd>
-          /<kbd>1</kbd>/<kbd>2</kbd>: cambiar de arma · <kbd>Tab</kbd>: marcador · <kbd>P</kbd>/
+          /<kbd>1</kbd>/<kbd>2</kbd>: cambiar de arma · <kbd>V</kbd>: marcador · <kbd>P</kbd>/
           <kbd>Esc</kbd>: pausa. En móvil: palanca a la izquierda, arrastra a la derecha para mirar
-          y usa los botones.
+          y usa los botones. Pulsa Marcador para mantenerlo visible y vuelve a pulsarlo para
+          ocultarlo.
         </p>
       </>
     );
@@ -76,8 +77,9 @@ export function Rules({ locale }: { locale: Locale }) {
         Click the arena to capture the mouse · mouse: look · <kbd>WASD</kbd>/arrows: move ·{' '}
         <kbd>Space</kbd>: jump · <kbd>Shift</kbd>/<kbd>C</kbd>: crouch or slide · left click: fire ·
         right click: aim · <kbd>R</kbd>: reload · <kbd>Q</kbd>/<kbd>1</kbd>/<kbd>2</kbd>: swap
-        weapon · <kbd>Tab</kbd>: scoreboard · <kbd>P</kbd>/<kbd>Esc</kbd>: pause. On phones: stick
-        on the left, drag on the right to look, and the buttons.
+        weapon · <kbd>V</kbd>: scoreboard · <kbd>P</kbd>/<kbd>Esc</kbd>: pause. On phones: stick on
+        the left, drag on the right to look, and the buttons. Press Scoreboard to pin the standings
+        and press it again to hide them.
       </p>
     </>
   );
