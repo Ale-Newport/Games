@@ -101,7 +101,7 @@ exports[`finishes every estimation daily after reloads on day 365 1`] = `
   "rough-guess": "2997ca0d39b17161bb81",
   "size-sense": "459bad3f6ea3e3cf3662",
   "trend-draw": "818c182262a2d23d32ab",
-  "year-guess": "df9c51d33c57d30e2cb9",
+  "year-guess": "b9623d53e3bc0096fe85",
 }
 `;
 
@@ -122,7 +122,7 @@ exports[`finishes every estimation daily after reloads on day 729 1`] = `
   "rough-guess": "ae91fd4a65038e106b1f",
   "size-sense": "4d0a7d978871f559a664",
   "trend-draw": "442830f1ed4ef672b904",
-  "year-guess": "6ebf7f9881faa0fa04e5",
+  "year-guess": "9369e424f6f8eeba4340",
 }
 `;
 
@@ -143,6 +143,6 @@ exports[`finishes every estimation daily after reloads on day 789 1`] = `
   "rough-guess": "4b65bb86497898a4c80f",
   "size-sense": "a496360cd1d4df6f3059",
   "trend-draw": "10db9be2a0469f583360",
-  "year-guess": "1d7d9fe5c29da20b6bf3",
+  "year-guess": "169535b9f83862a957e8",
 }
 `;

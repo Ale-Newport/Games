@@ -169,3 +169,11 @@ Science deal 786 opens with Webb on a fresh profile. Each link appears after the
 The [twenty reviewed milestones](milestones.ts) each include a reference URL. The game now asks about the event described in each clue. For example, the [UN treaty record](https://treaties.un.org/pages/ViewDetails.aspx?chapter=27&clang=_en&mtdsg_no=XXVII-7-d&src=treaty) dates adoption of the Paris Agreement to 2015 and the opening for signatures to 2016. The [NASA Uranus overview](https://science.nasa.gov/uranus/facts/) identifies the seventh planet. The [Computer History Museum](https://www.computerhistory.org/revolution/birth-of-the-computer/4/78) dates the construction of ENIAC through 1945. That date is specific to this machine.
 
 Source links and follow-up details appear on the reveal. The score, timeline, row indices and comparison order are unchanged. A treaty comparison now names the milestone when a reviewed row appears. Check the [tests](tests/milestones.test.ts) before importing new data.
+
+## Calendar rotation from 1 January 2027
+
+All 1,825 draws from 2026 use pack 1. New daily games from day 365 use pack 2. A saved session lacking a calendar field keeps the original dealer. Practice, comparison deals and the topic and era filters retain their earlier selections.
+
+[Calendar code](calendar.ts) groups the eligible rows by period. It reserves ten ambiguous or disputed discovery dates for review and divides each period into three to eight disjoint groups. Every 54 days the game moves to the next group. Within the block it shuffles each group and fills the periods in order of increasing flexibility. Each day still has five different kinds and the daily seed controls presentation order. The [block capacity test](tests/calendar.test.ts) checks that the dealer can fill even the last day when the earlier periods have already used the largest kinds.
+
+The 2027 schedule uses 1,337 distinct rows across 1,825 rounds, up from 999 in the unpublished schedule. Within pack 2 each row has at least 108 intervening days before it can return. This applies to event IDs, including separately dated events that have the same title. The shared calendar depends on fixed source order. Introduce a new pack before changing the pool or the deal algorithm.

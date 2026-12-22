@@ -175,6 +175,8 @@ it('switches the landmark, size and scatter links at the first day of 2027', () 
     challengeDate: '2027-01-01',
     pack: '2',
   });
+  expect(packFor('year-guess', 364)).toBe('1');
+  expect(challengeParams('year-guess', 365)).toEqual({ challengeDate: '2027-01-01', pack: '2' });
   expect(packFor('size-sense', 364)).toBe('1');
   expect(packFor('size-sense', 365)).toBe('2');
   expect(packFor('size-sense', 729)).toBe('2');
@@ -450,4 +452,18 @@ it.each(sampleDays)('finishes every estimation daily after reloads on day %i', (
     ),
   };
   expect(results).toMatchSnapshot();
+});
+
+it('keeps all 1,825 positions from the original Year Guess 2026 calendar', () => {
+  const ids: number[] = [];
+  for (let day = 0; day < 365; day++) {
+    let s = year.newDaily(data239, day);
+    for (let n = 0; n < 5; n++) {
+      ids.push(year.current(s).event);
+      if (n < 4) s = year.next(year.guess(s, data239, 1950), data239);
+    }
+  }
+  expect(createHash('sha256').update(JSON.stringify(ids)).digest('hex').slice(0, 20)).toBe(
+    '6a7b23b51f2b97e37db0',
+  );
 });

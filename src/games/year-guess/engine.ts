@@ -1,3 +1,5 @@
+import { calendarEvent } from './calendar';
+import { packFor } from '../shared/daily/packs';
 import { milestones } from './milestones';
 import { contextById } from './context';
 import { unseenFirst } from '../shared/daily/rotation';
@@ -188,6 +190,7 @@ export interface Session {
   topic: Topic;
   /** Daily: the era of each round, in play order. */
   plan: Era[];
+  calendar?: 2;
   limit: number;
   rng: RngState;
   rounds: Round[];
@@ -209,6 +212,16 @@ export function dayNumber(date = new Date()): number {
 const dailySeed = (day: number) => (Math.imul(day + 83, 2654435761) ^ 0x7ea2_9e55) >>> 0;
 
 function addRound(s: Session, d: EventData, avoid: ReadonlySet<number>): Session {
+  if (s.mode === 'daily' && s.calendar === 2) {
+    const event = calendarEvent(
+      d,
+      pool(d, 'normal', 'all', 'all'),
+      eraOf,
+      s.day,
+      s.plan[s.rounds.length]!,
+    );
+    return { ...s, rounds: [...s.rounds, { event, guess: null, score: null }] };
+  }
   const rng = new Rng(s.rng);
   // The daily is the same for everyone: a player's history never changes it.
   const used = new Set([...(s.mode === 'daily' ? [] : avoid), ...s.rounds.map((r) => r.event)]);
@@ -268,6 +281,7 @@ export function newDaily(d: EventData, day: number): Session {
   const rng = new Rng(s.rng);
   // One event per era, in a shuffled order so the round number gives nothing away.
   const plan = rng.shuffle(DAILY_ERAS.map((e) => e[0]!));
+  if (packFor('year-guess', day) === '2') s.calendar = 2;
   return addRound({ ...s, plan, rng: rng.state }, d, new Set());
 }
 export const newEndless = (
@@ -329,8 +343,18 @@ export function isSession(v: unknown, d?: EventData): v is Session {
     DIFFICULTIES.includes(s.difficulty) &&
     ERA_FILTERS.includes(s.era) &&
     TOPICS.includes(s.topic) &&
+    (s.calendar === undefined ||
+      (s.calendar === 2 &&
+        s.mode === 'daily' &&
+        Number.isInteger(s.day) &&
+        packFor('year-guess', s.day) === '2')) &&
     Array.isArray(s.plan) &&
     s.plan.every((e) => ERAS.includes(e)) &&
+    (s.calendar !== 2 ||
+      (s.limit === DAILY_ROUNDS &&
+        s.plan.length === DAILY_ROUNDS &&
+        new Set(s.plan).size === DAILY_ROUNDS &&
+        !s.plan.includes('medieval'))) &&
     [s.day, s.limit, s.count, s.total].every(isNum) &&
     Array.isArray(s.rng) &&
     s.rng.length === 4 &&

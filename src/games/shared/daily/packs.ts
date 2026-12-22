@@ -25,9 +25,11 @@ export const calendarGames = new Set([
   'gap-graph',
   'equation-guess',
 ]);
+export const YEAR_PACK_TWO = 365; // 1 January 2027
 export function packFor(id: string, day: number) {
   if (!calendarGames.has(id) || day < 0) return undefined;
   if (id === 'size-sense' && day >= 730) return '3'; // 1 January 2028
+  if (id === 'year-guess' && day >= YEAR_PACK_TWO) return '2';
   if ((id === 'one-star-landmarks' || id === 'plot-the-point' || id === 'size-sense') && day >= 365)
     return '2'; // 1 January 2027
   return '1';
