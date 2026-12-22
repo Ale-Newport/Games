@@ -7,3 +7,7 @@ The selector is #/library/chess for example, with current filters in the query a
 Check tests/platform/families.test.ts for membership invariants and tests/e2e/platform.spec.ts for browser navigation.
 
 After Scale Shift there are 265 registrations and 210 library entries before filtering. The guide builder uses the same grouping. The new game stands on its own. Each of the 33 group definitions lists explicit IDs. These editorial boundaries are candidates for user review, particularly closely related rule systems with different player counts. No global migration of favourites, statistics or saved games was performed.
+
+## Returning to the catalogue
+
+[Navigation tests](../tests/e2e/library-return.spec.ts) exercise a variant, its parent and a game far down the library. Going Back restores the visible link and keyboard focus. A fresh library visit clears stale search text. The history entry stores only a card key. [Family checks](../tests/e2e/family-catalogue.spec.ts) enumerate each of the 33 selector destinations and all 265 game links on English desktop and Spanish mobile layouts. They also cover filtered favourites after reload. These checks cover membership and navigation. The editorial groupings still need player review.

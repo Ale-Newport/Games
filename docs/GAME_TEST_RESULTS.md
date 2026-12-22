@@ -210,6 +210,13 @@ On the final production build the 38-case Chromium run passed on desktop and emu
 - A final 52-case Chromium batch with automatic retries off exercised both private invitations, score focus, density, full price and fact dailies and photo challenges. The keyboard test now checks the result takes focus and Tab reaches the copy control. The blocked-clipboard tests open the copied URL in a second tab and compare the sender’s first prompt to the recipient’s. No external sharing took place.
 - After those runs the Size Sense tests passed 38 cases, including all four combinations of new source note and language. The original measurements remain in the replay data.
 
+### Follow-up checks
+
+- The two word games passed all four profile and midnight tests. The Guessing & Daily archive checks passed 16 tests with 64 openings across languages and layouts. Desktop used 22 December 2026 and mobile 2 January 2027. Both dates were selected on a simulated later date.
+- Caption Battle passed 20 unit checks including mixed-length rematches. The library return and Caption Battle browser selection passed 10 tests. The separate family suite passed four cases for destinations and filtered favourites. The new library checks initially exposed lost keyboard focus on Back.
+- All 58 Year Guess, comparison and daily pack tests passed after the clue additions. Two further checks initially showed the adjustment buttons ignoring typed years. The Year Guess selection passed 39 tests after the fix. All 26 browser cases passed across Year Guess and bilingual measurement reveals, including keyboard focus and the year before AD 1.
+- The survey selection passed 74 tests in six files. Checks run every one of 6,020 raw spellings against both question languages and verify early calendars and v1–4 invitations. On the first browser pass 28 of 32 cases passed. All four immediate reload cases returned to the wrong game. The corrected build passed 12 of 12 save cases, including all four failures and four new cross-tab cases. The unit test separately simulates a failed replacement and a successful retry. These counts overlap.
+
 ## Open verification work
 
 The entire Playwright collection for non-target games, every accessibility and localisation path, long-session memory and render budgets, physical devices, VoiceOver, Safari, Firefox, native OS share delivery, concurrent edits beyond the tested cases and deployed Pages behaviour remain unverified. Local counters were tested with synthetic actions. They provide no public traffic or conversion figures.
