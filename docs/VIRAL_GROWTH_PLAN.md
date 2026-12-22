@@ -117,7 +117,7 @@ Include v4 survey invitations in private compatibility checks. Use both language
 
 ## Bilingual practice previews
 
-Thirty-six [local captures](media/practice/) show clean practice boards. Flag Reveal shows one deliberate miss to illustrate a clue. None displays a solution, real player history or a private profile. Each guide has a localized tip, expandable screenshot and link to view the full image. The same file appears in structured data and social metadata. External platforms can crop it or retain older copies. No public preview or distribution has been tested.
+Forty-four [local captures](media/practice/) show clean practice boards. Flag Reveal shows one deliberate miss to illustrate a clue. Doodle Recognizer shows the local model’s guesses for an unfinished outline. Syllable Bomb uses a three-seat practice invitation with the vocabulary set to the guide language. None displays a solution, real player history or a private profile. Each guide has a localized tip, expandable screenshot and link to view the full image. The same file appears in structured data and social metadata. External platforms can crop it or retain older copies. No public preview or distribution has been tested.
 
 | Guide              | English desktop                                     | Spanish phone layout                                |
 | ------------------ | --------------------------------------------------- | --------------------------------------------------- |
@@ -138,6 +138,10 @@ Thirty-six [local captures](media/practice/) show clean practice boards. Flag Re
 | Gap Graph          | [English](media/practice/gap-graph-en.png)          | [Español](media/practice/gap-graph-es.png)          |
 | Closest Call       | [English](media/practice/closest-call-en.png)       | [Español](media/practice/closest-call-es.png)       |
 | Equation Guess     | [English](media/practice/equation-guess-en.png)     | [Español](media/practice/equation-guess-es.png)     |
+| Doodle Recognizer  | [English](media/practice/doodle-recognizer-en.png)  | [Español](media/practice/doodle-recognizer-es.png)  |
+| Scale Shift        | [English](media/practice/scale-shift-en.png)        | [Español](media/practice/scale-shift-es.png)        |
+| Syllable Bomb      | [English](media/practice/syllable-bomb-en.png)      | [Español](media/practice/syllable-bomb-es.png)      |
+| Higher or Lower    | [English](media/practice/higher-lower-en.png)       | [Español](media/practice/higher-lower-es.png)       |
 | Flag Reveal        | [English](media/practice/flag-reveal-en.png)        | [Español](media/practice/flag-reveal-es.png)        |
 
 To refresh, build first and run `CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/practice-previews.spec.ts --workers=2 --retries=0`. Review the PNGs in the test result folders for legibility and spoilers before replacing the corresponding files here. Rebuild to copy them to the individual guide folders and check their bytes and metadata. Run `tests/e2e/guide-previews.spec.ts` on that build for keyboard disclosure and play links.

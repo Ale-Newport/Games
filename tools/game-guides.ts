@@ -36,6 +36,46 @@ const esc = (s: string) =>
 // These are local screenshots of practice rounds without solutions on clean profiles.
 // Refresh with tests/e2e/practice-previews.spec.ts and review before replacing.
 const practice: Partial<Record<string, Record<'en' | 'es', { alt: string; tip: string }>>> = {
+  'doodle-recognizer': {
+    en: {
+      alt: 'An unfinished duck outline in untimed practice. The recognizer suggests a snowman, rabbit or shoe.',
+      tip: 'Try adding a beak in a separate stroke. If the guesses get worse, undo just that stroke and try a different angle.',
+    },
+    es: {
+      alt: 'Contorno de un pato en práctica sin reloj. El juego propone muñeco de nieve, conejo o zapato.',
+      tip: 'Dibuja el pico de un solo trazo. Si el juego se aleja de la respuesta, deshaz ese trazo y prueba otro ángulo.',
+    },
+  },
+  'scale-shift': {
+    en: {
+      alt: 'Two light strips run the height of the Empire State Building. The estimate field asks for energy in kWh.',
+      tip: 'Estimate the height in metres. Multiply by watts per metre for each strip, then by hours. Convert watt-hours to kilowatt-hours before locking.',
+    },
+    es: {
+      alt: 'Dos tiras de luces recorren el Empire State Building. La casilla pide la energía en kWh.',
+      tip: 'Estima la altura en metros. Multiplica por los vatios por metro de cada tira y por las horas. Convierte los vatios hora en kilovatios hora antes de confirmar.',
+    },
+  },
+  'syllable-bomb': {
+    en: {
+      alt: 'Three players have two lives each. Player three needs a word containing HE.',
+      tip: 'The letters can sit anywhere in the word, in the order shown. Have your word ready before the fuse runs out and pass the device with the next turn hidden.',
+    },
+    es: {
+      alt: 'Tres jugadores con dos vidas cada uno. El tercero necesita una palabra que contenga RM.',
+      tip: 'Las letras deben ir juntas y en ese orden, en cualquier parte de la palabra. Escríbela antes de que se agote la mecha y pasa el dispositivo con el siguiente turno oculto.',
+    },
+  },
+  'higher-lower': {
+    en: {
+      alt: 'The population of Greece is visible. Two buttons ask whether Myanmar has more or fewer people.',
+      tip: 'Check which statistic is in play. Here you only need to decide which country has more people. Its land area alone can be misleading.',
+    },
+    es: {
+      alt: 'Se ve la población de Grecia. Dos botones preguntan si Myanmar tiene más o menos habitantes.',
+      tip: 'Fíjate en qué dato se compara. Aquí solo tienes que decidir qué país tiene más habitantes. La superficie por sí sola puede engañar.',
+    },
+  },
   'word-groups': {
     en: {
       alt: 'Sixteen unselected word tiles in four rows, with four mistakes remaining.',
