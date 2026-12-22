@@ -27,6 +27,21 @@ export const SKILLS: Record<'easy' | 'normal' | 'hard', SpymasterSkill> = {
 // are evaluated again on each turn and never enter the similarity table.
 const boards = new WeakMap<Vectors, { words: string[]; scores: Float64Array[] }>();
 
+// The English dictionary lacks two board nouns. Use the same average
+// association for both seats. Never use these hints to validate human clues.
+function cardSimilarity(v: Vectors, word: string) {
+  const row = lookup(v, word);
+  if (row !== null) return (clue: number) => similarity(v, clue, row);
+  if (v.lang === 'en' && (word === 'pants' || word === 'snowman')) {
+    const related = word === 'pants' ? ['jeans', 'clothing'] : ['snowball', 'frosty'];
+    const rows = related.map((w) => lookup(v, w)).filter((r) => r !== null);
+    if (rows.length)
+      return (clue: number) =>
+        rows.reduce((sum, r) => sum + similarity(v, clue, r), 0) / rows.length;
+  }
+  return () => 0;
+}
+
 function boardScores(v: Vectors, words: string[], count: number) {
   const cached = boards.get(v);
   if (
@@ -37,9 +52,9 @@ function boardScores(v: Vectors, words: string[], count: number) {
   )
     return cached.scores;
   const scores = words.map((word) => {
-    const row = lookup(v, word);
+    const score = cardSimilarity(v, word);
     const values = new Float64Array(count);
-    if (row !== null) for (let c = 0; c < count; c++) values[c] = similarity(v, c, row);
+    for (let c = 0; c < count; c++) values[c] = score(c);
     return values;
   });
   boards.set(v, { words: [...words], scores });
@@ -101,8 +116,7 @@ export function operativeGuess(v: Vectors, s: CodeState, caution: number): numbe
   const open = s.words.map((_, i) => i).filter((i) => !s.revealed[i]);
   const scored = open
     .map((i) => {
-      const r = lookup(v, s.words[i]!);
-      return [i, c === null || r === null ? 0 : similarity(v, c, r)] as const;
+      return [i, c === null ? 0 : cardSimilarity(v, s.words[i]!)(c)] as const;
     })
     .sort((a, b) => b[1] - a[1]);
   const [best, sim] = scored[0] ?? [null, 0];

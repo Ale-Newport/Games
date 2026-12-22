@@ -15,7 +15,7 @@ import { SECRETS, SECRETS_ES } from '../word-rank/secrets';
 export type Team = 'red' | 'blue';
 export type Role = Team | 'bystander' | 'assassin';
 
-/** Code words: the project's own concrete nouns (single English words, all in the vector vocabulary). */
+/** Code words: the project's own concrete nouns (single English words). */
 export const WORD_POOL: readonly string[] = [
   ...new Set([...SECRETS, ...CLASSES.filter((c) => !c.includes(' '))]),
 ].sort();
@@ -113,10 +113,14 @@ export function clueValidator(s: CodeState, isWord: (w: string) => boolean) {
   const lang = langOf(s);
   const letters = lang === 'es' ? /^[a-záéíóúüñ]{2,}$/ : /^[a-z]{2,}$/;
   const open = s.words.filter((_, i) => !s.revealed[i]).map((b) => fold(b, lang));
+  const board = new Set(open);
   return (word: string, number: number): ClueProblem => {
     const w = word.trim().toLowerCase();
-    if (!letters.test(w) || !isWord(w)) return 'not-a-word';
+    if (!letters.test(w)) return 'not-a-word';
     const k = fold(w, lang);
+    // The board also contains nouns outside the clue dictionary.
+    if (board.has(k)) return 'on-board';
+    if (!isWord(w)) return 'not-a-word';
     if (open.some((f) => f.includes(k) || k.includes(f))) return 'on-board';
     if (!Number.isInteger(number) || number < 1 || number > 9) return 'number';
     return null;

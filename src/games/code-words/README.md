@@ -50,3 +50,9 @@ in tests.
 `tests/game.test.ts` (deal, clue validity, guess limits, turn ends, assassin, bot games),
 `tests/contract.test.ts` (vector vs random, adapter contract), `tests/ui.test.tsx`,
 `tests/e2e/games/code-words.spec.ts`.
+
+## Board and dictionary coverage
+
+All 342 English and 327 Spanish card labels are checked against the unrevealed board before an exact match can be rejected as missing from the clue dictionary. This matters for pants, snowman, arcoíris, pantalones and tijeras. Once uncovered, a word still has to meet the ordinary clue rules.
+
+For an English card with no vector, both bot seats estimate associations from two related words. Pants uses jeans and clothing. Snowman uses snowball and frosty. A direct lookup still takes priority. The board, save format and clue dictionary stay unchanged. These are approximations that need review with players. See the [coverage tests](tests/coverage.test.ts).
