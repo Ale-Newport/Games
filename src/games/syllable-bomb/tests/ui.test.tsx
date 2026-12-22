@@ -26,3 +26,35 @@ describe('Syllable Bomb UI', () => {
     expect(screen.getByTestId('sb-alphabet')).toBeTruthy();
   }, 40_000);
 });
+
+it('prefers a valid challenge to stored settings without replacing them', async () => {
+  const { services, calls } = createTestServices(
+    { launchParams: { arena: '1', deal: '71', opt_table: 'v1-bots-1', opt_level: 'hard' } },
+    { bots: 6, difficulty: 'easy' },
+  );
+  render(<Game services={services} />);
+  await screen.findByTestId('sb-menu', undefined, { timeout: 20000 });
+  for (const id of ['bots-1', 'diff-hard', 'lang-en'])
+    expect(screen.getByTestId('sb-' + id).getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(screen.getByTestId('sb-start'));
+  expect(screen.getAllByTestId(/^sb-seat-/)).toHaveLength(2);
+  expect(calls.saves).toEqual([]);
+});
+it('limits seats and vocabulary on unknown options and lets a player leave the challenge', async () => {
+  const { services, calls } = createTestServices({
+    launchParams: {
+      arena: '1',
+      deal: '15',
+      opt_table: 'v1-local-99',
+      opt_level: 'unknown',
+      opt_words: 'fr',
+    },
+  });
+  render(<Game services={services} />);
+  await screen.findByTestId('sb-menu', undefined, { timeout: 20000 });
+  for (const id of ['bots-3', 'diff-mixed', 'lang-en'])
+    expect(screen.getByTestId('sb-' + id).getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(screen.getByRole('button', { name: 'Randomize' }));
+  fireEvent.click(screen.getByTestId('sb-start'));
+  expect(calls.saves).toEqual([{ bots: 3, difficulty: 'mixed' }]);
+});

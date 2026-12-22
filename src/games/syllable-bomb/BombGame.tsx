@@ -8,7 +8,8 @@ import { Recap } from '../shared/party/Recap';
  */
 import { Bot, Heart, Play } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Rng, randomSeed } from '../../core/game-engine/random';
+import { readOptions, useChallenge } from '../shared/arcade/Challenge';
+import { Rng } from '../../core/game-engine/random';
 import { useLatest } from '../../core/game-engine/hooks';
 import type { GameServices } from '../../core/game-engine/types';
 import { LoadError } from '../../components/LoadError';
@@ -36,6 +37,19 @@ interface Settings {
   difficulty: Difficulty;
 }
 
+const people = [2, 3, 4, 5, 6, 7, 8];
+const botCounts = [1, 2, 3, 4, 5, 6];
+const levels = ['easy', 'medium', 'hard', 'mixed'] as const;
+const choices = [
+  {
+    id: 'table',
+    initial: 'v1-bots-3',
+    values: [...people.map((n) => 'v1-local-' + n), ...botCounts.map((n) => 'v1-bots-' + n)],
+  },
+  { id: 'level', initial: 'mixed', values: [...levels] },
+  { id: 'words', initial: 'en', values: ['en', 'es'] },
+];
+
 const BOT_NAMES = ['Blaze', 'Fuse', 'Spark', 'Boomer', 'Tick', 'Wick', 'Ember'];
 
 export function BombGame({
@@ -53,16 +67,31 @@ export function BombGame({
       services.saveSlot<Settings>({
         schema: 1,
         validate: (d: unknown): d is Settings =>
-          typeof d === 'object' && d !== null && typeof (d as Settings).bots === 'number',
+          typeof d === 'object' &&
+          d !== null &&
+          botCounts.includes((d as Settings).bots) &&
+          levels.includes((d as Settings).difficulty),
       }),
     [services],
   );
-  const [localSeats, setLocalSeats] = useState(0);
+  const { seedFor, invite, fixed } = useChallenge('syllable-bomb', services, choices);
+  const options = readOptions(choices, services.launchParams);
+  const [localSeats, setLocalSeats] = useState(() =>
+    options.table!.startsWith('v1-local-') ? Number(options.table!.slice(-1)) : 0,
+  );
   const [passing, setPassing] = useState(false);
   const [watch, setWatch] = useState(services.launchParams.mode === 'watch');
   const watchRef = useLatest(watch);
-  const [settings, setSettings] = useState<Settings>({ bots: 3, difficulty: 'mixed' });
-  const [language, setLanguage] = useState<'en' | 'es'>('en');
+  const [custom, setSettings] = useState<Settings | null>(() =>
+    fixed
+      ? {
+          bots: options.table!.startsWith('v1-bots-') ? Number(options.table!.slice(-1)) : 3,
+          difficulty: options.level as Difficulty,
+        }
+      : null,
+  );
+  const settings: Settings = custom ?? { bots: 3, difficulty: 'mixed' };
+  const [language, setLanguage] = useState<'en' | 'es'>(options.words === 'es' ? 'es' : 'en');
   const words = useAsset(vocabularies[language], language);
   const { all, common, prompts, spellings } = words.value ?? {};
   const display = (word: string) => spellings?.get(word) ?? word;
@@ -85,7 +114,7 @@ export function BombGame({
   );
   useEffect(() => {
     let alive = true;
-    void slot.load().then((d) => alive && d && setSettings(d));
+    void slot.load().then((d) => alive && d && setSettings((previous) => previous ?? d));
     return () => {
       alive = false;
     };
@@ -93,8 +122,11 @@ export function BombGame({
 
   const start = (spectate = watchRef.current) => {
     setWatch(spectate);
-    void slot.save(settings);
-    const rng = new Rng(randomSeed() >>> 0);
+    if (!fixed) void slot.save(settings);
+    const seed = seedFor();
+    // Separate the bot traits from the first draw so local and bot tables use
+    // the same prompt and fuse sequence at the same seat count.
+    const rng = new Rng((seed ^ 0x71bc309d) >>> 0);
     const bots = Array.from(
       { length: Math.max(1, Math.min(7, settings.bots + (spectate ? 1 : 0))) },
       (_, i) => ({
@@ -119,7 +151,7 @@ export function BombGame({
     setMessage('');
     setTyped('');
     setBotTyping('');
-    setState(newGame(players, settings.difficulty, randomSeed() >>> 0, prompts));
+    setState(newGame(players, settings.difficulty, seed, prompts));
   };
 
   useEffect(() => {
@@ -144,7 +176,7 @@ export function BombGame({
     }
     if (before?.status === 'playing' && next.status === 'over') {
       svc.playSound(BOMB_SOUNDS.end);
-      if (!watchRef.current && !local) {
+      if (!watchRef.current && !local && !fixed) {
         svc.recordResult({
           outcome: next.winner === 0 ? 'win' : 'loss',
           score: next.used.length,
@@ -283,7 +315,7 @@ export function BombGame({
                     data-testid="sb-count"
                     onChange={(e) => setLocalSeats(Number(e.currentTarget.value))}
                   >
-                    {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+                    {people.map((n) => (
                       <option key={n}>{n}</option>
                     ))}
                   </select>
@@ -292,7 +324,7 @@ export function BombGame({
               </>
             ) : (
               <div className={shared.segmented}>
-                {[1, 2, 3, 4, 5, 6].map((n) => (
+                {botCounts.map((n) => (
                   <button
                     key={n}
                     type="button"
@@ -306,7 +338,7 @@ export function BombGame({
               </div>
             )}
             <div className={shared.segmented}>
-              {(['easy', 'medium', 'hard', 'mixed'] as const).map((d) => (
+              {levels.map((d) => (
                 <button
                   key={d}
                   type="button"
@@ -360,6 +392,12 @@ export function BombGame({
               </button>
             )}
           </div>
+          {invite({
+            table: localSeats ? 'v1-local-' + localSeats : 'v1-bots-' + settings.bots,
+            level: settings.difficulty,
+            words: language,
+          })}
+          {fixed && <p className={shared.hintText}>{t('menu.challenge')}</p>}
         </div>
       </div>
     );

@@ -2,6 +2,8 @@ import type { Dictionary, Locale } from '../../core/i18n';
 
 export const STRINGS: Record<Locale, Dictionary> = {
   en: {
+    'menu.challenge':
+      'The link repeats the opening turn, letters and fuse. Timing can change the outcome. Challenges leave preferences and personal records unchanged.',
     title: 'Syllable Bomb',
     you: 'You',
     'loading.es': 'Loading Spanish words…',
@@ -49,6 +51,8 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'end.lobby': 'Lobby',
   },
   es: {
+    'menu.challenge':
+      'El enlace repite el turno inicial, las letras y la mecha. El ritmo puede cambiar el resultado. Los retos conservan tus preferencias y récords personales.',
     title: 'Bomba de sílabas',
     you: 'Tú',
     'loading.es': 'Cargando palabras en español…',

@@ -9,6 +9,7 @@ import type { ArcadeOption } from './types';
 type Choices = readonly Pick<ArcadeOption, 'id' | 'initial' | 'values'>[];
 type Params = Readonly<Record<string, string>>;
 const supported = new Set([
+  'syllable-bomb',
   'higher-lower',
   'doodle-recognizer',
   'when-and-where',
@@ -102,5 +103,5 @@ export function useChallenge(id: string, services: GameServices, choices: Choice
       </div>
     );
   };
-  return { seedFor, invite };
+  return { seedFor, invite, fixed };
 }

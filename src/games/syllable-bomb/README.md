@@ -42,6 +42,11 @@ The optional Spanish table loads the [existing word list](../shared/semantic/wor
 
 Each unique two- or three-letter sequence counts once per key. Easy prompts require at least 450 matching keys including 50 in the first 4,000. Medium requires 100 and 10. Hard requires 25 and 3. Apply the first eligible tier, giving 162 easy, 504 medium and 761 hard prompts. Human and bot turns, passes and explosions all use the chosen pool.
 
+### Private challenges
+
+Copy challenge reserves the same opening seat, prompt, hidden fuse and bot traits until Randomize.
+A link such as `?arena=1&deal=31&opt_table=v1-local-3&opt_level=easy&opt_words=es` selects three people sharing a device. Use `v1-bots-1` through `v1-bots-6` for one player against bots. The word list is independent of the interface. The old lobby settings cannot replace the challenge. Starting a fixed deal leaves saved preferences, scores and achievements alone. Names and typed words are never part of this link. Timing and moves affect the rest of play.
+
 ### Saves
 
 Local tables show a handover screen before each turn and pause the fuse without refilling it. A pass or explosion clears the draft. The current seat sees its own bonus letters. Local results and words stay out of personal stats and achievements. The recap includes only word and player counts.

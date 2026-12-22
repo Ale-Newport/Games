@@ -118,3 +118,43 @@ test('Spanish words work on an English device through passes and an explosion', 
   expect(es.has(await prompt())).toBe(true);
   await expectNoHorizontalOverflow(page);
 });
+
+test('a private table link reproduces the opening seat and letters in another interface language', async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (value: string) => sessionStorage.setItem('test-bomb', value) },
+    }),
+  );
+  await freshStart(page, '/game/syllable-bomb?extra=private', 'es');
+  const el = (id: string) => page.getByTestId('sb-' + id);
+  await el('lang-es').click();
+  await el('local').click();
+  await el('count').selectOption('5');
+  await el('diff-medium').click();
+  await page.getByTestId('arena-copy').click();
+  await expect(page.getByTestId('arena-copy')).toContainText('Enlace copiado');
+  const link = (await page.evaluate(() => sessionStorage.getItem('test-bomb')))!;
+  expect(link).toMatch(
+    /#\/game\/syllable-bomb\?arena=1&deal=\d+&opt_table=v1-local-5&opt_level=medium&opt_words=es$/,
+  );
+  await el('start').click();
+  const seat = (await el('handoff').locator('h2').innerText()).match(/\d+/)![0]!;
+  await el('ready').click();
+  const prompt = await el('prompt').innerText();
+  const recipient = await context.newPage();
+  await freshStart(recipient, new URL(link).hash.slice(1), 'en');
+  const other = (id: string) => recipient.getByTestId('sb-' + id);
+  await expect(other('count')).toHaveValue('5');
+  await expect(other('diff-medium')).toHaveAttribute('aria-pressed', 'true');
+  await expect(other('lang-es')).toHaveAttribute('aria-pressed', 'true');
+  await expectNoHorizontalOverflow(recipient);
+  await other('start').click();
+  await expect(other('handoff').locator('h2')).toContainText('Player ' + seat);
+  await expect(other('prompt')).toHaveCount(0);
+  await other('ready').click();
+  await expect(other('prompt')).toHaveText(prompt);
+  await recipient.close();
+});
