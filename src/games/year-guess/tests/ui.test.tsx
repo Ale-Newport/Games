@@ -194,3 +194,20 @@ it.each([
     );
   },
 );
+
+it.each([
+  ['en', 'French Guiana'],
+  ['es', 'Guayana Francesa'],
+] as const)('shows a Webb clue and saves the source for the reveal in %s', async (locale, clue) => {
+  const { services } = createTestServices({ locale, launchParams: { deal: '786' } });
+  render(<Game services={services} />);
+  fireEvent.click(await screen.findByTestId('yg-topic-science'));
+  fireEvent.click(screen.getByTestId('yg-endless'));
+  expect(screen.getByText(new RegExp(clue))).toBeTruthy();
+  expect(screen.queryByTestId('yg-launch-source')).toBeNull();
+  fireEvent.click(screen.getByTestId('yg-lock'));
+  expect(screen.getByTestId('yg-answer').textContent).toContain('2021');
+  expect(screen.getByTestId('yg-launch-source').getAttribute('href')).toBe(
+    'https://science.nasa.gov/mission/webb/',
+  );
+});

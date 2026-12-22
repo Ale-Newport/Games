@@ -3,6 +3,7 @@ import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { useDraftCheckpoint } from '../shared/daily/useDraftCheckpoint';
 import { ComparisonStart, ComparisonPractice } from '../shared/daily/ComparisonPractice';
 import { comparisonCode, type ComparisonCode } from '../shared/daily/comparisons';
+import { launchSources } from './context';
 import { yearPairs } from './comparisons';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
@@ -586,6 +587,17 @@ export function YearGuessGame({ services }: GameProps) {
                 rel="noreferrer"
               >
                 {t('reveal.source', { id: e.qid })}
+              </a>
+            )}
+            {launchSources[e.qid] && (
+              <a
+                className={styles.source}
+                data-testid="yg-launch-source"
+                href={launchSources[e.qid]}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {launchSources[e.qid]?.startsWith('https://www.esa.int/') ? 'ESA' : 'NASA'}
               </a>
             )}
             <div className={styles.actions}>

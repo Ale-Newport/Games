@@ -2,6 +2,70 @@
 // Wikidata IDs so the generated rows, saved offsets and daily draws stay stable.
 // Additional source notes are in README.md.
 export const contextById: Readonly<Record<string, { en: string; es: string }>> = {
+  Q2513: {
+    en: 'An orbiting telescope that studies distant galaxies',
+    es: 'Telescopio orbital que estudia galaxias lejanas',
+  },
+  Q186447: {
+    en: 'An infrared telescope launched from French Guiana',
+    es: 'Telescopio infrarrojo lanzado desde la Guayana Francesa',
+  },
+  Q43653: {
+    en: 'The mission that brought the first people to the Moon’s surface',
+    es: 'Misión que llevó a las primeras personas a la superficie lunar',
+  },
+  Q48461: {
+    en: 'The probe that flew past Pluto and its moons',
+    es: 'Sonda que pasó junto a Plutón y sus lunas',
+  },
+  Q48475: {
+    en: 'The spacecraft that visited both Uranus and Neptune',
+    es: 'Sonda que visitó tanto Urano como Neptuno',
+  },
+  Q59113: {
+    en: 'The first probe to fly past Saturn',
+    es: 'Primera sonda que pasó junto a Saturno',
+  },
+  Q597119: {
+    en: 'An American probe sent to photograph the Moon during a flyby',
+    es: 'Sonda estadounidense enviada para fotografiar la Luna al pasar junto a ella',
+  },
+  Q182539: {
+    en: 'A probe that mapped the surface of Mercury',
+    es: 'Sonda que cartografió la superficie de Mercurio',
+  },
+  Q201771: {
+    en: 'The lander that carried the Sojourner rover to Mars',
+    es: 'Módulo que transportó a Marte el vehículo Sojourner',
+  },
+  Q48814715: {
+    en: 'A helicopter sent to test powered flight on Mars',
+    es: 'Helicóptero enviado a Marte para probar el vuelo a motor',
+  },
+  Q604428: {
+    en: 'The mission that collected a sample from asteroid Bennu',
+    es: 'Misión que recogió una muestra del asteroide Bennu',
+  },
+  Q208984: {
+    en: 'A probe that scanned Venus without carrying a camera',
+    es: 'Sonda que estudió Venus sin llevar cámara',
+  },
+  Q210199: {
+    en: 'A Mars mission with an orbiter and a lander',
+    es: 'Misión a Marte con una nave orbital y un módulo de aterrizaje',
+  },
+  Q47482008: {
+    en: 'A spacecraft sent to strike Dimorphos, a moon of an asteroid',
+    es: 'Nave enviada para impactar contra Dimorfo, la luna de un asteroide',
+  },
+  Q48572: {
+    en: 'The European comet mission that carried Philae',
+    es: 'Misión europea a un cometa que transportó a Philae',
+  },
+  Q1041962: {
+    en: 'The comet lander that left Earth aboard Rosetta',
+    es: 'Módulo que salió de la Tierra a bordo de Rosetta para posarse en un cometa',
+  },
   Q59103: {
     en: 'The first spacecraft to pass close to Jupiter',
     es: 'La primera sonda en pasar cerca de Júpiter',
@@ -70,4 +134,24 @@ export const contextById: Readonly<Record<string, { en: string; es: string }>> =
   Q1049092: { en: 'Tsunami in the Mentawai Islands', es: 'Tsunami en las islas Mentawai' },
   Q111014585: { en: 'West Pasaman, Sumatra', es: 'Pasaman Occidental' },
   Q939106: { en: 'Nias and Simeulue islands', es: 'Islas de Nias y Simeulue' },
+};
+
+// Reveal only. Keep URLs out of the bilingual clues and agent observations.
+export const launchSources: Readonly<Partial<Record<string, string>>> = {
+  Q2513: 'https://science.nasa.gov/mission/hubble/',
+  Q186447: 'https://science.nasa.gov/mission/webb/',
+  Q43653: 'https://www.nasa.gov/mission/apollo-11/',
+  Q48461: 'https://science.nasa.gov/mission/new-horizons/',
+  Q48475: 'https://science.nasa.gov/mission/voyager/voyager-2/',
+  Q59113: 'https://science.nasa.gov/mission/pioneer-11/',
+  Q597119: 'https://science.nasa.gov/mission/pioneer-4/',
+  Q182539: 'https://science.nasa.gov/mission/messenger/',
+  Q201771: 'https://science.nasa.gov/mission/mars-pathfinder/',
+  Q48814715: 'https://science.nasa.gov/mission/mars-2020-perseverance/ingenuity-mars-helicopter/',
+  Q604428: 'https://science.nasa.gov/mission/osiris-rex/',
+  Q208984: 'https://science.nasa.gov/mission/mariner-2/',
+  Q210199: 'https://science.nasa.gov/mission/viking-1/',
+  Q47482008: 'https://science.nasa.gov/mission/dart/',
+  Q48572: 'https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Rosetta_factsheet',
+  Q1041962: 'https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Rosetta_factsheet',
 };

@@ -1,7 +1,7 @@
 import { yearPairs } from '../comparisons';
 import { describe, expect, it } from 'vitest';
 import { describeAdapterContract } from '../../../ai/protocols/contract-suite';
-import { contextById } from '../context';
+import { contextById, launchSources } from '../context';
 import { Rng } from '../../../core/game-engine/random';
 import {
   AGENT_PRESETS,
@@ -321,4 +321,34 @@ it('keeps the original Phoenix versus Pioneer comparison and labels both events'
     name: { en: 'Pioneer 10 at Jupiter', es: 'Pioneer 10 en Júpiter' },
   });
   expect(pair.correct).toBe(1);
+});
+
+it('matches reviewed launch dates and gives players a primary source', () => {
+  const dates: Record<string, number> = {
+    Q2513: 1990,
+    Q186447: 2021,
+    Q43653: 1969,
+    Q48461: 2006,
+    Q48475: 1977,
+    Q59113: 1973,
+    Q597119: 1959,
+    Q182539: 2004,
+    Q201771: 1996,
+    Q48814715: 2020,
+    Q604428: 2016,
+    Q208984: 1962,
+    Q210199: 1975,
+    Q47482008: 2021,
+    Q48572: 2004,
+    Q1041962: 2004,
+  };
+  expect(Object.keys(launchSources).sort()).toEqual(Object.keys(dates).sort());
+  for (const [id, year] of Object.entries(dates)) {
+    const row = DATA.events.find((e) => e[6] === id)!;
+    expect(row.slice(0, 2), id).toEqual([4, year]);
+    expect(contextById[id]).toBeDefined();
+    expect(['https://science.nasa.gov', 'https://www.nasa.gov', 'https://www.esa.int']).toContain(
+      new URL(launchSources[id]!).origin,
+    );
+  }
 });

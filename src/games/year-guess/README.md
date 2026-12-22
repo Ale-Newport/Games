@@ -144,3 +144,24 @@ Endless uses difficulty, topic and era. Save the raw year separately from the ma
 ### Pioneer 10 encounter
 
 The archived Q59103 value of 1973 describes the Jupiter encounter. [NASA](https://science.nasa.gov/mission/pioneer-10/) dates the launch to 1972 and the closest approach to December 1973. The single event, recap and v1 comparison now identify the encounter. Science deal 294 and `?compare=1-15-0` reproduce the two cases with an empty history.
+
+### Reviewed launch clues
+
+Science deal 786 opens with Webb on a fresh profile. Each link appears after the guess. These dates describe departures from Earth, even when the clue mentions later work.
+
+- [Hubble](https://science.nasa.gov/mission/hubble/) launched in 1990 (Q2513).
+- [James Webb](https://science.nasa.gov/mission/webb/) launched in 2021 (Q186447).
+- [Apollo 11](https://www.nasa.gov/mission/apollo-11/) launched in 1969 (Q43653).
+- [New Horizons](https://science.nasa.gov/mission/new-horizons/) launched in 2006 (Q48461).
+- [Voyager 2](https://science.nasa.gov/mission/voyager/voyager-2/) launched in 1977 (Q48475).
+- [Pioneer 11](https://science.nasa.gov/mission/pioneer-11/) launched in 1973 (Q59113).
+- [Pioneer 4](https://science.nasa.gov/mission/pioneer-4/) launched in 1959 (Q597119).
+- [MESSENGER](https://science.nasa.gov/mission/messenger/) launched in 2004 (Q182539).
+- [Mars Pathfinder](https://science.nasa.gov/mission/mars-pathfinder/) launched in 1996 (Q201771).
+- [Ingenuity](https://science.nasa.gov/mission/mars-2020-perseverance/ingenuity-mars-helicopter/) launched in 2020 (Q48814715).
+- [OSIRIS-REx](https://science.nasa.gov/mission/osiris-rex/) launched in 2016 (Q604428).
+- [Mariner 2](https://science.nasa.gov/mission/mariner-2/) launched in 1962 (Q208984).
+- [Viking 1](https://science.nasa.gov/mission/viking-1/) launched in 1975 (Q210199).
+- [DART](https://science.nasa.gov/mission/dart/) launched in 2021 (Q47482008).
+- [Rosetta](https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Rosetta_factsheet) launched in 2004 (Q48572).
+- [Philae](https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Rosetta_factsheet) launched in 2004 (Q1041962).
