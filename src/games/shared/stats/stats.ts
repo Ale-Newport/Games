@@ -4,6 +4,7 @@
  * region, the most recent run of consecutive reported years (≥ 20). Pure helpers only — the JSON
  * is loaded lazily (`loadStats`) by the games and their AI adapters through the same module.
  */
+import { fetchChecked, memoizeUntilFailure } from '../../../core/assets/load';
 import { INDICATOR_BY_CODE, INDICATORS, type Indicator, type StatTopic } from './indicators';
 
 export interface StatsData {
@@ -33,8 +34,17 @@ export interface Series {
   values: number[];
 }
 
-export const loadStats = (): Promise<StatsData> =>
-  import('./wdi.json').then((m) => m.default as unknown as StatsData);
+// Vite builds the app and evaluation worker separately. An imported JSON
+// module gets two JS wrappers with distinct hashes. A file URL gives the two
+// contexts the same cache key while keeping the data off the initial screen.
+export const loadStats = memoizeUntilFailure(async (): Promise<StatsData> => {
+  if (!import.meta.env?.PROD) return (await import('./wdi.json')).default as unknown as StatsData;
+  const response = await fetchChecked(new URL('./wdi.json', import.meta.url).href);
+  const data = (await response.json()) as StatsData;
+  if (!data?.series?.length || !data.entities?.length || !data.indicators?.length)
+    throw new Error('Incomplete indicator data');
+  return data;
+});
 
 export function entityAt(data: StatsData, i: number): Entity {
   const [iso3, iso2, en, es, agg] = data.entities[i]!;
