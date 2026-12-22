@@ -18,6 +18,36 @@ const tap = (el: HTMLElement) => {
 };
 
 describe('Endless Craft UI', () => {
+  it('saves an optional goal in Spanish and reveals one playable step at a time', async () => {
+    const { services } = createTestServices({ locale: 'es' });
+    const view = render(<Game services={services} />);
+    await act(async () => {});
+    const choose = (value: string) =>
+      fireEvent.change(screen.getByTestId('ec-goal'), { target: { value } });
+    const clue = () => screen.getByTestId('ec-guide').textContent;
+    const hint = () => fireEvent.click(screen.getByTestId('ec-hint'));
+    choose('steam');
+    hint();
+    expect(clue()).toContain('Agua');
+    expect(clue()).not.toContain('Fuego');
+    hint();
+    expect(clue()).toContain('Fuego');
+    hint();
+    expect(clue()).not.toContain('Agua');
+    view.unmount();
+    render(<Game services={services} />);
+    await act(async () => {});
+    expect((screen.getByTestId('ec-goal') as HTMLSelectElement).value).toBe('steam');
+    tap(screen.getByTestId('ec-chip-water'));
+    tap(screen.getByTestId('ec-chip-fire'));
+    expect(clue()).toContain('Objetivo logrado');
+    choose('regatta');
+    expect(clue()).toContain('Pulsa Pista');
+    choose('');
+    expect(clue()).toBe('');
+    expect(screen.getByTestId('ec-item-steam')).toBeTruthy();
+  });
+
   it('places, combines, discovers, hints, saves and resets', async () => {
     const { services, calls } = createTestServices();
     const view = render(<Game services={services} />);

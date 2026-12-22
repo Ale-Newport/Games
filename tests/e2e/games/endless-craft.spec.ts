@@ -27,3 +27,29 @@ test('Endless Craft: drag water onto fire to make steam', async ({ page }) => {
   await expectNoHorizontalOverflow(page);
   await screenshot(page, 'endless-craft');
 });
+
+test('saved goals reveal an ingredient, then a pair, and survive a reload', async ({ page }) => {
+  await freshStart(page, '/game/endless-craft');
+  const goal = page.getByTestId('ec-goal');
+  const guide = page.getByTestId('ec-guide');
+  const hint = page.getByTestId('ec-hint');
+  await goal.selectOption('steam');
+  await hint.click();
+  await expect(guide).toContainText('Water');
+  await expect(guide).not.toContainText('Fire');
+  await hint.click();
+  await expect(guide).toContainText('Fire');
+  await page.reload();
+  await expect(goal).toHaveValue('steam');
+  await page.getByTestId('ec-chip-water').press('Enter');
+  await page.getByTestId('ec-chip-fire').press('Enter');
+  await expect(guide).toContainText('Goal reached');
+  await goal.selectOption('flying_carpet');
+  await hint.click();
+  await hint.click();
+  await expect(guide).toContainText(' + ');
+  await expectNoHorizontalOverflow(page);
+  await screenshot(page, 'endless-craft-goal');
+  await goal.selectOption('');
+  await expect(page.getByTestId('ec-item-steam')).toBeVisible();
+});

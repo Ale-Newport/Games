@@ -44,7 +44,47 @@ export interface Chip {
   y: number;
 }
 
+export const GOALS = [
+  'steam',
+  'rainbow',
+  'kite',
+  'sandcastle',
+  'jam',
+  'dragon',
+  'rocket',
+  'karaoke',
+  'regatta',
+  'flying_carpet',
+  'donut',
+  'opera',
+  'podcast',
+  'observatory',
+  'rover',
+];
+
+/** Expand in layers so a circular recipe can never become its own prerequisite.
+ * Each result inherits its first playable pair from an earlier layer. */
+export function goalHint(found: readonly string[], goal: string): [string, string] | null {
+  const known = new Set(found);
+  if (known.has(goal) || !MADE_FROM.has(goal)) return null;
+  const first = new Map<string, [string, string]>();
+  while (!known.has(goal)) {
+    const layer: string[] = [];
+    for (const [result, recipes] of MADE_FROM) {
+      if (known.has(result)) continue;
+      const pair = recipes.find(([a, b]) => known.has(a) && known.has(b));
+      if (!pair) continue;
+      first.set(result, first.get(pair[0]) ?? first.get(pair[1]) ?? pair);
+      layer.push(result);
+    }
+    if (!layer.length) return null;
+    for (const id of layer) known.add(id);
+  }
+  return first.get(goal) ?? null;
+}
+
 export interface Craft {
+  goal?: string;
   /** Discoveries in the order they were made. */
   found: string[];
   chips: Chip[];
@@ -158,13 +198,17 @@ export function isCraft(v: unknown): v is Craft {
   if (typeof v !== 'object' || v === null) return false;
   const c = v as Craft;
   return (
+    (c.goal === undefined || GOALS.includes(c.goal)) &&
     Array.isArray(c.found) &&
-    c.found.every((id) => typeof id === 'string' && id in ELEMENTS) &&
+    new Set(c.found).size === c.found.length &&
+    BASICS.every((id) => c.found.includes(id)) &&
+    c.found.every((id) => typeof id === 'string' && Object.hasOwn(ELEMENTS, id)) &&
     Array.isArray(c.chips) &&
     c.chips.every(
       (k) =>
-        typeof k.uid === 'number' &&
-        k.id in ELEMENTS &&
+        k != null &&
+        Number.isSafeInteger(k.uid) &&
+        c.found.includes(k.id) &&
         Number.isFinite(k.x) &&
         Number.isFinite(k.y),
     ) &&

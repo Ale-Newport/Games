@@ -20,6 +20,8 @@ import {
   ELEMENT_IDS,
   ELEMENTS,
   isCraft,
+  goalHint,
+  GOALS,
   MADE_FROM,
   moveChip,
   newCraft,
@@ -74,6 +76,11 @@ export function CraftGame({ services }: GameProps) {
   const [history, setHistory] = useState<Craft['chips'][]>([]);
   const [loaded, setLoaded] = useState(false);
   const [query, setQuery] = useState('');
+  const [reveal, setReveal] = useState(0);
+  const step = useMemo(
+    () => (craft.goal ? goalHint(craft.found, craft.goal) : null),
+    [craft.goal, craft.found],
+  );
   const [sort, setSort] = useState<'time' | 'name'>('time');
   const [drag, setDrag] = useState<Drag | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
@@ -139,6 +146,7 @@ export function CraftGame({ services }: GameProps) {
         say(l.fresh ? t('toast.new', { e: name(l.out) }) : t('toast.made', { e: name(l.out) }));
         setPopUid(next.nextUid - 1);
         if (l.fresh) {
+          setReveal(0);
           const n = next.found.length;
           const unlock = (id: string) => servicesRef.current.unlockAchievement(id);
           unlock('first');
@@ -292,6 +300,10 @@ export function CraftGame({ services }: GameProps) {
   };
 
   const hint = () => {
+    if (step) {
+      setReveal((level) => (level + 1) % 3);
+      return;
+    }
     const found = new Set(craft.found);
     for (const id of ELEMENT_IDS) {
       if (found.has(id)) continue;
@@ -323,6 +335,7 @@ export function CraftGame({ services }: GameProps) {
     if (!window.confirm(t('reset.confirm'))) return;
     setSelected(null);
     setHistory([]);
+    setReveal(0);
     setQuery('');
     setToast(null);
     startCount.current = newCraft().found.length;
@@ -355,7 +368,7 @@ export function CraftGame({ services }: GameProps) {
             {locale === 'es' ? 'Deshacer movimiento' : 'Undo move'}
           </button>
           <button type="button" className="btn" onClick={hint} data-testid="ec-hint">
-            <Lightbulb size={16} /> {t('hint')}
+            <Lightbulb size={16} /> {t(!step || !reveal ? 'hint' : reveal === 1 ? 'pair' : 'hide')}
           </button>
           <button
             type="button"
@@ -369,6 +382,40 @@ export function CraftGame({ services }: GameProps) {
             <RotateCcw size={16} /> {t('reset')}
           </button>
         </div>
+      </div>
+      <div className={styles.guide}>
+        <label>
+          {t('goal')}
+          <select
+            data-testid="ec-goal"
+            disabled={!loaded}
+            value={craft.goal ?? ''}
+            onChange={(e) => {
+              const goal = e.target.value || undefined;
+              setReveal(0);
+              setToast(null);
+              setCraft((c) => ({ ...c, goal }));
+            }}
+          >
+            <option value="">{t('free')}</option>
+            {GOALS.map((id) => (
+              <option key={id} value={id}>
+                {craft.found.includes(id) ? '✓ ' : ''}
+                {name(id)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <span role="status" data-testid="ec-guide">
+          {craft.goal && craft.found.includes(craft.goal)
+            ? t('reached', { e: name(craft.goal) })
+            : step &&
+              (reveal === 2
+                ? name(step[0]) + ' + ' + name(step[1])
+                : reveal === 1
+                  ? t('hint.text', { e: name(step[0]) })
+                  : t('guide'))}
+        </span>
       </div>
       <div className={styles.main}>
         <div

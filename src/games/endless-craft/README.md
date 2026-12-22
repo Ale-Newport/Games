@@ -15,6 +15,8 @@ every pair; this static version uses a hand-written book, so not every pair make
 
 Book 3 appends 48 elements and 96 combinations across recording, stage shows, the seaside, baking, astronomy and textiles. All earlier pairs retain their results. Saved discoveries and the workspace keep schema 1. Previously unsuccessful pairs can now work, even if they appear in the attempt history.
 
+Choose one of 15 optional goals. The guide works from the current collection, follows recipes one layer at a time and reveals a playable ingredient before offering the pair. Discoveries hide the clue and recalculate the route. Switching to free play keeps every discovery.
+
 ### Ruleset (`endless-craft-book-3`)
 
 - You start with Water, Fire, Wind and Earth (as chips on the space and in the list).

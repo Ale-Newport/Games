@@ -10,6 +10,8 @@ import {
   ELEMENT_IDS,
   ELEMENTS,
   isCraft,
+  goalHint,
+  GOALS,
   MADE_FROM,
   moveChip,
   newCraft,
@@ -77,6 +79,31 @@ describe('Endless Craft recipe book', () => {
     const next = combineIds(previous, 'wind', 'paper');
     expect(next.found).toEqual([...previous.found, 'kite']);
     expect(next.tried).toEqual(previous.tried);
+  });
+
+  it('guides every goal from scratch using only already discovered ingredients', () => {
+    for (const goal of GOALS) {
+      let craft = newCraft();
+      for (let i = 0; i < ELEMENT_IDS.length && !craft.found.includes(goal); i++) {
+        const pair = goalHint(craft.found, goal);
+        expect(pair, goal).not.toBeNull();
+        const next = combineIds(craft, ...pair!);
+        expect(next.last?.fresh, goal).toBe(true);
+        craft = next;
+      }
+      expect(craft.found).toContain(goal);
+      expect(goalHint(craft.found, goal)).toBeNull();
+    }
+    expect(goalHint([], 'steam')).toBeNull();
+    expect(goalHint(BASICS, 'unknown')).toBeNull();
+  });
+
+  it('rejects broken goal and workspace records without crashing on malformed chips', () => {
+    const craft = newCraft();
+    expect(isCraft({ ...craft, goal: 'bogus' })).toBe(false);
+    expect(isCraft({ ...craft, chips: [null] })).toBe(false);
+    expect(isCraft({ ...craft, found: [...craft.found, 'constructor'] })).toBe(false);
+    expect(isCraft({ ...craft, found: [...craft.found, 'water'] })).toBe(false);
   });
 
   it('combines in either order', () => {

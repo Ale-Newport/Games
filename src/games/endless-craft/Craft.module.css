@@ -23,6 +23,23 @@
   flex-wrap: wrap;
 }
 
+.guide,
+.guide label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.guide select {
+  max-width: 100%;
+  min-height: 44px;
+}
+
+.guide span {
+  font-size: 0.9rem;
+}
+
 .main {
   display: flex;
   gap: 8px;
@@ -184,7 +201,8 @@
   }
 
   .space {
-    min-height: 52vh;
+    /* Keep the first ingredient row within reach below the goal controls. */
+    min-height: clamp(250px, 38svh, 380px);
   }
 
   .side {

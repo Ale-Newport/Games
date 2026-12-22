@@ -20,7 +20,11 @@ export function Rules({ locale }: { locale: Locale }) {
           </li>
           <li>No todas las parejas crean algo; prueba ideas lógicas (fuego + agua = vapor…).</li>
           <li>Doble clic duplica un elemento; clic derecho o arrastrarlo a la lista lo quita.</li>
-          <li>La pista te dice un ingrediente de algo que ya puedes crear.</li>
+          <li>
+            Elige un objetivo para guardar tu meta. Pista te da un ingrediente del siguiente paso.
+            Pulsa Ver pareja para ver los dos. En juego libre puedes pedir una pista para cualquier
+            descubrimiento nuevo.
+          </li>
           <li>Tu progreso se guarda automáticamente.</li>
         </ul>
         <h3>Teclado</h3>
@@ -51,7 +55,10 @@ export function Rules({ locale }: { locale: Locale }) {
           Double-click duplicates an element; right-click or dragging it back to the list removes
           it.
         </li>
-        <li>A hint names one ingredient of something you can already make.</li>
+        <li>
+          Choose a goal to save it. Hint names one ingredient for the next step. Show pair reveals
+          both. In free play a hint points to any new discovery.
+        </li>
         <li>Your progress is saved automatically.</li>
       </ul>
       <h3>Keyboard</h3>
