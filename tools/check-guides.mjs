@@ -9,6 +9,7 @@ const pages = [
 ].map((e) => e.textContent);
 assert.equal(pages[0], root);
 assert.equal(new Set(pages).size, pages.length);
+let previews = 0;
 const launches = { en: [], es: [] };
 for (const url of pages.slice(1)) {
   assert.ok(url.startsWith(root + 'guide/'));
@@ -22,6 +23,26 @@ for (const url of pages.slice(1)) {
     url,
   );
   assert.ok(doc.querySelector('h1')?.textContent.trim());
+  const shot = doc.querySelector('details img');
+  if (shot) {
+    previews++;
+    const image = new URL(shot.getAttribute('src'), url).href;
+    assert.equal(image, url + 'round.png');
+    assert.equal(doc.querySelector('meta[property="og:image"]').content, image);
+    assert.equal(doc.querySelector('meta[name="twitter:image"]').content, image);
+    assert.equal(
+      JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent).screenshot,
+      image,
+    );
+    assert.ok(shot.alt.length > 20);
+    assert.equal(doc.querySelector('meta[property="og:image:alt"]').content, shot.alt);
+    assert.equal(doc.querySelector('meta[name="twitter:image:alt"]').content, shot.alt);
+    const id = url.slice(root.length).split('/')[1];
+    assert.deepEqual(
+      readFileSync('dist/' + image.slice(root.length)),
+      readFileSync('docs/media/practice/' + id + '-' + lang + '.png'),
+    );
+  }
   for (const locale of ['en', 'es'])
     assert.ok(
       pages.includes(doc.querySelector('link[hreflang=' + locale + ']').getAttribute('href')),
@@ -43,6 +64,7 @@ for (const url of pages.slice(1)) {
     }
   }
 }
+assert.equal(previews, 8);
 for (const ids of Object.values(launches))
   assert.deepEqual(ids.sort(), ROADMAP.map((g) => g.id).sort());
 console.log(

@@ -33,9 +33,53 @@ const esc = (s: string) =>
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
+// These are local screenshots of unplayed practice rounds on clean profiles.
+// Refresh with tests/e2e/practice-previews.spec.ts and review before replacing.
+const practice: Partial<Record<string, Record<'en' | 'es', { alt: string; tip: string }>>> = {
+  'year-guess': {
+    en: {
+      alt: 'The James Webb telescope launch question above a timeline from 3000 BC to 2025.',
+      tip: 'Drag to the right century, then use the year buttons to narrow your guess. You can also type a date, including BC.',
+    },
+    es: {
+      alt: 'Pregunta sobre el lanzamiento del telescopio James Webb y una línea del tiempo desde el 3000 a. C. hasta 2025.',
+      tip: 'Arrastra el marcador hasta el siglo que buscas y ajusta el año con los botones. También puedes escribir una fecha anterior a nuestra era con «a. C.».',
+    },
+  },
+  'size-sense': {
+    en: {
+      alt: 'Bunker Hill Monument beside a reference tower, with a handle to adjust the estimated height.',
+      tip: 'Compare the two silhouettes. Drag the pink handle until the proportions look right, then check your estimate.',
+    },
+    es: {
+      alt: 'El monumento de Bunker Hill junto a una torre de referencia y un control para ajustar la altura.',
+      tip: 'Compara las dos siluetas. Arrastra el punto rosa hasta que las proporciones te parezcan correctas y comprueba tu estimación.',
+    },
+  },
+  'clue-ladder': {
+    en: {
+      alt: 'A distance question about Kabul and Geneva with four locked clues.',
+      tip: 'Start with an estimate. After a miss, compare the cost of the next clue with the risk of keeping your guess.',
+    },
+    es: {
+      alt: 'Pregunta sobre la distancia entre Kabul y Ginebra con cuatro pistas bloqueadas.',
+      tip: 'Empieza con una estimación. Si fallas, compara el coste de la siguiente pista con el riesgo de conservar tu respuesta.',
+    },
+  },
+  'fact-match': {
+    en: {
+      alt: 'Five empty slots for distances from Delhi and seven numbers to choose from.',
+      tip: 'In One check, start with the closest and farthest cities. Two numbers will be left over. You can change any match before submitting.',
+    },
+    es: {
+      alt: 'Cinco huecos para las distancias desde Delhi y siete números disponibles.',
+      tip: 'En Una comprobación, empieza por las ciudades más cercanas y las más lejanas. Sobrarán dos números. Puedes cambiar las parejas antes de confirmar.',
+    },
+  },
+};
 const paths = [''];
 const put = (path: string, text: string) => writeFileSync('dist/' + path, text);
-const css = `*{box-sizing:border-box}body{margin:auto;max-width:950px;padding:24px;color:#faf5ff;background:#100b20;font:1.13rem/1.6 system-ui,sans-serif}a{color:#69edff;text-underline-offset:4px}nav,footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start;gap:24px;margin:32px 0;padding:24px;background:#20163c;border-radius:20px}img{width:100%;height:auto;border-radius:10px}h1,h2{line-height:1.2}h1{font-size:clamp(2rem,6vw,4rem)}h2{margin-top:0}small{color:#fdd14b}.play{display:inline-block;background:#ff559b;color:#1b0818;text-decoration:none;padding:10px 24px;font-weight:bold;border-radius:10px}a:focus-visible{outline:3px solid #fff;outline-offset:5px}`;
+const css = `*{box-sizing:border-box}body{margin:auto;max-width:950px;padding:24px;color:#faf5ff;background:#100b20;font:1.13rem/1.6 system-ui,sans-serif}a{color:#69edff;text-underline-offset:4px}nav,footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start;gap:24px;margin:32px 0;padding:24px;background:#20163c;border-radius:20px}img{width:100%;height:auto;border-radius:10px}h1,h2{line-height:1.2}h1{font-size:clamp(2rem,6vw,4rem)}h2{margin-top:0}small{color:#fdd14b}.play{display:inline-block;background:#ff559b;color:#1b0818;text-decoration:none;padding:10px 24px;font-weight:bold;border-radius:10px}details{margin:24px 0;padding:16px;background:#20163c;border-radius:12px}summary{cursor:pointer;color:#69edff;font-weight:700}details img{display:block;width:auto;max-width:100%;margin:auto}body{overflow-wrap:anywhere}a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:5px}`;
 mkdirSync('dist/guide', { recursive: true });
 put('guide/style.css', css);
 copyFileSync('docs/media/scale-shift/scale-calculator-desktop.png', 'dist/guide/scale-shift.png');
@@ -43,7 +87,7 @@ for (const [id, games] of groups) {
   const first = games[0]!;
   const label = familyOf(first.id)?.name ?? first.title;
   const slug = 'guide/' + id + '/';
-  const image = root + (id === 'scale-shift' ? 'guide/scale-shift.png' : 'og-image.png');
+  const fallbackImage = root + (id === 'scale-shift' ? 'guide/scale-shift.png' : 'og-image.png');
   mkdirSync('dist/' + slug + 'es', { recursive: true });
   for (const m of games) copyFileSync(new URL(m.preview), 'dist/' + slug + m.id + '.svg');
   for (const lang of ['en', 'es'] as const) {
@@ -52,6 +96,15 @@ for (const [id, games] of groups) {
     paths.push(path);
     const base = es ? '../../../' : '../../';
     const url = root + path;
+    const example = practice[id]?.[lang];
+    const image = example ? url + 'round.png' : fallbackImage;
+    if (example)
+      copyFileSync('docs/media/practice/' + id + '-' + lang + '.png', 'dist/' + path + 'round.png');
+    const preview = example
+      ? `<details><summary>${es ? 'Ver una ronda de práctica' : 'See a practice round'}</summary>
+    <p>${esc(example.tip)}</p><a href="round.png"><img loading="lazy" src="round.png" alt="${esc(example.alt)}"></a></details>`
+      : '';
+
     const title = esc(label[lang]) + ' · Arcade AI Lab';
     const description = esc(
       games.length === 1 ? first.tagline[lang] : games.map((m) => m.title[lang]).join(' · '),
@@ -65,6 +118,7 @@ for (const [id, games] of groups) {
       name: label[lang],
       url,
       inLanguage: lang,
+      ...(example ? { screenshot: image } : {}),
       gamePlatform: 'Web browser',
       isAccessibleForFree: true,
       genre: first.genre[lang],
@@ -86,11 +140,11 @@ for (const [id, games] of groups) {
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title><meta name="description" content="${description}">
 <link rel="canonical" href="${url}"><link rel="alternate" hreflang="en" href="${root + slug}"><link rel="alternate" hreflang="es" href="${root + slug}es/">
-<meta property="og:type" content="website"><meta property="og:url" content="${url}"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:url" content="${url}"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:image" content="${image}">${example ? `<meta property="og:image:alt" content="${esc(example.alt)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${esc(example.alt)}">` : ''}<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${base}favicon.svg"><link rel="stylesheet" href="${base}guide/style.css">
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script></head><body>
 <nav><a href="${base}#/library">← Arcade AI Lab</a><a href="${es ? '../' : 'es/'}" lang="${es ? 'en' : 'es'}">${es ? 'English' : 'Español'}</a></nav>
-<main><h1>${esc(label[lang])}</h1><p>${description}</p>${cards}</main>
+<main><h1>${esc(label[lang])}</h1><p>${description}</p>${cards}${preview}</main>
 <h2>${es ? 'Otros juegos' : 'More games'}</h2>
 <footer>${related.map(([other, list]) => `<a href="${base}guide/${other}/${es ? 'es/' : ''}">${esc((familyOf(list[0]!.id)?.name ?? list[0]!.title)[lang])}</a>`).join('')}</footer>
 </body></html>`,
