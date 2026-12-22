@@ -22,8 +22,12 @@ export function Rules({ locale }: { locale: Locale }) {
           <li>Al primer fallo termina la partida.</li>
           <li>
             Categorías: población y superficie de países, altura de montañas, longitud de ríos
-            (aproximada) y peso de animales (adulto típico, aproximado). En «Mezcla» cambia cada
-            cinco cartas.
+            (aproximada) y peso de animales (adulto típico, aproximado). «Mezcla» sortea una de esas
+            cinco categorías cada cinco puntos.
+          </li>
+          <li>
+            En Densidad se divide la población estimada de 2023 entre la superficie total en km² y
+            se redondea a un decimal.
           </li>
         </ul>
         <h3>Controles</h3>
@@ -53,7 +57,12 @@ export function Rules({ locale }: { locale: Locale }) {
         <li>The first wrong guess ends the run.</li>
         <li>
           Categories: country population and area, mountain heights, river lengths (approximate) and
-          animal weights (typical adult, approximate). Mix changes category every five cards.
+          animal weights (typical adult, approximate). Mix draws from these five categories every
+          five points.
+        </li>
+        <li>
+          Population density divides estimated 2023 population by total area in km² and rounds to
+          one decimal place.
         </li>
       </ul>
       <h3>Controls</h3>

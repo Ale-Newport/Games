@@ -5,7 +5,7 @@
  * they run out.
  */
 import { nextUint32, seedRng, type RngState } from '../../core/game-engine/random';
-import { BY_ID, CATEGORIES, ITEMS, type Category, type Item } from './data';
+import { BY_ID, CATEGORIES, CLASSIC, ITEMS, type Category, type Item } from './data';
 
 export type Mode = Category | 'mix';
 export const MODES: Mode[] = [...CATEGORIES, 'mix'];
@@ -56,7 +56,7 @@ function deal(
     else if (run.mode === 'mix') {
       const [x, r] = rand(rng);
       rng = r;
-      category = CATEGORIES[Math.floor(x * CATEGORIES.length)]!;
+      category = CLASSIC[Math.floor(x * CLASSIC.length)]!;
     } else category = run.mode;
     const ids = ITEMS[category].map((i) => i.id).filter((id) => id !== current?.id);
     [deck, rng] = shuffled(ids, rng);
@@ -74,7 +74,7 @@ export function newRun(seed: number, mode: Mode): Run {
   if (mode === 'mix') {
     const [x, r] = rand(rng);
     rng = r;
-    category = CATEGORIES[Math.floor(x * CATEGORIES.length)]!;
+    category = CLASSIC[Math.floor(x * CLASSIC.length)]!;
   } else category = mode;
   const [deck, r2] = shuffled(
     ITEMS[category].map((i) => i.id),
@@ -106,7 +106,7 @@ export function guess(r: Run, g: Guess): Run {
   if (r.mode === 'mix' && score % 5 === 0) {
     const [x, r1] = rand(rng);
     rng = r1;
-    const cat = CATEGORIES[Math.floor(x * CATEGORIES.length)]!;
+    const cat = CLASSIC[Math.floor(x * CLASSIC.length)]!;
     const [d, r2] = shuffled(
       ITEMS[cat].map((i) => i.id),
       rng,

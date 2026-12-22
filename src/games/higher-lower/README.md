@@ -21,7 +21,8 @@ instead.
   The first wrong guess ends the run.
 - Decks are shuffled with a seed, never deal the same card twice in a row, avoid an identical
   number to the card shown, and reshuffle (same category) when they run out.
-- Categories: country population (2023 estimates, countries over half a million people), country
+- Population density uses the same 172 countries as population and area. Divide estimated 2023 population by **total** area in km² and round to the nearest tenth before scoring. The calculation for the hidden card stays hidden until it moves left or the run ends. Existing Mix deals and the five-category achievement keep the original ordered pool.
+- Classic categories: country population (2023 estimates, countries over half a million people), country
   area (km²), summit heights (m, 50 mountains), river lengths (km, 42 rivers; lengths differ
   between sources, so they are approximate) and typical adult animal weights (kg, 45 animals;
   approximate averages). Mix starts a random category and switches every five points.

@@ -25,3 +25,23 @@ test('Higher or Lower: guess until the run ends', async ({ page, isMobile }) => 
   await expect(page.getByTestId('hl-over')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByTestId('hl-final')).toHaveText(/\d+/);
 });
+
+test('Spanish density link uses total area and only explains revealed cards', async ({ page }) => {
+  await freshStart(page, '/game/higher-lower?arena=1&deal=37&opt_category=density', 'es');
+  await expect(page.getByTestId('hl-mode-density')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('hl-start').click();
+  const calculation = page.getByTestId('hl-density');
+  await expect(calculation).toContainText('14,2 hab./km²');
+  await expect(calculation).not.toContainText('7,2');
+  await expectNoHorizontalOverflow(page);
+  await page.getByTestId('hl-lower').click();
+  await expect(calculation).toContainText('7,2 hab./km²');
+  await expect(calculation).not.toContainText('660,9');
+  await page.getByTestId('hl-lower').click();
+  await expect(page.getByTestId('hl-final')).toHaveText('1');
+  await expect(calculation).toContainText('660,9 hab./km²');
+  await expectNoHorizontalOverflow(page);
+  await screenshot(page, 'higher-lower-density');
+  await page.getByTestId('hl-menu-btn').click();
+  await expect(page.getByTestId('hl-mode-density')).toContainText('Récord: 1');
+});

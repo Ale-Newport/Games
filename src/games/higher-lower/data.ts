@@ -6,8 +6,10 @@
  */
 import { COUNTRIES } from '../shared/world/world';
 
-export type Category = 'population' | 'area' | 'mountains' | 'rivers' | 'animals';
-export const CATEGORIES: Category[] = ['population', 'area', 'mountains', 'rivers', 'animals'];
+// The order and size of this pool are part of existing Mix challenge links.
+export const CLASSIC = ['population', 'area', 'mountains', 'rivers', 'animals'] as const;
+export type Category = (typeof CLASSIC)[number] | 'density';
+export const CATEGORIES: Category[] = [...CLASSIC, 'density'];
 
 export interface Item {
   id: string;
@@ -194,6 +196,15 @@ export const ITEMS: Record<Category, Item[]> = {
     en: c.name.en,
     es: c.name.es,
     value: c.area,
+    flag: c.iso2,
+  })),
+  density: BIG.map((c) => ({
+    id: `density-${c.iso2}`,
+    cat: 'density',
+    en: c.name.en,
+    es: c.name.es,
+    // Use total area consistently with the area deck. Score the displayed tenth.
+    value: Math.round((c.population * 10000) / c.area) / 10,
     flag: c.iso2,
   })),
   mountains: rows(MOUNTAINS, 'mountains', '🏔️'),

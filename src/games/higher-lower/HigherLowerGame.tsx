@@ -4,8 +4,8 @@ import { useLatest } from '../../core/game-engine/hooks';
 import { useChallenge, readOptions } from '../shared/arcade/Challenge';
 import type { GameProps } from '../../core/game-engine/types';
 import { createTranslator, type Translator } from '../../core/i18n';
-import { flagUrl } from '../shared/world/world';
-import type { Category, Item } from './data';
+import { country, flagUrl } from '../shared/world/world';
+import { CLASSIC, type Category, type Item } from './data';
 import {
   guess,
   isRight,
@@ -38,6 +38,7 @@ const SOUNDS: Record<string, SoundSpec> = {
 const ICON: Record<Mode, string> = {
   population: '👥',
   area: '🗺️',
+  density: '🏙️',
   mountains: '🏔️',
   rivers: '🏞️',
   animals: '🐾',
@@ -45,6 +46,7 @@ const ICON: Record<Mode, string> = {
 };
 const TINT: Record<Category, [string, string]> = {
   population: ['#3a2f7a', '#7c5cff'],
+  density: ['#134e4a', '#0e7490'],
   area: ['#14532d', '#2f9e44'],
   mountains: ['#334155', '#64748b'],
   rivers: ['#0c4a6e', '#0ea5e9'],
@@ -68,7 +70,9 @@ function Flag({ iso2 }: { iso2: string }) {
 }
 
 function format(item: Item, value: number, locale: string, t: Translator): [string, string] {
-  const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: value < 10 ? 1 : 0 });
+  const nf = new Intl.NumberFormat(locale, {
+    maximumFractionDigits: item.cat === 'density' || value < 10 ? 1 : 0,
+  });
   if (item.cat === 'animals' && item.value < 1)
     return [nf.format(Math.round(value * 1000)), t('unit.animals.g')];
   return [nf.format(value), t(`unit.${item.cat}`)];
@@ -152,12 +156,7 @@ export function HigherLowerGame({ services }: GameProps) {
     if (r.score >= 50) svc.unlockAchievement('score-50');
     if (r.mode === 'mix' && r.score >= 20) svc.unlockAchievement('mix-20');
     const best = { ...bests.best, [r.mode]: Math.max(bests.best[r.mode] ?? 0, r.score) };
-    if (
-      ['population', 'area', 'mountains', 'rivers', 'animals'].every(
-        (m) => (best[m as Mode] ?? 0) >= 10,
-      )
-    )
-      svc.unlockAchievement('all-categories');
+    if (CLASSIC.every((m) => (best[m] ?? 0) >= 10)) svc.unlockAchievement('all-categories');
     const next = { best };
     setBests(next);
     void slot.save(next);
@@ -275,7 +274,11 @@ export function HigherLowerGame({ services }: GameProps) {
             <span className={styles.icon}>{b.emoji}</span>
           )}
           <h3 data-testid="hl-b-name">{name(b)}</h3>
-          <div>{t(b.cat === 'mountains' || b.cat === 'rivers' ? 'is' : 'has')}</div>
+          <div>
+            {b.cat === 'density' && !reveal
+              ? t('mode.density')
+              : t(b.cat === 'mountains' || b.cat === 'rivers' ? 'is' : 'has')}
+          </div>
           {reveal ? (
             <CountUp item={b} locale={locale} t={t} instant={services.reducedMotion} />
           ) : (
@@ -342,6 +345,21 @@ export function HigherLowerGame({ services }: GameProps) {
           </div>
         )}
       </div>
+      {run.mode === 'density' && (
+        <div data-testid="hl-density">
+          <p>{t('density.note')}</p>
+          {(shownOver ? [a, b] : [a]).map((item) => {
+            const c = country(item.flag!);
+            const nf = new Intl.NumberFormat(locale);
+            return (
+              <p key={item.id}>
+                <strong>{name(item)}</strong> · {nf.format(c.population * 1000)} ÷{' '}
+                {nf.format(c.area)} km² ≈ {format(item, item.value, locale, t).join(' ')}
+              </p>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
