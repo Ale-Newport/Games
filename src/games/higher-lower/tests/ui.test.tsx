@@ -54,6 +54,10 @@ describe('Higher or Lower UI', () => {
     fireEvent.keyDown(window, { key: answer() === 'higher' ? 'ArrowDown' : 'ArrowUp' });
     await settle(2000);
     expect(screen.getByTestId('hl-final').textContent).toBe('3');
+    expect(document.activeElement).toBe(screen.getByTestId('hl-over'));
+    expect(screen.queryByTestId('hl-higher')).toBeNull();
+    expect(screen.queryByTestId('hl-lower')).toBeNull();
+    expect(fireEvent.keyDown(window, { key: 'ArrowDown' })).toBe(true);
     expect(calls.results.at(-1)).toMatchObject({ score: 3, mode: 'mountains' });
     fireEvent.click(screen.getByTestId('hl-menu-btn'));
     expect(screen.getByTestId('hl-mode-mountains').textContent).toMatch(/Best: 3/);

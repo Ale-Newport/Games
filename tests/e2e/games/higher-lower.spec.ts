@@ -39,6 +39,10 @@ test('Spanish density link uses total area and only explains revealed cards', as
   await expect(calculation).not.toContainText('660,9');
   await page.getByTestId('hl-lower').click();
   await expect(page.getByTestId('hl-final')).toHaveText('1');
+  await expect(page.getByTestId('hl-over')).toBeFocused();
+  await expect(page.getByTestId('hl-higher')).toHaveCount(0);
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('arena-copy')).toBeFocused();
   await expect(calculation).toContainText('660,9 hab./km²');
   await expectNoHorizontalOverflow(page);
   await screenshot(page, 'higher-lower-density');

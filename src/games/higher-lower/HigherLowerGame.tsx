@@ -181,8 +181,13 @@ export function HigherLowerGame({ services }: GameProps) {
     }, wait - 500);
   };
 
+  const summary = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!run) return;
+    if (run?.over) summary.current?.focus();
+  }, [run?.over]);
+
+  useEffect(() => {
+    if (!run || run.over) return;
     const down = (e: KeyboardEvent) => {
       if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]'))
         return;
@@ -256,67 +261,81 @@ export function HigherLowerGame({ services }: GameProps) {
         <span>{t('high', { n: Math.max(bests.best[run.mode] ?? 0, run.score) })}</span>
       </div>
       <div className={styles.board}>
-        <section className={styles.card} style={card(a)} data-testid="hl-a">
-          {a.flag ? (
-            <Flag key={a.flag} iso2={a.flag} />
-          ) : (
-            <span className={styles.icon}>{a.emoji}</span>
-          )}
-          <h3>{name(a)}</h3>
-          <div>{t(a.cat === 'mountains' || a.cat === 'rivers' ? 'is' : 'has')}</div>
-          <div className={styles.value}>{aValue}</div>
-          <div className={styles.unit}>{aUnit}</div>
-        </section>
-        <section className={styles.card} style={card(b)} data-testid="hl-b">
-          {b.flag ? (
-            <Flag key={b.flag} iso2={b.flag} />
-          ) : (
-            <span className={styles.icon}>{b.emoji}</span>
-          )}
-          <h3 data-testid="hl-b-name">{name(b)}</h3>
-          <div>
-            {b.cat === 'density' && !reveal
-              ? t('mode.density')
-              : t(b.cat === 'mountains' || b.cat === 'rivers' ? 'is' : 'has')}
-          </div>
-          {reveal ? (
-            <CountUp item={b} locale={locale} t={t} instant={services.reducedMotion} />
-          ) : (
-            <>
-              <div className={styles.choices}>
-                <button
-                  type="button"
-                  className={styles.choice}
-                  onClick={() => choose('higher')}
-                  data-testid="hl-higher"
-                >
-                  {t('higher')}
-                </button>
-                <button
-                  type="button"
-                  className={styles.choice}
-                  onClick={() => choose('lower')}
-                  data-testid="hl-lower"
-                >
-                  {t('lower')}
-                </button>
+        {!shownOver && (
+          <>
+            <section className={styles.card} style={card(a)} data-testid="hl-a">
+              {a.flag ? (
+                <Flag key={a.flag} iso2={a.flag} />
+              ) : (
+                <span className={styles.icon}>{a.emoji}</span>
+              )}
+              <h3>{name(a)}</h3>
+              <div>{t(a.cat === 'mountains' || a.cat === 'rivers' ? 'is' : 'has')}</div>
+              <div className={styles.value}>{aValue}</div>
+              <div className={styles.unit}>{aUnit}</div>
+            </section>
+            <section className={styles.card} style={card(b)} data-testid="hl-b">
+              {b.flag ? (
+                <Flag key={b.flag} iso2={b.flag} />
+              ) : (
+                <span className={styles.icon}>{b.emoji}</span>
+              )}
+              <h3 data-testid="hl-b-name">{name(b)}</h3>
+              <div>
+                {b.cat === 'density' && !reveal
+                  ? t('mode.density')
+                  : t(b.cat === 'mountains' || b.cat === 'rivers' ? 'is' : 'has')}
               </div>
-              <div className={styles.unit}>{t(`than.${b.cat}`, { a: name(a) })}</div>
-            </>
-          )}
-        </section>
-        <div
-          data-testid="hl-divider"
-          className={`${styles.vs} ${reveal ? (reveal.right ? styles.right : styles.wrong) : ''}`}
-          aria-hidden="true"
-        >
-          {reveal ? (reveal.right ? '✓' : '✗') : 'VS'}
-        </div>
+              {reveal ? (
+                <CountUp item={b} locale={locale} t={t} instant={services.reducedMotion} />
+              ) : (
+                <>
+                  <div className={styles.choices}>
+                    <button
+                      type="button"
+                      className={styles.choice}
+                      onClick={() => choose('higher')}
+                      data-testid="hl-higher"
+                    >
+                      {t('higher')}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.choice}
+                      onClick={() => choose('lower')}
+                      data-testid="hl-lower"
+                    >
+                      {t('lower')}
+                    </button>
+                  </div>
+                  <div className={styles.unit}>{t(`than.${b.cat}`, { a: name(a) })}</div>
+                </>
+              )}
+            </section>
+            <div
+              data-testid="hl-divider"
+              className={`${styles.vs} ${reveal ? (reveal.right ? styles.right : styles.wrong) : ''}`}
+              aria-hidden="true"
+            >
+              {reveal ? (reveal.right ? '✓' : '✗') : 'VS'}
+            </div>
+          </>
+        )}
         {shownOver && (
-          <div className={styles.over} data-testid="hl-over">
-            <div>{t('over.title')}</div>
-            <strong data-testid="hl-final">{run.score}</strong>
-            <small>
+          <div
+            className={styles.over}
+            data-testid="hl-over"
+            ref={summary}
+            tabIndex={-1}
+            role="group"
+            aria-labelledby="hl-label hl-score-final"
+            aria-describedby="hl-comparison"
+          >
+            <div id="hl-label">{t('over.title')}</div>
+            <strong id="hl-score-final" data-testid="hl-final">
+              {run.score}
+            </strong>
+            <small id="hl-comparison">
               {name(a)} · {aValue} {aUnit} {a.value > b.value ? '>' : '<'} {name(b)} ·{' '}
               {format(b, b.value, locale, t).join(' ')}
             </small>
