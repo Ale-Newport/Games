@@ -30,6 +30,8 @@ export interface BattleState {
   players: Player[];
   rounds: number;
   history: RoundState[];
+  /** Scene IDs in this rotation. Nothing about the previous players or their captions. */
+  seen?: readonly string[];
   phase: 'caption' | 'rate' | 'results' | 'over';
   rng: RngState;
 }
@@ -42,6 +44,7 @@ export function newGame(
   bots: number,
   rounds: number,
   seed: number,
+  seen: readonly string[] = [],
 ): BattleState {
   const rng = new Rng(seed >>> 0);
   const players: Player[] = [
@@ -52,17 +55,23 @@ export function newGame(
       taste: { generosity: rng.float() * 1.4 - 0.7, idealLength: 18 + rng.int(40) },
     })),
   ];
-  return startRound({ lang, players, rounds, history: [], phase: 'caption', rng: rng.state });
+  return startRound({ lang, players, rounds, history: [], seen, phase: 'caption', rng: rng.state });
 }
 
 function startRound(s: BattleState): BattleState {
   const rng = Rng.from(s.rng);
-  const used = new Set(s.history.map((r) => r.scene));
-  const fresh = SCENES.filter((x) => !used.has(x.id));
-  const scene = rng.pick(fresh.length ? fresh : SCENES).id;
+  const played = s.history.map((r) => r.scene);
+  const seen = s.seen ?? played;
+  const eligible = SCENES.filter((x) => !played.includes(x.id));
+  const fresh = eligible.filter((x) => !seen.includes(x.id));
+  // A cycle can end partway through a match. Keep its earlier scenes out of
+  // the new draw too. At a match boundary avoid repeating the last reveal.
+  const next = fresh.length ? fresh : eligible.filter((x) => x.id !== seen.at(-1));
+  const scene = rng.pick(next.length ? next : SCENES).id;
   const n = s.players.length;
   return {
     ...s,
+    seen: fresh.length ? [...seen, scene] : [scene],
     rng: rng.state,
     phase: 'caption',
     history: [

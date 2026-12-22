@@ -35,6 +35,30 @@ describe('Caption Battle', () => {
     }
   });
 
+  it('deals every scene before repeating across mixed-length rematches', () => {
+    for (let seed = 0; seed < 32; seed++) {
+      let seen: readonly string[] = [];
+      const dealt: string[] = [];
+      for (let match = 0; match < 12; match++) {
+        const rounds = match % 2 ? 5 : 3;
+        let s = newGame(match % 2 ? 'en' : 'es', ['A', 'B', 'C'], 0, rounds, seed, seen);
+        for (let i = 0; i < rounds; i++) {
+          const scene = round(s).scene;
+          expect(scene).not.toBe(dealt.at(-1));
+          dealt.push(scene);
+          s = nextRound({ ...s, phase: 'results' });
+        }
+        seen = s.seen!;
+        expect(new Set(s.history.map((r) => r.scene)).size).toBe(rounds);
+        expect(seen.length).toBeLessThanOrEqual(SCENES.length);
+      }
+      for (let i = 0; i < dealt.length; i += SCENES.length) {
+        const cycle = dealt.slice(i, i + SCENES.length);
+        expect(new Set(cycle).size).toBe(cycle.length);
+      }
+    }
+  });
+
   it('collects captions, ratings and scores a round with the best-caption bonus', () => {
     let s = newGame('en', ['Ana', 'Ben'], 2, 3, 9);
     expect(s.players).toHaveLength(4);

@@ -143,6 +143,7 @@ export function CaptionGame({
   const [stars, setStars] = useState<Record<number, number>>({});
   const [deadline, setDeadline] = useState(0);
   const [now, setNow] = useState(0);
+  const rotation = useRef<readonly string[]>([]);
   const stateRef = useRef<BattleState | null>(null);
   const draftRef = useLatest(draft);
   const setState = (s: BattleState | null) => {
@@ -184,6 +185,7 @@ export function CaptionGame({
             n = setRating(n, i, a, botRating(n, i, a));
         });
       });
+    rotation.current = n.seen ?? [];
     setState(n);
     setReady(false);
     setDraft('');
@@ -217,7 +219,9 @@ export function CaptionGame({
     void slot.save(settings);
     const humans = watch ? [] : Array.from({ length: settings.humans }, (_, i) => humanName(i));
     const bots = Math.max(watch ? 3 : 2, Math.min(6, settings.bots));
-    settle(newGame(settings.lang, humans, bots, settings.rounds, randomSeed() >>> 0));
+    settle(
+      newGame(settings.lang, humans, bots, settings.rounds, randomSeed() >>> 0, rotation.current),
+    );
   };
 
   useEffect(() => {

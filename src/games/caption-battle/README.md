@@ -14,7 +14,7 @@ bot caption is original), for up to four people on one device plus bots.
 
 ### Ruleset (`caption-battle-stars`)
 
-- 3 or 5 rounds; each round shows a scene not used yet in the game.
+- Each 3- or 5-round match deals distinct scenes. While the game stays open, rematches use the remaining scenes before starting a new rotation. A fresh cycle never opens with the previous scene. Only scene IDs carry over.
 - Captioning: 75 seconds; up to 90 characters; "top / bottom" splits the text like classic memes;
   an empty caption becomes "…".
 - Rating: every player rates every other caption 1–5 stars. A caption scores the stars it
