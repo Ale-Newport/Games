@@ -351,6 +351,35 @@ A new two-worker Playwright run passed all 1,626 tests in 304 files in 38.9 minu
 
 To reproduce, build once with `npm run build` and run `CI=1 E2E_PORT=4259 node_modules/.bin/playwright test --workers=2 --timeout=120000 --retries=0 --reporter=list`. The final `npm test -- --maxWorkers=2 --testTimeout=180000` run passed 5,709 tests across 660 files in 629.80 seconds. jsdom reports missing canvas implementations. Browser rendering is checked separately. TypeScript, repository lint, formatting, nine roadmap tests and verification of 420 guide pages with 265 launch targets per language passed.
 
+## Twelfth pass after 6a40788
+
+### Focused checks
+
+Runs overlap. Chromium covers desktop and an emulated Pixel 7. The second pair uses desktop Firefox and an emulated iPhone 13 in WebKit. Each cell records the last passing run for that change.
+
+| Area                                                     |      Vitest | Chromium | Firefox and WebKit |
+| -------------------------------------------------------- | ----------: | -------: | -----------------: |
+| Archive invitations and links                            |          43 |       20 |  See dialog checks |
+| Dialog titles, focus, survey saves and archives          |         116 |       18 |                 18 |
+| Outgoing text and opt-in score                           |          75 |       16 |                 16 |
+| Stroke cancellation, ownership and undo                  |          50 |       10 |                 10 |
+| Timed and untimed themed drawings                        |          19 |        6 |                  6 |
+| Shared-device fuse and turn cover                        |          28 |        6 |                  6 |
+| Spanish words and prompts                                |          31 |        8 |                  8 |
+| Panel pauses, keyboard access and recovery               |         305 |       46 |                 46 |
+| Blocky Arena movement and scoreboard                     |          18 |        8 |                  8 |
+| Landmark notes and both model banks                      |          96 |       20 |                 20 |
+| Order of Magnitude and Scale Shift comparisons           |          83 |       28 |                 28 |
+| Syllable Bomb invitation and arcade links                |          31 |       12 |                 12 |
+| Four new guides, capture flow and Price Check regression | Build check |       20 |  Full pair pending |
+
+- The archive test selects 31 December 2028 with the device clock fixed to 3 January 2029. It checks all 21 URLs, changes the date after clipboard refusal and launches the first question of each of the 16 estimation games. The copied URL contains only the date, pack and, where needed, vocabulary language.
+- Two dialogs originally shared a title ID. Both affected Spanish screens reproduced the problem. The test doubles now implement close, and both Escape and unmount restore focus. For share fields the final Firefox check reads the accessible textbox and its read-only attribute after an earlier property query crashed the page. A separate copy test compares the actual clipboard argument with the preview, switches the score off and reopens the panel.
+- Four panel regressions reproduced before the change. The first mobile WebKit retest still lost focus after hiding the sketch. Restoring the opener and deferring resume focus while covered corrected it. In Blocky Arena plain Tab on mobile WebKit moved focus out of the page and paused the game. Option+Tab traverses the buttons there. Elsewhere the test uses Tab. Pointer lock is disabled for this particular check.
+- Drawing tests compare real canvas output and exercise cancellation, lost capture, undo, six prompts and untimed practice. The local word game checks an eight-seat table on a 320 px viewport and the opening prompt and seat across two pages with different interface languages. The Spanish prompt check uses the bundled frequency list. It measures available keys, not word quality.
+- The bilingual Size Sense cases use deals 268, 927, 1073, 3405 and 8502. Order of Magnitude uses 375, 1181 and 2102 for a numerical discrepancy, a shape-only note and a matching height. Locking reveals the source. Advancing removes it. Both Scale Shift packs still use the original answer for scoring.
+- The eight new example PNGs were reviewed in desktop English and mobile Spanish. The duck outline is an actual pointer stroke on the game canvas. No player profile, private sketch or completed result is included. The build compares linked images byte for byte with the reviewed files.
+
 ## Open verification work
 
 Exhaustive accessibility and localisation coverage, long-session memory and render budgets, physical devices, VoiceOver, Safari, the full suite on Firefox and WebKit, native OS share delivery, concurrent edits beyond the tested cases and deployed Pages behaviour remain unverified. Local counters were tested with synthetic actions. They provide no public traffic or conversion figures.
