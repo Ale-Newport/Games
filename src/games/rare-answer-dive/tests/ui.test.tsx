@@ -170,6 +170,9 @@ it('protects the original run on cancel and practice until replacement is explic
     configurable: true,
     value(this: HTMLDialogElement) {
       this.open = true;
+      this.close = () => {
+        this.open = false;
+      };
     },
   });
   try {

@@ -201,6 +201,9 @@ it('protects the original draft through cancellation, practice, a rematch and ex
     configurable: true,
     value(this: HTMLDialogElement) {
       this.open = true;
+      this.close = () => {
+        this.open = false;
+      };
     },
   });
   try {
