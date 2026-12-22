@@ -163,14 +163,21 @@ const features = (texts: string[]) => {
 };
 
 /** Feature → [event indices] over both languages' names and descriptions. */
-const index = (() => {
+// The feature index uses editorial labels. Exclude the same visible name
+// from the vote even if its raw source label was corrected or translated.
+const { index, displayNames } = (() => {
   const m = new Map<string, number[]>();
+  const names: string[] = [];
   DATA.events.forEach((_, i) => {
     const { name, description } = eventAt(DATA, i);
-    for (const f of features([name.en, name.es, description.en, description.es]))
-      m.set(f, [...(m.get(f) ?? []), i]);
+    names.push(name.en);
+    for (const f of features([name.en, name.es, description.en, description.es])) {
+      const matches = m.get(f);
+      if (matches) matches.push(i);
+      else m.set(f, [i]);
+    }
   });
-  return m;
+  return { index: m, displayNames: names };
 })();
 
 /**
@@ -184,7 +191,7 @@ export function clueEstimate(o: Observation): number {
   const votes: [number, number][] = [[kindMedian.get(o.kind) ?? 0.8, 2]];
   for (const f of features([o.name, o.nameEs, o.description, o.descriptionEs])) {
     const ids = (index.get(f) ?? []).filter(
-      (i) => !(DATA.events[i]![2] === o.name && DATA.kinds[DATA.events[i]![0]] === o.kind),
+      (i) => displayNames[i] !== o.name || DATA.kinds[DATA.events[i]![0]] !== o.kind,
     );
     if (!ids.length || ids.length > n / 25) continue;
     const idf = Math.log(n / ids.length);

@@ -253,6 +253,32 @@ describe('pools and sessions', () => {
 });
 
 describe('AI', () => {
+  it('never counts a renamed event as a neighbour in its own clue vote', () => {
+    const changed: string[] = [];
+    for (const [index, row] of DATA.events.entries()) {
+      const event = eventAt(DATA, index);
+      if (event.name.en === row[2]) continue;
+      const observation = {
+        name: event.name.en,
+        nameEs: event.name.es,
+        description: event.description.en,
+        descriptionEs: event.description.es,
+        kind: event.kind,
+        round: 0,
+        total: 0,
+      };
+      const estimate = clueEstimate(observation);
+      try {
+        // Perturb only the hidden value, leaving every word and the prior fixed.
+        row[1] = -2000;
+        if (clueEstimate(observation) !== estimate) changed.push(event.qid);
+      } finally {
+        row[1] = event.year;
+      }
+    }
+    expect(changed).toEqual([]);
+  });
+
   it('tokenises without accents or stop words', () => {
     expect(tokens('The Battle of Águila')).toEqual(['battle', 'aguila']);
     expect(tokens('Batalla de las Navas')).toEqual(['batalla', 'navas']);

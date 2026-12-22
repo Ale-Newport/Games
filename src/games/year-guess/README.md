@@ -127,9 +127,7 @@ keyboard / typed play with resume.
 
 ### Simplifications
 
-None known. Dates are Wikidata's; older dates are mostly recorded in the Julian calendar, which
-differs from the Gregorian by at most 13 days, so the year could only differ for a few dates just
-around New Year.
+The archived years come from Wikidata. Some discoveries have several milestones and some historical dates are uncertain. A source may describe a different milestone from the generic prompt. The reviewed rows below give more specific wording. The Clue words agent excludes the displayed English title and kind from its votes, including when a reviewed name differs from the original row.
 
 ### Switching runs
 
