@@ -225,3 +225,27 @@ The four disputed measurements for Kyiv, the Paris replica, Venus and Winged Vic
 ### Year Guess timed practice
 
 This mode reuses the 5,367-event source and existing bilingual clues. A run draws five events with the selected topic, era and difficulty. It excludes recent events when possible, using the existing endless history. Practice leaves that history intact. It adds a 20-second foreground clock per answer and a separate result summary, with no change to the untimed daily, endless or comparison schedules.
+
+## Eighth pass — facts and aerial details
+
+Fact Match uses existing price, science, world and distance facts for four boards with one submission each. The new challenge adds no factual claims. Aerial Eye adds 15 original target descriptions in each language and 15 hand-placed points across three five-photo sets. The local thumbnails are unchanged. Coordinates and distance scoring assume the entire image at a 380-pixel long edge.
+
+| Existing photo and source page                                                                                    | Licence label reviewed for this selection |
+| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| [Q61](https://commons.wikimedia.org/wiki/File:WashMonument_WhiteHouse.jpg)                                        | Public domain                             |
+| [Q107635](https://commons.wikimedia.org/wiki/File:ISS-65_Heaven_Lake,_Paektu_Mountain,_China_and_North_Korea.jpg) | Public domain                             |
+| [Q168714](https://commons.wikimedia.org/wiki/File:Mount_Tambora_Volcano,_Sumbawa_Island,_Indonesia.jpg)           | Public domain                             |
+| [Q172732](https://commons.wikimedia.org/wiki/File:Indianapolis-motor-speedway-1848561.jpg)                        | CC0                                       |
+| [Q19520501](https://commons.wikimedia.org/wiki/File:Aerial_view_of_SoFi_Stadium_%28July_2022%29.jpg)              | CC0                                       |
+| [Q116601](https://commons.wikimedia.org/wiki/File:Stadion_Yokahoma_-_Yokohama_-_Japonia_%28030902%29.jpg)         | Public domain                             |
+| [Q16990](https://commons.wikimedia.org/wiki/File:Etna_eruption_seen_from_the_International_Space_Station.jpg)     | Public domain                             |
+| [Q144880](https://commons.wikimedia.org/wiki/File:Zakynthos-nasa.png)                                             | Public domain                             |
+| [Q49149](https://commons.wikimedia.org/wiki/File:Nantucket_NASA_2002.jpg)                                         | Public domain                             |
+| [Q266698](https://commons.wikimedia.org/wiki/File:Karl%C5%A1tejn_5.jpg)                                           | Public domain                             |
+| [Q34020](https://commons.wikimedia.org/wiki/File:Niue_ISS004.jpg)                                                 | Public domain                             |
+| [Q697](https://commons.wikimedia.org/wiki/File:Nauru_satellite.jpg)                                               | Public domain                             |
+| [Q155721](https://commons.wikimedia.org/wiki/File:LuftbildBrocken.jpg)                                            | Public domain                             |
+| [Q31063](https://commons.wikimedia.org/wiki/File:Christmas_Island_STS007-5-299.JPG)                               | Public domain                             |
+| [Q1297](https://commons.wikimedia.org/wiki/File:Chicago_Downtown_Aerial_View.jpg)                                 | Public domain                             |
+
+Check the photo credit separately from the rights in a depicted building. The six [Arne Müseler](https://arne-mueseler.com/) credits reviewed for the regular game are [Q641556](https://commons.wikimedia.org/wiki/File:Italy_-_Verona_-_Arena.jpg), [Q320454](https://commons.wikimedia.org/wiki/File:Mexico_city_Estadio_Azteca_estadio_banorte_fifa_world_cup_2026_4.JPG), [Q179693](https://commons.wikimedia.org/wiki/File:National_Stadium_Warsaw_aerial_view_2.jpg), [Q1362211](https://commons.wikimedia.org/wiki/File:Arena_Pernambuco_Recife.jpg), [Q152633](https://commons.wikimedia.org/wiki/File:Hanover_stadium.jpg), [Q14862239](https://commons.wikimedia.org/wiki/File:New_national_stadium_tokyo_1.jpg). The Verona file requires attribution under [CC BY-SA 3.0 Germany](https://creativecommons.org/licenses/by-sa/3.0/de/). Also retain the requested credit on the [Nauru image](https://commons.wikimedia.org/wiki/File:Nauru_satellite.jpg). This is a partial rights review of the 365 photos.

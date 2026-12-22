@@ -1,4 +1,4 @@
-# ASTRA 6.3 continuation through the seventh pass
+# ASTRA 6.3 continuation through the eighth pass
 
 This is an implementation checkpoint on main. Nothing was pushed, deployed, submitted to directories or posted. Keep the existing app and IDs. Start with the [matrix](GAME_IMPROVEMENT_PROGRESS.md), [baseline](GAME_QUALITY_AUDIT.md), [content ledger](GAME_CONTENT_EXPANSION.md), [tests](GAME_TEST_RESULTS.md) and [distribution plan](VIRAL_GROWTH_PLAN.md).
 
@@ -178,6 +178,15 @@ Price Check and One-Star Landmarks use the existing schema 1 session field and o
 
 Relative game paths start in `src/games`. The [ledger](GAME_CONTENT_EXPANSION.md) lists dates, counts and source links. These changes remain local.
 
+## Eighth pass after 014d194
+
+| Commit  | Scope                                                                                                                                              |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ca0c9b4 | Fact Match engine, game, instructions, translations and tests. Four one-check boards with a shareable seed                                         |
+| b6c867f | Aerial Eye credits, shared Commons credit rules, importer and auditor. Correct Verona and preserve requested attribution                           |
+| 44c1b8c | Aerial Eye SpotGame, targets, photo loading, styles and tests. Fifteen bilingual targets and keyboard placement                                    |
+| c9edf26 | Shared daily useBoardSaves, boardRecovery tests, both word games and board-tabs Playwright tests. Reject stale moves and retry failed transactions |
+
 ## Test and release state
 
 At 7a2f142 the local build, lint, type checks, 1,043 targeted tests and all 420 guide pages passed. The broad desktop and phone run passed 179 cases with seven intentional skips. On the rebuilt application a cold guide launch timed out once. Both layouts passed after waiting for the actual game content. No remaining failure was observed in the focused rechecks. See [test details and remaining coverage](GAME_TEST_RESULTS.md). The second pass below supersedes that local verification checkpoint. No public deployment has been performed.
@@ -215,7 +224,7 @@ The first implementation pass now covers all 46 originals and the new game. No o
 
 ### First checks for the next pass
 
-- The [estimation and chart comparisons](GAME_QUALITY_AUDIT.md#remaining-estimation-and-chart-comparisons) now cover the remaining eleven provisional references. A directory entry cannot establish who created a game or the full rules. Verify the direct sources for #237, #238, #240, #242 and #243. For #241, test delayed feedback as a separate challenge using the existing fact families. For #242, first check image rights, zoom levels and annotated target positions before adding a new input mode.
+- The [estimation and chart comparisons](GAME_QUALITY_AUDIT.md#remaining-estimation-and-chart-comparisons) now cover the remaining eleven provisional references. A directory entry cannot establish who created a game or the full rules. Verify the direct sources for #237, #238, #240, #242 and #243. Compare #241 one-check difficulty with the classic format. Have players evaluate the #242 targets, pin tolerance and keyboard travel time. Review the remaining source pages individually before broadening this mode.
 
 - On #239, verify the timed mode with real keyboard and phone users. Try 44 BC, an unfinished year at expiry and switching tabs during a countdown. Compare bilingual reading time and preserve the untimed controls. Keep the practice timer independent of dated records. On #232 test the new ratio and near-match wording with both units. For research scope see [timing and ratio feedback](GAME_QUALITY_AUDIT.md#timing-and-ratio-feedback).
 
@@ -224,7 +233,7 @@ The first implementation pass now covers all 46 originals and the new game. No o
 - Price Check keeps the original scores for all 11 annotated rows. Seek primary sources that identify the exact US package for the SNES, Sega Astro City Mini V, NES and Evercade VS. The two latest notes cite contemporary reports and do not infer package identity. Keep both the historical IDs and the three launch deck orders stable.
 - On #204–205 test interrupted writes under storage pressure, real phone zoom, screen reader controls and ambiguous typed answers across languages. Preserve the existing daily schedules and both versioned arithmetic decks.
 - On #203 compare v3, v4 and `?table=v5-31-es-12-120-1-1-3-hard-0-1`. The updated first-round sample has 7,400 single choices in 63,600 prompts. Test three to five rounds with players. Assess rare-topic frequency, Ñ and X examples and bot difficulty. On #201–202 audit the remaining 46 sheets, starting with aliases and near matches. Historical links, seeded runs and 2026 dailies keep earlier scores with notes. Check OS suspension and assistive announcements.
-- Run `node --import tsx tools/check-semantic-games.ts --review > /tmp/astra-review.jsonl` for editorial review of compounds and multiple meanings. Keep the output private. On #208 and #210 verify simultaneous play of the same board, save errors and two profiles across midnight. Different boards already merge. Review the 32 new puzzles with native speakers and measure Spanish hint availability on partially solved grids.
+- Run `node --import tsx tools/check-semantic-games.ts --review > /tmp/astra-review.jsonl` for editorial review of compounds and multiple meanings. Keep the output private. On #208 and #210 verify two profiles across midnight and recovery after OS suspension. Simulated failures can be retried while the tab survives. Concurrent edits now check the individual board snapshot. Review the 32 new puzzles with native speakers and measure Spanish hint availability on partially solved grids.
 - Continue the party, arcade, Scale Shift and discovery items above. The matrix remains IN PROGRESS. No public posting, publishing or deployment took place.
 
 ## Reproduction from the repository root
@@ -233,7 +242,7 @@ Use the project's supported Node and installed dependencies. On a clean checkout
 
 ```sh
 git status --short
-git diff --name-only c013c74 HEAD
+git diff --name-only 014d194 HEAD
 npm run lint
 npm run format:check
 npm run typecheck
@@ -248,6 +257,7 @@ CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{year-guess
 npm test -- --maxWorkers=4 --testTimeout=180000
 node_modules/.bin/vitest run --maxWorkers=1 src/games/iron-fields/tests/engine.test.ts
 CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{painted-night-ride,blocky-arena-fps}.spec.ts --project=desktop --grep 'watch the AI' --workers=1 --retries=0
+CI=1 E2E_PORT=4218 node_modules/.bin/playwright test tests/e2e/games/{fact-match,aerial-eye,word-groups,theme-strands,endless-craft}.spec.ts tests/e2e/{board-tabs,board-picker}.spec.ts --workers=2 --timeout=90000 --retries=0 --reporter=list
 npm run test:e2e
 ```
 

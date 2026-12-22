@@ -194,6 +194,12 @@ The last repository-wide Vitest run passed 5,529 tests in 640 files. It began wi
 
 On the final production build the 38-case Chromium run passed on desktop and emulated Pixel 7 with retries disabled. This covered Year Guess, Size Sense, both comparison modes and the platform tests including the AI worker. The build completed TypeScript, 420 guide pages and 265 launch targets. Vite warned about chunks over 600 kB and reported slow asset processing. No deployment was attempted.
 
+## Eighth pass after 014d194
+
+- Fact Match passed 40 unit tests including a 64-seed bilingual sweep and six production Chromium checks. The first browser assertion compared uppercase rendered text with source text. Comparing the same property on both sides fixed the test. A Spanish 380/400 result replayed the same prompts across reloads while preserving the daily.
+- Aerial Eye passed 29 tests at the credit checkpoint and 31 after target selection. Eight desktop and emulated mobile checks exercised all 15 photos, touch and keyboard scoring, retry after a load error, and answer-free copy.
+- Both new desktop same-board tests first reproduced lost progress in Word Groups and Theme Strands. After the fix, 89 unit tests in 13 files passed, including visibility changes, simulated storage failures and retry after conflict. The production board, picker and Aerial Eye batch passed 52 cases including both two-tab regressions on both profiles. This overlaps the eight photo checks and preceded the final guard against reopening a failed completion.
+
 ## Open verification work
 
 The entire Playwright collection for non-target games, every accessibility and localisation path, long-session memory and render budgets, physical devices, VoiceOver, Safari, Firefox, native OS share delivery, concurrent edits beyond the tested cases and deployed Pages behaviour remain unverified. Local counters were tested with synthetic actions. They provide no public traffic or conversion figures.
