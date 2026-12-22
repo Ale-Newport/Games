@@ -1,4 +1,5 @@
-import { runs, switchRun } from '../shared/daily/runs';
+import { RunNotice, useRunSaves } from '../shared/daily/useRunSaves';
+import { runs } from '../shared/daily/runs';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
  * Price Check screens: menu (daily, endless with difficulty, category and rule, resume, record),
@@ -20,7 +21,7 @@ import {
   Plus,
   RotateCcw,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
 import { useLatest } from '../../core/game-engine/hooks';
@@ -76,14 +77,10 @@ interface Saved {
   rule: Rule;
   record: Tally;
 }
+const sameSettings = (a: Session, b: Pick<Session, 'topic' | 'rule' | 'difficulty'>) =>
+  a.topic === b.topic && a.rule === b.rule && a.difficulty === b.difficulty;
 function endlessRun(saved: Saved) {
-  return runs(saved).find(
-    (s) =>
-      s.mode === 'endless' &&
-      s.topic === saved.topic &&
-      s.rule === saved.rule &&
-      s.difficulty === saved.difficulty,
-  );
+  return runs(saved).find((s) => s.mode === 'endless' && sameSettings(s, saved));
 }
 const EMPTY: Saved = {
   session: null,
@@ -172,8 +169,6 @@ export function PriceGame({ services }: GameProps) {
     () => services.saveSlot<Saved>({ schema: 1, validate: isSaved }),
     [services],
   );
-  const [saved, setSaved] = useState<Saved>(EMPTY);
-  const [loaded, setLoaded] = useState(false);
   const [view, setView] = useState<'menu' | 'play' | 'results'>('menu');
   const [launch, setLaunch] = useState<ReturnType<typeof launchDeck> | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -181,68 +176,23 @@ export function PriceGame({ services }: GameProps) {
   const [typed, setTyped] = useState('');
   const [invalid, setInvalid] = useState(false);
   const [copied, setCopied] = useState(false);
-  const savedRef = useLatest(saved);
   const today = useDailyNumber(dayNumber());
-
-  useEffect(() => {
-    let alive = true;
-    void slot.load().then((d) => {
-      if (!alive) return;
-      if (d)
-        setSaved({
-          ...d,
-          paused: Array.isArray(d.paused)
-            ? d.paused.filter((s) => isSession(s) && s.status === 'playing')
-            : [],
-        });
-      setLoaded(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [slot]);
-
-  const persist = (patch: Partial<Saved>) => {
-    const n = {
-      ...savedRef.current,
-      ...patch,
-      ...(patch.session !== undefined
-        ? switchRun(
-            savedRef.current,
-            patch.session,
-            today,
-            (a, b) => a.difficulty === b.difficulty && a.rule === b.rule && a.topic === b.topic,
-          )
-        : {}),
-    };
-    savedRef.current = n;
-    setSaved(n);
-    void slot.save(n);
-  };
-
-  // Coalesce rapid slider changes and flush before navigation or backgrounding.
-  const pending = useRef<SavedRun | null>(null);
-  const flush = useLatest(() => {
-    if (pending.current) {
-      persist({ session: pending.current });
-      pending.current = null;
-    }
-  });
-  useEffect(() => {
-    const checkpoint = () => flush.current();
-    window.addEventListener('pagehide', checkpoint);
-    document.addEventListener('visibilitychange', checkpoint);
-    return () => {
-      window.removeEventListener('pagehide', checkpoint);
-      document.removeEventListener('visibilitychange', checkpoint);
-      checkpoint();
-    };
-  }, [flush]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => flush.current(), 200);
-    return () => window.clearTimeout(timer);
-  }, [typed, draft, flush]);
-
+  const { saved, savedRef, loaded, pick, saveRun, checkpoint, issue, resume } = useRunSaves<
+    SavedRun,
+    Saved
+  >(slot, EMPTY, today, isSession, sameSettings);
+  if (issue)
+    return (
+      <RunNotice
+        locale={locale}
+        issue={issue}
+        resume={resume}
+        leave={() => {
+          setLaunch(null);
+          setView('menu');
+        }}
+      />
+    );
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!asset.value || !loaded)
     return (
@@ -272,7 +222,7 @@ export function PriceGame({ services }: GameProps) {
     setInvalid(false);
     setCopied(false);
     setView('play');
-    if (!deck) persist({ session: run });
+    if (!deck) saveRun(run);
   };
   const startLaunch = (seed = randomSeed() >>> 0, set = 0, pack: Pack = '1') => {
     const deck = launchDeck(base, seed, set, pack);
@@ -325,7 +275,7 @@ export function PriceGame({ services }: GameProps) {
         onDaily={startDaily}
         onEndless={startEndless}
         onResume={(run) => begin(run)}
-        onPick={persist}
+        onPick={pick}
         onShare={copy}
       />
     );
@@ -444,7 +394,7 @@ export function PriceGame({ services }: GameProps) {
   const validTyped = parsed !== null && Math.log10(parsed) >= sc[0] && Math.log10(parsed) <= sc[1];
   const value = validTyped ? parsed : (draft ?? Math.pow(10, (sc[0] + sc[1]) / 2));
   const queueEntry = (typed: string, draft: number | null) => {
-    if (!launch) pending.current = { ...session, entry: { typed, draft, locale } };
+    if (!launch) checkpoint.queue({ ...session, entry: { typed, draft, locale } });
   };
   const pause =
     !launch && session.status === 'playing' ? (
@@ -453,7 +403,7 @@ export function PriceGame({ services }: GameProps) {
         type="button"
         data-testid="pc-pause"
         onClick={() => {
-          flush.current();
+          checkpoint.flush();
           setView('menu');
         }}
       >
@@ -478,7 +428,7 @@ export function PriceGame({ services }: GameProps) {
       setInvalid(true);
       return;
     }
-    pending.current = null;
+    checkpoint.cancel();
     const s = guess(session, data, value);
     const r = current(s);
     const svc = servicesRef.current;
@@ -487,31 +437,41 @@ export function PriceGame({ services }: GameProps) {
       setSession(s);
       return;
     }
-    const rec = savedRef.current.record;
-    const record: Tally = {
-      rounds: rec.rounds + 1,
-      sum: rec.sum + r.score!,
-      exact: rec.exact + (r.score === 100 ? 1 : 0),
-    };
-    svc.unlockAchievement('first-price');
-    if (r.score === 100) svc.unlockAchievement('spot-on');
-    if (it.category === 'art' && r.score! >= 70) svc.unlockAchievement('auctioneer');
-    if (s.rule === 'under' && r.score! >= 90) svc.unlockAchievement('just-under');
-    const seen = [...savedRef.current.seen.filter((x) => x !== r.item), r.item];
-    let daily = savedRef.current.daily;
-    if (s.status === 'done') {
-      svc.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: s.mode === 'daily' ? 'daily' : `endless:${s.rule}`,
-      });
-      if (s.mode === 'daily') {
-        daily = { ...daily, [s.day]: s.total };
-        if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
-      }
-    }
     setSession(s);
-    persist({ session: s, record, seen, daily });
+    saveRun(
+      s,
+      (latest) => {
+        const rec = latest.record;
+        const record: Tally = {
+          rounds: rec.rounds + 1,
+          sum: rec.sum + r.score!,
+          exact: rec.exact + (r.score === 100 ? 1 : 0),
+        };
+        const seen = [...latest.seen.filter((x) => x !== r.item), r.item];
+
+        const daily =
+          s.status === 'done' && s.mode === 'daily'
+            ? { ...latest.daily, [s.day]: s.total }
+            : latest.daily;
+        return { daily, seen, record };
+      },
+      ({ daily }) => {
+        svc.unlockAchievement('first-price');
+        if (r.score === 100) svc.unlockAchievement('spot-on');
+        if (it.category === 'art' && r.score! >= 70) svc.unlockAchievement('auctioneer');
+        if (s.rule === 'under' && r.score! >= 90) svc.unlockAchievement('just-under');
+        if (s.status === 'done') {
+          svc.recordResult({
+            outcome: 'complete',
+            score: s.total,
+            mode: s.mode === 'daily' ? 'daily' : `endless:${s.rule}`,
+          });
+          if (s.mode === 'daily') {
+            if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
+          }
+        }
+      },
+    );
   };
   const onNext = () => {
     if (session.status === 'done') return setView('results');
@@ -519,16 +479,18 @@ export function PriceGame({ services }: GameProps) {
   };
   const onEnd = () => {
     if (launch) return exitLaunch();
-    pending.current = null;
+    checkpoint.cancel();
     const s = finish(session);
-    if (s.count > 0)
-      servicesRef.current.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: `endless:${s.rule}`,
-      });
+    const svc = servicesRef.current;
+    saveRun(s, undefined, () => {
+      if (s.count > 0)
+        svc.recordResult({
+          outcome: 'complete',
+          score: s.total,
+          mode: `endless:${s.rule}`,
+        });
+    });
     setSession(s);
-    persist({ session: null });
     setView(s.count > 0 ? 'results' : 'menu');
   };
   const key = (e: KeyboardEvent<HTMLDivElement>) => {

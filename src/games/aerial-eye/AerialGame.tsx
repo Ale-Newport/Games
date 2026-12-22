@@ -1,7 +1,8 @@
+import { RunNotice, useRunSaves } from '../shared/daily/useRunSaves';
 import { SpotGame, SpotStart } from './SpotGame';
 import { readFlight, type Flight } from './targets';
 import { usePhoto } from './usePhoto';
-import { useNumericSaves } from '../shared/daily/useNumericSaves';
+import { runs } from '../shared/daily/runs';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
 /**
@@ -63,6 +64,8 @@ interface Saved {
   category: CategoryFilter;
   record: Tally;
 }
+const sameSettings = (a: Session, b: Pick<Session, 'category' | 'difficulty'>) =>
+  a.category === b.category && a.difficulty === b.difficulty;
 const EMPTY: Saved = {
   session: null,
   daily: {},
@@ -139,10 +142,30 @@ export function AerialGame({ services }: GameProps) {
   }, [view]);
   const today = useDailyNumber(dayNumber());
 
-  const { saved, savedRef, loaded, persist, checkpoint, daily, endless } = useNumericSaves<
-    SavedRun,
-    Saved
-  >(slot, EMPTY, today, isSession);
+  const {
+    saved,
+    savedRef,
+    loaded,
+    pick: pickSetting,
+    saveRun,
+    issue,
+    resume,
+  } = useRunSaves<SavedRun, Saved>(slot, EMPTY, today, isSession, sameSettings);
+  if (issue)
+    return (
+      <RunNotice
+        locale={locale}
+        issue={issue}
+        resume={resume}
+        leave={() => {
+          setFlight(null);
+          setView('menu');
+        }}
+      />
+    );
+  const active = runs(saved);
+  const daily = active.find((run) => run.mode === 'daily' && run.day === today);
+  const endless = active.find((run) => run.mode === 'endless' && sameSettings(run, saved));
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!asset.value || !loaded)
     return (
@@ -157,7 +180,7 @@ export function AerialGame({ services }: GameProps) {
     sessionRef.current = s;
     setCopied(false);
     setView('play');
-    persist({ session: s });
+    saveRun(s);
   };
   const seedFor = () =>
     (services.launchParams.deal ? Number(services.launchParams.deal) : randomSeed()) >>> 0;
@@ -216,7 +239,7 @@ export function AerialGame({ services }: GameProps) {
         onResume={begin}
         hasDaily={!!daily}
         hasEndless={!!endless}
-        onPick={persist}
+        onPick={pickSetting}
         onShare={copy}
       />
     );
@@ -310,39 +333,49 @@ export function AerialGame({ services }: GameProps) {
     if (nr.status === 'playing') {
       svc.playSound(SOUNDS.miss!);
       refocus();
-      return persist({ session: s });
+      return saveRun(s);
     }
     svc.playSound(
       nr.status === 'won' ? (nr.picks.length === 1 ? SOUNDS.great! : SOUNDS.good!) : SOUNDS.poor!,
     );
-    const rec = savedRef.current.record;
     const won = nr.status === 'won';
-    const record: Tally = {
-      rounds: rec.rounds + 1,
-      found: rec.found + (won ? 1 : 0),
-      first: rec.first + (won && nr.picks.length === 1 ? 1 : 0),
-    };
-    if (won) svc.unlockAchievement('first-spot');
-    if (record.first >= 10) svc.unlockAchievement('eagle-eye');
-    const seen = [...savedRef.current.seen.filter((k) => k !== nr.target), nr.target];
-    let daily = savedRef.current.daily;
-    if (s.status === 'done') {
-      svc.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
-      });
-      if (s.mode === 'daily') {
-        daily = { ...daily, [s.day]: s.total };
-        if (s.total === 500) svc.unlockAchievement('analyst');
-        if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
-      }
-      const kinds = new Set(
-        s.rounds.filter((x) => x.status === 'won').map((x) => data[x.target]![1]),
-      );
-      if (kinds.size >= 5) svc.unlockAchievement('all-rounder');
-    }
-    persist({ session: s, record, seen, daily });
+    saveRun(
+      s,
+      (latest) => {
+        const rec = latest.record;
+        const record: Tally = {
+          rounds: rec.rounds + 1,
+          found: rec.found + (won ? 1 : 0),
+          first: rec.first + (won && nr.picks.length === 1 ? 1 : 0),
+        };
+        const seen = [...latest.seen.filter((k) => k !== nr.target), nr.target];
+
+        const daily =
+          s.status === 'done' && s.mode === 'daily'
+            ? { ...latest.daily, [s.day]: s.total }
+            : latest.daily;
+        return { daily, seen, record };
+      },
+      ({ daily, record }) => {
+        if (won) svc.unlockAchievement('first-spot');
+        if (record.first >= 10) svc.unlockAchievement('eagle-eye');
+        if (s.status === 'done') {
+          svc.recordResult({
+            outcome: 'complete',
+            score: s.total,
+            mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
+          });
+          if (s.mode === 'daily') {
+            if (s.total === 500) svc.unlockAchievement('analyst');
+            if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
+          }
+          const kinds = new Set(
+            s.rounds.filter((x) => x.status === 'won').map((x) => data[x.target]![1]),
+          );
+          if (kinds.size >= 5) svc.unlockAchievement('all-rounder');
+        }
+      },
+    );
   };
   const onNext = () => {
     if (session.status === 'done') return setView('results');
@@ -350,16 +383,17 @@ export function AerialGame({ services }: GameProps) {
     refocus();
   };
   const onEnd = () => {
-    checkpoint.cancel();
     const s = finish(session);
-    if (s.count > 0)
-      servicesRef.current.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: `endless:${s.difficulty}`,
-      });
+    const svc = servicesRef.current;
+    saveRun(s, undefined, () => {
+      if (s.count > 0)
+        svc.recordResult({
+          outcome: 'complete',
+          score: s.total,
+          mode: `endless:${s.difficulty}`,
+        });
+    });
     setSession(s);
-    persist({ session: s });
     setView(s.count > 0 ? 'results' : 'menu');
   };
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -398,7 +432,6 @@ export function AerialGame({ services }: GameProps) {
             className="btn"
             data-testid="ae-pause"
             onClick={() => {
-              checkpoint.flush();
               setView('menu');
             }}
           >
