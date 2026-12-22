@@ -37,6 +37,7 @@ describe('Aerial Eye UI', () => {
         const wrong = r.options.find((o) => o !== r.target)!;
         fireEvent.click(screen.getByTestId(`ae-option-${at(wrong)}`));
         expect(screen.getByTestId('ae-photo').getAttribute('data-zoom')).toBe('1.5');
+        expect(document.activeElement).toBe(screen.getByTestId('ae-play'));
         expect(screen.getByTestId('ae-wrong').textContent).toMatch(/zooming out/);
         expect((screen.getByTestId(`ae-option-${at(wrong)}`) as HTMLButtonElement).disabled).toBe(
           true,
@@ -53,7 +54,10 @@ describe('Aerial Eye UI', () => {
       expect(screen.getByTestId('ae-photo').getAttribute('data-zoom')).toBe('1');
       expect(screen.getByTestId('ae-credit').textContent).toMatch(/Wikimedia Commons/);
       expect(await screen.findByTestId('os-map', {}, { timeout: 10_000 })).toBeTruthy();
-      fireEvent.click(screen.getByTestId('ae-next'));
+      const advance = screen.getByTestId('ae-next');
+      advance.focus();
+      fireEvent.click(advance);
+      if (i < 4) expect(document.activeElement).toBe(screen.getByTestId('ae-play'));
     }
     expect(screen.getByTestId('ae-final').textContent).toBe('350 / 500');
     expect(calls.results).toEqual([expect.objectContaining({ mode: 'daily', score: 350 })]);

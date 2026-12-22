@@ -12,7 +12,7 @@ import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
  */
 import { copyResult } from '../../app/copy-result';
 import { BarChart3, CalendarDays, Copy, Infinity as InfinityIcon, Play } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
 import { useLatest } from '../../core/game-engine/hooks';
@@ -134,10 +134,11 @@ export function AerialGame({ services }: GameProps) {
   const sessionRef = useLatest(session);
   // The board keeps keyboard focus: a struck option is disabled, which would drop focus to the page.
   const wrapRef = useRef<HTMLDivElement>(null);
-  const refocus = () =>
-    requestAnimationFrame(() => wrapRef.current?.focus({ preventScroll: true }));
+  const refocus = () => wrapRef.current?.focus({ preventScroll: true });
+  // The wrapper stays mounted across rounds. Deferring focus to a frame can steal
+  // it from the next control after the player has already started editing.
   // Entering play focuses the board so 1–6 work at once (autoFocus only applies to form controls).
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (view === 'play') wrapRef.current?.focus({ preventScroll: true });
   }, [view]);
   const today = useDailyNumber(dayNumber());

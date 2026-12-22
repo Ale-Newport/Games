@@ -9,7 +9,7 @@ import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
  */
 import { copyResult } from '../../app/copy-result';
 import { BarChart3, CalendarDays, Copy, Infinity as InfinityIcon, Lock, Play } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { LoadError } from '../../components/LoadError';
 import { useAsset } from '../../core/assets/useAsset';
 import { useLatest } from '../../core/game-engine/hooks';
@@ -107,8 +107,10 @@ export function NumberLineGame({ services }: GameProps) {
 
   const { saved, savedRef, loaded, saveRun, issue, resume, persist, checkpoint, daily, endless } =
     useNumericSaves<SavedRun, Saved>(slot, EMPTY, today, isSession);
+  // The wrapper stays mounted across rounds. Deferring focus to a frame can steal
+  // it from the next control after the player has already started editing.
   // Entering play focuses the board so the keys work at once.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (view === 'play') wrapRef.current?.focus({ preventScroll: true });
   }, [view]);
 
@@ -307,7 +309,7 @@ export function NumberLineGame({ services }: GameProps) {
   const onNext = () => {
     if (session.status === 'done') return setView('results');
     begin(next(session, data, new Set(savedRef.current.seen)));
-    requestAnimationFrame(() => wrapRef.current?.focus({ preventScroll: true }));
+    wrapRef.current?.focus({ preventScroll: true });
   };
   const onEnd = () => {
     checkpoint.cancel();

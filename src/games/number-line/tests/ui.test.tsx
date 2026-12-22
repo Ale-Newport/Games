@@ -59,7 +59,10 @@ describe('Number Line UI', () => {
       expect(`${i}:${screen.getByTestId('nl-score').textContent}`).toBe(`${i}:${expected[i]}`);
       expect(screen.getByTestId('nl-truth-0')).toBeTruthy();
       expect(screen.getByTestId('nl-value-0').textContent).toMatch(/yours: .* · actual: /);
-      fireEvent.click(screen.getByTestId('nl-next'));
+      const advance = screen.getByTestId('nl-next');
+      advance.focus();
+      fireEvent.click(advance);
+      if (i < 4) expect(document.activeElement).toBe(screen.getByTestId('nl-play'));
     }
     const total = expected.reduce((a, x) => a + x, 0);
     expect(screen.getByTestId('nl-final').textContent).toBe(`${total} / 500`);

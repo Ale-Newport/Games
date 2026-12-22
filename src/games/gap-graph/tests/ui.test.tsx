@@ -40,7 +40,10 @@ describe('Gap Graph UI', () => {
       fireEvent.keyDown(screen.getByTestId('gg-play'), { key: 'Enter' });
       expect(`${i}:${screen.getByTestId('gg-score').textContent}`).toBe(`${i}:${expected[i]}`);
       expect(screen.getByTestId('gg-row-0').textContent).toMatch(/you .* actual /);
-      fireEvent.click(screen.getByTestId('gg-next'));
+      const advance = screen.getByTestId('gg-next');
+      advance.focus();
+      fireEvent.click(advance);
+      if (i < 4) expect(document.activeElement).toBe(screen.getByTestId('gg-play'));
     }
     const total = expected.reduce((a, x) => a + x, 0);
     expect(screen.getByTestId('gg-final').textContent).toBe(`${total} / 500`);
