@@ -38,9 +38,10 @@ interface Settings {
   bots: number;
   rounds: number;
   names: string[];
+  seconds?: number;
 }
 
-const CAPTION_SECONDS = 75;
+const CAPTION_SECONDS = [75, 120, 0] as const;
 
 /** Wrap the full caption, even if a single word is longer than a line. */
 export function lines(text: string) {
@@ -136,6 +137,7 @@ export function CaptionGame({
     bots: 4,
     rounds: 3,
     names: [],
+    seconds: 75,
   });
   const [state, setStateRaw] = useState<BattleState | null>(null);
   const [seat, setSeat] = useState<number | null>(null);
@@ -160,7 +162,10 @@ export function CaptionGame({
   );
   useEffect(() => {
     let alive = true;
-    void slot.load().then((d) => alive && d && setSettings(d));
+    void slot.load().then((d) => {
+      if (alive && d)
+        setSettings({ ...d, seconds: CAPTION_SECONDS.find((v) => v === d.seconds) ?? 75 });
+    });
     return () => {
       alive = false;
     };
@@ -256,14 +261,15 @@ export function CaptionGame({
     settle(n);
   };
 
+  const seconds = settings.seconds ?? 75;
   const beginSeat = () => {
-    setDeadline(Date.now() + CAPTION_SECONDS * 1000);
+    setDeadline(Date.now() + seconds * 1000);
     setNow(Date.now());
     setReady(true);
   };
 
   useEffect(() => {
-    if (paused || !ready || state?.phase !== 'caption') return;
+    if (seconds === 0 || paused || !ready || state?.phase !== 'caption') return;
     const id = window.setInterval(() => {
       const n = Date.now();
       setNow(n);
@@ -274,7 +280,7 @@ export function CaptionGame({
     }, 250);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paused, ready, deadline, state?.phase]);
+  }, [paused, ready, seconds, deadline, state?.phase]);
 
   // Give local parties as much time as they need to read the gallery.
   useEffect(() => {
@@ -287,7 +293,7 @@ export function CaptionGame({
   // ---------------------------------------------------------------- lobby
   if (cover) return cover;
   if (!state) {
-    const seg = <K extends 'humans' | 'bots' | 'rounds'>(
+    const seg = <K extends 'humans' | 'bots' | 'rounds' | 'seconds'>(
       key: K,
       values: readonly number[],
       label: (v: number) => string,
@@ -361,6 +367,10 @@ export function CaptionGame({
                 ))}
               </div>
             )}
+          </fieldset>
+          <fieldset className={`${shared.group} ${styles.table}`}>
+            <legend>{t('menu.clock')}</legend>
+            {seg('seconds', CAPTION_SECONDS, (v) => (v === 0 ? t('menu.untimed') : v + ' s'))}
           </fieldset>
           <div className={shared.menuActions}>
             <button
@@ -477,7 +487,13 @@ export function CaptionGame({
         {control}
         <div className={styles.head}>
           <span>{t('results.title', { n: s.history.length, of: s.rounds })}</span>
-          <span data-low={left <= 10}>⏱ {left}</span>
+          {seconds ? (
+            <span data-testid="cb-time" role="timer" data-low={left <= 10}>
+              ⏱ {left}
+            </span>
+          ) : (
+            <span data-testid="cb-no-clock">{t('menu.untimed')}</span>
+          )}
         </div>
         <Meme
           lang={locale === 'es' ? 'es' : 'en'}

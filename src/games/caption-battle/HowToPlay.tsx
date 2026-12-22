@@ -11,8 +11,8 @@ export function Rules({ locale }: { locale: Locale }) {
         </p>
         <ol>
           <li>
-            Cada ronda aparece una ilustración. Todos escriben una frase (75 s); «arriba / abajo»
-            pone texto en los dos extremos.
+            Cada ronda aparece una ilustración. Todos escriben una frase en 75 o 120 segundos o sin
+            límite de tiempo. «Arriba / abajo» pone texto en los dos extremos.
           </li>
           <li>Después, cada uno puntúa los demás memes de 1 a 5 estrellas (el suyo no).</li>
           <li>
@@ -37,8 +37,8 @@ export function Rules({ locale }: { locale: Locale }) {
       </p>
       <ol>
         <li>
-          Each round shows an illustration. Everyone writes a caption (75 s); “top / bottom” puts
-          text at both ends.
+          Each round shows an illustration. Everyone writes a caption in 75 or 120 seconds, or
+          without a time limit. “Top / bottom” puts text at both ends.
         </li>
         <li>Then everyone rates every other meme from 1 to 5 stars (not their own).</li>
         <li>Each meme scores the stars it gets; the round’s best earns 3 bonus stars.</li>

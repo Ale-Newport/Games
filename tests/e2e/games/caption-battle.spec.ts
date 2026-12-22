@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectNoHorizontalOverflow, freshStart, screenshot } from '../helpers';
+import { expectNoHorizontalOverflow, freshStart, screenshot, waitForStored } from '../helpers';
 
 test('Caption Battle: caption a scene, rate the bots and see the gallery', async ({ page }) => {
   await freshStart(page, '/game/caption-battle');
@@ -131,3 +131,53 @@ test('Caption Battle keeps all seat and bot choices inside a narrow Spanish tabl
   }
   await expect(el('menu').getByRole('textbox')).toHaveCount(4);
 });
+
+for (const seconds of [0, 75, 120]) {
+  test(
+    'Caption Battle respects ' + seconds + ' seconds per private turn after pause and reload',
+    async ({ page, isMobile }) => {
+      await page.clock.install();
+      await freshStart(page, '/game/caption-battle', isMobile ? 'es' : 'en');
+      const el = (id: string) => page.getByTestId('cb-' + id);
+      await expect(el('seconds-75')).toHaveAttribute('aria-pressed', 'true');
+      await el('seconds-' + seconds).click();
+      await el('start').click();
+      await expect(el('pass')).toBeVisible();
+      await waitForStored(
+        page,
+        (v) =>
+          typeof v === 'object' &&
+          v !== null &&
+          'seconds' in v &&
+          v.seconds === seconds &&
+          'bots' in v,
+      );
+      await page.reload();
+      await expect(el('seconds-' + seconds)).toHaveAttribute('aria-pressed', 'true');
+      await el('start').click();
+      await page.clock.fastForward(181000);
+      await el('ready').click();
+      await el('input').fill('Hidden line');
+      await page.getByTestId('turn-hide').click();
+      await page.clock.fastForward(181000);
+      await expect(el('input')).toHaveCount(0);
+      await page.getByTestId('turn-resume').click();
+      await expect(el('input')).toHaveValue('Hidden line');
+      if (seconds === 0) {
+        await expect(el('time')).toHaveCount(0);
+        await expect(el('no-clock')).toHaveText(isMobile ? 'Sin límite' : 'No limit');
+        await page.clock.fastForward(181000);
+        await expect(el('input')).toHaveValue('Hidden line');
+        await el('submit').click();
+      } else {
+        await page.clock.fastForward((seconds - 8) * 1000);
+        await expect(el('input')).toHaveValue('Hidden line');
+        await page.clock.fastForward(10000);
+      }
+      await expect(el('pass')).toBeVisible();
+      await expect(el('pass')).not.toContainText('Hidden line');
+      await el('ready').click();
+      await expect(el('rate')).toBeVisible();
+    },
+  );
+}
