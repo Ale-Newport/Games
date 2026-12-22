@@ -174,6 +174,18 @@ it('protects the original run on cancel and practice until replacement is explic
   });
   try {
     const { services, calls, getSaved } = createTestServices();
+    const makeSlot = services.saveSlot;
+    let fail = false;
+    services.saveSlot = (spec) => {
+      const slot = makeSlot(spec);
+      return {
+        ...slot,
+        save: async (data) => {
+          if (fail) throw new Error('Storage full');
+          return slot.save(data);
+        },
+      };
+    };
     render(<Game services={services} />);
     await settle(0);
     const click = (id: string) => fireEvent.click(screen.getByTestId('sv-' + id));
@@ -192,7 +204,17 @@ it('protects the original run on cancel and practice until replacement is explic
     expect(getSaved()).toEqual(before);
     expect(calls.results).toHaveLength(0);
     click('party');
+    fail = true;
     click('replace');
+    expect(screen.queryByTestId('sv-pass')).toBeNull();
+    await settle(0);
+    expect(screen.getByTestId('sv-save-error').textContent).toContain('Could not save');
+    expect(getSaved()).toEqual(before);
+    fail = false;
+    click('replace');
+    expect(screen.queryByTestId('sv-pass')).toBeNull();
+    await settle(0);
+    expect(screen.getByTestId('sv-pass')).toBeTruthy();
     expect(getSaved()).toMatchObject({ run: { kind: 'party', players: 2 } });
   } finally {
     if (original) Object.defineProperty(HTMLDialogElement.prototype, 'showModal', original);

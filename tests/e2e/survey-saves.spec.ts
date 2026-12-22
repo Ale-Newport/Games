@@ -60,3 +60,31 @@ for (const game of ['rare-answer-dive', 'crowd-answer-climb']) {
     },
   );
 }
+
+for (const game of ['rare-answer-dive', 'crowd-answer-climb']) {
+  test(
+    game + ' keeps the newer party if another tab confirms an old replacement dialog',
+    async ({ page, context }) => {
+      await freshStart(page, '/game/' + game + '?deal=42', 'es');
+      const el = (id: string) => page.getByTestId('sv-' + id);
+      await el('unlimited').click();
+      await el('menu-btn').click();
+      await el('daily').click();
+      await expect(el('replace')).toBeVisible();
+      await waitForStored(
+        page,
+        (v) => !!v && typeof v === 'object' && 'kind' in v && v.kind === 'unlimited',
+      );
+      const tab = await context.newPage();
+      await tab.goto(page.url());
+      await tab.getByTestId('sv-party').click();
+      await tab.getByTestId('sv-replace').click();
+      await expect(tab.getByTestId('sv-pass')).toBeVisible();
+      await tab.close();
+      await el('replace').click();
+      await expect(el('changed')).toContainText('ha cambiado');
+      await el('resume').click();
+      await expect(el('pass')).toBeVisible();
+    },
+  );
+}

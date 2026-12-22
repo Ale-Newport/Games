@@ -148,6 +148,8 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
   const [lang, setLang] = useState<Lang>(locale === 'es' ? 'es' : 'en');
   const [players, setPlayers] = useState(2);
   const [loaded, setLoaded] = useState(false);
+  const [replacing, setReplacing] = useState(false);
+  const [replaceError, setReplaceError] = useState<'failed' | 'changed' | null>(null);
   const [pending, setPending] = useState<RunKind | null>(null);
   const [saved, setSaved] = useState<Saved>({ run: null, names: [], daily: {}, lastDaily: null });
   const [run, setRunState] = useState<SurveyState | null>(null);
@@ -265,13 +267,13 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
     showPrompt(s, m);
   };
 
-  const start = (s: SurveyState, m: Mode) => {
+  const start = (s: SurveyState, m: Mode, committed = false) => {
     setRun(s);
     setMode(m);
     setLang(s.lang);
     if (s.players > 1) setPlayers(s.players);
     beginTurn(s, m);
-    if (m === 'play') {
+    if (m === 'play' && !committed) {
       const prior = savedRef.current;
       const partyNames = s === prior.run && prior.partyNames ? prior.partyNames : names(s.players);
       const turn =
@@ -290,25 +292,61 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
     }
   };
 
-  const fresh = (kind: RunKind, m: Mode = 'play') =>
-    start(
-      newRun({
-        polarity,
-        lang,
-        kind,
-        seed: fixedSeed ?? randomSeed() >>> 0,
-        expanded: fixedSeed === null || m === 'practice',
-        history:
-          m === 'practice'
-            ? runRef.current?.prompts
-            : fixedSeed !== null || m === 'watch'
-              ? []
-              : savedRef.current.history,
-        day: todayKey(),
-        players,
-      }),
-      m,
-    );
+  const createRun = (kind: RunKind, m: Mode) =>
+    newRun({
+      polarity,
+      lang,
+      kind,
+      seed: fixedSeed ?? randomSeed() >>> 0,
+      expanded: fixedSeed === null || m === 'practice',
+      history:
+        m === 'practice'
+          ? runRef.current?.prompts
+          : fixedSeed !== null || m === 'watch'
+            ? []
+            : savedRef.current.history,
+      day: todayKey(),
+      players,
+    });
+  const fresh = (kind: RunKind, m: Mode = 'play') => start(createRun(kind, m), m);
+
+  // The handover is the user's cue that it is safe to leave or reload.
+  // Keep the original game available until the replacement commits.
+  const replaceRun = async (kind: RunKind) => {
+    const prior = savedRef.current;
+    const run = createRun(kind, 'play');
+    const partyNames = run.kind === 'party' ? names(run.players) : [];
+    const next = { ...prior, run, partyNames, turn: undefined };
+    setReplacing(true);
+    setReplaceError(null);
+    const changed = new Error('The saved turn changed');
+    let latest: Saved | null = null;
+    try {
+      if (slot.update) {
+        await slot.update((current) => {
+          if (JSON.stringify(current) !== JSON.stringify(prior)) {
+            latest = current;
+            throw changed;
+          }
+          return next;
+        });
+      } else await slot.save(next);
+      savedRef.current = next;
+      setSaved(next);
+      setPending(null);
+      start(run, 'play', true);
+    } catch (error) {
+      if (error === changed) {
+        const restored = latest ?? { run: null, names: [], daily: {}, lastDaily: null };
+        savedRef.current = restored;
+        setSaved(restored);
+        setPending(null);
+        setReplaceError('changed');
+      } else setReplaceError('failed');
+    } finally {
+      setReplacing(false);
+    }
+  };
 
   // Watch mode opened from a link starts at once.
   useEffect(() => {
@@ -501,6 +539,7 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
     const streak = dailyStreak(saved.daily, today);
     const resumable = saved.run && saved.run.status === 'playing' ? saved.run : null;
     const requestRun = (kind: RunKind) => {
+      setReplaceError(null);
       if (!resumable) fresh(kind);
       else if (
         kind === 'daily' &&
@@ -513,10 +552,17 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
     };
     return (
       <div className={shared.menu} data-testid="sv-menu">
+        {replaceError === 'changed' && (
+          <p role="alert" data-testid="sv-changed">
+            {t('menu.changed')}
+          </p>
+        )}
         {pending && resumable && (
           <Modal
             open
-            onClose={() => setPending(null)}
+            onClose={() => {
+              if (!replacing) setPending(null);
+            }}
             title={t('menu.keep')}
             closeLabel={t('menu.cancel')}
           >
@@ -524,10 +570,17 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
               {t('menu.resumeHint', { n: resumable.prompt + 1 })} · {t('lang.' + resumable.lang)}
             </p>
             <p>{t('menu.practiceHint')}</p>
+            {replaceError === 'failed' && (
+              <p role="alert" data-testid="sv-save-error">
+                {t('menu.failed')}
+              </p>
+            )}
+            {replacing && <p role="status">{t('menu.saving')}</p>}
             <div className={shared.menuActions}>
               <button
                 type="button"
                 className="btn btn-primary"
+                disabled={replacing}
                 data-testid="sv-practice"
                 onClick={() => {
                   setPending(null);
@@ -539,17 +592,16 @@ export function SurveyGame({ def, services }: { def: SurveyDefinition; services:
               <button
                 type="button"
                 className="btn"
+                disabled={replacing}
                 data-testid="sv-replace"
-                onClick={() => {
-                  setPending(null);
-                  fresh(pending);
-                }}
+                onClick={() => void replaceRun(pending)}
               >
                 {t('menu.replace')}
               </button>
               <button
                 type="button"
                 className="btn"
+                disabled={replacing}
                 data-testid="sv-cancel"
                 onClick={() => setPending(null)}
               >

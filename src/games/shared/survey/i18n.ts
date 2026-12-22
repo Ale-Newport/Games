@@ -26,6 +26,10 @@ export const STRINGS: Record<Locale, Dictionary> = {
       'Practice keeps your save. Practice scores and achievements do not count. Replacing the save permanently discards the unfinished game.',
     'menu.practice': 'Play without saving',
     'menu.replace': 'Replace saved game',
+    'menu.saving': 'Saving the new game…',
+    'menu.failed': 'Could not save the new game. Try again or keep the current game.',
+    'menu.changed':
+      'The saved game changed. Review the latest progress before starting a new game.',
     'menu.cancel': 'Cancel',
     'menu.resume': 'Resume the run',
     'menu.resumeHint': 'Question {n} of 7',
@@ -138,6 +142,11 @@ export const STRINGS: Record<Locale, Dictionary> = {
       'Si practicas, conservas tu partida y no se registran puntos ni logros. Si la reemplazas, pierdes el progreso anterior.',
     'menu.practice': 'Jugar sin guardar',
     'menu.replace': 'Reemplazar partida',
+    'menu.saving': 'Guardando la partida nueva…',
+    'menu.failed':
+      'No se pudo guardar la partida nueva. Vuelve a intentarlo o conserva la partida actual.',
+    'menu.changed':
+      'La partida guardada ha cambiado. Revisa el último progreso antes de empezar otra.',
     'menu.cancel': 'Cancelar',
     'menu.resume': 'Continuar la partida',
     'menu.resumeHint': 'Pregunta {n} de 7',
