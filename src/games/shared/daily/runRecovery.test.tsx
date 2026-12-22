@@ -29,10 +29,14 @@ async function setup() {
       return next;
     },
   };
-  const { result } = renderHook(() => useRunSaves<Run, Saved>(slot, empty, 2, valid, () => true));
+  const { result, rerender } = renderHook(
+    (adapter: SaveSlot<Saved>) => useRunSaves<Run, Saved>(adapter, empty, 2, valid, () => true),
+    { initialProps: slot },
+  );
   await waitFor(() => expect(result.current.loaded).toBe(true));
   return {
     result,
+    refresh: () => rerender({ ...slot }),
     read: () => stored,
     write: (s: Saved) => (stored = s),
     offline: (b: boolean) => (fail = b),
@@ -76,4 +80,13 @@ it('updates a parked run against the latest tally without dropping its sibling',
   write({ ...empty, session: other, paused: [day(0)], total: 4 });
   await act(async () => result.current.saveRun({ ...day(4), status: 'done' }, count));
   expect(read()).toMatchObject({ session: other, paused: [], total: 5 });
+});
+
+it('keeps the edit baseline if changing system preferences replaces the slot adapter', async () => {
+  const { result, write, read, refresh } = await setup();
+  write({ ...empty, session: day(2), total: 1 });
+  await act(async () => refresh());
+  await act(async () => result.current.saveRun(day(1), count));
+  expect(result.current.issue).toBe('conflict');
+  expect(read()).toMatchObject({ session: day(2), total: 1 });
 });

@@ -50,11 +50,15 @@ export function useRunSaves<T extends TimedRun, S extends State<T>>(
     [empty, valid],
   );
   useEffect(() => {
+    // The route remounts for a different launch. A new adapter on this
+    // mount (locale, motion or colour settings) must not rebase a live edit.
+    if (loaded) return;
     let alive = true;
     void slot.load().then(
       (data) => {
         if (!alive) return;
         publish(clean(data));
+        setIssue(null);
         setLoaded(true);
       },
       () => {
@@ -64,7 +68,7 @@ export function useRunSaves<T extends TimedRun, S extends State<T>>(
     return () => {
       alive = false;
     };
-  }, [slot, attempt, clean, publish]);
+  }, [slot, attempt, clean, publish, loaded]);
 
   function snapshot(source: S, target: T) {
     const run = runs<T>(source).find(
