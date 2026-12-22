@@ -300,7 +300,7 @@ Read the [source ledger](GAME_CONTENT_EXPANSION.md#eleventh-pass-after-97ad6d5),
 
 ## Twelfth pass after 6a40788
 
-The local commits below are in implementation order. Use `git diff --name-status 6a40788..6999742` for the exact source, test, guide and asset list. The [matrix](GAME_IMPROVEMENT_PROGRESS.md) retains 47 entries. The [thirteen additional reference checks](GAME_QUALITY_AUDIT.md#thirteen-additional-reference-checks) bring each row to at least a partial comparison. No row implies an exhaustive review.
+The local commits below are in implementation order. Use `git diff --name-status 6a40788..e620401` for the exact source, test, guide and asset list. The [matrix](GAME_IMPROVEMENT_PROGRESS.md) retains 47 entries. The [thirteen additional reference checks](GAME_QUALITY_AUDIT.md#thirteen-additional-reference-checks) bring each row to at least a partial comparison. No row implies an exhaustive review.
 
 | Commit  | Change and files to inspect                                                                                                                                                    |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -317,6 +317,9 @@ The local commits below are in implementation order. Use `git diff --name-status
 | a8c2346 | [Measurement lookup](../src/games/shared/stats/measurements.ts) also powers 34 Order of Magnitude explanations after locking.                                                  |
 | 502e802 | [Syllable Bomb challenge](../src/games/syllable-bomb/README.md#private-challenges) restores the opening seat, fuse and prompt independently of interface language.             |
 | 6999742 | [Guide generator](../tools/game-guides.ts) includes four additional practice examples per language, with eight new [reviewed screenshots](media/practice/).                    |
+| f12eddf | [Audit](GAME_QUALITY_AUDIT.md#thirteen-additional-reference-checks), matrix and evidence for the 13 remaining partial comparisons.                                             |
+| bd70bab | [Gesture and keyboard tests](../tests/e2e/games/) now use visible sources, fresh coordinates and WebKit button navigation.                                                     |
+| e620401 | [Shared resume labels](../src/games/shared/sudoku/SudokuGame.module.css) and the [Word Rank header](../src/games/word-rank/WordRank.module.css) wrap on narrow screens.        |
 
 ## Test and release state
 
@@ -351,6 +354,8 @@ The ninth pass includes end-to-end archive play and multi-tab checks on all 16 t
 The tenth pass reached 5,694 passing tests in 659 files. A later focused run passed 293 tests in 32 files. See [the verification log](GAME_TEST_RESULTS.md#tenth-pass-after-cb925e3) for the overlapping run, mobile WebKit findings and release scope.
 
 The eleventh pass reconciled all 1,492 cases from the interrupted run. Focused checks covered four browser profiles. At f21305c the [new complete Chromium run](GAME_TEST_RESULTS.md#final-production-regression-at-f21305c) passed 1,626 cases in 304 files with zero retries and zero skips. The full Vitest rerun passed 5,709 tests in 660 files. The catalogue now starts with 30 module preloads instead of 293. The production build passed without a chunk-size warning. Real devices, player review and external release work remain open.
+
+The twelfth pass completed a [fresh production regression](GAME_TEST_RESULTS.md#production-regression-at-e620401) after resolving [five mobile WebKit failures](GAME_TEST_RESULTS.md#mobile-regressions-and-fixes). The complete Chromium inventory passed 1,724 cases and the cross-browser selection passed 646, including every target game. Zero cases remain in either inventory. Vitest passed 5,727 tests. The final build, lint, type checks, roadmap and guide checks passed. There are no known failing automated tests in those runs. Physical devices, real player sessions and publication checks remain open. No deployment or external sharing was performed.
 
 ## Remaining games and next steps
 
@@ -401,7 +406,7 @@ The first implementation pass now covers all 46 originals and the new game. No o
 
 ## Reproduction from the repository root
 
-For the twelfth pass, run the focused checks against one stable production build. Use the [inventory procedure](GAME_TEST_RESULTS.md#resuming-a-browser-run) if the full run is interrupted.
+The [full twelfth-pass commands](GAME_TEST_RESULTS.md#production-regression-at-e620401) include both inventories. For shorter checks use one stable production build. Use the [inventory procedure](GAME_TEST_RESULTS.md#resuming-a-browser-run) if the full run is interrupted.
 
 ```sh
 npm run build

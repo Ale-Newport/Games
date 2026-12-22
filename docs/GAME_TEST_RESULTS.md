@@ -371,7 +371,7 @@ Runs overlap. Chromium covers desktop and an emulated Pixel 7. The second pair u
 | Landmark notes and both model banks                      |          96 |       20 |                 20 |
 | Order of Magnitude and Scale Shift comparisons           |          83 |       28 |                 28 |
 | Syllable Bomb invitation and arcade links                |          31 |       12 |                 12 |
-| Four new guides, capture flow and Price Check regression | Build check |       20 |  Full pair pending |
+| Four new guides, capture flow and Price Check regression | Build check |       20 |                 20 |
 
 - The archive test selects 31 December 2028 with the device clock fixed to 3 January 2029. It checks all 21 URLs, changes the date after clipboard refusal and launches the first question of each of the 16 estimation games. The copied URL contains only the date, pack and, where needed, vocabulary language.
 - Two dialogs originally shared a title ID. Both affected Spanish screens reproduced the problem. The test doubles now implement close, and both Escape and unmount restore focus. For share fields the final Firefox check reads the accessible textbox and its read-only attribute after an earlier property query crashed the page. A separate copy test compares the actual clipboard argument with the preview, switches the score off and reopens the panel.
@@ -379,6 +379,47 @@ Runs overlap. Chromium covers desktop and an emulated Pixel 7. The second pair u
 - Drawing tests compare real canvas output and exercise cancellation, lost capture, undo, six prompts and untimed practice. The local word game checks an eight-seat table on a 320 px viewport and the opening prompt and seat across two pages with different interface languages. The Spanish prompt check uses the bundled frequency list. It measures available keys, not word quality.
 - The bilingual Size Sense cases use deals 268, 927, 1073, 3405 and 8502. Order of Magnitude uses 375, 1181 and 2102 for a numerical discrepancy, a shape-only note and a matching height. Locking reveals the source. Advancing removes it. Both Scale Shift packs still use the original answer for scoring.
 - The eight new example PNGs were reviewed in desktop English and mobile Spanish. The duck outline is an actual pointer stroke on the game canvas. No player profile, private sketch or completed result is included. The build compares linked images byte for byte with the reviewed files.
+
+### Mobile regressions and fixes
+
+The first production build passed 1,724 Chromium cases in 306 files, 862 per layout in 27 minutes. The first 47-game cross-browser run passed all 323 desktop Firefox cases and 318 of 323 mobile WebKit cases. All five failures reproduced on a single worker. Two required CSS corrections and three exposed test assumptions.
+
+| Screen          | Evidence on emulated iPhone 13                                                                               | Correction                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Closest Call    | The Spanish resume label reached x=429 on a 390 px viewport.                                                 | Let the flex item shrink and wrap, including the hint. Check the label’s own scroll width at 320 px as well as the page.       |
+| Word Rank       | After resuming an indirect hint, the last counter reached x=442.                                             | Allow the header to occupy multiple lines. Check the counter and overflow again at 320 px.                                     |
+| Endless Craft   | The Earth item started at y=817 in a 664 px viewport.                                                        | Scroll the source into view before measuring the source and destination for the drag.                                          |
+| Number Line     | Selecting the first target moved the line from y=449 to y=98. A click at the previous coordinate hit a card. | Measure after selecting each target and place each guess relative to the line. Preserve the pin drag and five complete rounds. |
+| Higher or Lower | Plain Tab left the focused result without reaching the next button on mobile WebKit.                         | Use Option+Tab in WebKit. Continue to require focus on Copy challenge.                                                         |
+
+After the changes the three interaction checks passed on all four profiles, as did both compact layout checks. The related Vitest selection passed 131 tests in 13 files. The browser inventories below use a fresh build so these individual reruns do not inflate the totals.
+
+### Production regression at e620401
+
+- The full Vitest run passed 5,727 tests in 664 files with two workers in 693 seconds. The subsequent changes were limited to styles, Playwright cases and documentation. The affected unit selection then passed all 131 tests. jsdom reports an unavailable canvas context on some mounts. The browser cases exercise the real drawing surface.
+- TypeScript, lint with zero warnings, nine roadmap tests and the production build passed. The guide checker found 420 pages in two languages, with all 265 launch targets and 44 linked practice images.
+- The rebuilt Chromium suite passed **1,724 of 1,724** cases in 306 files in 27.7 minutes. Desktop and Pixel 7 emulation passed 862 each.
+- The rebuilt cross-browser suite covered all **47 target game specs** plus 11 shared specs, for **646 of 646** cases in 58 files in 14.7 minutes. Firefox and iPhone 13 WebKit emulation passed 323 each. This selection omits the rest of the platform games.
+- Each final run used zero retries. The inventory comparison counted 2,370 passes across the four profiles with no skipped, repeated or missing results. Earlier reproductions and focused runs are excluded.
+
+Run in zsh at the repository root with the installed browser engines. Use a fresh directory for each build.
+
+```zsh
+npm run typecheck && npm run lint && npm run format:check && npm run validate:roadmap
+npm test -- --maxWorkers=2 --testTimeout=180000
+npm run build
+logs=$(mktemp -d)
+ids=($(node --import tsx --input-type=module -e "import {ROADMAP} from './src/data/roadmap.ts'; console.log(ROADMAP.filter(g=>(g.number>=201&&g.number<=246)||g.number===265).map(g=>g.id).join(' '))"))
+CI=1 E2E_CROSS_BROWSER=0 node_modules/.bin/playwright test --list --reporter=list > "$logs/chromium.list"
+CI=1 E2E_CROSS_BROWSER=1 node_modules/.bin/playwright test tests/e2e/games/${^ids}.spec.ts tests/e2e/{game-rules-access,archive-invite,game-panels,discovery,measurement-notes,survey-saves,arena-invite,archive,daily-rounds,guide-previews,practice-previews}.spec.ts --list --reporter=list > "$logs/cross.list"
+CI=1 E2E_CROSS_BROWSER=0 E2E_PORT=4264 node_modules/.bin/playwright test --workers=3 --timeout=120000 --retries=0 --output="$logs/chromium" --reporter=list > "$logs/chromium.log" 2>&1
+CI=1 E2E_CROSS_BROWSER=1 E2E_PORT=4267 node_modules/.bin/playwright test --test-list="$logs/cross.list" --workers=2 --timeout=120000 --retries=0 --output="$logs/cross" --reporter=list > "$logs/cross.log" 2>&1
+for profile in chromium cross
+do
+  node --import tsx tools/remaining-browser-tests.ts "$logs/$profile.list" "$logs/$profile.log" > "$logs/$profile.pending"
+  test ! -s "$logs/$profile.pending" || cat "$logs/$profile.pending"
+done
+```
 
 ## Open verification work
 
