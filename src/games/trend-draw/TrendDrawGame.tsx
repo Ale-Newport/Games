@@ -1,3 +1,4 @@
+import { RunNotice } from '../shared/daily/useRunSaves';
 import { useNumericSaves } from '../shared/daily/useNumericSaves';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
@@ -115,14 +116,20 @@ export function TrendDrawGame({ services }: GameProps) {
   const nextRef = useRef<HTMLButtonElement>(null);
   const today = useDailyNumber(dayNumber());
 
-  const { saved, savedRef, loaded, persist, daily, endless } = useNumericSaves<SavedRun, Saved>(
-    slot,
-    EMPTY,
-    today,
-    isSession,
-    ({ session, draft }) => (session && draft ? { ...session, drawing: draft } : session),
-  );
+  const { saved, savedRef, loaded, saveRun, issue, resume, persist, daily, endless } =
+    useNumericSaves<SavedRun, Saved>(slot, EMPTY, today, isSession, ({ session, draft }) =>
+      session && draft ? { ...session, drawing: draft } : session,
+    );
 
+  if (issue)
+    return (
+      <RunNotice
+        locale={services.locale}
+        issue={issue}
+        resume={resume}
+        leave={() => setView('menu')}
+      />
+    );
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!data || !loaded)
     return (
@@ -274,31 +281,44 @@ export function TrendDrawGame({ services }: GameProps) {
     const svc = servicesRef.current;
     svc.playSound(r.score! >= 80 ? SOUNDS.great! : r.score! >= 50 ? SOUNDS.good! : SOUNDS.poor!);
     const peers = scoreDrawing(c, strategyCurve(data, c, 'peers'), actual(data, c).slice(1));
-    const rec = savedRef.current.record;
-    const record: Tally = {
-      rounds: rec.rounds + 1,
-      sum: rec.sum + r.score!,
-      beat: rec.beat + (r.score! > peers ? 1 : 0),
-    };
-    svc.unlockAchievement('first-trend');
-    if (r.score! >= 90) svc.unlockAchievement('steady-hand');
-    if (record.beat >= 10) svc.unlockAchievement('beat-peers');
-    const seen = [...savedRef.current.seen.filter((x) => x !== c.s), c.s].slice(-300);
-    let daily = savedRef.current.daily;
-    if (s.status === 'done') {
-      svc.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
-      });
-      if (s.mode === 'daily') {
-        daily = { ...daily, [s.day]: s.total };
-        if (s.total >= 350) svc.unlockAchievement('trend-setter');
-        if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
-      }
-    }
+
     setSession(s);
-    persist({ session: s, record, seen, daily, draft: undefined });
+
+    saveRun(
+      s,
+      (latest) => {
+        const rec = latest.record;
+        const record: Tally = {
+          rounds: rec.rounds + 1,
+          sum: rec.sum + r.score!,
+          beat: rec.beat + (r.score! > peers ? 1 : 0),
+        };
+        const seen = [...latest.seen.filter((x) => x !== c.s), c.s].slice(-300);
+
+        const daily =
+          s.status === 'done' && s.mode === 'daily'
+            ? { ...latest.daily, [s.day]: s.total }
+            : latest.daily;
+        return { daily, seen, record, draft: undefined };
+      },
+      ({ daily, record }) => {
+        svc.unlockAchievement('first-trend');
+        if (r.score! >= 90) svc.unlockAchievement('steady-hand');
+        if (record.beat >= 10) svc.unlockAchievement('beat-peers');
+        if (s.status === 'done') {
+          svc.recordResult({
+            outcome: 'complete',
+            score: s.total,
+            mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
+          });
+          if (s.mode === 'daily') {
+            if (s.total >= 350) svc.unlockAchievement('trend-setter');
+            if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
+          }
+        }
+      },
+    );
+
     requestAnimationFrame(() => nextRef.current?.focus());
   };
   const onNext = () => {
@@ -307,14 +327,20 @@ export function TrendDrawGame({ services }: GameProps) {
   };
   const onEnd = () => {
     const s = finish(session);
-    if (s.count > 0)
-      servicesRef.current.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: `endless:${s.difficulty}`,
-      });
+    const svc = servicesRef.current;
+    saveRun(
+      s,
+      () => ({ draft: undefined }),
+      () => {
+        if (s.count > 0)
+          svc.recordResult({
+            outcome: 'complete',
+            score: s.total,
+            mode: `endless:${s.difficulty}`,
+          });
+      },
+    );
     setSession(s);
-    persist({ session: s, draft: undefined });
     setView(s.count > 0 ? 'results' : 'menu');
   };
 

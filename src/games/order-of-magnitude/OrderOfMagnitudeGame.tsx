@@ -1,3 +1,4 @@
+import { RunNotice } from '../shared/daily/useRunSaves';
 import { useNumericSaves } from '../shared/daily/useNumericSaves';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
@@ -161,12 +162,19 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
   const [typed, setTyped] = useState('');
   const [copied, setCopied] = useState(false);
   const today = useDailyNumber(dayNumber());
-  const { saved, savedRef, loaded, persist, checkpoint, daily, endless } = useNumericSaves<
-    SavedRun,
-    Saved
-  >(slot, EMPTY, today, isSession);
+  const { saved, savedRef, loaded, saveRun, issue, resume, persist, checkpoint, daily, endless } =
+    useNumericSaves<SavedRun, Saved>(slot, EMPTY, today, isSession);
   const sciRef = useLatest(sci);
 
+  if (issue)
+    return (
+      <RunNotice
+        locale={services.locale}
+        issue={issue}
+        resume={resume}
+        leave={() => setView('menu')}
+      />
+    );
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!data || !loaded)
     return (
@@ -314,32 +322,43 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
     const last = r.guesses[r.guesses.length - 1]!;
     const exact = accuracy(last, q.value) === 100;
     svc.playSound(r.score! >= 85 ? SOUNDS.great! : r.score! >= 45 ? SOUNDS.good! : SOUNDS.poor!);
-    const rec = savedRef.current.record;
-    const tally: Tally = {
-      rounds: rec.rounds + 1,
-      sum: rec.sum + r.score!,
-      exact: rec.exact + (exact ? 1 : 0),
-      first: rec.first + (exact && r.guesses.length === 1 ? 1 : 0),
-    };
-    svc.unlockAchievement('first-answer');
-    if (exact && r.guesses.length === 1) svc.unlockAchievement('first-try');
-    if (tally.exact >= 25) svc.unlockAchievement('calibrated');
-    if (q.kind === 'gdp' && exact) svc.unlockAchievement('economist');
-    const seen = [...savedRef.current.seen.filter((x) => x !== r.q), r.q];
-    let daily = savedRef.current.daily;
-    if (s.status === 'done') {
-      svc.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
-      });
-      if (s.mode === 'daily') {
-        daily = { ...daily, [s.day]: s.total };
-        if (s.total >= 400) svc.unlockAchievement('daily-400');
-        if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
-      }
-    }
-    persist({ session: s, record: tally, seen, daily });
+
+    saveRun(
+      s,
+      (latest) => {
+        const rec = latest.record;
+        const record: Tally = {
+          rounds: rec.rounds + 1,
+          sum: rec.sum + r.score!,
+          exact: rec.exact + (exact ? 1 : 0),
+          first: rec.first + (exact && r.guesses.length === 1 ? 1 : 0),
+        };
+        const seen = [...latest.seen.filter((x) => x !== r.q), r.q];
+
+        const daily =
+          s.status === 'done' && s.mode === 'daily'
+            ? { ...latest.daily, [s.day]: s.total }
+            : latest.daily;
+        return { daily, seen, record };
+      },
+      ({ daily, record }) => {
+        svc.unlockAchievement('first-answer');
+        if (exact && r.guesses.length === 1) svc.unlockAchievement('first-try');
+        if (record.exact >= 25) svc.unlockAchievement('calibrated');
+        if (q.kind === 'gdp' && exact) svc.unlockAchievement('economist');
+        if (s.status === 'done') {
+          svc.recordResult({
+            outcome: 'complete',
+            score: s.total,
+            mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
+          });
+          if (s.mode === 'daily') {
+            if (s.total >= 400) svc.unlockAchievement('daily-400');
+            if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
+          }
+        }
+      },
+    );
   };
 
   const onGuess = () => {
@@ -367,14 +386,16 @@ export function OrderOfMagnitudeGame({ services }: GameProps) {
   const onEnd = () => {
     checkpoint.cancel();
     const s = finish(session);
-    if (s.count > 0)
-      servicesRef.current.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: `endless:${s.difficulty}`,
-      });
+    const svc = servicesRef.current;
+    saveRun(s, undefined, () => {
+      if (s.count > 0)
+        svc.recordResult({
+          outcome: 'complete',
+          score: s.total,
+          mode: `endless:${s.difficulty}`,
+        });
+    });
     setSession(s);
-    persist({ session: s });
     setView(s.count > 0 ? 'results' : 'menu');
   };
 

@@ -24,6 +24,7 @@ export function useRunSaves<T extends TimedRun, S extends State<T>>(
   today: number,
   valid: (value: unknown) => boolean,
   sameSettings: (a: T, b: T) => boolean,
+  park?: (saved: S) => T | null,
 ) {
   const [saved, setSaved] = useState(empty);
   const savedRef = useRef(empty);
@@ -70,8 +71,13 @@ export function useRunSaves<T extends TimedRun, S extends State<T>>(
     };
   }, [slot, attempt, clean, publish, loaded]);
 
+  // Include any top-level chart drawing in both the comparison and the
+  // parked run. Moving a run between tabs must not look like a new edit.
+  function withDraft(source: S) {
+    return park ? { ...source, session: park(source) } : source;
+  }
   function snapshot(source: S, target: T) {
-    const run = runs<T>(source).find(
+    const run = runs<T>(withDraft(source)).find(
       (r) =>
         r.mode === target.mode &&
         (r.mode === 'daily' ? r.day === target.day : sameSettings(r, target)),
@@ -142,7 +148,7 @@ export function useRunSaves<T extends TimedRun, S extends State<T>>(
       apply: (current) => ({
         ...current,
         ...changes?.(current),
-        ...switchRun(current, target, today, sameSettings),
+        ...switchRun(withDraft(current), target, today, sameSettings),
       }),
       committed,
     });

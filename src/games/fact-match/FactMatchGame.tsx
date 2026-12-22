@@ -1,3 +1,4 @@
+import { RunNotice } from '../shared/daily/useRunSaves';
 import { useNumericSaves } from '../shared/daily/useNumericSaves';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
@@ -126,13 +127,18 @@ export function FactMatchGame({ services }: GameProps) {
   const sessionRef = useLatest(session);
   const today = useDailyNumber(dayNumber());
 
-  const { saved, savedRef, loaded, persist, daily, endless } = useNumericSaves<SavedRun, Saved>(
-    slot,
-    EMPTY,
-    today,
-    isSession,
-  );
+  const { saved, savedRef, loaded, saveRun, issue, resume, persist, daily, endless } =
+    useNumericSaves<SavedRun, Saved>(slot, EMPTY, today, isSession);
 
+  if (issue)
+    return (
+      <RunNotice
+        locale={services.locale}
+        issue={issue}
+        resume={resume}
+        leave={() => setView('menu')}
+      />
+    );
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!bank || !loaded)
     return (
@@ -385,33 +391,46 @@ export function FactMatchGame({ services }: GameProps) {
     }
     svc.playSound(nb.score! >= 80 ? SOUNDS.great! : nb.score! >= 40 ? SOUNDS.good! : SOUNDS.poor!);
     if (challenge) return apply(s);
-    const rec = savedRef.current.record;
+
     const perfect = nb.score === 100;
-    const record: Tally = {
-      boards: rec.boards + 1,
-      sum: rec.sum + nb.score!,
-      perfect: rec.perfect + (perfect ? 1 : 0),
-    };
-    svc.unlockAchievement('first-board');
-    if (perfect) svc.unlockAchievement('perfect');
-    if (nb.locked.every((l) => l > 0) && nb.checks === CHECKS) svc.unlockAchievement('close-call');
-    const seen = [...savedRef.current.seen.filter((k) => k !== nb.family), nb.family];
-    let daily = savedRef.current.daily;
-    if (s.status === 'done') {
-      svc.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
-      });
-      if (s.mode === 'daily') {
-        daily = { ...daily, [s.day]: s.total };
-        if (s.total >= 250) svc.unlockAchievement('sharp');
-        if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
-      }
-    }
     setSession(s);
     sessionRef.current = s;
-    persist({ session: s, record, seen, daily });
+
+    saveRun(
+      s,
+      (latest) => {
+        const rec = latest.record;
+        const record: Tally = {
+          boards: rec.boards + 1,
+          sum: rec.sum + nb.score!,
+          perfect: rec.perfect + (perfect ? 1 : 0),
+        };
+        const seen = [...latest.seen.filter((k) => k !== nb.family), nb.family];
+
+        const daily =
+          s.status === 'done' && s.mode === 'daily'
+            ? { ...latest.daily, [s.day]: s.total }
+            : latest.daily;
+        return { daily, seen, record };
+      },
+      ({ daily }) => {
+        svc.unlockAchievement('first-board');
+        if (perfect) svc.unlockAchievement('perfect');
+        if (nb.locked.every((l) => l > 0) && nb.checks === CHECKS)
+          svc.unlockAchievement('close-call');
+        if (s.status === 'done') {
+          svc.recordResult({
+            outcome: 'complete',
+            score: s.total,
+            mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
+          });
+          if (s.mode === 'daily') {
+            if (s.total >= 250) svc.unlockAchievement('sharp');
+            if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
+          }
+        }
+      },
+    );
   };
   const onNext = () => {
     if (session.status === 'done') return setView('results');
@@ -419,14 +438,17 @@ export function FactMatchGame({ services }: GameProps) {
   };
   const onEnd = () => {
     const s = finish(session);
-    if (s.count > 0)
-      servicesRef.current.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: `endless:${s.difficulty}`,
+    const svc = servicesRef.current;
+    if (s.challengeSeed === undefined)
+      saveRun(s, undefined, () => {
+        if (s.count > 0)
+          svc.recordResult({
+            outcome: 'complete',
+            score: s.total,
+            mode: `endless:${s.difficulty}`,
+          });
       });
     setSession(s);
-    if (s.challengeSeed === undefined) persist({ session: s });
     setView(s.count > 0 ? 'results' : 'menu');
   };
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {

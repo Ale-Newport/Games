@@ -1,3 +1,4 @@
+import { RunNotice } from '../shared/daily/useRunSaves';
 import { useNumericSaves } from '../shared/daily/useNumericSaves';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
@@ -137,10 +138,17 @@ export function LadderGame({ services }: GameProps) {
   const [copied, setCopied] = useState(false);
   const today = useDailyNumber(dayNumber());
 
-  const { saved, savedRef, loaded, persist, checkpoint, daily, endless } = useNumericSaves<
-    SavedRun,
-    Saved
-  >(slot, EMPTY, today, isSession);
+  const { saved, savedRef, loaded, saveRun, issue, resume, persist, checkpoint, daily, endless } =
+    useNumericSaves<SavedRun, Saved>(slot, EMPTY, today, isSession);
+  if (issue)
+    return (
+      <RunNotice
+        locale={services.locale}
+        issue={issue}
+        resume={resume}
+        leave={() => setView('menu')}
+      />
+    );
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!bank || !loaded)
     return (
@@ -288,30 +296,41 @@ export function LadderGame({ services }: GameProps) {
     if (nr.kept === null) return;
     const svc = servicesRef.current;
     svc.playSound(nr.score! >= 70 ? SOUNDS.great! : nr.score! >= 30 ? SOUNDS.good! : SOUNDS.poor!);
-    const rec = savedRef.current.record;
-    const record: Tally = {
-      rounds: rec.rounds + 1,
-      sum: rec.sum + nr.score!,
-      first: rec.first + (nr.kept === 0 ? 1 : 0),
-    };
-    svc.unlockAchievement('first-rung');
-    if (nr.kept === 0 && nr.score! >= 85) svc.unlockAchievement('no-clues');
-    if (nr.kept === RUNGS - 1 && nr.score! >= 25) svc.unlockAchievement('top-rung');
-    if (record.first >= 20) svc.unlockAchievement('confident');
-    const seen = rememberFact(savedRef.current.seen, nr.key);
-    let daily = savedRef.current.daily;
-    if (s.status === 'done') {
-      svc.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
-      });
-      if (s.mode === 'daily') {
-        daily = { ...daily, [s.day]: s.total };
-        if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
-      }
-    }
-    persist({ session: s, record, seen, daily });
+
+    saveRun(
+      s,
+      (latest) => {
+        const rec = latest.record;
+        const record: Tally = {
+          rounds: rec.rounds + 1,
+          sum: rec.sum + nr.score!,
+          first: rec.first + (nr.kept === 0 ? 1 : 0),
+        };
+        const seen = rememberFact(latest.seen, nr.key);
+
+        const daily =
+          s.status === 'done' && s.mode === 'daily'
+            ? { ...latest.daily, [s.day]: s.total }
+            : latest.daily;
+        return { daily, seen, record };
+      },
+      ({ daily, record }) => {
+        svc.unlockAchievement('first-rung');
+        if (nr.kept === 0 && nr.score! >= 85) svc.unlockAchievement('no-clues');
+        if (nr.kept === RUNGS - 1 && nr.score! >= 25) svc.unlockAchievement('top-rung');
+        if (record.first >= 20) svc.unlockAchievement('confident');
+        if (s.status === 'done') {
+          svc.recordResult({
+            outcome: 'complete',
+            score: s.total,
+            mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
+          });
+          if (s.mode === 'daily') {
+            if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
+          }
+        }
+      },
+    );
   };
   const adjust = (value: number) => {
     setDraft(value);
@@ -351,14 +370,16 @@ export function LadderGame({ services }: GameProps) {
   const onEnd = () => {
     checkpoint.cancel();
     const s = finish(session);
-    if (s.count > 0)
-      servicesRef.current.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: `endless:${s.difficulty}`,
-      });
+    const svc = servicesRef.current;
+    saveRun(s, undefined, () => {
+      if (s.count > 0)
+        svc.recordResult({
+          outcome: 'complete',
+          score: s.total,
+          mode: `endless:${s.difficulty}`,
+        });
+    });
     setSession(s);
-    persist({ session: s });
     setView(s.count > 0 ? 'results' : 'menu');
   };
   const key = (e: KeyboardEvent<HTMLDivElement>) => {

@@ -1,3 +1,4 @@
+import { RunNotice } from '../shared/daily/useRunSaves';
 import { useNumericSaves } from '../shared/daily/useNumericSaves';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
@@ -101,18 +102,23 @@ export function GapGraphGame({ services }: GameProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const today = useDailyNumber(dayNumber());
 
-  const { saved, savedRef, loaded, persist, daily, endless } = useNumericSaves<SavedRun, Saved>(
-    slot,
-    EMPTY,
-    today,
-    isSession,
-  );
+  const { saved, savedRef, loaded, saveRun, issue, resume, persist, daily, endless } =
+    useNumericSaves<SavedRun, Saved>(slot, EMPTY, today, isSession);
 
   // Entering play focuses the chart area so Enter works at once.
   useEffect(() => {
     if (view === 'play') wrapRef.current?.focus({ preventScroll: true });
   }, [view]);
 
+  if (issue)
+    return (
+      <RunNotice
+        locale={services.locale}
+        issue={issue}
+        resume={resume}
+        leave={() => setView('menu')}
+      />
+    );
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!data || !loaded)
     return (
@@ -258,35 +264,45 @@ export function GapGraphGame({ services }: GameProps) {
     const nr = current(s);
     const svc = servicesRef.current;
     svc.playSound(nr.score! >= 80 ? SOUNDS.great! : nr.score! >= 50 ? SOUNDS.good! : SOUNDS.poor!);
-    const rec = savedRef.current.record;
+
     const close = nr.points!.filter((p) => p >= 90).length;
-    const record: Tally = {
-      rounds: rec.rounds + 1,
-      sum: rec.sum + nr.score!,
-      close: rec.close + close,
-    };
-    svc.unlockAchievement('first-gap');
-    if (nr.points!.every((p) => p >= 90)) svc.unlockAchievement('seamless');
-    if (record.close >= 30) svc.unlockAchievement('gap-filler');
-    const seen = [...savedRef.current.seen.filter((k) => k !== chartKey(c)), chartKey(c)].slice(
-      -200,
-    );
-    let daily = savedRef.current.daily;
-    if (s.status === 'done') {
-      svc.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
-      });
-      if (s.mode === 'daily') {
-        daily = { ...daily, [s.day]: s.total };
-        if (s.total >= 400) svc.unlockAchievement('data-detective');
-        if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
-      }
-    }
     setSession(s);
     sessionRef.current = s;
-    persist({ session: s, record, seen, daily });
+
+    saveRun(
+      s,
+      (latest) => {
+        const rec = latest.record;
+        const record: Tally = {
+          rounds: rec.rounds + 1,
+          sum: rec.sum + nr.score!,
+          close: rec.close + close,
+        };
+        const seen = [...latest.seen.filter((k) => k !== chartKey(c)), chartKey(c)].slice(-200);
+
+        const daily =
+          s.status === 'done' && s.mode === 'daily'
+            ? { ...latest.daily, [s.day]: s.total }
+            : latest.daily;
+        return { daily, seen, record };
+      },
+      ({ daily, record }) => {
+        svc.unlockAchievement('first-gap');
+        if (nr.points!.every((p) => p >= 90)) svc.unlockAchievement('seamless');
+        if (record.close >= 30) svc.unlockAchievement('gap-filler');
+        if (s.status === 'done') {
+          svc.recordResult({
+            outcome: 'complete',
+            score: s.total,
+            mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
+          });
+          if (s.mode === 'daily') {
+            if (s.total >= 400) svc.unlockAchievement('data-detective');
+            if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
+          }
+        }
+      },
+    );
   };
   const onNext = () => {
     if (session.status === 'done') return setView('results');
@@ -295,14 +311,16 @@ export function GapGraphGame({ services }: GameProps) {
   };
   const onEnd = () => {
     const s = finish(session);
-    if (s.count > 0)
-      servicesRef.current.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: `endless:${s.difficulty}`,
-      });
+    const svc = servicesRef.current;
+    saveRun(s, undefined, () => {
+      if (s.count > 0)
+        svc.recordResult({
+          outcome: 'complete',
+          score: s.total,
+          mode: `endless:${s.difficulty}`,
+        });
+    });
     setSession(s);
-    persist({ session: s });
     setView(s.count > 0 ? 'results' : 'menu');
   };
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {

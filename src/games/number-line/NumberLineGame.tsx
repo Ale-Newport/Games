@@ -1,3 +1,4 @@
+import { RunNotice } from '../shared/daily/useRunSaves';
 import { useNumericSaves } from '../shared/daily/useNumericSaves';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
@@ -104,15 +105,22 @@ export function NumberLineGame({ services }: GameProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const today = useDailyNumber(dayNumber());
 
-  const { saved, savedRef, loaded, persist, checkpoint, daily, endless } = useNumericSaves<
-    SavedRun,
-    Saved
-  >(slot, EMPTY, today, isSession);
+  const { saved, savedRef, loaded, saveRun, issue, resume, persist, checkpoint, daily, endless } =
+    useNumericSaves<SavedRun, Saved>(slot, EMPTY, today, isSession);
   // Entering play focuses the board so the keys work at once.
   useEffect(() => {
     if (view === 'play') wrapRef.current?.focus({ preventScroll: true });
   }, [view]);
 
+  if (issue)
+    return (
+      <RunNotice
+        locale={services.locale}
+        issue={issue}
+        resume={resume}
+        leave={() => setView('menu')}
+      />
+    );
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!data || !loaded)
     return (
@@ -256,33 +264,45 @@ export function NumberLineGame({ services }: GameProps) {
     const sc = boardScore(nb)!;
     const svc = servicesRef.current;
     svc.playSound(sc >= 80 ? SOUNDS.great! : sc >= 50 ? SOUNDS.good! : SOUNDS.poor!);
-    const rec = savedRef.current.record;
+
     const sharpNow = nb.points!.filter((p) => p >= 90).length;
-    const record: Tally = {
-      boards: rec.boards + 1,
-      sum: rec.sum + sc,
-      sharp: rec.sharp + sharpNow,
-    };
-    svc.unlockAchievement('first-line');
-    if (nb.points!.every((p) => p >= 90)) svc.unlockAchievement('bullseye');
-    if (record.sharp >= 25) svc.unlockAchievement('sharpshooter');
-    const seen = [...savedRef.current.seen.filter((k) => k !== nb.code), nb.code];
-    let daily = savedRef.current.daily;
-    if (s.status === 'done') {
-      svc.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
-      });
-      if (s.mode === 'daily') {
-        daily = { ...daily, [s.day]: s.total };
-        if (s.total >= 400) svc.unlockAchievement('statistician');
-        if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
-      }
-    }
     setSession(s);
     sessionRef.current = s;
-    persist({ session: s, record, seen, daily });
+
+    saveRun(
+      s,
+      (latest) => {
+        const rec = latest.record;
+        const record: Tally = {
+          boards: rec.boards + 1,
+          sum: rec.sum + sc,
+          sharp: rec.sharp + sharpNow,
+        };
+        const seen = [...latest.seen.filter((k) => k !== nb.code), nb.code];
+
+        const daily =
+          s.status === 'done' && s.mode === 'daily'
+            ? { ...latest.daily, [s.day]: s.total }
+            : latest.daily;
+        return { daily, seen, record };
+      },
+      ({ daily, record }) => {
+        svc.unlockAchievement('first-line');
+        if (nb.points!.every((p) => p >= 90)) svc.unlockAchievement('bullseye');
+        if (record.sharp >= 25) svc.unlockAchievement('sharpshooter');
+        if (s.status === 'done') {
+          svc.recordResult({
+            outcome: 'complete',
+            score: s.total,
+            mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
+          });
+          if (s.mode === 'daily') {
+            if (s.total >= 400) svc.unlockAchievement('statistician');
+            if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
+          }
+        }
+      },
+    );
   };
   const onNext = () => {
     if (session.status === 'done') return setView('results');
@@ -292,14 +312,16 @@ export function NumberLineGame({ services }: GameProps) {
   const onEnd = () => {
     checkpoint.cancel();
     const s = finish(session);
-    if (s.count > 0)
-      servicesRef.current.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: `endless:${s.difficulty}`,
-      });
+    const svc = servicesRef.current;
+    saveRun(s, undefined, () => {
+      if (s.count > 0)
+        svc.recordResult({
+          outcome: 'complete',
+          score: s.total,
+          mode: `endless:${s.difficulty}`,
+        });
+    });
     setSession(s);
-    persist({ session: s });
     setView(s.count > 0 ? 'results' : 'menu');
   };
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {

@@ -1,3 +1,4 @@
+import { RunNotice } from '../shared/daily/useRunSaves';
 import { useNumericSaves } from '../shared/daily/useNumericSaves';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
@@ -110,10 +111,8 @@ export function EquationGame({ services }: GameProps) {
   const nextRef = useRef<HTMLButtonElement>(null);
   const today = useDailyNumber(dayNumber());
 
-  const { saved, savedRef, loaded, persist, checkpoint, daily, endless } = useNumericSaves<
-    SavedRun,
-    Saved
-  >(slot, EMPTY, today, isSession);
+  const { saved, savedRef, loaded, saveRun, issue, resume, persist, checkpoint, daily, endless } =
+    useNumericSaves<SavedRun, Saved>(slot, EMPTY, today, isSession);
   const onGuess = () => {
     const s0 = sessionRef.current!;
     const p0 = current(s0);
@@ -146,31 +145,44 @@ export function EquationGame({ services }: GameProps) {
       return persist({ session: s });
     }
     svc.playSound(p.status === 'won' ? SOUNDS.great! : SOUNDS.poor!);
-    const rec = savedRef.current.record;
+
     const won = p.status === 'won';
-    const record: Tally = {
-      played: rec.played + 1,
-      solved: rec.solved + (won ? 1 : 0),
-      tries: rec.tries + (won ? p.guesses.length : 0),
-    };
-    if (won) svc.unlockAchievement('first-solve');
-    if (won && p.guesses.length <= 2) svc.unlockAchievement('lightning');
-    if (won && p.size === 'hard') svc.unlockAchievement('hard-solve');
-    if (record.solved >= 25) svc.unlockAchievement('mathematician');
-    const seen = [...savedRef.current.seen.filter((x) => x !== p.answer), p.answer];
-    let daily = savedRef.current.daily;
-    if (s.status === 'done') {
-      svc.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: s.mode === 'daily' ? 'daily' : `endless:${s.size}`,
-      });
-      if (s.mode === 'daily') {
-        daily = { ...daily, [s.day]: s.total };
-        if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
-      }
-    }
-    persist({ session: s, record, seen, daily });
+
+    saveRun(
+      s,
+      (latest) => {
+        const rec = latest.record;
+        const record: Tally = {
+          played: rec.played + 1,
+          solved: rec.solved + (won ? 1 : 0),
+          tries: rec.tries + (won ? p.guesses.length : 0),
+        };
+        const seen = [...latest.seen.filter((x) => x !== p.answer), p.answer];
+
+        const daily =
+          s.status === 'done' && s.mode === 'daily'
+            ? { ...latest.daily, [s.day]: s.total }
+            : latest.daily;
+        return { daily, seen, record };
+      },
+      ({ daily, record }) => {
+        if (won) svc.unlockAchievement('first-solve');
+        if (won && p.guesses.length <= 2) svc.unlockAchievement('lightning');
+        if (won && p.size === 'hard') svc.unlockAchievement('hard-solve');
+        if (record.solved >= 25) svc.unlockAchievement('mathematician');
+        if (s.status === 'done') {
+          svc.recordResult({
+            outcome: 'complete',
+            score: s.total,
+            mode: s.mode === 'daily' ? 'daily' : `endless:${s.size}`,
+          });
+          if (s.mode === 'daily') {
+            if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
+          }
+        }
+      },
+    );
+
     requestAnimationFrame(() => nextRef.current?.focus());
   };
 
@@ -194,7 +206,7 @@ export function EquationGame({ services }: GameProps) {
   const pressRef = useLatest(press);
   // Physical keyboard while a puzzle is on screen.
   useEffect(() => {
-    if (view !== 'play') return;
+    if (issue || view !== 'play') return;
     const h = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if ((e.target as HTMLElement | null)?.tagName === 'INPUT') return;
@@ -208,8 +220,17 @@ export function EquationGame({ services }: GameProps) {
     };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
-  }, [view, pressRef]);
+  }, [view, pressRef, issue]);
 
+  if (issue)
+    return (
+      <RunNotice
+        locale={services.locale}
+        issue={issue}
+        resume={resume}
+        leave={() => setView('menu')}
+      />
+    );
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!data || !loaded)
     return (
@@ -359,14 +380,16 @@ export function EquationGame({ services }: GameProps) {
   const onEnd = () => {
     checkpoint.cancel();
     const s = finish(session);
-    if (s.count > 0)
-      servicesRef.current.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: `endless:${s.size}`,
-      });
+    const svc = servicesRef.current;
+    saveRun(s, undefined, () => {
+      if (s.count > 0)
+        svc.recordResult({
+          outcome: 'complete',
+          score: s.total,
+          mode: `endless:${s.size}`,
+        });
+    });
     setSession(s);
-    persist({ session: s });
     setView(s.count > 0 ? 'results' : 'menu');
   };
 

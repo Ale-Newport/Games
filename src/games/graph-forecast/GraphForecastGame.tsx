@@ -1,3 +1,4 @@
+import { RunNotice } from '../shared/daily/useRunSaves';
 import { useNumericSaves } from '../shared/daily/useNumericSaves';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { ArchivePicker, useDailyNumber } from '../shared/daily/Archive';
@@ -170,13 +171,10 @@ export function GraphForecastGame({ services }: GameProps) {
   const today = useDailyNumber(dayNumber());
   const nextRef = useRef<HTMLButtonElement>(null);
 
-  const { saved, savedRef, loaded, persist, daily, endless } = useNumericSaves<SavedRun, Saved>(
-    slot,
-    EMPTY,
-    today,
-    isSession,
-    ({ session, draft }) => (session && draft ? { ...session, drawing: draft } : session),
-  );
+  const { saved, savedRef, loaded, saveRun, issue, resume, persist, daily, endless } =
+    useNumericSaves<SavedRun, Saved>(slot, EMPTY, today, isSession, ({ session, draft }) =>
+      session && draft ? { ...session, drawing: draft } : session,
+    );
 
   const editDraft = (d: Draft, transient = false) => {
     setDraft(d);
@@ -196,6 +194,15 @@ export function GraphForecastGame({ services }: GameProps) {
     persist({ session: s, draft: restored });
   };
 
+  if (issue)
+    return (
+      <RunNotice
+        locale={services.locale}
+        issue={issue}
+        resume={resume}
+        leave={() => setView('menu')}
+      />
+    );
   if (asset.error) return <LoadError onRetry={asset.retry} />;
   if (!data || !loaded)
     return (
@@ -254,42 +261,55 @@ export function GraphForecastGame({ services }: GameProps) {
     const r = current(s);
     const svc = servicesRef.current;
     svc.playSound(r.score! >= 85 ? SOUNDS.great! : r.score! >= 50 ? SOUNDS.good! : SOUNDS.poor!);
-    const rec = savedRef.current.record;
+
     const topic = series.indicator.topic;
-    const record: Tally = {
-      rounds: rec.rounds + 1,
-      sum: rec.sum + r.score!,
-      hist: rec.hist.map((n, i) => (i === Math.min(9, Math.floor(r.score! / 10)) ? n + 1 : n)),
-      beat: rec.beat + (r.score! > r.cpu! ? 1 : 0),
-      best: Math.max(rec.best, r.score!),
-      topics: { ...rec.topics, [topic]: Math.max(rec.topics[topic] ?? 0, r.score!) },
-    };
-    svc.unlockAchievement('first-forecast');
-    if (r.score! >= 95) svc.unlockAchievement('sharp-eye');
-    if (r.score! >= 90 && s.difficulty === 'hard') svc.unlockAchievement('hard-90');
-    if (record.beat >= 10) svc.unlockAchievement('beat-machine');
-    if (
-      (['economy', 'people', 'health', 'environment', 'technology', 'society'] as const).every(
-        (k) => (record.topics[k] ?? 0) >= 80,
-      )
-    )
-      svc.unlockAchievement('all-topics');
-    const seen = [...savedRef.current.seen.filter((x) => x !== r.c.s), r.c.s].slice(-SEEN_MAX);
-    let daily = savedRef.current.daily;
-    if (s.status === 'done') {
-      svc.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
-      });
-      if (s.mode === 'daily') {
-        daily = { ...daily, [s.day]: s.total };
-        if (s.total >= 400) svc.unlockAchievement('daily-400');
-        if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
-      }
-    }
     setSession(s);
-    persist({ session: s, record, seen, daily, draft: undefined });
+
+    saveRun(
+      s,
+      (latest) => {
+        const rec = latest.record;
+        const record: Tally = {
+          rounds: rec.rounds + 1,
+          sum: rec.sum + r.score!,
+          hist: rec.hist.map((n, i) => (i === Math.min(9, Math.floor(r.score! / 10)) ? n + 1 : n)),
+          beat: rec.beat + (r.score! > r.cpu! ? 1 : 0),
+          best: Math.max(rec.best, r.score!),
+          topics: { ...rec.topics, [topic]: Math.max(rec.topics[topic] ?? 0, r.score!) },
+        };
+        const seen = [...latest.seen.filter((x) => x !== r.c.s), r.c.s].slice(-SEEN_MAX);
+
+        const daily =
+          s.status === 'done' && s.mode === 'daily'
+            ? { ...latest.daily, [s.day]: s.total }
+            : latest.daily;
+        return { daily, seen, record, draft: undefined };
+      },
+      ({ daily, record }) => {
+        svc.unlockAchievement('first-forecast');
+        if (r.score! >= 95) svc.unlockAchievement('sharp-eye');
+        if (r.score! >= 90 && s.difficulty === 'hard') svc.unlockAchievement('hard-90');
+        if (record.beat >= 10) svc.unlockAchievement('beat-machine');
+        if (
+          (['economy', 'people', 'health', 'environment', 'technology', 'society'] as const).every(
+            (k) => (record.topics[k] ?? 0) >= 80,
+          )
+        )
+          svc.unlockAchievement('all-topics');
+        if (s.status === 'done') {
+          svc.recordResult({
+            outcome: 'complete',
+            score: s.total,
+            mode: s.mode === 'daily' ? 'daily' : `endless:${s.difficulty}`,
+          });
+          if (s.mode === 'daily') {
+            if (s.total >= 400) svc.unlockAchievement('daily-400');
+            if (dailyStreak(daily, today) >= 7) svc.unlockAchievement('week');
+          }
+        }
+      },
+    );
+
     requestAnimationFrame(() => nextRef.current?.focus());
   };
 
@@ -302,14 +322,20 @@ export function GraphForecastGame({ services }: GameProps) {
   };
   const onEnd = () => {
     const s = finish(session);
-    if (s.count > 0)
-      servicesRef.current.recordResult({
-        outcome: 'complete',
-        score: s.total,
-        mode: `endless:${s.difficulty}`,
-      });
+    const svc = servicesRef.current;
+    saveRun(
+      s,
+      () => ({ draft: undefined }),
+      () => {
+        if (s.count > 0)
+          svc.recordResult({
+            outcome: 'complete',
+            score: s.total,
+            mode: `endless:${s.difficulty}`,
+          });
+      },
+    );
     setSession(s);
-    persist({ session: s, draft: undefined });
     setView(s.count > 0 ? 'results' : 'menu');
   };
 
