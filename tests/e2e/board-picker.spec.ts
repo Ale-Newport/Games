@@ -16,12 +16,20 @@ for (const [game, prefix, first, second, last] of [
       await expect(stops).toHaveCount(1);
       await pick(first).focus();
       await page.keyboard.press('ArrowRight');
-      await expect(pick(second)).toBeFocused();
-      const pos = await pick(second).boundingBox();
+      // A mobile browser can scroll the page as focus follows the arrow.
+      // Compare both cells at the same time within the same grid.
+      const current = pick(second);
+      await expect(current).toBeFocused();
       await page.keyboard.press('ArrowDown');
-      const below = await stops.boundingBox();
-      expect(below!.x).toBeCloseTo(pos!.x, 0);
-      expect(below!.y).toBeGreaterThan(pos!.y);
+      await expect(stops).toBeFocused();
+      const delta = await current.evaluate((cell) => {
+        const target = document.activeElement!;
+        const from = cell.getBoundingClientRect();
+        const to = target.getBoundingClientRect();
+        return { x: to.x - from.x, y: to.y - from.y };
+      });
+      expect(delta.x).toBeCloseTo(0, 0);
+      expect(delta.y).toBeGreaterThan(0);
       await page.keyboard.press('ArrowUp');
       await expect(pick(second)).toBeFocused();
       await page.keyboard.press('Home');
