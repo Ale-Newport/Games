@@ -33,6 +33,14 @@ describe('Mind Reader knowledge', () => {
   it('every tag used is a question, and no two entities share the same answers', () => {
     for (const id of DOMAIN_IDS) {
       const d = DOMAINS[id];
+      for (const rows of [d.entities, d.questions]) {
+        for (const field of ['id', 'en', 'es'] as const) {
+          expect(new Set(rows.map((row) => row[field].trim().toLowerCase())).size, field).toBe(
+            rows.length,
+          );
+        }
+      }
+      if (id === 'objects') expect(d.entities.length).toBeGreaterThanOrEqual(100);
       const qs = new Set(d.questions.map((q) => q.id));
       const seen = new Map<string, string>();
       for (const e of d.entities) {

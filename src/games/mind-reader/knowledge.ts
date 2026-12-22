@@ -258,6 +258,40 @@ map|🗺️|Map|Mapa|paper outdoors
 coin|🪙|Coin|Moneda|metal round small
 dice|🎲|Dice|Dado|sport small
 teddy|🧸|Teddy bear|Osito de peluche|soft fabric bedroom sport
+whistle|📣|Sports whistle|Silbato deportivo|sport small sound mouth outdoors
+harmonica|🎵|Harmonica|Armónica|metal small sound mouth
+trumpet|🎺|Trumpet|Trompeta|metal sound mouth
+tambourine|🪇|Tambourine|Pandereta|round sound wood
+radio|📻|Portable radio|Radio portátil|electronic power sound
+microphone|🎤|Microphone|Micrófono|electronic power sound communicate metal
+printer|🖨️|Office printer|Impresora de oficina|electronic power office sound
+calculator|🧮|Pocket calculator|Calculadora de bolsillo|electronic power screen small office
+notebook|📓|Notebook|Cuaderno|paper writing office opens
+postcard|🏞️|Postcard|Tarjeta postal|paper writing communicate
+paperclip|📎|Paper clip|Clip de papel|metal small office
+eraser|🧽|Pencil eraser|Goma de borrar|small office soft
+paintbrush|🖌️|Paintbrush|Pincel|wood writing office tool
+ruler|📏|Wooden ruler|Regla de madera|office tool wood
+stapler|📎|Desk stapler|Grapadora de escritorio|office opens metal tool
+pin|📌|Drawing pin|Chincheta|office small sharp metal
+suitcase|🧳|Rolling suitcase|Maleta con ruedas|wheels opens
+tent|⛺|Camping tent|Tienda de campaña|fabric big opens outdoors
+compass|🧭|Pocket compass|Brújula de bolsillo|round small outdoors tool
+sled|🛷|Wooden sled|Trineo de madera|wood sport outdoors vehicle
+helmet|⛑️|Cycling helmet|Casco de ciclismo|wear outdoors sport
+roller_skates|🛼|Roller skates|Patines de ruedas|wear wheels sport outdoors
+scarf|🧣|Wool scarf|Bufanda de lana|fabric soft wear outdoors
+mitt|🧤|Oven mitt|Manopla de horno|fabric soft wear kitchen
+apron|👨‍🍳|Kitchen apron|Delantal de cocina|kitchen fabric wear
+sponge|🧽|Kitchen sponge|Esponja de cocina|kitchen small cleaning soft
+teapot|🫖|Porcelain teapot|Tetera de porcelana|kitchen holds_liquid hot opens
+pot|🍲|Cooking pot|Olla de cocina|kitchen metal round hot holds_liquid opens
+rolling_pin|🪵|Rolling pin|Rodillo de amasar|wood kitchen tool
+corkscrew|🍾|Pocket corkscrew|Sacacorchos de bolsillo|metal small tool sharp kitchen
+blender|🥤|Blender|Batidora de vaso|electronic power kitchen sound holds_liquid sharp
+hairdryer|💨|Hair dryer|Secador de pelo|electronic power bathroom sound hot
+shower_cap|🚿|Shower cap|Gorro de ducha|bathroom wear small
+razor|🪒|Safety razor|Maquinilla de afeitar|bathroom small metal tool sharp
 `);
 
 const CHAR_Q = questions(`
