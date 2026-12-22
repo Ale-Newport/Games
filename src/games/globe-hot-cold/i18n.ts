@@ -11,7 +11,8 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'menu.resume': 'Resume',
     'menu.record': '{wins} found · best {best} guesses',
     'menu.unplayed': 'No countries found yet',
-    'play.globe': 'Globe of guessed countries',
+    'play.globe':
+      'Globe of guessed countries. Arrow keys rotate, plus and minus zoom, Home resets the view.',
     'play.zoomIn': 'Zoom in',
     'play.zoomOut': 'Zoom out',
     'play.placeholder': 'Country…',
@@ -37,7 +38,8 @@ export const STRINGS: Record<Locale, Dictionary> = {
     'menu.resume': 'Continuar',
     'menu.record': '{wins} encontrados · récord {best} intentos',
     'menu.unplayed': 'Aún no has encontrado ninguno',
-    'play.globe': 'Globo con los países probados',
+    'play.globe':
+      'Globo con los países probados. Las flechas giran, más y menos ajustan el zoom e Inicio restablece la vista.',
     'play.zoomIn': 'Acercar',
     'play.zoomOut': 'Alejar',
     'play.placeholder': 'País…',

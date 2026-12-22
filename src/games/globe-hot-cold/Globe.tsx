@@ -26,9 +26,11 @@ export function Globe({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [shapes, setShapes] = useState<Shapes | null>(null);
   const rotation = useRef<[number, number]>([-10, -20]);
-  const target = useRef<[number, number] | null>(null);
+  const moving = useRef(false);
   const [scale, setScale] = useState(1);
-  const drag = useRef<{ x: number; y: number; r: [number, number] } | null>(null);
+  const drag = useRef<{ pointerId: number; x: number; y: number; r: [number, number] } | null>(
+    null,
+  );
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -39,43 +41,40 @@ export function Globe({
     };
   }, []);
 
-  const instant = useRef(reducedMotion);
+  // Draw only while approaching a new guess. A manual adjustment cancels
+  // automatic motion, including a frame queued before the key or pointer.
   useEffect(() => {
-    instant.current = reducedMotion;
-  }, [reducedMotion]);
-
-  useEffect(() => {
-    if (!focus) return;
+    if (!focus || drag.current) return;
     const [lon, lat] = centroidOf(focus);
-    target.current = [-lon, -lat];
-  }, [focus]);
-
-  // Ease toward the focus rotation.
-  useEffect(() => {
-    let raf = 0;
-    const step = () => {
-      const goal = target.current;
-      if (goal && !drag.current) {
-        const [r0, r1] = rotation.current;
-        let d0 = goal[0] - r0;
-        d0 = ((d0 + 540) % 360) - 180;
-        const d1 = goal[1] - r1;
-        const k = instant.current ? 1 : 0.12;
-        if (instant.current || (Math.abs(d0) < 0.3 && Math.abs(d1) < 0.3)) target.current = null;
-        rotation.current = [r0 + d0 * k, r1 + d1 * k];
-        setTick((n) => n + 1);
+    moving.current = true;
+    let frame = 0;
+    function step() {
+      if (!moving.current) return;
+      const [x, y] = rotation.current;
+      const dx = ((((-lon - x) % 360) + 540) % 360) - 180;
+      const dy = -lat - y;
+      if (reducedMotion || Math.max(Math.abs(dx), Math.abs(dy)) < 0.3) {
+        rotation.current = [-lon, -lat];
+        moving.current = false;
+      } else {
+        rotation.current = [x + dx * 0.12, y + dy * 0.12];
+        frame = requestAnimationFrame(step);
       }
-      raf = requestAnimationFrame(step);
+      setTick((n) => n + 1);
+    }
+    frame = requestAnimationFrame(step);
+    return () => {
+      moving.current = false;
+      cancelAnimationFrame(frame);
     };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [focus, reducedMotion]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !shapes) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    canvas.dataset.rotation = rotation.current.join(',');
     const size = canvas.width;
     const projection = geoOrthographic()
       .scale((size / 2.1) * scale)
@@ -110,13 +109,19 @@ export function Globe({
   }, [shapes, fills, tick, scale]);
 
   const onDown = (e: React.PointerEvent) => {
-    (e.target as Element).setPointerCapture?.(e.pointerId);
-    drag.current = { x: e.clientX, y: e.clientY, r: [...rotation.current] as [number, number] };
-    target.current = null;
+    if (drag.current || e.button !== 0) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    drag.current = {
+      pointerId: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      r: [...rotation.current] as [number, number],
+    };
+    moving.current = false;
   };
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current;
-    if (!d) return;
+    if (!d || d.pointerId !== e.pointerId) return;
     const k = 0.35 / scale;
     rotation.current = [
       d.r[0] + (e.clientX - d.x) * k,
@@ -124,8 +129,48 @@ export function Globe({
     ];
     setTick((n) => n + 1);
   };
-  const onUp = () => {
-    drag.current = null;
+  const onUp = (e: React.PointerEvent) => {
+    if (drag.current?.pointerId === e.pointerId) drag.current = null;
+  };
+  const zoom = (factor: number) => setScale((z) => Math.max(1, Math.min(6, z * factor)));
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.ctrlKey || e.altKey || e.metaKey || drag.current) return;
+    let [x, y] = rotation.current;
+    const delta = (e.shiftKey ? 30 : 10) / scale;
+    switch (e.key) {
+      case 'ArrowLeft':
+        x -= delta;
+        break;
+      case 'ArrowRight':
+        x += delta;
+        break;
+      case 'ArrowUp':
+        y += delta;
+        break;
+      case 'ArrowDown':
+        y -= delta;
+        break;
+      case 'Home':
+        x = -10;
+        y = -20;
+        setScale(1);
+        break;
+      case '+':
+      case '=':
+        zoom(1.4);
+        e.preventDefault();
+        return;
+      case '-':
+        zoom(1 / 1.4);
+        e.preventDefault();
+        return;
+      default:
+        return;
+    }
+    e.preventDefault();
+    moving.current = false;
+    rotation.current = [x % 360, Math.max(-85, Math.min(85, y))];
+    setTick((n) => n + 1);
   };
 
   return (
@@ -136,12 +181,17 @@ export function Globe({
         height={640}
         className={styles.canvas}
         role="img"
+        tabIndex={0}
+        aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home Plus Minus"
+        onKeyDown={onKey}
+        onLostPointerCapture={onUp}
+        data-scale={scale}
         aria-label={label}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
-        onWheel={(e) => setScale((z) => Math.max(1, Math.min(6, z * (e.deltaY < 0 ? 1.15 : 0.87))))}
+        onWheel={(e) => zoom(e.deltaY < 0 ? 1.15 : 0.87)}
         data-testid="gl-globe"
         data-ready={shapes ? 'true' : 'false'}
       />
@@ -149,7 +199,7 @@ export function Globe({
         <button
           type="button"
           className="btn btn-icon"
-          onClick={() => setScale((z) => Math.min(6, z * 1.4))}
+          onClick={() => zoom(1.4)}
           aria-label={zoomIn}
         >
           +
@@ -157,7 +207,7 @@ export function Globe({
         <button
           type="button"
           className="btn btn-icon"
-          onClick={() => setScale((z) => Math.max(1, z / 1.4))}
+          onClick={() => zoom(1 / 1.4)}
           aria-label={zoomOut}
         >
           −

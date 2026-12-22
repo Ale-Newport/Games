@@ -16,8 +16,8 @@ export function Rules({ locale }: { locale: Locale }) {
             No hay límite de intentos. La lista ordena tus intentos del más cercano al más lejano.
           </li>
           <li>
-            Arrastra para girar el globo; usa + y − o la rueda para acercarte. Gira solo hacia tu
-            último intento.
+            Arrastra o usa las flechas para girar el globo. Ajusta el zoom con + y − o la rueda.
+            Pulsa Inicio para restablecer la vista. Gira solo hacia tu último intento.
           </li>
         </ul>
       </>
@@ -35,8 +35,8 @@ export function Rules({ locale }: { locale: Locale }) {
         </li>
         <li>There is no limit on guesses. The list sorts your guesses from closest to farthest.</li>
         <li>
-          Drag to spin the globe; use + and − or the wheel to zoom. It turns to your latest guess by
-          itself.
+          Drag or use the arrow keys to spin the globe. Use + and − or the wheel to zoom. Home
+          resets the view. It turns to your latest guess by itself.
         </li>
       </ul>
     </>
