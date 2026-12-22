@@ -407,3 +407,30 @@ The exact US package for the SNES, NES, Astro City Mini V and Evercade VS still 
 ### Caption Battle
 
 [Local play](../src/games/caption-battle/partyLines.ts) adds 88 newly written lines per language, taking 104 to 192 across 16 scenes. Each scene has twelve lines. Local games remember the unused indices for each language and scene while the game stays open. Six bots can revisit a scene once with six different lines. A mixed-size round can span the rotation boundary without duplicating a bot line. The agent menu still uses the original bank and action indices. Players can also play without bots at a table of two to four people.
+
+## Eleventh pass after 97ad6d5
+
+### When & Where
+
+[World Tour](../src/games/when-and-where/README.md#world-tour) has 20 five-scene legs. It adds Vienna, Dublin, Copenhagen, Helsinki, Santiago and Kigali to the 94 existing panoramas. Each street is an original interpretation. The years set the style of the vehicles and street furniture. The README lists the six GeoNames records for the rounded coordinates, with attribution in the bilingual rules.
+
+The route version is independent of the original shared deals. For a fixed seed, the game shuffles five chronological groups separately and draws one scene per group per leg, then shuffles each leg. Following Next leg covers 100 distinct scenes. A repeated leg is the same challenge, with a separate five-round score. A copied link contains the seed, leg and timer. It omits the cities and guesses. [Tests](../src/games/when-and-where/tests/engine.test.ts) preserve the original deal 3 and the first tour leg and check complete tours over 50 seeds.
+
+### Mind Reader
+
+[The object bank](../src/games/mind-reader/knowledge.ts) now has 128 bilingual objects, up from 100. The 28 additions include gardening tools, camping gear, sports equipment, stationery and kitchen utensils. They were written for this game and use existing question IDs. The 61 animals and 63 literary or traditional subjects are unchanged. Mechanical tests check distinct answer patterns and successful inference for all 252 subjects. The tests use the written tags as truth. Real players may disagree about material, size or typical use. The AI keeps its earlier secret draws by default. See [the opt-in pack](../src/games/mind-reader/README.md#saves-and-scoring).
+
+### Year Guess
+
+The 183 disaster entries now have distinct titles in each language. [Name overrides](../src/games/year-guess/context.ts) translate missing labels, restore specific locations and correct spelling. [Seven new source notes](../src/games/year-guess/milestones.ts) bring the reviewed total to 27. Titles and clues change, but row positions, years, scores and invitation codes stay fixed.
+
+- The USGS records distinguish [Matzaco](https://earthquake.usgs.gov/earthquakes/eventpage/us2000ar20) and [Michoacán](https://earthquake.usgs.gov/earthquakes/eventpage/usp0002jwe). Check deals 111 and 66 with the Society filter. The former Spanish label for the 2017 event was unrelated to the event.
+- The [San Francisco record](https://earthquake.usgs.gov/earthquakes/eventpage/iscgem16957905/impact) restores a location where the Spanish title said only “Terremoto”.
+- [INGV](https://emergeo.ingv.it/emergenze-concluse/2016-terremoto-del-centro-italia) separates the Amatrice earthquake in August from the October events near Visso and Norcia. USGS data separate the [May earthquake in Java](https://earthquake.usgs.gov/earthquakes/eventpage/usp000ej1c/origin/detail) from the [July tsunami](https://www.usgs.gov/publications/17-july-2006-tsunami-earthquake-west-java-indonesia).
+- The uniqueness test covers displayed names, not an independent verification of every date in the source dataset.
+
+### Prices and measurements
+
+[Price Check](../src/games/price-check/README.md) has two expandable press comparisons after locking. [TIME](https://time.com/archive/6717885/hold-on-to-your-joysticks/) described a planned US Super Nintendo package with two controllers, a game and a coupon. [Nintendo Life](https://www.nintendolife.com/news/2021/05/this_christmas_were_getting_a_nes-like_console_that_plays_physical_carts) reported an Evercade VS Starter Pack with one controller and one game. Neither identifies the exact package behind the archived Wikidata row. Scores remain $199 and $99 respectively.
+
+Five additions to the [height table](#landmark-height-comparisons) bring Size Sense to 25 annotated landmarks. [Scale Shift](FERMI_IMPLEMENTATION.md#comparing-another-measurement) now has 26 compared subjects across both packs. Twelve have a different numerical reference, including the Willis Tower conversion from 1,450 ft and the Petronas Towers before rounding. Both games keep the historic scoring targets.

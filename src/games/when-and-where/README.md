@@ -4,15 +4,15 @@ A where-and-when guessing game in the style of the viral illustrated-scene geo/h
 (generic name, original look). Instead of photographs, every scene is a 360° street panorama
 painted procedurally in the browser from a list of clues, so there are no image assets at all.
 
-| File            | Role                                                                                   |
-| --------------- | -------------------------------------------------------------------------------------- |
+| File            | Role                                                                                    |
+| --------------- | --------------------------------------------------------------------------------------- |
 | `scenes.ts`     | 100 scenes: place, year, flag, style, landmark, terrain, climate, script, signs, extras |
-| `era.ts`        | Era cues derived from the year: vehicles, lamps, clothes, antennas, dishes, phones     |
-| `painter.ts`    | Paints a 3,600 × 640 panorama from a scene (sky to traffic)                            |
-| `Panorama.tsx`  | The draggable 360° view                                                                |
-| `PinMap.tsx`    | A zoomable world map (Natural Earth) to drop a pin anywhere                            |
-| `engine.ts`     | Pure rules: dealing, distances, scoring                                                |
-| `ai-adapter.ts` | Environment over the clues, and the clue-reading agent                                 |
+| `era.ts`        | Era cues derived from the year: vehicles, lamps, clothes, antennas, dishes, phones      |
+| `painter.ts`    | Paints a 3,600 × 640 panorama from a scene (sky to traffic)                             |
+| `Panorama.tsx`  | The draggable 360° view                                                                 |
+| `PinMap.tsx`    | A zoomable world map (Natural Earth) to drop a pin anywhere                             |
+| `engine.ts`     | Pure rules: dealing, distances, scoring                                                 |
+| `ai-adapter.ts` | Environment over the clues, and the clue-reading agent                                  |
 
 ## Specification
 
@@ -81,7 +81,6 @@ before it was built, every scene painted with finite coordinates), `tests/ui.tes
 ### Placing pins
 
 Tab to the map and press an arrow to place a pin or move it a degree. Shift moves ten degrees. Zoom in for steps of a tenth of a degree. Home returns to the equator and prime meridian. The readout follows the active language, with O for oeste. Pin placement ignores cancelled or unpaired pointers and off-globe corners. Each reveal and subsequent round starts at the whole-world view.
-
 
 ## World Tour
 

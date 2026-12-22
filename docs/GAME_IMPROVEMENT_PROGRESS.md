@@ -14,8 +14,8 @@ Use the [audit](GAME_QUALITY_AUDIT.md) and [content ledger](GAME_CONTENT_EXPANSI
 | word-rank          | No                  | Bounded lookups, Ñ input                 | Archive and two hint paths               | Optional clue filter                  | Dated         | Unit + browser | IN PROGRESS |
 | word-warmth        | No                  | Bounded lookups, Ñ input                 | Archive and full secret replay checks    | Record and date                       | Dated         | Unit + browser | IN PROGRESS |
 | word-groups        | Partial             | Guard stale edits and retry writes       | +84 boards                               | Keyboard, clues and save retry        | Challenge     | Unit + browser | IN PROGRESS |
-| country-shape      | Partial             | Daily and bonus recovery                 | 172 shapes, seven rotation angles        | Directions, resume and preview        | Dated + spin  | Unit + browser | IN PROGRESS |
-| theme-strands      | Partial             | Guard stale edits and retry writes       | +64 boards, +260 ES hint words           | Keyboard, list and save retry         | Challenge     | Unit + browser | IN PROGRESS |
+| country-shape      | Partial             | Daily and bonus recovery                 | 172 shapes, seven rotation angles        | Directions, retry, resume and preview | Dated + spin  | Unit + browser | IN PROGRESS |
+| theme-strands      | Partial             | Guard stale edits and retry writes       | +64 boards, +260 ES hint words           | Grid focus, gesture and save recovery | Challenge     | Unit + browser | IN PROGRESS |
 | flag-reveal        | Partial             | Save protection and target rotation      | 196 targets and tile colour clues        | Spoken directions and preview         | Dated         | Unit + browser | IN PROGRESS |
 | globe-hot-cold     | Partial             | Save protection and target rotation      | 196 practice targets                     | Keyboard, zoom and Home               | Dated         | Unit + browser | IN PROGRESS |
 | sketch-guess       | Partial             | Stop bots or clock                       | 183 EN/ES alias entries                  | Hide turn                             | Anonymous     | Unit + browser | IN PROGRESS |
@@ -29,22 +29,22 @@ Use the [audit](GAME_QUALITY_AUDIT.md) and [content ledger](GAME_CONTENT_EXPANSI
 | cell-arena         | No                  | Suspend hidden games                     | No                                       | Multi-touch steering                  | Setup         | Unit + browser | IN PROGRESS |
 | blocky-arena-fps   | No                  | Release inputs                           | No                                       | Match settings                        | Setup         | Unit + browser | IN PROGRESS |
 | endless-craft      | Partial             | Undo and goal routes                     | 48 elements and 96 pairs                 | 15 goals, hints and bilingual search  | Shell         | Unit + browser | IN PROGRESS |
-| password-rules     | No                  | Draft retention                          | No                                       | Opt-in storage                        | Shell         | Unit + browser | IN PROGRESS |
+| password-rules     | No                  | Ordered saves and confirmed deletion     | No                                       | Caret controls and deletion retry     | Shell         | Unit + browser | IN PROGRESS |
 | higher-lower       | Partial             | Held keys and stable Mix                 | 172 density cards                        | Final focus and worked calculations   | Setup + score | Unit + browser | IN PROGRESS |
-| mind-reader        | Partial             | Guess after last revision                | 34 objects                               | Private bilingual search and review   | Shell         | Unit + browser | IN PROGRESS |
-| doodle-recognizer  | No                  | Pause timer                              | No                                       | Hide turn                             | Setup + score | Unit + browser | IN PROGRESS |
+| mind-reader        | Partial             | Guess after last revision                | 62 added objects, 128 total              | Private bilingual search and review   | Shell         | Unit + browser | IN PROGRESS |
+| doodle-recognizer  | No                  | Timer and map gestures                   | 100 scenes in 20 tour legs               | Keyboard pin and retry                | Setup + score | Unit + browser | IN PROGRESS |
 | idle-bakery        | No                  | Affordable bundle                        | No                                       | Buy maximum                           | Shell         | Unit + browser | IN PROGRESS |
-| when-and-where     | No                  | Pause timer                              | No                                       | Hide turn                             | Setup + score | Unit + browser | IN PROGRESS |
+| when-and-where     | No                  | Timer and map gestures                   | 100 scenes in 20 tour legs               | Keyboard pin and retry                | Setup + score | Unit + browser | IN PROGRESS |
 | painted-night-ride | No                  | Release inputs                           | No                                       | Match settings                        | Setup         | Unit + browser | IN PROGRESS |
 | graph-forecast     | Partial             | Stroke recovery                          | Date archive                             | Year controls and mode saves          | Dated         | Unit + browser | IN PROGRESS |
-| size-sense         | Partial             | Drafts, endpoints and 20 measured scopes | 80 pairs per seed                        | Keyboard scale, resume and 130 labels | Dated + sets  | Unit + browser | IN PROGRESS |
+| size-sense         | Partial             | Drafts, endpoints and 25 measured scopes | 80 pairs per seed                        | Keyboard scale, resume and 130 labels | Dated + sets  | Unit + browser | IN PROGRESS |
 | order-of-magnitude | Partial             | Numeric input, run slots                 | Filtered pool                            | Raw input and dials                   | Dated         | Unit + browser | IN PROGRESS |
 | rough-guess        | Partial             | Parsing, drafts and drag ownership       | Filtered pool                            | Risk, miss and resume                 | Dated         | Unit + browser | IN PROGRESS |
 | closest-call       | Partial             | Seat recovery and consistent dial input  | Filtered pool                            | Guarded replacement                   | Dated         | Unit + browser | IN PROGRESS |
 | plot-the-point     | Partial             | Resume partial plots                     | +10 pairs                                | Overlap and comparison and mode saves | Dated         | Unit + browser | IN PROGRESS |
 | price-check        | Partial             | Cents and 19 source comparisons          | +711 ES descriptions, 72 configurations  | Drafts and delivery breakdowns        | Dated + sets  | Unit + browser | IN PROGRESS |
 | clue-ladder        | Partial             | Temperature and rung drafts              | Filtered pool                            | Score preview and dial input          | Dated         | Unit + browser | IN PROGRESS |
-| year-guess         | Partial             | Typed adjustments and BCE gaps           | 71 EN/ES clues, 80 pairs per seed        | Focus, saved runs and timed practice  | Dated + sets  | Unit + browser | IN PROGRESS |
+| year-guess         | Partial             | Typed adjustments and BCE gaps           | 27 sourced events, 80 pairs per seed     | Focus, saved runs and timed practice  | Dated + sets  | Unit + browser | IN PROGRESS |
 | one-star-landmarks | Partial             | Regional rotation and saves              | +48 bilingual reviews                    | Four practice trips                   | Dated + trip  | Unit + browser | IN PROGRESS |
 | fact-match         | Partial             | Solvable families and one check          | Four-topic deals                         | Calendar and delayed feedback         | Challenge     | Unit + browser | IN PROGRESS |
 | aerial-eye         | Partial             | Rotation, recovery and pin accuracy      | 15 pins, 277-photo calendar              | Credits, keyboard and photo retry     | Challenge     | Unit + browser | IN PROGRESS |
@@ -52,7 +52,7 @@ Use the [audit](GAME_QUALITY_AUDIT.md) and [content ledger](GAME_CONTENT_EXPANSI
 | trend-draw         | Partial             | Stroke recovery                          | Date archive                             | Year controls and mode saves          | Dated         | Unit + browser | IN PROGRESS |
 | gap-graph          | Partial             | Long-run alternation                     | Bar year rotation                        | Drag ownership and mode saves         | Dated         | Unit + browser | IN PROGRESS |
 | equation-guess     | Partial             | Prior clues and row recovery             | +5,525 answers                           | Candidate count and resume            | Dated         | Unit + browser | IN PROGRESS |
-| scale-shift        | Partial             | Atomic estimates and source checks       | 10,016 pairs, 35 models                  | Two packs and 21 comparisons          | Challenge     | Unit + browser | TESTING     |
+| scale-shift        | Partial             | Atomic estimates and source checks       | 10,016 pairs, 35 models                  | Two packs and 26 comparisons          | Challenge     | Unit + browser | TESTING     |
 
 ## Ninth-pass coverage
 
@@ -61,3 +61,7 @@ All 16 Guessing & Daily titles have transactional run checks, a visible retry fo
 ## Tenth-pass coverage
 
 See the [source and content deltas](GAME_CONTENT_EXPANSION.md#tenth-pass-after-cb925e3) and [test log](GAME_TEST_RESULTS.md#tenth-pass-after-cb925e3). Word Groups reaches 112 boards and Theme Strands reaches 84. Each now offers the newest untouched puzzle in the chosen language. Caption Battle supports human-only and mixed tables with 192 lines per language for local play. There are now 24 practice images across 12 bilingual guides. These changes do not replace player feedback or device verification.
+
+## Eleventh-pass coverage
+
+The [content ledger](GAME_CONTENT_EXPANSION.md#eleventh-pass-after-97ad6d5) covers the 100-scene tour, 28 new objects, reviewed disaster names, console package comparisons and five new height references. The [growth plan](VIRAL_GROWTH_PLAN.md#bilingual-practice-previews) lists all 36 practice captures. The [verification log](GAME_TEST_RESULTS.md#resuming-a-browser-run) reconciles the interrupted Chromium run and distinguishes newer focused checks from that checkpoint.
