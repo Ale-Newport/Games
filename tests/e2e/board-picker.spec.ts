@@ -3,7 +3,7 @@ import { freshStart, expectNoHorizontalOverflow } from './helpers';
 
 for (const [game, prefix, first, second, last] of [
   ['word-groups', 'wg2', 'en-1', 'en-2', 'en-56'],
-  ['theme-strands', 'ts', 'en-desserts', 'en-sky', 'en-quake'],
+  ['theme-strands', 'ts', 'en-desserts', 'en-sky', 'en-detective'],
 ] as const) {
   test(
     game + ' has one picker tab stop, follows visible rows and restores focus',

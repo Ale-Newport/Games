@@ -21,7 +21,7 @@ export const fold = (w: string) =>
 
 const usable = (w: string) => /^[A-ZÑ]{4,}$/.test(w);
 
-// Additional everyday Spanish words with verified non-answer paths on the 24 boards.
+// Additional everyday Spanish words with verified non-answer paths across the Spanish boards.
 // Keep accents for review. The board uses the same folding as the other sources.
 export const BONUS_ES = `
 acento acera aclarar acné acta actual aérea afán aire alarde alelo alerta alertar aleta alfa

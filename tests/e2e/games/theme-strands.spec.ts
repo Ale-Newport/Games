@@ -121,16 +121,25 @@ test('hiding during a Watch trace pauses submission until visible again', async 
   await expect(el('resume')).toHaveCount(0);
 });
 
-test('Spanish invitation 25 opens the first new grid and takes its spanning path', async ({
-  page,
-}) => {
-  await freshStart(page, '/game/theme-strands?board=es-25', 'es');
-  const puzzle = PUZZLES.find((p) => p.id === 'es-acuario')!;
-  const el = (id: string) => page.getByTestId('ts-' + id);
-  await el('invite').click();
-  await expect(el('clue')).toHaveText(puzzle.clue);
-  const path = puzzle.paths[puzzle.spangram]!;
-  for (const cell of [...path, path.at(-1)!]) await el('cell-' + cell).click();
-  await expect(el('count')).toContainText('1 de');
-  await expectNoHorizontalOverflow(page);
-});
+for (const [lang, code, theme] of [
+  ['es', 25, 'acuario'],
+  ['en', 33, 'orchard'],
+  ['es', 33, 'huerto'],
+  ['en', 42, 'detective'],
+  ['es', 42, 'detective'],
+] as const) {
+  test(
+    lang + ' invitation ' + code + ' opens the expected grid and takes its spanning path',
+    async ({ page }) => {
+      await freshStart(page, '/game/theme-strands?board=' + lang + '-' + code, lang);
+      const puzzle = PUZZLES.find((p) => p.id === lang + '-' + theme)!;
+      const el = (id: string) => page.getByTestId('ts-' + id);
+      await el('invite').click();
+      await expect(el('clue')).toHaveText(puzzle.clue);
+      const path = puzzle.paths[puzzle.spangram]!;
+      for (const cell of [...path, path.at(-1)!]) await el('cell-' + cell).click();
+      await expect(el('count')).toContainText(lang === 'es' ? '1 de' : '1 of');
+      await expectNoHorizontalOverflow(page);
+    },
+  );
+}
