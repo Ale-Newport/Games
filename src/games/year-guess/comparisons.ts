@@ -1,3 +1,4 @@
+import { milestones } from './milestones';
 import { dealComparisons, type ComparisonCode } from '../shared/daily/comparisons';
 import { flybyName, PIONEER_FLYBY, astro, type EventData, type Kind } from './engine';
 
@@ -29,6 +30,13 @@ export function yearPairs(data: EventData, code: ComparisonCode) {
   // Apply the factual clarification after selection to keep every v1 pair,
   // including later sets, in the same order with the same score.
   return pairs.map((pair) => {
+    if (pair.left.group === 'treaty') {
+      const clarify = (item: typeof pair.left) => ({
+        ...item,
+        name: milestones[item.id]?.name ?? item.name,
+      });
+      return { ...pair, left: clarify(pair.left), right: clarify(pair.right) };
+    }
     if (pair.left.id !== PIONEER_FLYBY && pair.right.id !== PIONEER_FLYBY) return pair;
     const label = (item: typeof pair.left) => ({
       ...item,

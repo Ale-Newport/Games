@@ -1,3 +1,4 @@
+import { milestones } from './milestones';
 import { contextById } from './context';
 import { unseenFirst } from '../shared/daily/rotation';
 /**
@@ -53,8 +54,8 @@ export function eventAt(d: EventData, i: number): Event {
     index: i,
     kind: d.kinds[k]!,
     year,
-    name: qid === PIONEER_FLYBY ? flybyName : { en, es },
-    description: contextById[qid] ?? { en: den, es: des },
+    name: milestones[qid]?.name ?? (qid === PIONEER_FLYBY ? flybyName : { en, es }),
+    description: milestones[qid]?.clue ?? contextById[qid] ?? { en: den, es: des },
     qid,
     fame,
   };

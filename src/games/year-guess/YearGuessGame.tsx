@@ -1,3 +1,4 @@
+import { milestones } from './milestones';
 import { runs } from '../shared/daily/runs';
 import { ResumeRuns } from '../shared/daily/ResumeRuns';
 import { RunNotice, useRunSaves } from '../shared/daily/useRunSaves';
@@ -394,6 +395,7 @@ export function YearGuessGame({ services }: GameProps) {
   const over = r.guess !== null;
   const shown = r.guess ?? draft;
   const description = e.description[lang];
+  const milestone = milestones[e.qid];
 
   const setYear = (y: number) => {
     if (!timed) checkpoint.queue({ ...session, entry: { draft: y, typed: '' } });
@@ -547,7 +549,7 @@ export function YearGuessGame({ services }: GameProps) {
           )}
         </div>
         <p className={styles.question} id="yg-prompt" data-testid="yg-question">
-          {t(e.qid === PIONEER_FLYBY ? 'q.flyby' : `q.${e.kind}`)}
+          {t(milestone ? 'q.milestone' : e.qid === PIONEER_FLYBY ? 'q.flyby' : `q.${e.kind}`)}
         </p>
         <div onKeyDown={onBoxKey}>
           <Timeline
@@ -590,7 +592,14 @@ export function YearGuessGame({ services }: GameProps) {
                 </p>
               </div>
             </div>
-            {e.qid === PIONEER_FLYBY ? (
+            {milestone ? (
+              <p data-testid="yg-milestone">
+                {milestone.detail?.[lang]}{' '}
+                <a className={styles.source} href={milestone.url} target="_blank" rel="noreferrer">
+                  {milestone.source}
+                </a>
+              </p>
+            ) : e.qid === PIONEER_FLYBY ? (
               <p data-testid="yg-flyby">
                 {t('reveal.flyby')}{' '}
                 <a
