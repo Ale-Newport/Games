@@ -53,7 +53,7 @@ export function Timeline({ value, onChange, answer, disabled, label, format, mar
     return () => ro.disconnect();
   }, []);
   const W = Math.max(280, Math.round(width));
-  const PAD = 26;
+  const PAD = markers ? 36 : 26;
   const H = markers ? 46 + markers.length * 22 : 112;
   const y = markers ? 30 : 58;
   const x = (yr: number) => PAD + positionOf(yr) * (W - 2 * PAD);
@@ -113,10 +113,15 @@ export function Timeline({ value, onChange, answer, disabled, label, format, mar
     set(n);
   };
 
-  // Ticks at least ~56 px apart, always keeping the last one.
+  // The left endpoint and dates around year one carry an era suffix.
+  // Leave extra space for these labels in Spanish on narrow layouts.
   const ticks: number[] = [];
-  for (const t of TICKS)
-    if (!ticks.length || x(t) - x(ticks[ticks.length - 1]!) >= 56) ticks.push(t);
+  for (const t of TICKS) {
+    const previous = ticks.at(-1);
+    const spacing =
+      previous === MIN_YEAR ? 88 : previous !== undefined && previous < 1000 ? 72 : 56;
+    if (previous === undefined || x(t) - x(previous) >= spacing) ticks.push(t);
+  }
   if (ticks[ticks.length - 1] !== MAX_YEAR) {
     if (x(MAX_YEAR) - x(ticks[ticks.length - 1]!) < 56) ticks.pop();
     ticks.push(MAX_YEAR);
@@ -152,7 +157,7 @@ export function Timeline({ value, onChange, answer, disabled, label, format, mar
             <line x1={x(t)} x2={x(t)} y1={y - 6} y2={y + 6} className={styles.tickLine} />
             <text
               x={x(t) + (t === MIN_YEAR ? -PAD + 6 : t === MAX_YEAR ? PAD - 6 : 0)}
-              y={y - 12}
+              y={markers ? y - 12 : y - 31}
               className={styles.tick}
               // The end labels hug the edges so they are never cut off.
               textAnchor={t === MIN_YEAR ? 'start' : t === MAX_YEAR ? 'end' : 'middle'}
@@ -169,11 +174,7 @@ export function Timeline({ value, onChange, answer, disabled, label, format, mar
                 <line x1={x(m.guess)} x2={x(m.answer)} y1={ry} y2={ry} className={styles.gap} />
                 <circle cx={x(m.guess)} cy={ry} r={6} className={styles.guessDot} />
                 {star(x(m.answer), ry, styles.star!)}
-                <text
-                  x={Math.min(W - 8, Math.max(x(m.guess), x(m.answer)) + 20)}
-                  y={ry + 4}
-                  className={styles.recapLabel}
-                >
+                <text x={12} textAnchor="middle" y={ry + 4} className={styles.recapLabel}>
                   {m.label}
                 </text>
               </g>
@@ -195,7 +196,7 @@ export function Timeline({ value, onChange, answer, disabled, label, format, mar
               <circle cx={x(value)} cy={y} r={11} />
             </g>
             <text
-              x={Math.min(W - 40, Math.max(40, x(value)))}
+              x={Math.min(W - 56, Math.max(56, x(value)))}
               y={y + 44}
               className={styles.handleLabel}
             >
