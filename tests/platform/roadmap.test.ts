@@ -19,6 +19,7 @@ const CATEGORY_RANGES: [CategoryId, number, number][] = [
   ['estimation', 231, 246],
   ['tabletop', 247, 264],
   ['estimation', 265, 265],
+  ['arcade', 266, 266],
 ];
 
 describe('roadmap', () => {

@@ -1,6 +1,6 @@
 /**
  * The game development roadmap (catalog 001–200 classics, 201–230 viral web games, 231–246
- * guessing and estimation games, 247–264 modern strategy board games).
+ * guessing and estimation games, 247–264 modern strategy board games, 265 on later additions).
  *
  * This file is the single source of truth for development status. ROADMAP.md is generated from it
  * (`npm run roadmap`) and tests/platform/roadmap.test.ts validates it against the game registry.
@@ -341,6 +341,7 @@ const DEFINITIONS: Def[] = [
   [263, 'guild-ascendancy', 'Guild Ascendancy (Dune: Imperium-style)', 'tabletop'],
   [264, 'stellar-expanse', 'Stellar Expanse (Eclipse-style)', 'tabletop'],
   [265, 'scale-shift', 'Scale Shift', 'estimation'],
+  [266, 'trapdoor-theatre', 'Trapdoor Theatre', 'arcade'],
 ];
 
 /**
@@ -2735,6 +2736,15 @@ const PROGRESS: Record<
     tests: 'done',
     ai: 'done',
     completed: '2026-12-21',
+  },
+  'trapdoor-theatre': {
+    status: 'COMPLETE',
+    engine: 'done',
+    graphics: 'done',
+    content: 'done',
+    tests: 'done',
+    ai: 'done',
+    completed: '2026-12-25',
   },
 };
 

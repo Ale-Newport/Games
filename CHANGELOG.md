@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Trapdoor Theatre (#266): an original trick platformer with 108 scenes in 12 acts, 36 golden
+  tickets, hints, a route finder that proves every scene can be finished, and two computer players.
+
 ## [1.1.0] - 2026-11-19
 
 ### Added

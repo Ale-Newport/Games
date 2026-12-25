@@ -269,6 +269,7 @@ import { manifest as reefDominion } from './reef-dominion/manifest';
 import { manifest as guildAscendancy } from './guild-ascendancy/manifest';
 import { manifest as stellarExpanse } from './stellar-expanse/manifest';
 import { manifest as scaleShift } from './scale-shift/manifest';
+import { manifest as trapdoorTheatre } from './trapdoor-theatre/manifest';
 
 export const GAMES: readonly GameRegistration[] = [
   { manifest: ticTacToe, load: () => import('./tic-tac-toe/index') },
@@ -536,6 +537,7 @@ export const GAMES: readonly GameRegistration[] = [
   { manifest: guildAscendancy, load: () => import('./guild-ascendancy/index') },
   { manifest: stellarExpanse, load: () => import('./stellar-expanse/index') },
   { manifest: scaleShift, load: () => import('./scale-shift/index') },
+  { manifest: trapdoorTheatre, load: () => import('./trapdoor-theatre/index') },
 ];
 
 export const MANIFESTS: readonly GameManifest[] = GAMES.map((g) => g.manifest);

@@ -1,0 +1,165 @@
+/** Act 2 — The Restless Bell: bells that run, hide, swap and lie. */
+import {
+  after,
+  air,
+  at,
+  box,
+  chase,
+  drop,
+  fake,
+  go,
+  hide,
+  near,
+  OFF,
+  on,
+  pins,
+  put,
+  set,
+  show,
+  touch,
+  trap,
+  type Scene,
+} from '../stagecraft';
+
+export const ACT_02: readonly Scene[] = [
+  {
+    name: ['Encore', 'Otra, otra'],
+    hint: [
+      'The bell goes back to where you began. So must you.',
+      'La campana vuelve adonde empezaste. Tú también.',
+    ],
+    props: { a: trap(9, 3) },
+    cues: [
+      at(17.5, 23, go('bell', 0, -7, 20), go('bell', -18, 0, 26), go('bell', 0, 7, 20)),
+      after(0, at(9, 11.5, drop('a'))),
+    ],
+  },
+  {
+    name: ['Front Desk', 'Recepción'],
+    hint: [
+      'The first bell jumps when you jump. Let it, then walk under.',
+      'La primera campana salta cuando saltas. Déjala y pasa por debajo.',
+    ],
+    props: { f: fake(12, 10), q: pins(9, 10, 7, 'u', OFF) },
+    cues: [air(8.5, 13, go('f', 0, -2.4, 14)), touch('f', show('q'))],
+  },
+  {
+    name: ['Find the Clapper', 'Busca el badajo'],
+    hint: [
+      'A real bell has a clapper that swings.',
+      'Una campana de verdad tiene badajo y se mueve.',
+    ],
+    b: [12, 6],
+    solid: [
+      [6, 9, 3, 1],
+      [11, 7, 3, 1],
+      [16, 9, 3, 1],
+    ],
+    props: {
+      f: fake(7, 8),
+      h: fake(17, 8),
+      i: fake(21, 10),
+      q: pins(6, 8, 3, 'u', OFF),
+      r: pins(16, 8, 3, 'u', OFF),
+      t: trap(18, 4),
+    },
+    cues: [touch('f', show('q')), touch('h', show('r')), touch('i', drop('t'))],
+    ticket: [19, 6],
+  },
+  {
+    name: ['Shy Bell', 'Campana tímida'],
+    hint: [
+      'It gives up in the end. Mind what it leads you over.',
+      'Al final se rinde. Cuidado con lo que hay por el camino.',
+    ],
+    b: [8, 10],
+    gaps: [[10, 3]],
+    pins: [[15, 10, 2]],
+    props: { q: pins(19, 10, 1, 'u', OFF) },
+    cues: [
+      near('bell', 3.4, go('bell', 6, 0, 15)),
+      after(0, at(12.5, 23, go('bell', 4, 0, 15))),
+      after(1, at(17.6, 23, go('bell', 3, 0, 15), show('q'))),
+    ],
+  },
+  {
+    name: ['Catch the Swing', 'Cázala al vuelo'],
+    hint: [
+      'You need not land. You only need to touch it.',
+      'No hace falta aterrizar. Basta con tocarla.',
+    ],
+    b: [12, 9],
+    bell: { osc: [0, -7, 170] },
+    gaps: [[10, 7]],
+    props: { a: trap(8, 2) },
+    cues: [on('a', drop('a', 60))],
+  },
+  {
+    name: ['Swap Shop', 'Cambalache'],
+    hint: [
+      'The needles take turns with the bell. Be quick on the way back.',
+      'Las agujas y la campana se turnan. Vuelve deprisa.',
+    ],
+    solid: [[6, 9, 1, 2]],
+    props: { q: pins(8, 10, 3), e: trap(13, 3) },
+    cues: [
+      at(
+        17.5,
+        23,
+        hide('q'),
+        put('bell', 9, 10),
+        show('q', 112),
+        hide('q', 220),
+        show('q', 332),
+        hide('q', 440),
+      ),
+      after(0, at(12, 15.4, drop('e'))),
+    ],
+    ticket: [9, 7],
+  },
+  {
+    name: ['Bell Tower', 'Campanario'],
+    hint: [
+      'It waits for you to climb and then goes down without you.',
+      'Espera a que subas y entonces baja sin ti.',
+    ],
+    b: [21, 3],
+    solid: [
+      [4, 9, 3, 1],
+      [8, 7, 3, 1],
+      [17, 4, 6, 1],
+    ],
+    pins: [[17, 10, 1]],
+    props: { a: set(12, 5, 3, 1), q: pins(21, 10, 2, 'u', OFF) },
+    cues: [box(16.2, 23, 0, 5, put('bell', 19, 10), drop('a', 40), show('q'))],
+  },
+  {
+    name: ['Rounds', 'La ronda'],
+    hint: [
+      'It keeps to its rail. Wait where the floor is kind.',
+      'No se sale de su raíl. Espérala donde el suelo sea amable.',
+    ],
+    b: [3, 6],
+    bell: { osc: [18, 0, 300] },
+    solid: [[16, 9, 2, 1]],
+    pins: [
+      [7, 10, 2],
+      [13, 10, 2],
+      [19, 10, 2],
+    ],
+    props: { a: set(9, 9, 3, 1) },
+    cues: [on('a', drop('a', 40))],
+  },
+  {
+    name: ['The Eager Bell', 'La campana impaciente'],
+    hint: [
+      'A bell that comes to you wants something. Jump over it.',
+      'Si una campana viene a ti, algo quiere. Salta por encima.',
+    ],
+    bell: OFF,
+    solid: [[11, 9, 2, 1]],
+    props: { f: fake(21, 10), q: pins(1, 10, 22, 'u', OFF) },
+    cues: [near('f', 13, chase('f', 3.6), show('bell', 60)), touch('f', show('q'))],
+    ticket: [11, 7],
+  },
+];
