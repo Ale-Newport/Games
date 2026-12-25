@@ -57,6 +57,13 @@ test('Trapdoor Theatre: a link opens a scene, and the programme fits in Spanish'
   await freshStart(page, '/game/trapdoor-theatre?scene=1', 'es');
   await page.getByTestId('td-act-go').click();
   await expect(page.getByTestId('td-name')).toHaveText('Noche de estreno');
+  // The status line keeps clear of the frame.
+  const stage = (await page.getByTestId('td-canvas').boundingBox())!;
+  for (const value of await page.getByTestId('td-hud').locator('> span').all()) {
+    const box = (await value.boundingBox())!;
+    expect(box.x - stage.x).toBeGreaterThanOrEqual(8);
+    expect(stage.x + stage.width - box.x - box.width).toBeGreaterThanOrEqual(8);
+  }
   await page.getByTestId('td-to-menu').click();
   await expect(page.getByTestId('td-menu')).toContainText('El teatro de las trampillas');
   await expectNoHorizontalOverflow(page);

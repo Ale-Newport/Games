@@ -81,6 +81,7 @@
   align-items: baseline;
   justify-content: center;
   gap: 2px var(--space-3);
+  padding-inline: 12px;
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
@@ -101,6 +102,20 @@
   text-transform: uppercase;
   color: var(--lit);
   font-variant-numeric: tabular-nums;
+  padding-inline: 12px;
+}
+
+.hud span {
+  white-space: nowrap;
+}
+
+/* On a phone, always two rows: a growing number must not wrap the line and move the stage. */
+@media (max-width: 560px) {
+  .hud {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 2px 14px;
+  }
 }
 
 .stage {
